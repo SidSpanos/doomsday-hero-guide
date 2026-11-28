@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lineup Rankings — F2P &amp; P2W Top 5</title>
+<!-- [RANKINGS] Sid's Top 5 lineup rankings, F2P and P2W (2026-11-22). "Seven" = Sven Schaefer. -->
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0a0a12; --surface: #111118; --surface-2: #161624; --surface-3: #1e1e30;
+    --text: #e8e0f0; --muted: #a098b0; --line: #302840; --line-2: #5a5068;
+    --infantry: #00ffcc; --rider: #ff2d78; --ranged: #b388ff; --pve: #3ddc84; --gather: #ffe04a;
+    --gold: #f2b705; --silver: #c7ccd6; --bronze: #cd7f32;
+    --f2p: #00ffcc; --p2w: #ff2d78; --accent: var(--f2p);
+    --mono: ui-monospace, "Space Mono", Consolas, monospace;
+  }
+  body[data-mode="p2w"] { --accent: var(--p2w); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 system-ui, "Inter", sans-serif; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 24px; display: grid; gap: 22px; }
+  h1 { margin: 0; font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.3rem); letter-spacing: -0.02em; line-height: 1.1; }
+  .sub { margin: 6px 0 0; color: var(--muted); max-width: 72ch; }
+  :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+  .switch { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .sw { min-height: 64px; border-radius: 6px; cursor: pointer; background: var(--surface); color: var(--muted); border: 1px solid var(--line); font: 800 1.05rem/1.2 system-ui, sans-serif; display: grid; gap: 3px; place-content: center; text-align: center; }
+  .sw small { font: 0.72rem/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.85; }
+  .sw:hover { color: var(--text); border-color: var(--line-2); }
+  .sw[data-m="f2p"][aria-pressed="true"] { background: var(--f2p); color: var(--bg); border-color: var(--f2p); }
+  .sw[data-m="p2w"][aria-pressed="true"] { background: var(--p2w); color: var(--bg); border-color: var(--p2w); }
+
+  .rule { border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--surface)); border-radius: 6px; padding: 12px 16px; }
+  .rule .k { font: 700 0.7rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+  .rule p { margin: 6px 0 0; }
+
+  .list { display: grid; gap: 12px; }
+  .rank { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; align-items: start; }
+  .rank.top { border-color: var(--gold); box-shadow: inset 0 0 18px color-mix(in srgb, var(--gold) 10%, transparent); }
+  .medal { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font: 800 1.5rem/1 system-ui, sans-serif; color: var(--bg); background: var(--surface-3); border: 2px solid var(--line-2); }
+  .medal.m1 { background: var(--gold); border-color: var(--gold); }
+  .medal.m2 { background: var(--silver); border-color: var(--silver); }
+  .medal.m3 { background: var(--bronze); border-color: var(--bronze); }
+  .medal.m4, .medal.m5 { color: var(--text); }
+  .body { display: grid; gap: 10px; min-width: 0; }
+  .head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .head h2 { margin: 0; font-size: 1.2rem; }
+  .tag { font: 700 0.66rem/1 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; padding: 5px 7px; border-radius: 3px; border: 1px solid currentColor; }
+  .t-infantry { color: var(--infantry); } .t-rider { color: var(--rider); } .t-ranged { color: var(--ranged); } .t-pve { color: var(--pve); } .t-gather { color: var(--gather); }
+  .squad { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .slot { display: grid; gap: 4px; }
+  .slot .lbl { font: 700 0.62rem/1 var(--mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
+  .heroes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .or { font: 700 0.7rem/1 var(--mono); color: var(--muted); text-transform: uppercase; }
+  .plus { color: var(--muted); font-weight: 800; font-size: 1.2rem; padding: 14px 4px 0; }
+  .hero { display: inline-flex; align-items: center; gap: 8px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 4px; padding: 4px 10px 4px 4px; font-weight: 700; font-size: 0.9rem; }
+  .pic { position: relative; width: 44px; height: 44px; border-radius: 3px; overflow: hidden; background: var(--surface-3); display: grid; place-items: center; font: 700 0.75rem/1 var(--mono); color: var(--line-2); flex: none; }
+  .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  /* [RANK CHANGE 2] game tag icons on the category tags */
+  .tag .troop-ic { width: 13px; height: 13px; object-fit: contain; vertical-align: middle; margin: -2px 5px 0 0; }
+  .why { margin: 0; color: var(--muted); font-size: 0.92rem; max-width: 80ch; }
+  .why strong { color: var(--text); }
+  .hm { border: 1px dashed var(--line-2); border-radius: 8px; padding: 14px 16px; display: grid; gap: 8px; }
+  .hm .k { font: 700 0.7rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); }
+  .note { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 12px; }
+  @media (max-width: 560px) { .rank { grid-template-columns: 1fr; } .switch { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body data-mode="f2p">
+<div class="wrap">
+  <header>
+    <h1>Lineup Rankings · Top 5</h1>
+    <p class="sub">The five strongest lineups for a free-to-play account and for a fully unlocked account. Switch between them below.</p>
+  </header>
+
+  <div class="switch" role="group" aria-label="Ranking type">
+    <button type="button" class="sw" data-m="f2p" aria-pressed="true">🛡️ Free-to-Play<small>Budget · no Universal Shards</small></button>
+    <button type="button" class="sw" data-m="p2w" aria-pressed="false">👑 Pay-to-Win<small>Whale · everything unlocked</small></button>
+  </div>
+
+  <div class="rule" id="rule"></div>
+  <div class="list" id="list"></div>
+  <div id="extra"></div>
+</div>
+
+<script>
+  // Hero name -> portrait file (icons/<file>.png)
+  const FILE = {
+    'Raigoro': 'raigoro', 'Riven': 'riven', 'Miyamoto Doichi': 'miyamoto-doichi', 'Eddie': 'eddie',
+    'Thunder Peterson': 'thunder-peterson', 'Tom': 'tom', 'Liam McFadden': 'liam-mcfadden', 'Charlie': 'charlie',
+    'Freya Herman': 'freya-herman', 'Gwon Hana': 'gwon-hana', 'Peggy': 'peggy', 'Park Dong-wook': 'park-dong-wook', 'Xia': 'xia',
+    'Marco & Eri': 'marco-eri', 'Bianca Drake': 'bianca-drake', 'Felix': 'felix', 'Elena': 'elena',
+    'Bard (Transcended)': 'bard', 'Julia': 'julia', 'Mai Shiranui': 'mai-shiranui', 'Bella': 'bella', 'Sven Schaefer': 'sven-schaefer',
+    'Catherine Calamity': 'catherine-calamity', 'Cynthia Calamity': 'cynthia-calamity'
+  };
+
+  // a / b = slot lists; several names in one slot = "or"
+  const DATA = {
+    f2p: {
+      rule: { k: `F2P rule`, p: `Heroes you can get from <strong>Police Station Advanced Search</strong>, campaign milestones or <strong>Elite Badges</strong>. Save every Universal Legendary Shard.` },
+      ranks: [
+        { tag: [`infantry`, `Infantry tank`], a: [`Raigoro`], b: [`Riven`],
+          why: `Raigoro is one of the most accessible early Legendaries: a <strong>9,600 shield</strong> and <strong>+30% counter damage</strong>. Riven adds another <strong>+30% shield</strong> plus extra counter damage, which makes the pair nearly unkillable on a budget.` },
+        { tag: [`infantry`, `Infantry sustained AoE`], a: [`Miyamoto Doichi`], b: [`Eddie`],
+          why: `Miyamoto Doichi is the <strong>only Infantry hero with circular AoE</strong> skill damage. With Eddie, an accessible Infantry commander, it's a strong open-field damage squad without high-end event heroes.` },
+        { tag: [`infantry`, `Infantry healing / endurance`], a: [`Thunder Peterson`, `Tom`], b: [`Eddie`],
+          why: `Thunder or Tom brings <strong>team healing</strong> that stretches out long open-field fights, making up for lower F2P base stats.` },
+        { tag: [`pve`, `Map hunting & PvE`], a: [`Liam McFadden`], b: [`Charlie`, `Freya Herman`],
+          why: `Elite heroes that level with standard <strong>Battle Manuals</strong> and <strong>Elite Badges</strong>, so cap breakthroughs are quick. Their <strong>Zombie Hunter</strong> trees maximize map speed and energy efficiency while clearing zombies.` },
+        { tag: [`gather`, `Budget gathering / support`], a: [`Gwon Hana`, `Peggy`, `Park Dong-wook`], b: [`Xia`],
+          why: `Easy-to-max Elites with <strong>Gathering</strong> trees: they keep your Shelter supplied without costing a single Universal Shard.` }
+      ],
+      extra: ``
+    },
+    p2w: {
+      rule: { k: `P2W assumption`, p: `All Legendary heroes, <strong>Transcended</strong> skills and specialized <strong>Hero Skins</strong> unlocked.` },
+      ranks: [
+        { tag: [`infantry`, `Overall best · Infantry meta`], a: [`Marco & Eri`], b: [`Bianca Drake`],
+          why: `Marco &amp; Eri is arguably the <strong>strongest hero in the game</strong>: slashes enemy HP every 5s, cuts <strong>80 rage across 5 nearby squads</strong>, self-shields every 10s and heals nearby allies. Bianca maximizes the area buffs and debuffs around him.` },
+        { tag: [`rider`, `Hottest Rider meta`], a: [`Felix`], b: [`Elena`],
+          why: `The premier Rider pair. Felix boosts squad attack and drastically cuts incoming counter damage. Elena adds up to <strong>+30% basic attack</strong> (<strong>+53% more above 50% rage</strong>) plus defense, so they're very hard to swarm.` },
+        { tag: [`ranged`, `Ultimate Ranged field meta`], a: [`Bard (Transcended)`], b: [`Julia`],
+          why: `Transcended Bard hits <strong>4 targets</strong> in a circular AoE, reduces enemy rage and speed, and gives <strong>+30% Ranged Squad Defense</strong>. His silence triggers Julia's bonus sniper damage: the top Ranged field pair.` },
+        { tag: [`rider`, `Speed & attack Rider`], a: [`Mai Shiranui`], b: [`Bella`], leadLock: true,
+          why: `Mai Shiranui (SNK) and Bella stack a massive <strong>+90% base Rider Squad Attack</strong>. Out of battle Bella adds <strong>+30% movement</strong>, so the squad crosses the map like a "Ferrari" to pick off isolated targets or disengage at will.` },
+        { tag: [`rider`, `Tanky Rider counter`], a: [`Felix`], b: [`Sven Schaefer`],
+          why: `Stacks Felix's and Sven's damage reduction for a massive <strong>64% counter-damage reduction</strong> and <strong>+68% squad attack</strong>: a heavy-hitting Rider march built for big swarms.` }
+      ],
+      extra: ``
+    }
+  };
+
+  function initials(n) {
+    const p = n.replace(/\(.*?\)/g, ``).replace(/&/g, ` `).split(/\s+/).filter(Boolean);
+    return ((p[0] || `?`)[0] + (p[1] ? p[1][0] : ``)).toUpperCase();
+  }
+  // [RANK CHANGE 2] game art first (heroes.json round → portrait → icons/), click opens the hero's sheet
+  const slugOf = n => window.dlsSlug ? dlsSlug(n) : FILE[n];
+  const hero = n => { const sl = slugOf(n); return `<span class="hero" data-hero="${sl}"><span class="pic"><span aria-hidden="true">${initials(n)}</span>` +
+    (window.dlsImg ? dlsImg(sl, ``) : `<img src="icons/${FILE[n]}.png" alt="" onerror="this.remove()">`) + `</span>${n}</span>`; };
+  const nm = n => `<span data-hero="${slugOf(n)}">${n}</span>`;
+  const TAGICON = { infantry: `Infantry`, rider: `Rider`, ranged: `Ranged`, pve: `Zombie Hunter`, gather: `Gather` };
+  const tagIc = k => window.dlsTroop && TAGICON[k] ? dlsTroop(TAGICON[k]) : ``;
+  const slot = (label, names) => `<div class="slot"><span class="lbl">${label}</span><div class="heroes">${names.map(hero).join(`<span class="or">or</span>`)}</div></div>`;
+  const squad = (a, b, lock) => `<div class="squad">${slot(lock ? `Leader (must lead)` : `Leader`, a)}<span class="plus" aria-hidden="true">+</span>${slot(`Assistant`, b)}</div>`;
+
+  function show(mode) {
+    const d = DATA[mode];
+    document.body.dataset.mode = mode;
+    document.querySelectorAll(`.sw`).forEach(b => b.setAttribute(`aria-pressed`, b.dataset.m === mode ? `true` : `false`));
+    document.getElementById(`rule`).innerHTML = `<span class="k">${d.rule.k}</span><p>${d.rule.p}</p>`;
+    document.getElementById(`list`).innerHTML = d.ranks.map((r, i) => `
+      <article class="rank ${i === 0 ? `top` : ``}">
+        <div class="medal m${i + 1}" aria-label="Rank ${i + 1}">${i + 1}</div>
+        <div class="body">
+          <div class="head"><h2>${r.a.map(nm).join(` / `)} + ${r.b.map(nm).join(` / `)}</h2><span class="tag t-${r.tag[0]}">${tagIc(r.tag[0])}${r.tag[1]}</span></div>
+          ${squad(r.a, r.b, r.leadLock)}
+          <p class="why">${r.why}</p>
+        </div>
+      </article>`).join(``);
+    document.getElementById(`extra`).innerHTML = mode === `p2w`
+      ? `<div class="hm"><span class="k">Honorable mention</span>${squad([`Catherine Calamity`], [`Cynthia Calamity`])}<p class="why">With their specialized <strong>Hero Skins</strong> equipped, the Calamity Sisters scale hard on raw HP and damage.</p></div>
+         <p class="note">Ranks 2 and 5 both use Felix, so you can only field one of them at a time. If you run Felix + Sven, Elena moves to another march, e.g. leading with Transcended Chasey or Bianca Drake (see P2W Meta).</p>`
+      : `<p class="note">Ranks 2 and 3 both use Eddie, so field only one of them at a time. If you run both squads, swap one Eddie for another Infantry assistant.</p>`;
+    try { localStorage.setItem(`dls-rank-mode`, mode); } catch (e) {}
+  }
+  document.querySelectorAll(`.sw`).forEach(b => b.addEventListener(`click`, () => show(b.dataset.m)));
+  let start = `f2p`;
+  try { const s = localStorage.getItem(`dls-rank-mode`); if (DATA[s]) start = s; } catch (e) {}
+  show(start);
+</script>
+</body>
+</html>

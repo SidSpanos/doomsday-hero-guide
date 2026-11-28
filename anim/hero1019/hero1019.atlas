@@ -1,0 +1,489 @@
+
+hero1019.png
+size: 1024,1024
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+pic accessories 10a
+  rotate: false
+  xy: 2, 808
+  size: 21, 89
+  orig: 21, 89
+  offset: 0, 0
+  index: -1
+pic accessories 11a
+  rotate: false
+  xy: 25, 865
+  size: 17, 31
+  orig: 17, 31
+  offset: 0, 0
+  index: -1
+pic accessories 12a
+  rotate: false
+  xy: 779, 838
+  size: 40, 115
+  orig: 40, 115
+  offset: 0, 0
+  index: -1
+pic accessories 13a
+  rotate: false
+  xy: 42, 111
+  size: 43, 177
+  orig: 43, 177
+  offset: 0, 0
+  index: -1
+pic accessories 14a
+  rotate: false
+  xy: 48, 955
+  size: 15, 8
+  orig: 19, 8
+  offset: 4, 0
+  index: -1
+pic accessories 15a
+  rotate: false
+  xy: 182, 855
+  size: 23, 59
+  orig: 23, 59
+  offset: 0, 0
+  index: -1
+pic accessories 16a
+  rotate: false
+  xy: 160, 395
+  size: 42, 44
+  orig: 42, 44
+  offset: 0, 0
+  index: -1
+pic accessories 17a
+  rotate: false
+  xy: 211, 396
+  size: 43, 96
+  orig: 43, 96
+  offset: 0, 0
+  index: -1
+pic accessories 18a
+  rotate: true
+  xy: 283, 78
+  size: 224, 314
+  orig: 224, 314
+  offset: 0, 0
+  index: -1
+pic accessories 19a
+  rotate: false
+  xy: 819, 255
+  size: 153, 116
+  orig: 153, 116
+  offset: 0, 0
+  index: -1
+pic accessories 1a
+  rotate: false
+  xy: 173, 742
+  size: 38, 111
+  orig: 38, 111
+  offset: 0, 0
+  index: -1
+pic accessories 2a
+  rotate: false
+  xy: 338, 744
+  size: 32, 42
+  orig: 32, 42
+  offset: 0, 0
+  index: -1
+pic accessories 3a
+  rotate: false
+  xy: 465, 670
+  size: 33, 40
+  orig: 33, 40
+  offset: 0, 0
+  index: -1
+pic accessories 4a
+  rotate: 180
+  xy: 890, 369
+  size: 100, 356
+  orig: 100, 356
+  offset: 0, 0
+  index: -1
+pic accessories 5a
+  rotate: false
+  xy: 473, 4
+  size: 227, 40
+  orig: 227, 40
+  offset: 0, 0
+  index: -1
+pic accessories 6a
+  rotate: false
+  xy: 459, 713
+  size: 44, 93
+  orig: 44, 93
+  offset: 0, 0
+  index: -1
+pic accessories 7a
+  rotate: false
+  xy: 2, 898
+  size: 44, 119
+  orig: 44, 119
+  offset: 0, 0
+  index: -1
+pic accessories 8a
+  rotate: false
+  xy: 146, 742
+  size: 18, 20
+  orig: 18, 20
+  offset: 0, 0
+  index: -1
+pic accessories 9a
+  rotate: false
+  xy: 593, 469
+  size: 33, 25
+  orig: 33, 25
+  offset: 0, 0
+  index: -1
+pic arm left finger 2a
+  rotate: false
+  xy: 329, 657
+  size: 32, 86
+  orig: 32, 86
+  offset: 0, 0
+  index: -1
+pic arm left finger 3a
+  rotate: false
+  xy: 389, 991
+  size: 74, 26
+  orig: 74, 26
+  offset: 0, 0
+  index: -1
+pic arm left finger 4a
+  rotate: false
+  xy: 216, 997
+  size: 71, 20
+  orig: 71, 20
+  offset: 0, 0
+  index: -1
+pic arm left finger 5a
+  rotate: false
+  xy: 248, 373
+  size: 27, 57
+  orig: 27, 57
+  offset: 0, 0
+  index: -1
+pic arm left wrist
+  rotate: false
+  xy: 2, 5
+  size: 121, 78
+  orig: 136, 78
+  offset: 0, 0
+  index: -1
+pic arm right finger 1a
+  rotate: false
+  xy: 471, 747
+  size: 25, 34
+  orig: 25, 34
+  offset: 0, 0
+  index: -1
+pic arm right finger 1b
+  rotate: false
+  xy: 465, 627
+  size: 34, 40
+  orig: 34, 40
+  offset: 0, 0
+  index: -1
+pic arm right finger 2a
+  rotate: false
+  xy: 47, 964
+  size: 27, 52
+  orig: 27, 52
+  offset: 0, 0
+  index: -1
+pic arm right finger 3a
+  rotate: false
+  xy: 458, 784
+  size: 29, 48
+  orig: 29, 48
+  offset: 0, 0
+  index: -1
+pic arm right finger 4a
+  rotate: false
+  xy: 2, 472
+  size: 26, 46
+  orig: 26, 46
+  offset: 0, 0
+  index: -1
+pic arm right finger 5a
+  rotate: false
+  xy: 251, 336
+  size: 23, 37
+  orig: 25, 37
+  offset: 1, 0
+  index: -1
+pic arm right wrist
+  rotate: false
+  xy: 362, 351
+  size: 69, 97
+  orig: 69, 97
+  offset: 0, 0
+  index: -1
+pic arm upper left
+  rotate: false
+  xy: 352, 448
+  size: 112, 414
+  orig: 112, 415
+  offset: 0, 0
+  index: -1
+pic arm upper right
+  rotate: false
+  xy: 616, 377
+  size: 104, 369
+  orig: 105, 369
+  offset: 0, 0
+  index: -1
+pic cloth back 1a
+  rotate: true
+  xy: 823, 377
+  size: 102, 65
+  orig: 102, 65
+  offset: 0, 0
+  index: -1
+pic cloth front 1a
+  rotate: false
+  xy: 76, 67
+  size: 204, 326
+  orig: 204, 326
+  offset: 0, 0
+  index: -1
+pic cloth left 1a
+  rotate: false
+  xy: 591, 496
+  size: 51, 223
+  orig: 52, 223
+  offset: 1, 0
+  index: -1
+pic cloth left 2a
+  rotate: false
+  xy: 2, 389
+  size: 213, 628
+  orig: 213, 628
+  offset: 0, 0
+  index: -1
+pic cloth left 3a
+  rotate: false
+  xy: 428, 833
+  size: 52, 91
+  orig: 53, 93
+  offset: 1, 2
+  index: -1
+pic cloth left 4a
+  rotate: false
+  xy: 882, 619
+  size: 68, 82
+  orig: 68, 82
+  offset: 0, 0
+  index: -1
+pic cloth left 5a
+  rotate: false
+  xy: 446, 313
+  size: 46, 39
+  orig: 93, 84
+  offset: 0, 0
+  index: -1
+pic cloth left 6a
+  rotate: false
+  xy: 779, 792
+  size: 45, 44
+  orig: 46, 44
+  offset: 1, 0
+  index: -1
+pic cloth right 1a
+  rotate: 180
+  xy: 894, 740
+  size: 85, 277
+  orig: 87, 277
+  offset: 2, 0
+  index: -1
+pic cloth right 2a
+  rotate: true
+  xy: 322, 8
+  size: 71, 301
+  orig: 71, 301
+  offset: 0, 0
+  index: -1
+pic cloth right 3a
+  rotate: false
+  xy: 334, 604
+  size: 33, 59
+  orig: 33, 59
+  offset: 0, 0
+  index: -1
+pic cloth right 4a
+  rotate: false
+  xy: 2, 764
+  size: 17, 42
+  orig: 17, 42
+  offset: 0, 0
+  index: -1
+pic cloth right 5a
+  rotate: true
+  xy: 702, 3
+  size: 100, 112
+  orig: 100, 112
+  offset: 0, 0
+  index: -1
+pic cloth right 6a
+  rotate: 180
+  xy: 2, 68
+  size: 63, 402
+  orig: 63, 402
+  offset: 0, 0
+  index: -1
+pic cloth right 7a
+  rotate: false
+  xy: 362, 861
+  size: 63, 56
+  orig: 63, 56
+  offset: 0, 0
+  index: -1
+pic cloth right 8a
+  rotate: false
+  xy: 577, 745
+  size: 200, 271
+  orig: 200, 271
+  offset: 0, 0
+  index: -1
+pic hair 1a
+  rotate: false
+  xy: 371, 920
+  size: 38, 20
+  orig: 38, 20
+  offset: 0, 0
+  index: -1
+pic hair 2a
+  rotate: false
+  xy: 387, 301
+  size: 78, 48
+  orig: 78, 48
+  offset: 0, 0
+  index: -1
+pic hair 3a
+  rotate: false
+  xy: 625, 334
+  size: 41, 52
+  orig: 43, 52
+  offset: 2, 0
+  index: -1
+pic hair 4a
+  rotate: false
+  xy: 66, 990
+  size: 14, 26
+  orig: 15, 27
+  offset: 1, 1
+  index: -1
+pic hair 5a
+  rotate: false
+  xy: 779, 757
+  size: 42, 37
+  orig: 42, 37
+  offset: 0, 0
+  index: -1
+pic head
+  rotate: false
+  xy: 812, 480
+  size: 137, 168
+  orig: 141, 168
+  offset: 4, 0
+  index: -1
+pic head ear right
+  rotate: false
+  xy: 212, 496
+  size: 24, 39
+  orig: 24, 39
+  offset: 0, 0
+  index: -1
+pic head eyeball left
+  rotate: false
+  xy: 498, 987
+  size: 30, 30
+  orig: 30, 30
+  offset: 0, 0
+  index: -1
+pic head eyeball right
+  rotate: false
+  xy: 531, 987
+  size: 30, 30
+  orig: 30, 30
+  offset: 0, 0
+  index: -1
+pic head neck
+  rotate: false
+  xy: 888, 94
+  size: 125, 147
+  orig: 125, 147
+  offset: 0, 0
+  index: -1
+pic leg left thigh
+  rotate: 180
+  xy: 210, 275
+  size: 176, 741
+  orig: 176, 741
+  offset: 0, 0
+  index: -1
+pic leg left thigh a
+  rotate: 180
+  xy: 723, 259
+  size: 99, 223
+  orig: 99, 223
+  offset: 0, 0
+  index: -1
+pic leg right thigh
+  rotate: false
+  xy: 375, 344
+  size: 247, 646
+  orig: 247, 646
+  offset: 0, 0
+  index: -1
+pic pelvis
+  rotate: true
+  xy: 592, 79
+  size: 250, 145
+  orig: 250, 145
+  offset: 0, 0
+  index: -1
+pic pelvis a
+  rotate: 270
+  xy: 881, 5
+  size: 100, 119
+  orig: 100, 119
+  offset: 0, 0
+  index: -1
+pic shadow
+  rotate: true
+  xy: 722, 484
+  size: 259, 88
+  orig: 259, 88
+  offset: 0, 0
+  index: -1
+pic spine lower
+  rotate: true
+  xy: 140, 536
+  size: 204, 84
+  orig: 204, 84
+  offset: 0, 0
+  index: -1
+pic spine upper
+  rotate: 180
+  xy: 740, 103
+  size: 149, 154
+  orig: 149, 154
+  offset: 0, 0
+  index: -1
+pic weapon right 1a
+  rotate: false
+  xy: 893, 832
+  size: 38, 49
+  orig: 38, 49
+  offset: 0, 0
+  index: -1
+pic weapon right 2a
+  rotate: 180
+  xy: 779, 649
+  size: 128, 368
+  orig: 128, 368
+  offset: 0, 0
+  index: -1

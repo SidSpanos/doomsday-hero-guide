@@ -1,0 +1,192 @@
+{
+ "note": "The \"Obtain from\" label on the game's Strategy screen, by its jump number. The game keeps these names outside its files, so fill in the ones you see in the game: open Strategy, pick a hero listed under \"heroes\" for that number and copy the red text after \"Obtain from:\". The gallery shows a name as soon as it is filled in; an empty one is left out. Names filled in are kept when the files are taken out again.",
+ "names": {
+  "170": "",
+  "171": "",
+  "172": "",
+  "173": "",
+  "174": "",
+  "175": "",
+  "177": "",
+  "178": "",
+  "181": "",
+  "413": "",
+  "423": "All-Star Night",
+  "516": "",
+  "594": "",
+  "595": ""
+ },
+ "heroes": {
+  "170": [
+   "Charlie",
+   "Maxine Wincott"
+  ],
+  "171": [
+   "Maxine Wincott"
+  ],
+  "172": [
+   "Jaden"
+  ],
+  "173": [
+   "Catherine Calamity"
+  ],
+  "174": [
+   "Catherine Calamity",
+   "Cynthia Calamity",
+   "Louis",
+   "Ammara",
+   "Elena",
+   "Julia"
+  ],
+  "175": [
+   "Master Jin"
+  ],
+  "177": [
+   "Liam McFadden",
+   "Charlie",
+   "Cynthia Calamity",
+   "Louis",
+   "Sven Schaefer",
+   "Thunder Peterson",
+   "Ammara",
+   "Johnny Kerry",
+   "Elena",
+   "Julia",
+   "Amir Suleiman"
+  ],
+  "178": [
+   "Bella",
+   "Ammara",
+   "Chun",
+   "Elena",
+   "Robert",
+   "Julia",
+   "Miyamoto Doichi",
+   "Lynne",
+   "Felix",
+   "Bodala",
+   "Sophie",
+   "Daryl",
+   "Eileen Volt",
+   "Spectra",
+   "Janet Light",
+   "Julien",
+   "Charon",
+   "Maxwell",
+   "Rozalia",
+   "Valeria Moretti"
+  ],
+  "181": [
+   "Jaden",
+   "Peter Karelin",
+   "Peggy"
+  ],
+  "413": [
+   "Victor Blackwood",
+   "Bianca Drake"
+  ],
+  "423": [
+   "Sven Schaefer",
+   "Thunder Peterson",
+   "Johnny Kerry",
+   "Jonathan",
+   "Eddie",
+   "Jacob",
+   "Riven",
+   "Bard",
+   "Chasey",
+   "Stella",
+   "Ethan",
+   "Rubina",
+   "Boyd Warden",
+   "Cedric",
+   "Rick Light",
+   "Sakura",
+   "Nova",
+   "Metok Tso",
+   "Cassius",
+   "Sebastian"
+  ],
+  "516": [
+   "Claude Le Blanc",
+   "Isabella Vincens"
+  ],
+  "594": [
+   "Lee Seung-won"
+  ],
+  "595": [
+   "Raigoro",
+   "Tom",
+   "Nakano Maaya"
+  ]
+ },
+ "jump": {
+  "170": {
+   "type": 7,
+   "value": [
+    "1013"
+   ]
+  },
+  "171": {
+   "type": 7,
+   "value": [
+    "1028"
+   ]
+  },
+  "172": {
+   "type": 7,
+   "value": [
+    "1029"
+   ]
+  },
+  "173": {
+   "type": 7,
+   "value": [
+    "1030"
+   ]
+  },
+  "174": {
+   "type": 7,
+   "value": [
+    "1031"
+   ]
+  },
+  "175": {
+   "type": 7,
+   "value": [
+    "1032"
+   ]
+  },
+  "177": {
+   "type": 7,
+   "value": [
+    "4000"
+   ]
+  },
+  "178": {
+   "type": 999,
+   "value": [
+    "Once",
+    "1000*159"
+   ]
+  },
+  "181": {
+   "type": 999,
+   "value": [
+    "Once",
+    "1000*162"
+   ]
+  },
+  "413": "not in gameconfig_jump",
+  "423": {
+   "type": 1,
+   "value": [
+    "1072",
+    "cargo"
+   ]
+  },
+  "516": "not in gameconfig_jump",
+  "594": "not in gameconfig_jump",
+  "595": "not in gameconfig_jump"
+ }
+}

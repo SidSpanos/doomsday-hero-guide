@@ -1,0 +1,46 @@
+Doomsday hero guides - portrait files for icons\ (next to Doomsday_Hero_Guides_Combined.html)
+Square PNG, any size (~128x128 is plenty). Lowercase names exactly as below.
+
+ammara.png                 Ammara                P2W
+bard.png                 Bard                F2P+P2W
+bella.png                Bella               F2P+P2W
+bianca-drake.png         Bianca Drake        F2P+P2W
+capt-russell.png         Capt.Russell        Farming (new)
+catherine-calamity.png   Catherine Calamity  P2W   (already cut - batch 2)
+charlie.png              Charlie             F2P
+chasey.png               Chasey              P2W
+chun.png                 Chun                F2P+P2W
+cynthia-calamity.png     Cynthia Calamity    P2W
+daryl.png                Daryl               Notes   (new)
+eddie.png                Eddie               P2W
+elena.png                Elena               F2P+P2W
+eren-yeager.png          Eren Yeager         Notes   (new)
+felix.png                Felix               F2P+P2W
+freya-herman.png         Freya Herman        F2P
+gwon-hana.png            Gwon Hana           F2P
+hank-jannowitz.png       Hank Jannowitz      F2P+P2W
+jaden.png                Jaden               F2P+P2W
+johnny-kerry.png         Johnny Kerry        F2P+P2W
+jonathan.png             Jonathan            F2P+P2W
+julia.png                Julia               F2P+P2W
+akemi.png                Akemi               F2P
+lee-seung-won.png        Lee Seung-won       P2W
+liam-mcfadden.png        Liam McFadden       F2P
+lynne.png                Lynne               P2W
+mai-shiranui.png         Mai Shiranui        F2P+P2W
+marco-eri.png            Marco & Eri         F2P+P2W
+martin.png               Martin              F2P+P2W
+miyamoto-doichi.png      Miyamoto Doichi     P2W
+nakano-maaya.png         Nakano Maaya        F2P+P2W
+norah.png                Norah               Notes   (new, Elite -> Legendary)
+park-dong-wook.png       Park Dong-wook      F2P
+peggy.png                Peggy               F2P
+peter-karelin.png        Peter Karelin       F2P+P2W
+raigoro.png              Raigoro             F2P+P2W
+riven.png                Riven               F2P+P2W
+sven-schaefer.png        Sven Schaefer       P2W
+thunder-peterson.png     Thunder Peterson    P2W
+tom.png                  Tom                 P2W
+xia.png                  Xia                 F2P
+
+TOTAL: 41

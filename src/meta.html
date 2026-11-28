@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arena Meta — top players</title>
+<!-- [META] Arena of Glory meta from Sid's screen captures (meta/meta.json + meta/days/*/meta.json). Live over http, built-in copy as fallback. -->
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0a0a12; --surface: #111118; --surface-2: #161624; --surface-3: #1e1e30;
+    --text: #e8e0f0; --muted: #a098b0; --line: #302840; --line-2: #5a5068;
+    --rider: #ff2d78; --infantry: #00ffcc; --ranged: #b388ff; --warn: #ffe04a; --ok: #3ddc84; --bad: #ff6b4a;
+    --legendary: #ffb020; --elite: #b388ff;
+    --mono: ui-monospace, "Space Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 system-ui, "Inter", sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 24px; display: grid; gap: 32px; }
+  h1 { margin: 0; font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem); letter-spacing: -0.02em; line-height: 1.1; }
+  h2 { margin: 0; font-size: 1.3rem; display: flex; align-items: center; gap: 10px; }
+  p { margin: 0; max-width: 78ch; }
+  .muted { color: var(--muted); }
+  .num { font: 700 .75rem/1 var(--mono); padding: 5px 7px; border-radius: 3px; border: 1px solid var(--line-2); color: var(--muted); }
+  section { display: grid; gap: 14px; }
+  section > header { border-bottom: 1px solid var(--line); padding-bottom: 10px; display: grid; gap: 6px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .chip { font: 700 .75rem/1 var(--mono); padding: 8px 12px; border-radius: 4px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--muted); cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--ranged); color: var(--bg); border-color: transparent; }
+  .badge { font: 700 .65rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; padding: 5px 7px; border-radius: 3px; background: var(--surface-3); color: var(--muted); }
+  .badge.live { background: color-mix(in srgb, var(--ok) 20%, transparent); color: var(--ok); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; }
+  .stat .k { font: 700 .65rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .stat .v { font-size: 1.6rem; font-weight: 800; margin-top: 6px; }
+  .pic { position: relative; width: 44px; height: 44px; flex: none; border-radius: 6px; overflow: hidden; background: var(--surface-3); border: 1px solid var(--line-2);
+         display: grid; place-items: center; font: 700 .7rem/1 var(--mono); color: var(--muted); }
+  .pic.q4 { border-color: var(--legendary); } .pic.q3 { border-color: var(--elite); } .pic.q2 { border-color: #3ddc84; }
+  .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .usage { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+  .u { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
+  .u .nm { font-weight: 700; line-height: 1.2; }
+  .u .sub { font: .72rem/1.3 var(--mono); color: var(--muted); display: flex; gap: 6px; align-items: center; }
+  .u .sub img { width: 13px; height: 13px; object-fit: contain; }
+  .u .pct { font: 800 1rem/1 var(--mono); text-align: right; }
+  .u .pct small { display: block; font-weight: 400; font-size: .65rem; color: var(--muted); margin-top: 3px; }
+  .meter { grid-column: 1 / -1; height: 4px; background: var(--surface-3); border-radius: 2px; overflow: hidden; }
+  .meter i { display: block; height: 100%; background: var(--ranged); }
+  .up { color: var(--ok); } .down { color: var(--bad); }
+  .pairs { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; }
+  .pr { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
+  .pr .names { flex: 1; font-weight: 700; line-height: 1.25; font-size: .9rem; }
+  .pr .names small { display: block; font: .65rem/1.2 var(--mono); color: var(--muted); font-weight: 400; text-transform: uppercase; letter-spacing: .06em; }
+  .pr .cnt { font: 800 .9rem/1 var(--mono); color: var(--ranged); white-space: nowrap; }
+  .plus { color: var(--muted); font-weight: 700; }
+  .combo { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; display: grid; gap: 8px; }
+  .combo .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .combo .sq { display: flex; gap: 3px; padding: 3px; border: 1px dashed var(--line-2); border-radius: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th { text-align: left; font: 700 .65rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 8px 6px; border-bottom: 1px solid var(--line); }
+  td { padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  td.rk { font: 800 1rem/1 var(--mono); width: 44px; }
+  td .squads { display: flex; flex-wrap: wrap; gap: 6px; }
+  td .sq { display: flex; gap: 3px; padding: 3px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-2); position: relative; }
+  td .sq b { position: absolute; top: -7px; left: -5px; font: 700 .6rem/1 var(--mono); background: var(--surface-3); color: var(--muted); border-radius: 3px; padding: 2px 4px; }
+  a { color: var(--ranged); }
+  .note { font-size: .85rem; color: var(--muted); }
+  .scroll { overflow-x: auto; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header style="display:grid; gap:10px">
+    <div class="bar"><span class="badge">Arena of Glory</span><span class="badge" id="src">built-in</span></div>
+    <h1>Arena Meta — what the top players run</h1>
+    <p class="muted">Read from your screen captures (heroes recognised from their portraits). Pick a day, or <b>All days</b> to merge them: each player counts once, using their latest capture.</p>
+    <div class="bar" id="days" role="group" aria-label="Day"></div>
+    <p class="note" id="gen"></p>
+  </header>
+
+  <div class="stats" id="stats"></div>
+
+  <section>
+    <header><h2><span class="num">01</span>Most used heroes</h2>
+      <p class="muted">Share = players with this hero anywhere in their lineup. The arrow compares with the previous saved day.</p></header>
+    <div class="usage" id="usage"></div>
+  </section>
+
+  <section>
+    <header><h2><span class="num">02</span>Most common squads</h2>
+      <p class="muted">Leader + assistant pairs as they sit in the squads, most frequent first.</p></header>
+    <div class="pairs" id="pairs"></div>
+  </section>
+
+  <section>
+    <header><h2><span class="num">03</span>Most common full lineups</h2>
+      <p class="muted">Whole rosters seen more than once. With only a few captures every lineup is unique, so the top players' lineups are listed instead.</p></header>
+    <div id="combos" style="display:grid; gap:8px"></div>
+  </section>
+
+  <section>
+    <header><h2><span class="num">04</span>Players</h2></header>
+    <div class="scroll"><table><thead><tr><th>Rank</th><th>Player</th><th>Power</th><th>Squads</th><th>Capture</th></tr></thead><tbody id="players"></tbody></table></div>
+  </section>
+</main>
+<script>
+  /*META_DATA*/
+  const esc = s => String(s ?? ``).replace(/[&<>"]/g, c => ({ '&': `&amp;`, '<': `&lt;`, '>': `&gt;`, '"': `&quot;` }[c]));
+  const slugOf = id => (window.DLS_ID || {})[String(id)] || ``;
+  let DAYS = { ...(typeof META_BUILTIN !== `undefined` ? META_BUILTIN : {}) };
+  const NAMES = {}; // id -> {name, quality}
+  const learn = m => (m.hero_usage || []).concat(...(m.pairs || []).map(p => p.heroes), ...(m.combos || []).map(c => c.heroes)).forEach(h => { if (h && h.id) NAMES[h.id] = { name: h.name, q: h.quality }; });
+  Object.values(DAYS).forEach(learn);
+  const nm = id => (NAMES[id] && NAMES[id].name) || `#${id}`;
+  const pic = id => { const sl = slugOf(id), n = nm(id), q = (NAMES[id] || {}).q || ``;
+    return `<span class="pic q${q}" data-hero="${sl}" title="${esc(n)}"><span aria-hidden="true">${esc(n.split(/\s+/).map(w => w[0]).join(``).slice(0, 2))}</span>${sl && window.dlsImg ? dlsImg(sl, ``) : ``}</span>`; };
+  const nameL = id => { const sl = slugOf(id); return sl ? `<span data-hero="${sl}">${esc(nm(id))}</span>` : esc(nm(id)); };
+  const troop = id => { const p = ((window.DLS_POOLS || {})[slugOf(id)] || [])[0]; return p ? `<img src="${p[1]}" alt="" onerror="this.remove()">${esc(p[0].replace(` Squad`, ``))}` : ``; };
+
+  // Combine days: each player once (latest day wins)
+  function view(key) {
+    if (key !== `all`) return DAYS[key];
+    const latest = {};
+    Object.keys(DAYS).sort().forEach(d => DAYS[d].players.forEach(p => { if (p.lineup && p.lineup.length) latest[p.name] = { ...p, day: d }; }));
+    const players = Object.values(latest).sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999));
+    return { day: `all`, players, players_listed: players.length, players_with_lineup: players.length };
+  }
+  function stats(m) {
+    const ps = m.players.filter(p => p.lineup && p.lineup.length), N = ps.length || 1;
+    const use = {}, pair = {}, combo = {};
+    ps.forEach(p => {
+      new Set(p.lineup).forEach(id => use[id] = (use[id] || 0) + 1);
+      (p.squads || []).forEach(sq => { if (sq.length === 2) { const k = sq.join(`+`); pair[k] = (pair[k] || 0) + 1; } });
+      const k = [...p.lineup].sort().join(`,`); combo[k] = combo[k] || { n: 0, p }; combo[k].n++;
+    });
+    return { N, ps, use: Object.entries(use).map(([id, c]) => ({ id: +id, c, s: c / N })).sort((a, b) => b.c - a.c || nm(a.id).localeCompare(nm(b.id))),
+      pair: Object.entries(pair).map(([k, c]) => ({ ids: k.split(`+`).map(Number), c })).sort((a, b) => b.c - a.c),
+      combo: Object.values(combo).sort((a, b) => b.n - a.n || (a.p.rank ?? 999) - (b.p.rank ?? 999)) };
+  }
+  let CUR = null;
+  function render(key) {
+    CUR = key;
+    const keys = Object.keys(DAYS).sort().reverse();
+    document.getElementById(`days`).innerHTML = [`all`, ...keys].map(k => `<button type="button" class="chip" data-day="${k}" aria-pressed="${k === key}">${k === `all` ? `All days` : k}${k !== `all` && DAYS[k].current ? ` · latest` : ``}</button>`).join(``);
+    const m = view(key), S = stats(m);
+    const prevKey = key === `all` ? null : keys[keys.indexOf(key) + 1];
+    const P = prevKey ? stats(DAYS[prevKey]) : null, prevShare = {}; if (P) P.use.forEach(u => prevShare[u.id] = u.s);
+    document.getElementById(`gen`).textContent = key === `all` ? `${keys.length} days merged: ${keys.join(`, `)}` : `Captured ${String(m.generated || ``).replace(`T`, ` `)} · ${m.source || ``}`;
+    const leg = S.use.filter(u => (NAMES[u.id] || {}).q === 4).length;
+    document.getElementById(`stats`).innerHTML = [[`Players with lineups`, S.N], [`Different heroes seen`, S.use.length], [`Different squads`, S.pair.length], [`Top hero`, S.use[0] ? nm(S.use[0].id) : `–`]]
+      .map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${esc(v)}</div></div>`).join(``);
+    document.getElementById(`usage`).innerHTML = S.use.slice(0, 30).map(u => {
+      const pv = prevShare[u.id], d = pv == null ? null : Math.round((u.s - pv) * 100);
+      const arrow = !P ? `` : pv == null ? `<span class="up">new</span>` : d > 0 ? `<span class="up">▲${d}</span>` : d < 0 ? `<span class="down">▼${-d}</span>` : `<span class="muted">=</span>`;
+      return `<div class="u">${pic(u.id)}<div><div class="nm">${nameL(u.id)}</div><div class="sub">${troop(u.id)} ${arrow}</div></div>
+        <div class="pct">${Math.round(u.s * 100)}%<small>${u.c} of ${S.N}</small></div><div class="meter"><i style="width:${Math.round(u.s * 100)}%"></i></div></div>`; }).join(``);
+    document.getElementById(`pairs`).innerHTML = S.pair.slice(0, 24).map(p => `<div class="pr">${pic(p.ids[0])}<span class="plus">+</span>${pic(p.ids[1])}
+      <div class="names"><small>Leader + assistant</small>${nameL(p.ids[0])} + ${nameL(p.ids[1])}</div><span class="cnt">×${p.c}</span></div>`).join(``) || `<p class="muted">No two-hero squads in this capture.</p>`;
+    const repeated = S.combo.filter(c => c.n > 1), list = repeated.length ? repeated : S.combo.slice(0, 5);
+    document.getElementById(`combos`).innerHTML = list.map(c => `<div class="combo"><div class="row"><span class="badge">${c.n > 1 ? `×${c.n} players` : `#${c.p.rank ?? `?`} ${esc(c.p.name)}`}</span></div>
+      <div class="row">${(c.p.squads || [c.p.lineup]).map(sq => `<span class="sq">${sq.map(pic).join(``)}</span>`).join(``)}</div></div>`).join(``);
+    document.getElementById(`players`).innerHTML = S.ps.map(p => `<tr><td class="rk">${p.rank ?? `–`}</td>
+      <td><b>${esc(p.name)}</b><div class="note">${esc(p.alliance || ``)}${p.day ? ` · ${p.day}` : ``}</div></td>
+      <td class="note">${p.power ? p.power.toLocaleString() : `–`}</td>
+      <td><div class="squads">${(p.squads || []).map((sq, i) => `<span class="sq"><b>${(p.squad_numbers || [])[i] ?? i + 1}</b>${sq.map(pic).join(``)}</span>`).join(``)}</div></td>
+      <td class="note">${p.screenshot ? `<a href="${esc(p.screenshot)}" target="_blank" rel="noopener">view</a>` : `–`}</td></tr>`).join(``);
+  }
+  document.addEventListener(`click`, e => { const b = e.target.closest(`[data-day]`); if (b) render(b.dataset.day); });
+  const keys0 = Object.keys(DAYS).sort().reverse();
+  render(keys0.find(k => DAYS[k].current) || keys0[0] || `all`);
+
+  // Live refresh over http: newest meta/meta.json plus every saved day it lists
+  if (/^https?:/.test(document.baseURI)) {
+    fetch(`meta/meta.json`, { cache: `no-store` }).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(cur => {
+      const fresh = { [cur.day]: cur };
+      return Promise.all((cur.saved_days || []).map(d => fetch(`meta/days/${d}/meta.json`, { cache: `no-store` }).then(r => r.ok ? r.json() : null).catch(() => null)))
+        .then(list => { list.forEach(m => { if (m) fresh[m.day] = m; }); return fresh; });
+    }).then(fresh => {
+      DAYS = fresh; Object.values(DAYS).forEach(learn);
+      const s = document.getElementById(`src`); s.textContent = `live · meta/meta.json`; s.classList.add(`live`);
+      const k = Object.keys(DAYS).sort().reverse(); render(CUR === `all` ? `all` : (k.find(x => DAYS[x].current) || k[0]));
+    }).catch(() => {});
+  }
+</script>
+</body>
+</html>

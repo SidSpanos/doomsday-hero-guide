@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P2P Lineups — Whale / All-Unlocked Strategy</title>
+<!-- [P2P] Pay-to-play lineup page, the counterpart of F2P Lineups. Built only from info already in the guide. -->
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0a0a12; --surface: #111118; --surface-2: #161624; --surface-3: #1e1e30;
+    --text: #e8e0f0; --muted: #a098b0; --line: #302840; --line-2: #5a5068;
+    --infantry: #00ffcc; --rider: #ff2d78; --ranged: #b388ff;
+    --gold: #f2b705; --good: #3ddc84; --bad: #ff6b4a; --warn: #ffe04a; --p2p: #ff2d78;
+    --mono: ui-monospace, "Space Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 system-ui, "Inter", sans-serif; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 24px; display: grid; gap: 26px; }
+  :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+  .pill { background: var(--p2p); color: var(--bg); font: 800 0.68rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; padding: 5px 8px; border-radius: 3px; }
+  .meta { font: 0.72rem/1.4 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  h1 { margin: 10px 0 0; font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.3rem); letter-spacing: -0.02em; line-height: 1.1; }
+  .stand { margin: 6px 0 0; color: var(--muted); max-width: 75ch; }
+  h2 { margin: 0; font-size: 1.25rem; display: flex; align-items: center; gap: 10px; }
+  .num { font: 700 0.75rem/1 var(--mono); padding: 5px 7px; border-radius: 3px; border: 1px solid var(--line-2); color: var(--muted); }
+  section { display: grid; gap: 14px; }
+  section > header { border-bottom: 1px solid var(--line); padding-bottom: 10px; display: grid; gap: 4px; }
+  .sub { margin: 0; color: var(--muted); }
+
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; display: grid; gap: 4px; }
+  .kpi .k { font: 0.7rem/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .kpi .v { font-size: 1.7rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .kpi p { margin: 0; color: var(--muted); font-size: .82rem; }
+
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px; position: sticky; top: 0; z-index: 2; }
+  .filters .lab { font: 700 0.7rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
+  .chip { min-height: 38px; padding: 4px 14px; border-radius: 4px; cursor: pointer; background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); font: 700 .85rem/1 system-ui, sans-serif; }
+  .chip:hover { color: var(--text); border-color: var(--line-2); }
+  .chip[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+  .spot { background: var(--surface); border: 1.5px solid var(--gold); border-radius: 8px; padding: 18px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; box-shadow: inset 0 0 18px color-mix(in srgb, var(--gold) 9%, transparent); }
+  .spot p { margin: 0; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { font: 700 .68rem/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .tag { display: inline-block; font: 700 .64rem/1 var(--mono); text-transform: uppercase; letter-spacing: .05em; padding: 4px 6px; border-radius: 3px; border: 1px solid currentColor; white-space: nowrap; }
+  .t-de { color: var(--bad); } .t-bu { color: var(--good); } .t-gold { color: var(--gold); } .t-warn { color: var(--warn); }
+  .t-Infantry { color: var(--infantry); } .t-Rider { color: var(--rider); } .t-Ranged { color: var(--ranged); }
+
+  .troop { display: grid; gap: 10px; }
+  .troop h3 { margin: 0; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; }
+  .pairs { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 10px; }
+  .pair { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--line-2); border-radius: 6px; padding: 14px; display: grid; gap: 8px; align-content: start; }
+  .pair.Infantry { border-left-color: var(--infantry); } .pair.Rider { border-left-color: var(--rider); } .pair.Ranged { border-left-color: var(--ranged); }
+  .pair .top { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; }
+  .role { font: 700 .66rem/1 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+  .duo { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .slot { display: grid; gap: 3px; }
+  .slot .l { font: 700 .58rem/1 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+  .plus { color: var(--muted); font-weight: 800; padding-top: 12px; }
+  .hero { display: inline-flex; align-items: center; gap: 7px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 4px; padding: 3px 9px 3px 3px; font-weight: 700; font-size: .88rem; }
+  .pic { position: relative; width: 44px; height: 44px; border-radius: 3px; overflow: hidden; background: var(--surface-3); display: grid; place-items: center; font: 700 .62rem/1 var(--mono); color: var(--line-2); flex: none; }
+  .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  /* [P2P CHANGE 2] game troop-type icons */
+  .troop-ic { width: 22px; height: 22px; object-fit: contain; vertical-align: middle; flex: none; }
+  .chip .troop-ic { width: 18px; height: 18px; margin: -3px 4px 0 0; }
+  .troop h3 .troop-ic { width: 28px; height: 28px; }
+  .tag .troop-ic { width: 12px; height: 12px; margin: -2px 3px 0 0; }
+  .hero-row { display: flex; align-items: center; gap: 8px; }
+  ol.prio li { display: flex; align-items: center; gap: 8px; } ol.prio li b { color: var(--text); } ol.prio li .pic { width: 32px; height: 32px; }
+  .pair ul { margin: 0; padding-left: 1.05rem; display: grid; gap: 4px; font-size: .86rem; color: var(--muted); }
+  .pair ul b { color: var(--text); }
+
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+  .card h3 { margin: 0; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+  .card p { margin: 0; color: var(--muted); font-size: .88rem; }
+  .card .ba { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .card .ba div { background: var(--surface-2); border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px; font-size: .84rem; color: var(--muted); }
+  .card .ba b { display: block; font: 700 .62rem/1 var(--mono); letter-spacing: .07em; text-transform: uppercase; margin-bottom: 4px; }
+  .card .ba .before b { color: var(--muted); } .card .ba .after b { color: var(--good); }
+  ol.prio { margin: 0; padding-left: 1.3rem; display: grid; gap: 6px; }
+  ol.prio li { font-weight: 700; } ol.prio li span { font-weight: 400; color: var(--muted); font-size: .85rem; }
+  .ban { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ban .hero { border-color: color-mix(in srgb, var(--bad) 50%, var(--line)); }
+  .setup { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .note { color: var(--muted); font-size: .85rem; }
+  .hide { display: none !important; }
+  @media (max-width: 820px) { .spot, .setup { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="bar"><span class="pill">P2P · Whale strategy</span><span class="meta">All Legendaries · Transcended skills · Hero Skins unlocked</span></div>
+    <h1>P2P Lineup Strategy</h1>
+    <p class="stand">The counterpart to F2P Lineups. Assumes you can unlock any hero, Transcendence and Skins, so the question becomes which pairs to build, in what order, and which unlock gates to clear.</p>
+  </header>
+
+  <section class="kpis" aria-label="Key numbers">
+    <div class="kpi"><span class="k">Strongest pair</span><span class="v" style="color:var(--gold); font-size:1.25rem;">Marco &amp; Eri + Bianca</span><p>Rated the strongest hero in the game, plus multi-squad buffs.</p></div>
+    <div class="kpi"><span class="k">Peak Rider attack stack</span><span class="v" style="color:var(--rider);">+90%</span><p>Mai Shiranui (~60%) + Bella (+30%) Rider Squad Attack.</p></div>
+    <div class="kpi"><span class="k">Felix counter-damage cut</span><span class="v" style="color:var(--good);">64%</span><p>44% base + 20% awakened, before any partner.</p></div>
+    <div class="kpi"><span class="k">Unlock gates</span><span class="v" style="color:var(--warn);">3</span><p>Transcended Bard · Transcended Chasey · Calamity Skins.</p></div>
+  </section>
+
+  <nav class="filters" aria-label="Troop filter">
+    <span class="lab">Show troop type</span>
+    <button type="button" class="chip" data-f="all" aria-pressed="true">All</button>
+    <button type="button" class="chip" data-f="Infantry" aria-pressed="false">🛡️ Infantry</button>
+    <button type="button" class="chip" data-f="Rider" aria-pressed="false">🐎 Rider</button>
+    <button type="button" class="chip" data-f="Ranged" aria-pressed="false">🎯 Ranged</button>
+  </nav>
+
+  <!-- 01 Spotlight -->
+  <section data-troop="Infantry">
+    <header><h2><span class="num">01</span>Spotlight · Marco &amp; Eri</h2><p class="sub">The P2P anchor. Three multi-target debuffs and two sustain buffs that also cover nearby allied squads.</p></header>
+    <div class="spot">
+      <div style="display:grid; gap:10px; align-content:start;">
+        <div class="duo" data-duo="Marco & Eri|Bianca Drake"></div>
+        <p>Infantry normally struggles with slow movement and getting swarmed. Marco &amp; Eri fixes both, and is deadly against fragile Ranged marches through steady HP drain.</p>
+        <p><b style="color:var(--text)">No Bianca yet?</b> Pair Marco &amp; Eri with Eddie for stronger counter damage and anti-swarm defence.</p>
+      </div>
+      <table aria-label="Marco and Eri kit">
+        <thead><tr><th>Kit</th><th>Effect</th><th>Impact</th></tr></thead>
+        <tbody>
+          <tr><td><span class="tag t-de">Debuff 1</span></td><td>−80 Rage · 13,000 skill dmg</td><td>Up to 5 nearby squads; delays enemy skill bursts</td></tr>
+          <tr><td><span class="tag t-de">Debuff 2</span></td><td>HP drain every 5s</td><td>Up to 5 squads; melts low-HP Ranged</td></tr>
+          <tr><td><span class="tag t-de">Debuff 3</span></td><td>Enemy speed reduction</td><td>Stops enemies kiting or escaping</td></tr>
+          <tr><td><span class="tag t-bu">Buff 1</span></td><td>Self-shield every 10s · march speed</td><td>Fixes slow Infantry rotation</td></tr>
+          <tr><td><span class="tag t-bu">Buff 2</span></td><td>Heals up to 3 nearby squads</td><td>Triggers when taking skill damage</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 02 Pairs by troop -->
+  <section>
+    <header><h2><span class="num">02</span>Best P2P Pairs by Troop Type</h2><p class="sub">Primary pair first, then alternatives for when a hero is missing or still locked.</p></header>
+    <div id="troops" style="display:grid; gap:20px;"></div>
+  </section>
+
+  <!-- 03 Unlock gates -->
+  <section>
+    <header><h2><span class="num">03</span>Unlock Gates · Spend here before investing</h2><p class="sub">Some heroes only reach P2P value after a specific unlock. Don't field them in the open until it's done.</p></header>
+    <div class="grid2">
+      <div class="card" data-troop="Ranged"><h3><span data-duo="Bard (Transcended)"></span></h3>
+        <div class="ba"><div class="before"><b>Before</b>Siege only. AoE on 3 targets, defence bonus restricted to Siege.</div>
+        <div class="after"><b>Transcended</b>AoE on 4 targets + rage cut + 30% ATK · +30% Ranged Squad DEF in the field · +12% Ranged travel speed · bonus damage vs Silenced (Julia).</div></div></div>
+      <div class="card" data-troop="Rider"><h3><span data-duo="Chasey"></span></h3>
+        <div class="ba"><div class="before"><b>Before</b>Keep Awakened for Garrison, with strong Armaments.</div>
+        <div class="after"><b>Transcended</b>Field-viable open-field partner for Felix (or Bianca).</div></div></div>
+      <div class="card" data-troop="Rider"><h3><span data-duo="Catherine Calamity|Cynthia Calamity"></span></h3>
+        <div class="ba"><div class="before"><b>Before</b>Not a priority. Build Felix + Elena or Mai + Bella first.</div>
+        <div class="after"><b>With Skins</b>Fresh skill mechanics, big HP boost and heavy combined skill damage.</div></div></div>
+      <div class="card"><h3><span data-duo="Norah"></span></h3>
+        <div class="ba"><div class="before"><b>Before</b>Elite hero.</div>
+        <div class="after"><b>Transcended</b>Becomes a Legendary hero.</div></div></div>
+    </div>
+  </section>
+
+  <!-- 04 Spend priority -->
+  <section>
+    <header><h2><span class="num">04</span>Universal Shard Priority</h2><p class="sub">Even with a budget, Universal Legendary Shards are the bottleneck. Feed core field leaders first and never the ban list.</p></header>
+    <div class="grid2">
+      <div class="card"><h3 style="color:var(--gold);">Feed first: core field leaders</h3>
+        <ol class="prio">
+          <li data-troop="Rider" data-name="Felix"><span><b data-hero-n>Felix</b> · core of three top Rider pairs</span></li>
+          <li data-troop="Rider" data-name="Elena"><span><b data-hero-n>Elena</b> · Felix's best partner</span></li>
+          <li data-troop="Infantry" data-name="Marco & Eri"><span><b data-hero-n>Marco &amp; Eri</b> · Infantry anchor</span></li>
+          <li data-troop="Infantry" data-name="Miyamoto Doichi"><span><b data-hero-n>Miyamoto Doichi</b> · only Infantry AoE</span></li>
+          <li data-troop="Ranged" data-name="Lynne"><span><b data-hero-n>Lynne</b> · fast Ranged leader</span></li>
+          <li data-troop="Ranged" data-name="Julia"><span><b data-hero-n>Julia</b> · partner in every Ranged pair</span></li>
+        </ol>
+        <p>Order from the P2W guide's shard rule. Put your main troop type's heroes at the top of your own list.</p></div>
+      <div class="card"><h3 style="color:var(--bad);">Never: Police Station only (8)</h3>
+        <div class="ban" data-ban></div>
+        <p>Apply shards from Advanced Search to them freely, just never convert Universal Shards.</p></div>
+    </div>
+  </section>
+
+  <!-- 05 Leader locks -->
+  <section>
+    <header><h2><span class="num">05</span>Leader Locks</h2><p class="sub">Only the Leader's talent tree applies, and some heroes lose most of their value as Assistant.</p></header>
+    <div class="grid2">
+      <div class="card" data-troop="Rider"><h3><span class="tag t-warn">Must lead</span> <span data-lead="Mai Shiranui"></span></h3><p>Lead with Mai, Bella assists. Mai anchors the Rider talents and disengage speed.</p></div>
+      <div class="card" data-troop="Ranged"><h3><span class="tag t-warn">Must lead</span> <span data-lead="Chun"></span></h3><p>Lead with Chun, Julia assists. Chun's skill damage drops considerably as Assistant.</p></div>
+      <div class="card" data-troop="Rider"><h3><span class="tag t-warn">Threshold</span> <span data-lead="Chasey"></span></h3><p>Field her with Felix only once Transcended; otherwise Garrison.</p></div>
+      <div class="card" data-troop="Infantry"><h3><span class="tag t-warn">Ramp-up</span> <span data-lead="Ammara"></span></h3><p>Needs ~20s in combat for full skills. 3rd Infantry march only, with Thunder Peterson or Tom.</p></div>
+    </div>
+  </section>
+
+  <!-- 06 Full setup -->
+  <section>
+    <header><h2><span class="num">06</span>Example Whale Setup · three marches, no hero shared</h2><p class="sub">The top pair of each troop type fits together without reusing a hero. Keep each march single-type (Squad Rules).</p></header>
+    <div class="setup">
+      <div class="pair Infantry" data-troop="Infantry"><span class="role">March · Infantry</span><div class="duo" data-duo="Marco & Eri|Bianca Drake"></div><ul><li>Debuff anchor that holds the front</li></ul></div>
+      <div class="pair Rider" data-troop="Rider"><span class="role">March · Rider</span><div class="duo" data-duo="Felix|Elena"></div><ul><li>Basic-attack burst, hard to swarm</li></ul></div>
+      <div class="pair Ranged" data-troop="Ranged"><span class="role">March · Ranged</span><div class="duo" data-duo="Bard (Transcended)|Julia"></div><ul><li>Silence combo, 4-target AoE</li></ul></div>
+    </div>
+    <p class="note">Field performance also scales with Armaments, Equipment parts and Vehicle upgrades. Use these pairs as the blueprint for where that spend goes.</p>
+  </section>
+</div>
+
+<script>
+  const FILE = {
+    'Marco & Eri': 'marco-eri', 'Bianca Drake': 'bianca-drake', 'Eddie': 'eddie', 'Miyamoto Doichi': 'miyamoto-doichi',
+    'Raigoro': 'raigoro', 'Riven': 'riven', 'Ammara': 'ammara', 'Thunder Peterson': 'thunder-peterson', 'Tom': 'tom',
+    'Felix': 'felix', 'Elena': 'elena', 'Mai Shiranui': 'mai-shiranui', 'Bella': 'bella', 'Sven Schaefer': 'sven-schaefer',
+    'Chasey': 'chasey', 'Catherine Calamity': 'catherine-calamity', 'Cynthia Calamity': 'cynthia-calamity',
+    'Bard (Transcended)': 'bard', 'Julia': 'julia', 'Lynne': 'lynne', 'Chun': 'chun', 'Norah': 'norah',
+    'Peter Karelin': 'peter-karelin', 'Hank Jannowitz': 'hank-jannowitz', 'Martin': 'martin', 'Nakano Maaya': 'nakano-maaya',
+    'Jonathan': 'jonathan', 'Lee Seung-won': 'lee-seung-won', 'Jaden': 'jaden', 'Johnny Kerry': 'johnny-kerry'
+  };
+  const ini = n => { const p = n.replace(/\(.*?\)/g, ``).replace(/&/g, ` `).split(/\s+/).filter(Boolean); return ((p[0] || `?`)[0] + (p[1] ? p[1][0] : ``)).toUpperCase(); };
+  // [P2P CHANGE 2] game art (heroes.json) first, icons/ fallback; click opens the hero's character sheet
+  const slugOf = n => window.dlsSlug ? dlsSlug(n) : FILE[n];
+  const hero = n => { const sl = slugOf(n); return `<span class="hero" data-hero="${sl}" title="Open ${n.replace(/\s*\(.*?\)/, ``)}'s character sheet"><span class="pic"><span aria-hidden="true">${ini(n)}</span>${window.dlsImg ? dlsImg(sl, ``) : `<img src="icons/${FILE[n]}.png" alt="" onerror="this.remove()">`}</span>${n}</span>`; };
+  const troopIc = t => window.dlsTroop ? dlsTroop(t) : ``;
+  const slot = (l, names) => `<span class="slot"><span class="l">${l}</span><span class="duo">${names.map(hero).join(`<span class="note">or</span>`)}</span></span>`;
+
+  // [role, leader options, assistant options, points, leadLock]
+  const TROOPS = {
+    Infantry: [
+      [`Primary · anti-swarm meta`, [`Marco & Eri`], [`Bianca Drake`], [`<b>−80 rage + 13,000 dmg</b> to 5 squads, HP drain, slows`, `Self-shield, march speed, heals 3 allies`, `Bianca stacks multi-squad buffs and debuffs`]],
+      [`AoE brawler`, [`Miyamoto Doichi`], [`Eddie`], [`Miyamoto is the <b>only Infantry with true AoE</b> skill damage`, `Eddie makes swarming Miyamoto costly`]],
+      [`Shield & counter wall`, [`Raigoro`], [`Riven`], [`<b>9,600 shield</b> + 30% counter damage`, `Riven's 4th skill: <b>+30% shield</b> and more counter damage`]],
+      [`Fallback · no Bianca`, [`Marco & Eri`], [`Eddie`], [`Stronger counter damage and anti-swarm defence`]],
+      [`3rd march only`, [`Ammara`], [`Thunder Peterson`, `Tom`], [`Healing keeps the march alive through Ammara's ~20s ramp-up`]]
+    ],
+    Rider: [
+      [`Primary · field meta`, [`Felix`], [`Elena`], [`Felix: <b>64% counter-dmg cut</b>, +48% Rider Squad ATK`, `Elena: <b>+30% basic ATK</b>, +53% more above 50% rage; flank defence`]],
+      [`Speed raid · "Ferrari"`, [`Mai Shiranui`], [`Bella`], [`<b>+90% Rider Squad ATK</b> combined`, `Bella: +30% out-of-battle travel speed`], true],
+      [`Counter-tank`, [`Felix`], [`Sven Schaefer`], [`Sven: +20% Rider ATK (~68% total), −20% counter damage, DEF`, `Frees Elena for another march`]],
+      [`Skins required`, [`Catherine Calamity`], [`Cynthia Calamity`], [`Big HP boost and heavy combined skill damage, <b>only with their Skins</b>`]],
+      [`Transcended variant`, [`Felix`], [`Chasey`], [`<b>Only with Transcended Chasey</b>; otherwise she garrisons`]],
+      [`Slow synergy`, [`Mai Shiranui`], [`Cynthia Calamity`], [`Both slow targets, boosting Mai's 2nd skill`], true]
+    ],
+    Ranged: [
+      [`Primary · endgame silence meta`, [`Bard (Transcended)`], [`Julia`], [`4-target AoE, rage cut, <b>+30% Ranged DEF</b>`, `Bonus damage vs Silenced locks onto Julia's silence`]],
+      [`High mobility · before Bard`, [`Lynne`], [`Julia`], [`Very fast Ranged march: kite Riders, reposition safely`, `Best all-round choice before Transcended Bard`]],
+      [`AoE & map control`, [`Chun`], [`Julia`], [`Adds the AoE Julia lacks; fast on big maps like Archipelago`], true]
+    ]
+  };
+  const ICON = { Infantry: `🛡️`, Rider: `🐎`, Ranged: `🎯` };
+  document.getElementById(`troops`).innerHTML = Object.entries(TROOPS).map(([t, list]) => `
+    <div class="troop" data-troop="${t}">
+      <h3 class="t-${t}">${troopIc(t) || ICON[t]} ${t}</h3>
+      <div class="pairs">${list.map(([role, a, b, pts, lock], i) => `
+        <article class="pair ${t}">
+          <div class="top"><span class="role">${role}</span>${i === 0 ? `<span class="tag t-gold">Build first</span>` : ``}</div>${window.dlsPairBadges ? `<div class="dls-bs">${dlsPairBadges(a, b)}</div>` : ``}<!-- [P2P CHANGE 3] -->
+          <div class="duo">${slot(lock ? `Leader · must lead` : `Leader`, a)}<span class="plus">+</span>${slot(`Assistant`, b)}</div>
+          <ul>${pts.map(p => `<li>${p}</li>`).join(``)}</ul>
+        </article>`).join(``)}</div>
+    </div>`).join(``);
+
+  document.querySelectorAll(`[data-duo]`).forEach(el => {
+    el.innerHTML = el.dataset.duo.split(`|`).map(hero).join(`<span class="plus" style="padding:0">+</span>`);
+    { const [x, y] = el.dataset.duo.split(`|`); const bd = window.dlsPairBadges ? dlsPairBadges(x, y || ``) : ``; if (bd) el.insertAdjacentHTML(`afterend`, `<div class="dls-bs">${bd}</div>`); }
+    el.classList.add(`duo`);
+  });
+  document.querySelector(`[data-ban]`).innerHTML = [`Peter Karelin`, `Hank Jannowitz`, `Martin`, `Nakano Maaya`, `Jonathan`, `Lee Seung-won`, `Jaden`, `Johnny Kerry`].map(hero).join(``);
+
+  document.querySelectorAll(`.chip[data-f]`).forEach(c => { const t = c.dataset.f, ic = troopIc(t); if (ic) c.innerHTML = ic + t; });
+  // Leader-lock cards + shard priority list: add portraits and sheet links
+  document.querySelectorAll(`[data-lead]`).forEach(el => { el.innerHTML = hero(el.dataset.lead); });
+  document.querySelectorAll(`ol.prio li[data-name]`).forEach(li => { const sl = slugOf(li.dataset.name);
+    const bn = li.querySelector(`[data-hero-n]`); if (bn) bn.dataset.hero = sl;
+    li.insertAdjacentHTML(`afterbegin`, `<span class="pic" data-hero="${sl}"><span aria-hidden="true">${ini(li.dataset.name)}</span>${window.dlsImg ? dlsImg(sl, ``) : ``}</span>`); });
+  function filter(t) {
+    document.querySelectorAll(`.chip`).forEach(c => c.setAttribute(`aria-pressed`, c.dataset.f === t ? `true` : `false`));
+    document.querySelectorAll(`[data-troop]`).forEach(el => el.classList.toggle(`hide`, t !== `all` && el.dataset.troop !== t));
+  }
+  document.querySelectorAll(`.chip`).forEach(c => c.addEventListener(`click`, () => filter(c.dataset.f)));
+  // Default the filter to the player's main class, if set
+  let m = null; try { m = localStorage.getItem(`dls-gear-focus`); } catch (e) {}
+  filter(m ? m[0].toUpperCase() + m.slice(1) : `all`);
+</script>
+</body>
+</html>

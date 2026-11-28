@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Farming — Zombie Hunter EXP Strategy</title>
+<!-- [FARMING] Zombie Hunter leaders, talent order, 3-squad method, checklist. Sid's notes 2026-11-22 + his own test data. -->
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0a0a12; --surface: #111118; --surface-2: #161624; --surface-3: #1e1e30;
+    --text: #e8e0f0; --muted: #a098b0; --line: #302840; --line-2: #5a5068;
+    --zh: #ffe04a; --exp: #b388ff; --good: #3ddc84; --bad: #ff4d4d; --warn: #ff9f43;
+    --infantry: #00ffcc; --rider: #ff2d78; --ranged: #b388ff;
+    --mono: ui-monospace, "Space Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 system-ui, "Inter", sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 24px; display: grid; gap: 26px; }
+  h1 { margin: 0; font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.3rem); letter-spacing: -0.02em; line-height: 1.1; }
+  h2 { margin: 0; font-size: 1.25rem; display: flex; align-items: center; gap: 10px; }
+  h3 { margin: 0; font-size: 1.02rem; }
+  .sub { margin: 6px 0 0; color: var(--muted); max-width: 75ch; }
+  .num { font: 700 .75rem/1 var(--mono); padding: 5px 7px; border-radius: 3px; border: 1px solid var(--line-2); color: var(--muted); }
+  section { display: grid; gap: 14px; }
+  section > header { border-bottom: 1px solid var(--line); padding-bottom: 10px; display: grid; gap: 4px; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px; }
+  :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .tag { display: inline-block; font: 700 .62rem/1 var(--mono); text-transform: uppercase; letter-spacing: .05em; padding: 4px 6px; border-radius: 3px; border: 1px solid currentColor; }
+  .t-zh { color: var(--zh); } .t-ok { color: var(--good); } .t-unv { color: var(--warn); } .t-ban { color: var(--bad); }
+  .pic { position: relative; width: 52px; height: 52px; border-radius: 4px; overflow: hidden; background: var(--surface-3); display: grid; place-items: center; font: 700 .8rem/1 var(--mono); color: var(--line-2); flex: none; }
+  .pic.sm { width: 44px; height: 44px; font-size: .7rem; }
+  /* [FARMING CHANGE 3] game tag icons */
+  .troop-ic { width: 16px; height: 16px; object-fit: contain; vertical-align: middle; margin: -2px 5px 0 0; }
+  .tag .troop-ic { width: 12px; height: 12px; margin: -2px 3px 0 0; }
+  .qc .ico .troop-ic { width: 40px; height: 40px; margin: 0; }
+  .pools { display: flex; flex-wrap: wrap; gap: 4px; margin-top: -2px; }
+  .pool { display: inline-flex; align-items: center; gap: 4px; font: 700 .62rem/1 var(--mono); text-transform: uppercase; letter-spacing: .04em; padding: 3px 6px 3px 3px; border-radius: 3px; background: var(--surface-3); color: var(--muted); }
+  .pool img { width: 14px; height: 14px; object-fit: contain; }
+  .pool.p0 { color: #ff8a8a; } .pool.p1 { color: var(--zh); } .pool.p2 { color: #7fb4ff; }
+  .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .warnbox { border: 1px solid var(--warn); background: color-mix(in srgb, var(--warn) 7%, var(--surface)); border-radius: 6px; padding: 12px 16px; display: grid; gap: 6px; }
+  .warnbox .k { font: 700 .7rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--warn); }
+  .warnbox ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 4px; font-size: .9rem; }
+
+  .leaders { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+  .ld { background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--zh); border-radius: 6px; padding: 14px; display: grid; gap: 8px; align-content: start; }
+  .ld .h { display: flex; gap: 12px; align-items: center; }
+  .ld .tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .ld p { margin: 0; color: var(--muted); font-size: .88rem; }
+  .ld p b { color: var(--text); }
+
+  ol.nodes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; counter-reset: n; }
+  ol.nodes li { counter-increment: n; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px; display: grid; gap: 6px; position: relative; }
+  ol.nodes li::before { content: counter(n); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 800 .9rem/1 system-ui; background: var(--zh); color: var(--bg); }
+  ol.nodes li:not(:last-child)::after { content: "→"; position: absolute; right: -10px; top: 18px; color: var(--muted); font-weight: 800; }
+  ol.nodes p { margin: 0; color: var(--muted); font-size: .86rem; }
+
+  .calc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .lab { font: 700 .68rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .tog { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--line); cursor: pointer; font-size: .9rem; }
+  .tog input { width: 18px; height: 18px; accent-color: var(--zh); }
+  .tog small { color: var(--muted); display: block; font-size: .76rem; }
+  .tog .x { margin-left: auto; font: 700 .85rem var(--mono); color: var(--exp); white-space: nowrap; }
+  .toggles { display: grid; gap: 8px; margin-top: 10px; }
+  input[type=number] { min-height: 38px; width: 90px; padding: 4px 10px; border-radius: 4px; background: var(--surface-2); border: 1px solid var(--line-2); color: var(--text); font: 700 .95rem var(--mono); }
+  .big { font: 800 2.6rem/1 system-ui; color: var(--exp); font-variant-numeric: tabular-nums; }
+  .res { display: grid; gap: 12px; }
+  .bars { display: grid; gap: 6px; }
+  .bar { display: grid; grid-template-columns: 120px 1fr 80px; gap: 10px; align-items: center; font-size: .84rem; }
+  .bar .t { height: 14px; background: var(--surface-3); border-radius: 3px; overflow: hidden; }
+  .bar .t i { display: block; height: 100%; background: var(--exp); }
+  .bar .v { text-align: right; font: 700 .85rem var(--mono); }
+  .note { color: var(--muted); font-size: .84rem; margin: 0; }
+
+  .squads { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .sq { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid; border-radius: 6px; padding: 14px; display: grid; gap: 10px; align-content: start; }
+  .sq.Infantry { border-top-color: var(--infantry); } .sq.Ranged { border-top-color: var(--ranged); } .sq.Rider { border-top-color: var(--rider); }
+  .sq .k { font: 700 .68rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+  .sq.Infantry .k { color: var(--infantry); } .sq.Ranged .k { color: var(--ranged); } .sq.Rider .k { color: var(--rider); }
+  .slot { display: flex; align-items: center; gap: 8px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 4px; padding: 4px 10px 4px 4px; font-weight: 700; font-size: .88rem; }
+  .slot small { display: block; font: .62rem/1 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 400; margin-bottom: 2px; }
+  .troops { font: 800 1.3rem/1 system-ui; font-variant-numeric: tabular-nums; }
+  .sq p { margin: 0; color: var(--muted); font-size: .85rem; }
+
+  .checks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .ck { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px; display: grid; gap: 8px; align-content: start; }
+  .ck label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-size: .9rem; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .ck label:last-child { border-bottom: 0; }
+  .ck input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--good); flex: none; }
+  .ck input:checked + span { color: var(--muted); text-decoration: line-through; }
+  .ck span small { display: block; color: var(--muted); font-size: .78rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { font: 700 .66rem/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  button.reset { min-height: 34px; padding: 4px 12px; border-radius: 4px; background: var(--surface-2); border: 1px solid var(--line-2); color: var(--muted); cursor: pointer; font: 700 .78rem system-ui; }
+  /* [FARMING CHANGE 1] Quick guide grid (from the Level 25 infographic) */
+  .qg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .qg .colh { text-align: center; font: 800 1rem/1.2 system-ui; letter-spacing: .04em; text-transform: uppercase; padding: 12px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--surface-2); }
+  .qg .c1 { color: var(--good); } .qg .c2 { color: var(--zh); } .qg .c3 { color: var(--exp); }
+  .qc { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: grid; gap: 10px; justify-items: center; text-align: center; align-content: start; }
+  .qc h3 { font-size: 1rem; }
+  .qc p { margin: 0; color: var(--muted); font-size: .86rem; }
+  .qc .ico { font-size: 2.4rem; line-height: 1; height: 64px; display: grid; place-items: center; }
+  .qc .duo2 { display: flex; gap: 8px; align-items: center; }
+  .qc .duo2 .pic { width: 72px; height: 72px; font-size: 1rem; }
+  .qc .duo2 .who { font: 700 .7rem/1.2 var(--mono); color: var(--muted); text-transform: uppercase; margin-top: 4px; }
+  .qc .figure { font: 800 1.4rem/1 system-ui; color: var(--text); }
+  .qc .tline { font: 700 .66rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 4px 6px; border-radius: 3px; border: 1px solid currentColor; }
+  @media (max-width: 900px) { .qg { grid-template-columns: 1fr !important; } }
+  /* [/FARMING CHANGE 1] */
+  @media (max-width: 900px) { .calc, .squads, .checks { grid-template-columns: 1fr; } ol.nodes { grid-template-columns: 1fr 1fr; } ol.nodes li::after { display: none; } }
+  /* [FARMING CHANGE 5] make the personal lineup stand out */
+  .myfarm { position: relative; border: 2px solid var(--zh); border-radius: 12px; padding: 22px 22px 20px; margin-bottom: 28px;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--zh) 12%, var(--surface)) 0%, var(--surface) 55%);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--zh) 12%, transparent), 0 10px 40px -12px color-mix(in srgb, var(--zh) 45%, transparent); }
+  .myfarm header h2 { font-size: 1.7rem; margin: 6px 0 4px; color: var(--zh); }
+  .myfarm .mf-pill { justify-self: start; width: max-content; display: inline-block; font: 800 .68rem/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; padding: 6px 9px; border-radius: 4px; background: var(--zh); color: #0a0a12; }
+  .myfarm .sq { background: color-mix(in srgb, var(--surface-2) 85%, transparent); border-width: 1px; border-top-width: 6px; box-shadow: 0 6px 20px -10px #000; }
+  .myfarm .sq .k { font-size: .78rem; }
+  .myfarm .slot { padding: 6px 12px 6px 6px; font-size: 1rem; }
+  .myfarm .slot .pic { width: 56px; height: 56px; }
+  .myfarm #my-farm-note { color: var(--text); background: color-mix(in srgb, var(--zh) 8%, transparent); border-left: 3px solid var(--zh); padding: 8px 12px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Farming · Zombie Hunter EXP</h1>
+    <p class="sub">How to level heroes fast on map zombies: the right leader, the talent order, the 3-squad trick and a run checklist.</p>
+  </header>
+
+  <!-- [FARMING CHANGE 4] Suggested farming lineup from owned heroes -->
+  <section class="myfarm" aria-label="Your farming lineup">
+    <header><span class="mf-pill">★ Built from your heroes</span><h2>Your farming lineup</h2>
+      <p class="sub" style="margin:0;">Zombie Hunter leaders in front (their talent tree only works when leading), the heroes you want levelled behind. Uses your <b>Owned</b> heroes and your <b>🎯 Arena focus</b> from Roster.</p></header>
+    <div class="squads" id="my-farm"></div>
+    <p class="sub" id="my-farm-note" style="margin:10px 0 0;"></p>
+  </section>
+
+  <!-- [FARMING CHANGE 1] 00 Quick guide -->
+  <section>
+    <header><h2><span class="num">00</span>Quick guide · 3-squad zombie hunting</h2><p class="sub" style="margin:0;">Three squads on one high-level zombie, Zombie Hunter leaders in front, the hero to level behind. Everything below goes into the detail.</p></header>
+    <div class="qg">
+      <div class="colh c1">3-Squad mechanics</div><div class="colh c2" data-tic="Zombie Hunter">Zombie Hunter nodes</div><div class="colh c3">Assistant pairings</div>
+
+      <div class="qc"><h3>Triple XP &amp; rewards</h3><div class="ico">📦📦📦</div><span class="figure">×3</span><p>One zombie, three squads: each squad gets the kill rewards and EXP.</p></div>
+      <div class="qc"><h3>Node 1 · +18% XP</h3><div class="ico" style="color:var(--zh)">⬆</div><span class="figure" style="color:var(--zh)">+18%</span><p>First node: more EXP per zombie kill.</p></div>
+      <div class="qc"><h3>Lee + Raigoro</h3><div class="duo2" data-q="lee-seung-won|Lee Seung-won|Lead;raigoro|Raigoro|Assist"></div><span class="tline" style="color:var(--infantry)" data-tic="Infantry">Infantry</span><p>Zombie Hunter Lee leads, Raigoro adds Infantry bonuses and shields.</p></div>
+
+      <div class="qc"><h3>Equal troop marches</h3><div class="ico">⚖️</div><span class="figure" id="qg-split">~30,700</span><p>Split your max march evenly over 3 squads (your size ÷ 3; see section 04).</p></div>
+      <div class="qc"><h3>Node 2 · Stamina</h3><div class="ico" style="color:var(--zh)">⚡</div><span class="figure" style="color:var(--zh)">−cost</span><p>Lower stamina per march: longer hunting sessions.</p></div>
+      <div class="qc"><h3>Jaden + Co-assist</h3><div class="duo2" data-q="jaden|Jaden|Lead;co-assist|Akemi (Co)|Ranged assist"></div><span class="tline" style="color:var(--ranged)" data-tic="Ranged">Ranged</span><p>Jaden leads with the Zombie Hunter tree; the co-assist must be a <b>Ranged</b> hero for full skill impact.</p></div>
+
+      <div class="qc"><h3>Camp after attacking</h3><div class="ico">⛺</div><span class="figure" style="color:var(--good)">ON</span><p>Squads stay on the map between kills, no walk home.</p></div>
+      <div class="qc"><h3>Node 3 · Damage &amp; resources</h3><div class="ico" style="color:var(--zh)">🎯</div><span class="figure" style="color:var(--zh)">dmg → loot</span><p>Upgrade basic and skill damage, then unlock random resource returns on kills.</p></div>
+      <div class="qc"><h3>Liam + Xia</h3><div class="duo2" data-q="liam-mcfadden|Liam McFadden|Lead;xia|Xia|Assist"></div><span class="tline" style="color:var(--rider)" data-tic="Rider">Riders &amp; healing</span><p>Liam leads; Xia gives active squad healing and Rider utility.</p></div>
+    </div>
+  </section>
+
+  <!-- [FARMING CHANGE 2] Assistant mechanics + Squad 2 -->
+  <section>
+    <header><h2><span class="num">00b</span>Assistant mechanics · Squad 2 Ranged farming</h2></header>
+    <div class="qg" style="grid-template-columns: repeat(2, minmax(0,1fr));">
+      <div class="qc"><h3>EXP piggybacking</h3><div class="duo2" data-q="jaden|Jaden|Lead;co-assist|Akemi (Co)|Assist"></div><span class="figure" style="color:var(--exp)">same EXP · 0 extra stamina</span><p>The assistant gets the full combat EXP alongside the leader, with no stamina of its own. Your tests confirm it: both heroes got identical EXP every fight.</p></div>
+      <div class="qc"><h3>Leader vs Assistant</h3><div class="ico">⚙️ ➜ 🧩</div>
+        <table style="text-align:left;"><tr><td><b>Leader</b></td><td>Talent tree + skills</td></tr><tr><td><b>Assistant</b></td><td>Passive skills + stat boosts only</td></tr></table>
+        <p>Squad talent bonuses come only from the leader.</p></div>
+    </div>
+    <div class="panel" style="display:grid; gap:12px;">
+      <h3 style="color:var(--ranged)">Squad 2 · Ranged farming configuration</h3>
+      <div class="qg" style="grid-template-columns: repeat(4, minmax(0,1fr));">
+        <div class="qc"><h3>Jaden leads</h3><div class="duo2" data-q="jaden|Jaden|Lead"></div><p>Zombie Hunter tree to cut stamina cost.</p></div>
+        <div class="qc"><h3>Ranged co-assist</h3><div class="duo2" data-q="co-assist|Akemi (Co)|Ranged assist"></div><p>A <b>Ranged</b> hero activates its Ranged squad passive buffs in full.</p></div>
+        <div class="qc"><h3>100% Ranged troops</h3><div class="ico" data-icoswap="Ranged">🏹</div><span class="figure" style="color:var(--good)">100%</span><p>Fill the squad with Ranged troops only, or the assistant's buffs are wasted.</p></div>
+        <div class="qc"><h3>Continuous farming</h3><div class="ico">⛺ ➜ 📍</div><p>"Camp after attacking" on: move straight between zombie clusters.</p></div>
+      </div>
+      <p class="note">Image file for this slot: <code>icons/co-assist.png</code>, your choice of Ranged hero.</p>
+    </div>
+  </section>
+
+  <!-- 01 -->
+  <section>
+    <header><h2><span class="num">01</span>Farming leaders · Zombie Hunter tree</h2><p class="sub" style="margin:0;">Leader slot: <b>skills + talent tree</b>. Assistant slot: <b>skills only</b>, its talents don't count. So the Zombie Hunter tree only works from the <b>front</b>.</p></header>
+    <div class="leaders" id="leaders"></div>
+    <div class="warnbox" style="border-color: var(--good); background: color-mix(in srgb, var(--good) 7%, var(--surface));">
+      <span class="k" style="color: var(--good);">Ban-list heroes finally have a job</span>
+      <p style="margin:0; font-size:.9rem;"><b>Martin, Jaden and Lee Seung-won</b> are on the "never spend Universal Shards" list. That fits: as farming leaders they only need their <b>talent tree</b>, which works at any star level. Level them with Police Station shards only, as before.</p>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section>
+    <header><h2><span class="num">02</span>Zombie Hunter talent order</h2><p class="sub" style="margin:0;">Spend talent points on the farming leader in this order.</p></header>
+    <ol class="nodes">
+      <li><h3>+18% Squad XP</h3><p>More EXP per zombie killed. The reason you're farming.</p></li>
+      <li><h3>Stamina reduction</h3><p>Lower stamina per attack: more attacks per refill.</p></li>
+      <li><h3>Zombie damage</h3><p>More basic attack and skill damage vs zombies: faster kills, fewer wounded.</p></li>
+      <li><h3>Bonus resources</h3><p>Random extra resources on every kill.</p></li>
+    </ol>
+  </section>
+
+  <!-- 03 -->
+  <section>
+    <header><h2><span class="num">03</span>EXP calculator</h2><p class="sub" style="margin:0;">Base EXP is your tested formula (136.5 × level, both heroes get the same). Tick the boosts you'll use.</p></header>
+    <div class="calc">
+      <div class="panel">
+        <div class="row"><span class="lab">Zombie level</span><input type="number" id="lvl" min="1" max="30" value="15"></div>
+        <div class="toggles" id="boosts"></div>
+        <p class="note" style="margin-top:10px;">Talent boosts need that hero in front; skill boosts work from either slot. % boosts are added together, then ×2 card and ×3 squads multiply. How the game really stacks them is untested.</p>
+      </div>
+      <div class="panel res" id="calc-out"></div>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section>
+    <header><h2><span class="num">04</span>3-Squad method</h2><p class="sub" style="margin:0;">Three marches hit one zombie at the same time. Each squad gets its own kill rewards (×3 total), and the zombie's damage is split three ways. Put the hero you want to level in the <b>Assistant</b> slot: it earns the same EXP as the leader.</p></header>
+    <div class="panel">
+      <div class="row" style="margin-bottom:14px;"><span class="lab">Your max march size</span><input type="number" id="cap" value="92111" step="1000" style="width:120px;"><span class="note" id="split"></span></div>
+      <div class="squads" id="squads"></div>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section>
+    <header><h2><span class="num">05</span>Run checklist</h2><div class="row"><p class="sub" style="margin:0;">Ticks are saved. Reset before each farming session.</p><button type="button" class="reset" id="reset">Reset checklist</button></div></header>
+    <div class="checks" id="checks"></div>
+  </section>
+
+  <!-- 06 -->
+  <section>
+    <header><h2><span class="num">06</span>Level 25 with 3 squads · reality check</h2></header>
+    <div class="warnbox" style="border-color: var(--bad); background: color-mix(in srgb, var(--bad) 7%, var(--surface));">
+      <span class="k" style="color: var(--bad);">Your own data says be careful</span>
+      <ul>
+        <li>Level 25 is past the <b>tier jump at 23</b>. One full march would take about <b>40,000 wounded</b> (Zombies tab).</li>
+        <li>Splitting into 3 squads spreads the hits, but whether the <b>total</b> goes down is untested. Each smaller squad has a third of the HP.</li>
+        <li>The "×3 EXP" claim means each squad gets full rewards. If true, three squads on a <b>level 15</b> (sweet spot) may beat one squad on a 25 for EXP per wounded.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 07 -->
+  <section>
+    <header><h2><span class="num">07</span>Test plan · verify before you rely on it</h2><p class="sub" style="margin:0;">Same method as your zombie tests: one change at a time, healed march, compare to your baseline.</p></header>
+    <div class="panel" style="overflow-x:auto;">
+      <table>
+        <thead><tr><th>Test</th><th>Setup</th><th>Baseline to beat</th><th>Proves</th></tr></thead>
+        <tbody>
+          <tr><td><b>1 · 3 squads</b></td><td>3 × ~30.7k on one Lv15 zombie, Liam leading one squad</td><td>1 squad: 2,047 EXP/hero · ~1,660 wounded</td><td>Does each squad get 2,047? Is total wounded lower?</td></tr>
+          <tr><td><b>2 · Martin lead</b></td><td>Martin + Raigoro, full march, Lv15</td><td>2,047 EXP/hero</td><td>Martin's XP bonus (claimed up to +50% at skill level 5)</td></tr>
+          <tr><td><b>3 · Jaden lead</b></td><td>Jaden (18% node unlocked) + Raigoro, Lv15</td><td>2,047 EXP/hero</td><td>+18% → expect ~2,415</td></tr>
+          <tr><td><b>4 · 2× card</b></td><td>Liam + Raigoro, Lv15, card active</td><td>2,047 EXP/hero · 41 resources</td><td>Exactly double? Stamina cost?</td></tr>
+        </tbody>
+      </table>
+      <p class="note" style="margin-top:10px;">Your Peggy + Cynthia fight already earned +13% EXP over Liam + Raigoro at Lv15, so some boost exists in that march too. Worth checking which hero carries it.</p>
+    </div>
+  </section>
+</div>
+
+<script>
+  const ini = n => { const p = n.replace(/&/g, ` `).split(/\s+/).filter(Boolean); return ((p[0] || `?`)[0] + (p[1] ? p[1][0] : ``)).toUpperCase(); };
+  // [FARMING CHANGE 3] game art first (heroes.json round → portrait → icons/), click opens the sheet. co-assist keeps your icons/co-assist.png
+  const SHEET = f => f === `co-assist` ? `akemi` : f;
+  const pic = (f, n, sm) => `<span class="pic${sm ? ` sm` : ``}" data-hero="${SHEET(f)}"><span aria-hidden="true">${ini(n)}</span>${f !== `co-assist` && window.dlsImg ? dlsImg(f, ``) : `<img src="icons/${f}.png" alt="" onerror="this.remove()">`}</span>`;
+  const tagIc = (n, cls) => window.dlsTroop ? dlsTroop(n, cls) : ``;
+  const pools = f => ((window.DLS_POOLS || {})[f] || []).map(([n, ic], i) => `<span class="pool p${i}" title="${[`Red`, `Yellow`, `Blue`][i]}: ${n}"><img src="${ic}" alt="" onerror="this.remove()">${n}</span>`).join(``);
+
+  const LEADERS = [
+    { f: `martin`, n: `Martin`, tags: [[`t-zh`, `Zombie Hunter`], [`t-ban`, `Ban list`]], txt: `Skill raises EXP for <b>both leader and assistant</b>, up to <b>+50%</b> at skill level 5. It's a <b>skill</b>, so it works from either slot.` },
+    { f: `capt-russell`, n: `Capt.Russell`, tags: [[`t-zh`, `Zombie Hunter`]], txt: `Innate <b>Squad Experience Gain</b>.` },
+    { f: `jaden`, n: `Jaden`, tags: [[`t-zh`, `Zombie Hunter`], [`t-ban`, `Ban list`]], txt: `Tree starts with the <b>+18% Squad XP</b> node. It's a <b>talent</b>, so Jaden must <b>lead</b>.` },
+    { f: `lee-seung-won`, n: `Lee Seung-won`, tags: [[`t-zh`, `Zombie Hunter`], [`t-ban`, `Ban list`]], txt: `Named as a Zombie Hunter leader for the 3-squad method.` },
+    { f: `liam-mcfadden`, n: `Liam McFadden`, tags: [[`t-zh`, `Zombie Hunter`], [`t-ok`, `Tested`]], txt: `Your current leader. <b>Every zombie test</b> used him. Elite, cheap to level.` }
+  ];
+  document.getElementById(`leaders`).innerHTML = LEADERS.map(l => `
+    <article class="ld"><div class="h">${pic(l.f, l.n)}<h3 data-hero="${l.f}">${l.n}</h3></div>
+      <div class="tags">${l.tags.map(([c, t]) => `<span class="tag ${c}">${c === `t-zh` ? tagIc(`Zombie Hunter`) : ``}${t}</span>`).join(``)}</div>
+      ${pools(l.f) ? `<div class="pools" aria-label="Game talent pools">${pools(l.f)}</div>` : ``}
+      <p>${l.txt}</p></article>`).join(``);
+
+  // EXP calculator
+  const BOOSTS = [
+    { id: `jaden`, label: `Jaden-style +18% XP node`, sub: `Talent: only when that hero LEADS`, add: 18 },
+    { id: `martin`, label: `Martin's skill (lvl 5)`, sub: `Skill: works from either slot`, add: 50 },
+    { id: `card`, label: `2× multiplier card`, sub: `Also doubles stamina cost`, mul: 2 },
+    { id: `three`, label: `3 squads on one zombie`, sub: `Each squad gets its own kill rewards`, mul: 3 }
+  ];
+  let on = {}; try { on = JSON.parse(localStorage.getItem(`dls-farm-boosts`) || `{}`); } catch (e) {}
+  document.getElementById(`boosts`).innerHTML = BOOSTS.map(b => `
+    <label class="tog"><input type="checkbox" data-b="${b.id}" ${on[b.id] ? `checked` : ``}><span>${b.label}<small>${b.sub}</small></span><span class="x">${b.add ? `+${b.add}%` : `×${b.mul}`}</span></label>`).join(``);
+  const lvlIn = document.getElementById(`lvl`);
+  function calc() {
+    const L = Math.min(30, Math.max(1, Number(lvlIn.value) || 1));
+    const base = Math.floor(136.5 * L);
+    const pct = BOOSTS.filter(b => on[b.id] && b.add).reduce((s, b) => s + b.add, 0);
+    const card = on.card ? 2 : 1, squads = on.three ? 3 : 1;
+    const perHero = Math.round(base * (1 + pct / 100) * card);
+    const total = perHero * 2 * squads;
+    const rows = [[`Base`, base], [`+ % boosts`, Math.round(base * (1 + pct / 100))], [`+ 2× card`, Math.round(base * (1 + pct / 100) * card)]];
+    const max = Math.max(...rows.map(r => r[1]));
+    document.getElementById(`calc-out`).innerHTML = `
+      <span class="lab">EXP per hero, per kill</span><span class="big">${perHero.toLocaleString()}</span>
+      <div class="bars">${rows.map(([t, v]) => `<div class="bar"><span>${t}</span><span class="t"><i style="width:${v / max * 100}%"></i></span><span class="v">${v.toLocaleString()}</span></div>`).join(``)}</div>
+      <p class="note">Total EXP handed out: <b style="color:var(--text)">${total.toLocaleString()}</b> (${squads} squad${squads > 1 ? `s` : ``} × 2 heroes)${on.card ? ` · uses double stamina` : ``}.</p>
+      ${L >= 23 ? `<p class="note" style="color:var(--bad)">Level ${L} is past the tier jump: expect about twice the wounded (Zombies tab).</p>` : ``}`;
+    try { localStorage.setItem(`dls-farm-boosts`, JSON.stringify(on)); } catch (e) {}
+  }
+  document.getElementById(`boosts`).addEventListener(`change`, e => { const b = e.target.dataset.b; if (b) { on[b] = e.target.checked; calc(); } });
+  lvlIn.addEventListener(`input`, calc);
+  calc();
+
+  // [FARMING CHANGE 1] Quick-guide hero portraits from our icons folder
+  document.querySelectorAll(`[data-q]`).forEach(el => {
+    el.innerHTML = el.dataset.q.split(`;`).map(s => { const [f, n, r] = s.split(`|`);
+      return `<div style="display:grid; justify-items:center;">${pic(f, n)}<span class="who">${r}</span><span style="font-weight:700; font-size:.85rem;" data-hero="${SHEET(f)}">${n}</span></div>`; }).join(`<span style="color:var(--muted); font-weight:800;">+</span>`);
+  });
+
+  // [FARMING CHANGE 3] swap emoji / add tag icons on static parts
+  document.querySelectorAll(`[data-tic]`).forEach(el => el.insertAdjacentHTML(`afterbegin`, tagIc(el.dataset.tic)));
+  document.querySelectorAll(`[data-icoswap]`).forEach(el => { const ic = tagIc(el.dataset.icoswap); if (ic) { const em = el.textContent; el.innerHTML = ic; el.querySelector(`img`).onerror = () => { el.textContent = em; }; } });
+
+  // 3 squads
+  const SQUADS = [
+    { t: `Infantry`, role: `Tank: absorbs the zombie's hits`, lead: [[`jaden`, `Jaden`], [`lee-seung-won`, `Lee Seung-won`], [`martin`, `Martin`]], asst: [[`raigoro`, `Raigoro`]], why: `Raigoro's 9,600 shield and Infantry bonuses take the brunt.` },
+    { t: `Ranged`, role: `DPS: damage from behind`, lead: [[`jaden`, `Jaden`], [`martin`, `Martin`], [`capt-russell`, `Capt.Russell`]], asst: [[`co-assist`, `Akemi (Co)`], [`gwon-hana`, `Gwon Hana`], [`peggy`, `Peggy`]], why: `Co-assist slot: any <b>Ranged</b> hero, so its passive skills fully apply to the 100% Ranged troops.` },
+    { t: `Rider`, role: `Mobile: fast in and out`, lead: [[`liam-mcfadden`, `Liam McFadden`], [`capt-russell`, `Capt.Russell`]], asst: [[`xia`, `Xia`], [`freya-herman`, `Freya Herman`], [`park-dong-wook`, `Park Dong-wook`]], why: `Xia heals across all three squads while the Riders keep moving. A Rider assistant (Freya, Park Dong-wook) adds Rider troop buffs in place of the heal.` }
+  ];
+  const capIn = document.getElementById(`cap`);
+  function squads() {
+    const cap = Math.max(3000, Number(capIn.value) || 92111), each = Math.floor(cap / 3 / 100) * 100;
+    document.getElementById(`split`).textContent = `→ ~${each.toLocaleString()} per squad`;
+    const qs = document.getElementById(`qg-split`); if (qs) qs.textContent = `~${each.toLocaleString()}`;
+    const opts = list => list.map(([f, n], i) => `<span class="slot">${pic(f, n, true)}<span><small>${i === 0 ? `` : `or`}</small><span data-hero="${SHEET(f)}">${n}</span></span></span>`).join(``);
+    document.getElementById(`squads`).innerHTML = SQUADS.map((s, i) => `
+      <article class="sq ${s.t}">
+        <span class="k">${tagIc(s.t)}Squad ${i + 1} · ${s.t}</span>
+        <span class="troops">${each.toLocaleString()} <span style="font:400 .8rem system-ui; color:var(--muted)">100% ${s.t}</span></span>
+        <span class="lab">Leader · ${tagIc(`Zombie Hunter`)}Zombie Hunter</span><div class="row">${opts(s.lead)}</div>
+        <span class="lab">Assistant · hero to level</span><div class="row">${opts(s.asst)}</div>
+        <p><b style="color:var(--text)">${s.role}.</b> ${s.why}</p>
+      </article>`).join(``);
+  }
+  capIn.addEventListener(`input`, squads); squads();
+
+  // Checklist
+  const CHECKS = {
+    'Before': [[`Zombie Hunter leader in front`, `Jaden, Martin, Lee, Capt.Russell or Liam`], [`Hero to level in the Assistant slot`, `Same EXP as the leader; only its skills apply, not its talents`], [`Troops split evenly over 3 squads`, `100% one type per squad`], [`"Camp after attacking" ticked`, `Squads stay on the map`], [`2× XP card active (if you have one)`, `Costs double stamina`], [`Hospital has room`, `Check the Zombies tab for the level`]],
+    'During': [[`Select all 3 squads, target one zombie`, `Click and drag to select`], [`Call Alliance for high-level zombies`, `Speeds the kill, cuts wounded`]],
+    'After': [[`Back to Shelter, heal wounded`, `Right away, before the next march`], [`Request Alliance Help on the heal`, `Cuts the timer`], [`Note EXP and wounded`, `Builds your own data`]]
+  };
+  let ck = {}; try { ck = JSON.parse(localStorage.getItem(`dls-farm-checks`) || `{}`); } catch (e) {}
+  function checks() {
+    document.getElementById(`checks`).innerHTML = Object.entries(CHECKS).map(([g, items]) => `
+      <div class="ck"><span class="lab">${g}</span>${items.map(([t, s], i) => { const id = `${g}-${i}`;
+        return `<label><input type="checkbox" data-c="${id}" ${ck[id] ? `checked` : ``}><span>${t}<small>${s}</small></span></label>`; }).join(``)}</div>`).join(``);
+  }
+  document.getElementById(`checks`).addEventListener(`change`, e => { const c = e.target.dataset.c; if (c) { ck[c] = e.target.checked; try { localStorage.setItem(`dls-farm-checks`, JSON.stringify(ck)); } catch (er) {} } });
+  document.getElementById(`reset`).addEventListener(`click`, () => { ck = {}; try { localStorage.removeItem(`dls-farm-checks`); } catch (e) {} checks(); });
+  checks();
+
+  // [FARMING CHANGE 4] Suggested 3-squad farming lineup from owned heroes
+  // Leaders: owned heroes with the game's Zombie Hunter talent tag (+ the guide's tested leaders). EXP skills / XP nodes rank first.
+  // Assistants: the heroes you want levelled: Arena focus first, then arena meta use, then rarity. Squad troop = assistant's troop.
+  function myFarm() {
+    const box = document.getElementById(`my-farm`); if (!box) return;
+    let own = [], fa = []; try { own = JSON.parse(localStorage.getItem(`dls-owned`) || `[]`); } catch (e) {}
+    try { fa = (JSON.parse(localStorage.getItem(`dls-focus`) || `{}`) || {}).arena || []; } catch (e) {}
+    const P = window.DLS_POOLS || {}, H = window.DLS_HERO || {}, A = window.DLS_ARENA || { N: 0, use: {} };
+    const name = f => (H[f] || [f])[0], q = f => (H[f] || [0, 0])[1];
+    const tags = f => (P[f] || []).map(t => Array.isArray(t) ? t[0] : t);
+    const troop = f => { const t = tags(f)[0] || ``; return /Infantry/.test(t) ? `Infantry` : /Rider/.test(t) ? `Rider` : /Ranged/.test(t) ? `Ranged` : ``; };
+    const LBONUS = { martin: [5, `EXP skill up to +50% for both heroes`], 'capt-russell': [4, `innate Squad Experience Gain`], jaden: [4, `+18% Squad XP talent node`] };
+    const guideLead = LEADERS.map(l => l.f);
+    const leaders = own.filter(f => tags(f).includes(`Zombie Hunter`) || guideLead.includes(f)).map(f => {
+      const zh = tags(f).includes(`Zombie Hunter`), b = LBONUS[f];
+      return { f, s: (b ? b[0] : 0) + (zh ? 3 : 0) + (guideLead.includes(f) ? 1 : 0) - (fa.includes(f) ? 0.5 : 0),
+        why: b ? b[1] : zh ? `Zombie Hunter talent tree` : `guide-tested leader (no Zombie Hunter tag in game data)` }; })
+      .sort((a, b) => b.s - a.s);
+    if (!own.length) { box.innerHTML = `<div class="sub">Mark the heroes you own on the <b>Roster</b> tab and your farming lineup appears here.</div>`; document.getElementById(`my-farm-note`).textContent = ``; return; }
+    const useL = leaders.slice(0, 3), used = new Set(useL.map(l => l.f));
+    const asst = own.filter(f => !used.has(f)).map(f => ({ f, s: (fa.includes(f) ? 100 : 0) + (A.N ? (A.use[f] || 0) / A.N * 40 : 0) + q(f) * 3,
+      why: fa.includes(f) ? `🎯 Arena focus: level it` : A.N && A.use[f] ? `used by ${Math.round(A.use[f] / A.N * 100)}% of top arena players` : `best remaining owned hero` }))
+      .sort((a, b) => b.s - a.s);
+    // pair: try every assignment of the top assistants to the leaders and keep the best total.
+    // Arena focus (100) >> leader troop matches assistant or leader has no troop (+15) > one troop type per squad (+5 each)
+    const cand = asst.slice(0, 9), squads = [];
+    let best = null;
+    const fit = (L, a) => (!troop(L.f) || troop(L.f) === troop(a.f)) ? 15 : 0;
+    const rec = (i, used2, acc, list) => {
+      if (i === useL.length) { const tr = new Set(list.map(a => a && troop(a.f)).filter(Boolean)); const v = acc + tr.size * 5; if (!best || v > best.v) best = { v, list: list.slice() }; return; }
+      let any = false;
+      cand.forEach(a => { if (used2.has(a.f)) return; any = true; used2.add(a.f); list.push(a); rec(i + 1, used2, acc + a.s + fit(useL[i], a), list); list.pop(); used2.delete(a.f); });
+      if (!any) { list.push(null); rec(i + 1, used2, acc, list); list.pop(); }
+    };
+    rec(0, new Set(), 0, []);
+    useL.forEach((L, i) => { const a = best && best.list[i]; squads.push({ L, A: a, t: (a && troop(a.f)) || troop(L.f) || `Infantry`, mis: a && troop(L.f) && troop(a.f) && troop(L.f) !== troop(a.f) }); });
+    const slot = (f, lab, why) => `<span class="slot">${pic(f, name(f), true)}<span><small>${lab}</small><span data-hero="${f}">${name(f)}</span><small style="margin-top:3px;text-transform:none;letter-spacing:0">${why}</small></span></span>`;
+    const cap = Math.max(3000, Number((document.getElementById(`cap`) || {}).value) || 92111), each = Math.floor(cap / (squads.length || 1) / 100) * 100;
+    box.innerHTML = squads.length ? squads.map((s, i) => `<article class="sq ${s.t}">
+        <span class="k">${tagIc(s.t)}Squad ${i + 1} · ${s.t}</span>
+        <span class="troops">${each.toLocaleString()} <span style="font:400 .8rem system-ui; color:var(--muted)">100% ${s.t}</span></span>
+        <span class="lab">Leader · ${tagIc(`Zombie Hunter`)}Zombie Hunter</span><div class="row">${slot(s.L.f, `leads`, s.L.why)}</div>
+        <span class="lab">Assistant · hero to level</span><div class="row">${s.A ? slot(s.A.f, `levels up`, s.A.why) : `<span class="sub">No owned hero left</span>`}</div>${s.mis ? `<p>${name(s.L.f)} is ${troop(s.L.f)}: the leader's own troop bonus is lost with ${s.t} troops. Fine for farming EXP.</p>` : ``}
+      </article>`).join(``)
+      : `<div class="sub" style="color:var(--bad)">You own no Zombie Hunter leader yet. Best cheap options: Jaden, Martin, Lee Seung-won (Police Station shards), or Capt. Russell.</div>`;
+    const miss = [`martin`, `jaden`, `capt-russell`, `lee-seung-won`].filter(f => !own.includes(f));
+    const notes = [];
+    if (useL.length && useL.length < 3) notes.push(`Only ${useL.length} Zombie Hunter leader${useL.length > 1 ? `s` : ``} owned, so ${useL.length} squad${useL.length > 1 ? `s` : ``} instead of 3.`);
+    if (miss.length) notes.push(`Leaders worth getting: ${miss.map(name).join(`, `)}.`);
+    if (own.includes(`martin`) && !used.has(`martin`)) notes.push(`Martin's EXP skill also works from the assistant slot.`);
+    notes.push(`Troops per squad = your march size (section 04) ÷ ${squads.length || 3}.`);
+    document.getElementById(`my-farm-note`).innerHTML = notes.join(` `);
+  }
+  myFarm();
+  (document.getElementById(`cap`) || {}).addEventListener && document.getElementById(`cap`).addEventListener(`input`, myFarm);
+  window.addEventListener(`storage`, e => { if (e.key === `dls-owned` || e.key === `dls-focus`) myFarm(); });
+</script>
+</body>
+</html>

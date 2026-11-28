@@ -1,0 +1,1997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hero Roster — Owned &amp; Portraits</title>
+<!-- [ROSTER] Every hero from all guides. Two separate checks: OWNED (you mark it) and IMAGE (icons/<file>.png found). -->
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0a0a12; --surface: #111118; --surface-2: #161624; --surface-3: #1e1e30;
+    --text: #e8e0f0; --muted: #a098b0; --line: #302840; --line-2: #5a5068;
+    --ok: #00ffcc; --miss: #ffe04a;
+    --rider: #ff2d78; --infantry: #00ffcc; --ranged: #b388ff; --avoid: #ff6b4a;
+    --elite: #b388ff; --legendary: #f2b705;
+    --mono: ui-monospace, "Space Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, "Inter", sans-serif; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 24px; display: grid; gap: 20px; }
+  h1 { margin: 0; font-size: clamp(1.5rem, 1.2rem + 1vw, 2.1rem); letter-spacing: -0.02em; }
+  .sub { margin: 4px 0 0; color: var(--muted); max-width: 70ch; }
+  .sub code { font-family: var(--mono); color: var(--text); }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; }
+  .stat .k { font-family: var(--mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  .stat .v { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .v.ok { color: var(--ok); } .v.miss { color: var(--miss); }
+  .bar { height: 6px; background: var(--surface-3); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+  .bar > i { display: block; height: 100%; width: 0; background: var(--ok); transition: width 300ms; }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px; }
+  .controls .grp { display: flex; flex-wrap: wrap; gap: 6px; }
+  .controls .sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 4px; }
+  .chip {
+    min-height: 36px; padding: 4px 12px; border-radius: 4px; cursor: pointer;
+    background: var(--surface-2); color: var(--muted); border: 1px solid var(--line);
+    font: 600 0.8rem/1 system-ui, sans-serif; letter-spacing: 0.03em;
+  }
+  .chip:hover { color: var(--text); border-color: var(--line-2); }
+  .chip[aria-pressed="true"] { color: var(--bg); background: var(--text); border-color: var(--text); }
+  input[type="search"] {
+    min-height: 36px; margin-left: auto; min-width: 220px; padding: 4px 12px; border-radius: 4px;
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--line-2); font: inherit;
+  }
+  :focus-visible { outline: 2px solid var(--ok); outline-offset: 2px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px;
+    display: grid; gap: 8px; align-content: start;
+  }
+  .card.is-missing { border-style: dashed; }
+  .pic {
+    position: relative; aspect-ratio: 1 / 1; border-radius: 4px; overflow: hidden;
+    background: var(--surface-3); display: grid; place-items: center;
+    font: 700 1.8rem/1 var(--mono); color: var(--line-2);
+  }
+  .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .pic .flag {
+    position: absolute; top: 6px; right: 6px; z-index: 1;
+    font: 700 0.65rem/1 var(--mono); text-transform: uppercase; letter-spacing: 0.06em;
+    padding: 4px 6px; border-radius: 3px; background: rgba(10,10,18,0.85);
+  }
+  .flag.ok { color: var(--ok); border: 1px solid var(--ok); }
+  .flag.miss { color: var(--miss); border: 1px solid var(--miss); }
+  .flag.wait { color: var(--muted); border: 1px solid var(--line-2); }
+  .name { font-weight: 700; font-size: 0.98rem; line-height: 1.2; }
+  .card .name { cursor: pointer; } .card .name:hover { text-decoration: underline; color: var(--ok); }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .tag { font: 700 0.64rem/1 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; padding: 4px 6px; border-radius: 3px; border: 1px solid currentColor; }
+  .t-rider { color: var(--rider); } .t-infantry { color: var(--infantry); } .t-ranged { color: var(--ranged); } .t-avoid { color: var(--avoid); }
+  .r-elite { color: var(--elite); } .r-legendary { color: var(--legendary); }
+  /* [ROSTER CHANGE 13] */ .r-uncommon { color: #3ddc84; } .r-common { color: #a8b0b8; }
+  /* [ROSTER CHANGE 1] */ .t-unknown { color: var(--muted); } .r-transcend { color: var(--ok); }
+  .g-tag { color: var(--muted); }
+  .file {
+    font: 0.75rem/1.2 var(--mono); color: var(--muted); background: var(--surface-2);
+    border: 1px solid var(--line); border-radius: 3px; padding: 6px; cursor: pointer; text-align: left;
+    overflow-wrap: anywhere;
+  }
+  .file:hover { color: var(--text); border-color: var(--line-2); }
+  .empty { padding: 24px; border: 1px dashed var(--line-2); border-radius: 6px; color: var(--muted); }
+  .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--surface-3); border: 1px solid var(--ok); color: var(--ok); padding: 8px 14px; border-radius: 4px; font: 0.8rem var(--mono); opacity: 0; transition: opacity 200ms; pointer-events: none; }
+  .toast.show { opacity: 1; }
+
+  /* [ROSTER CHANGE 4] Owned vs image are tracked separately */
+  .stats { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .v.own { color: var(--legendary); }
+  .card.is-owned { border-color: var(--legendary); box-shadow: inset 0 0 0 1px var(--legendary); }
+  .card.is-missing { border-style: solid; }
+  .pic.no-img { border: 2px dashed var(--line-2); }
+  .pic .flag { top: auto; bottom: 6px; right: 6px; }
+  .own-btn {
+    min-height: 36px; border-radius: 4px; cursor: pointer; font: 700 0.8rem/1 system-ui, sans-serif;
+    background: var(--surface-2); color: var(--muted); border: 1px solid var(--line-2);
+  }
+  .own-btn:hover { color: var(--text); border-color: var(--text); }
+  .own-btn[aria-pressed="true"] { background: var(--legendary); color: var(--bg); border-color: var(--legendary); }
+  .owned-ribbon {
+    position: absolute; top: 6px; left: 6px; z-index: 1; font: 700 0.62rem/1 var(--mono); letter-spacing: 0.06em;
+    text-transform: uppercase; padding: 4px 6px; border-radius: 3px; background: var(--legendary); color: var(--bg);
+  }
+  .key { display: flex; flex-wrap: wrap; gap: 16px; font-size: 0.82rem; color: var(--muted); }
+  .key b { color: var(--text); }
+
+  /* [ROSTER CHANGE 5] Suggested lineups from owned heroes */
+  .sugg { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: grid; gap: 14px; }
+  .sugg h2 { margin: 0; font-size: 1.25rem; }
+  .sugg .row { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+  .sugg .lab { font: 700 0.7rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .chk { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--muted); cursor: pointer; }
+  .chk input { accent-color: var(--legendary); width: 16px; height: 16px; }
+  .marches { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+  .march { background: var(--surface-2); border: 1px solid var(--line); border-left: 4px solid var(--line-2); border-radius: 6px; padding: 12px 14px; display: grid; gap: 8px; }
+  .march.t-Infantry { border-left-color: var(--infantry); } .march.t-Rider { border-left-color: var(--rider); } .march.t-Ranged { border-left-color: var(--ranged); }
+  .march .k { font: 700 0.66rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .march .duo { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-weight: 700; }
+  .mini { position: relative; width: 44px; height: 44px; border-radius: 3px; overflow: hidden; background: var(--surface-3); display: inline-grid; place-items: center; font: 700 0.62rem/1 var(--mono); color: var(--line-2); vertical-align: middle; }
+  .mini img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  /* [ROSTER CHANGE 16] game tag icons */
+  .troop-ic { width: 16px; height: 16px; object-fit: contain; vertical-align: middle; margin: -2px 5px 0 0; }
+  .tag .troop-ic { width: 12px; height: 12px; margin: -2px 3px 0 0; }
+  .chip .troop-ic { width: 16px; height: 16px; margin: -3px 5px 0 0; }
+  .mainbtn .troop-ic { width: 22px; height: 22px; margin: -4px 4px 0 0; }
+  .mainbtn .mt { display: inline-flex; align-items: center; justify-content: center; gap: 2px; }
+  .spec .troop-ic { width: 18px; height: 18px; margin: 0; }
+  .march p { margin: 0; color: var(--muted); font-size: 0.85rem; }
+  .march .src { font: 0.7rem/1.3 var(--mono); color: var(--muted); }
+  .warn { font: 700 0.66rem/1 var(--mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--miss); }
+  .sublist { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .sublist li { background: var(--surface-2); border: 1px solid var(--line); border-radius: 4px; padding: 8px 12px; font-size: 0.88rem; }
+  .sublist li b { color: var(--text); }
+  .sublist li span { color: var(--muted); }
+  .cols3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .trap { border-left: 3px solid var(--avoid); }
+
+  /* [ROSTER CHANGE 6] Main class banner + investment focus */
+  .mainbar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .mainbtn { min-height: 58px; border-radius: 6px; cursor: pointer; background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); font: 800 1rem/1.2 system-ui, sans-serif; display: grid; gap: 3px; place-content: center; }
+  .mainbtn small { font: 0.68rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; opacity: .85; }
+  .mainbtn:hover { color: var(--text); border-color: var(--line-2); }
+  .mainbtn[data-main="infantry"][aria-pressed="true"] { background: var(--infantry); color: var(--bg); border-color: var(--infantry); }
+  .mainbtn[data-main="rider"][aria-pressed="true"] { background: var(--rider); color: var(--bg); border-color: var(--rider); }
+  .mainbtn[data-main="ranged"][aria-pressed="true"] { background: var(--ranged); color: var(--bg); border-color: var(--ranged); }
+  .nomain { border: 1px dashed var(--miss); color: var(--miss); border-radius: 6px; padding: 10px 14px; font-size: .9rem; }
+  .invest { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+  .inv { background: var(--surface-2); border: 1px solid var(--line); border-top: 3px solid var(--line-2); border-radius: 6px; padding: 12px 14px; display: grid; gap: 8px; align-content: start; }
+  .inv.gold { border-top-color: var(--legendary); } .inv.purple { border-top-color: var(--elite); } .inv.book { border-top-color: var(--ok); } .inv.gear { border-top-color: var(--miss); }
+  .inv .k { font: 700 0.68rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+  .inv.gold .k { color: var(--legendary); } .inv.purple .k { color: var(--elite); } .inv.book .k { color: var(--ok); } .inv.gear .k { color: var(--miss); }
+  .inv ol { margin: 0; padding-left: 1.2rem; display: grid; gap: 6px; }
+  .inv li { font-weight: 700; }
+  .inv li.ili { display: grid; grid-template-columns: 18px 44px 1fr; gap: 8px; align-items: center; list-style: none; margin-left: -1.2rem; counter-increment: ili; } .inv ol { counter-reset: ili; } .inv li.ili::before { content: counter(ili) '.'; font-weight: 800; color: var(--text); }
+  .inv li span[data-hero] { font-weight: 700; color: var(--text); font-size: inherit; }
+  .inv li span { font-weight: 400; color: var(--muted); font-size: .82rem; }
+  .inv p { margin: 0; color: var(--muted); font-size: .84rem; }
+
+  /* [ROSTER CHANGE 8] Character sheets */
+  .sheet-btn { min-height: 36px; border-radius: 4px; cursor: pointer; font: 700 .8rem/1 system-ui; background: var(--surface-3); color: var(--text); border: 1px solid var(--ok); }
+  .sheet-btn:hover { background: color-mix(in srgb, var(--ok) 15%, var(--surface-3)); }
+  .sheet-btn[disabled] { border-color: var(--line); color: var(--muted); cursor: default; background: transparent; }
+  #sheet { position: fixed; inset: 0; z-index: 50; background: var(--bg); overflow-y: auto; display: none; }
+  #sheet.open { display: block; }
+  .sh { max-width: 1180px; margin: 0 auto; padding: 20px 24px 48px; display: grid; gap: 22px; }
+  .sh-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .sh-back { min-height: 38px; padding: 4px 14px; border-radius: 4px; cursor: pointer; background: var(--surface-2); border: 1px solid var(--line-2); color: var(--text); font: 700 .85rem system-ui; }
+  .sh-hero { display: grid; grid-template-columns: 320px 1fr; gap: 22px; align-items: start; }
+  .sh-art { position: relative; aspect-ratio: 1 / 1; border-radius: 8px; overflow: hidden; background: var(--surface-3); border: 1px solid var(--line-2); display: grid; place-items: center; font: 800 3.5rem/1 var(--mono); color: var(--line-2); }
+  .sh-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  /* [ROSTER CHANGE 17] Spine animation stage */
+  .sh-art.has-anim { aspect-ratio: 3 / 4; }
+  .sh-art .stage { position: absolute; inset: 0; z-index: 1; }
+  .sh-art .stage .spine-player { background: transparent !important; }
+  .sh-art.anim-on > img { opacity: 0; } .sh-art.anim-on > span:first-child { opacity: 0; }
+  .actl { display: grid; gap: 6px; margin-top: 8px; }
+  .actl .row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  .actl .lab2 { font: 700 .62rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
+  .actl button { font: 700 .7rem/1 var(--mono); padding: 5px 8px; border-radius: 4px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--muted); cursor: pointer; }
+  .actl button[aria-pressed="true"] { background: var(--accent, #00ffcc); color: var(--bg); border-color: transparent; }
+  .actl label { font: .72rem/1.2 var(--mono); color: var(--muted); display: flex; gap: 6px; align-items: center; cursor: pointer; }
+  .sh-art .hint { position: absolute; bottom: 8px; left: 8px; right: 8px; font: .7rem/1.3 var(--mono); color: var(--muted); text-align: center; }
+  .sh-info { display: grid; gap: 12px; align-content: start; }
+  .sh-info h1 { margin: 0; font-size: 2.2rem; letter-spacing: -.02em; }
+  .sh-info .lead { margin: 0; color: var(--muted); max-width: 70ch; }
+  .sh-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+  .sh-fact { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; }
+  .sh-fact .k { font: 700 .62rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .sh-fact .v { font-weight: 700; margin-top: 4px; }
+  .sh h2 { margin: 0; font-size: 1.2rem; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+  .sh .n { font: 700 .72rem/1 var(--mono); padding: 5px 7px; border-radius: 3px; border: 1px solid var(--line-2); color: var(--muted); }
+  .orders { display: flex; flex-wrap: wrap; gap: 8px; }
+  .skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; }
+  .sk { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: grid; gap: 8px; align-content: start; position: relative; }
+  .sk .prio { position: absolute; top: -10px; left: 12px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 800 .9rem/1 system-ui; background: var(--legendary); color: var(--bg); }
+  .sk h3 { margin: 6px 0 0; font-size: 1.02rem; }
+  .sk .ty { font: 700 .62rem/1 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+  .sk p { margin: 0; color: var(--muted); font-size: .88rem; }
+  .sk p b { color: var(--text); }
+  .ups { display: grid; gap: 6px; }
+  .up { border-top: 1px solid var(--line); padding-top: 6px; }
+  .up .l { font-size: .78rem; color: var(--text); }
+  .up .vals { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; font: .74rem/1.4 var(--mono); color: var(--muted); margin-top: 2px; }
+  .up .vals .max { color: var(--legendary); font-weight: 700; }
+  .sk td { padding: 4px 3px; overflow-wrap: anywhere; border-top: 1px solid var(--line); font-family: var(--mono); color: var(--muted); }
+  .sk td:first-child { font-family: system-ui; color: var(--text); }
+  .sk td.max { color: var(--legendary); font-weight: 700; }
+  .sk .tip { font-size: .8rem; color: var(--ok); }
+  /* [ROSTER CHANGE 9] Game-style skill bar */
+  .skbar { display: flex; gap: 10px; flex-wrap: wrap; }
+  .skslot { position: relative; width: 84px; height: 84px; border-radius: 6px; border: 2px solid #5a4b3a; background: #2a2420; cursor: pointer; padding: 0; overflow: hidden; display: grid; place-items: center; }
+  .skslot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  /* [ROSTER CHANGE 14] skins */
+  .skslot.skinned { border-color: #ff2d78; } .skslot .skb { position: absolute; top: 2px; left: 3px; z-index: 2; font-size: .7rem; filter: drop-shadow(0 0 2px #000); }
+  .skins { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .skins button { position: relative; width: 64px; height: 64px; padding: 0; border-radius: 6px; border: 2px solid var(--line-2); background: var(--surface-3); overflow: hidden; cursor: pointer; display: grid; place-items: center; font: 700 .6rem/1.1 var(--mono); color: var(--muted); }
+  .skins button img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .skins button[aria-pressed="true"] { border-color: #ff2d78; box-shadow: 0 0 0 2px #ff2d7855; }
+  .skinfo { margin-top: 6px; font: .72rem/1.4 var(--mono); color: var(--muted); } .skinfo b { color: #ff9cc0; }
+  .tag.t-skin { color: #ff9cc0; } .tag.t-arena { color: #c9a8ff; border-color: #b388ff66; }
+  .skslot .ph { font: 700 .62rem/1.2 var(--mono); color: #8a7a6a; text-align: center; padding: 4px; }
+  .skslot .ph b { display: block; font-size: 1.1rem; color: #c9b8a0; }
+  .skslot .lv { position: absolute; left: 4px; bottom: 2px; font: 800 1.15rem/1 system-ui; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000; z-index: 1; }
+  .skslot .pr { position: absolute; right: 3px; top: 3px; z-index: 1; width: 20px; height: 20px; border-radius: 50%; background: var(--legendary); color: #0a0a12; font: 800 .7rem/20px system-ui; text-align: center; }
+  .skslot[aria-pressed="true"] { border-color: #f2c94c; box-shadow: 0 0 0 2px #f2c94c, 0 0 14px rgba(242,201,76,.5); }
+  .skslot.rage { border-color: #c79a3a; }
+  .gtip { background: #d9d2c3; color: #2b2723; border-radius: 6px; padding: 16px 18px; max-width: 760px; box-shadow: 0 6px 24px rgba(0,0,0,.5); font-size: .95rem; line-height: 1.5; }
+  .gtip h3 { margin: 0; font-size: 1.15rem; color: #1e1b18; }
+  .gtip .ty { font-weight: 700; color: #3a332c; margin-bottom: 6px; }
+  .gtip .d { margin: 0 0 10px; }
+  .gtip .d b { color: #b3261e; }
+  .gtip .upt { font-weight: 700; margin-top: 4px; }
+  .gtip .upl { color: #5a5148; }
+  .gtip .upl .max { color: #1e1b18; font-weight: 800; }
+  .gtip .note2 { margin-top: 10px; padding-top: 8px; border-top: 1px solid #b9ae9b; font-size: .85rem; color: #4a4038; }
+  .gtip .note2 b { color: #1e6b3a; }
+  .lorder { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .lorder .mini2 { width: 36px; height: 36px; border-radius: 4px; border: 1px solid #5a4b3a; background: #2a2420; position: relative; overflow: hidden; display: grid; place-items: center; font: 700 .7rem var(--mono); color: #c9b8a0; }
+  .lorder .mini2 img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .lorder .ar { color: var(--muted); }
+  /* [ROSTER CHANGE 10] X-layout skills like the game */
+  .skwrap { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .skx { position: relative; height: 330px; background: radial-gradient(ellipse at center, #241f1c, #0d0b0a 75%); border: 1px solid var(--line); border-radius: 8px; }
+  .skx .skslot { position: absolute; width: 96px; height: 96px; }
+  .skx .p1 { left: 24px; top: 18px; } .skx .p2 { right: 24px; top: 18px; }
+  .skx .p3 { left: 24px; bottom: 18px; } .skx .p4 { right: 24px; bottom: 18px; }
+  .skx .p5 { left: 50%; top: 50%; width: 108px; height: 108px; transform: translate(-50%, -58%); border: 3px solid #c9a227; box-shadow: 0 0 0 2px #6b5313, 0 0 18px rgba(242,201,76,.35); }
+  .skx .pips { position: absolute; left: 50%; top: calc(50% + 46px); transform: translateX(-50%); display: flex; gap: 6px; }
+  .skx .pips i { width: 14px; height: 14px; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); background: #6b5313; cursor: pointer; }
+  .skx .pips i.on { background: #f2c94c; }
+  .skslot .lv { left: 5px; top: 4px; bottom: auto; font-size: 1.05rem; cursor: pointer; }
+  .skslot .pr { cursor: pointer; }
+  .skslot .pr:hover, .skslot .lv:hover { outline: 2px solid #fff; border-radius: 4px; }
+  .gtip [contenteditable] { outline: none; border-radius: 3px; }
+  .gtip [contenteditable]:hover { background: rgba(0,0,0,.05); }
+  .gtip [contenteditable]:focus { background: #fff8e6; box-shadow: 0 0 0 2px #c9a227; }
+  .gtip [contenteditable]:empty::before { content: attr(data-ph); color: #8a8070; font-style: italic; }
+  .gtip .ups-edit { white-space: pre-wrap; color: #5a5148; min-height: 1.5em; }
+  .gtip .meta { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; padding-top: 8px; border-top: 1px solid #b9ae9b; font-size: .8rem; color: #6a6058; }
+  .gtip .meta button { background: transparent; border: 1px solid #9a8f7c; border-radius: 3px; padding: 3px 8px; cursor: pointer; color: #4a4038; font: 600 .78rem system-ui; }
+  .presets { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  @media (max-width: 860px) { .skwrap { grid-template-columns: 1fr; } }
+  .picks { display: flex; flex-wrap: wrap; gap: 10px; }
+  .pick { display: grid; gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; min-width: 190px; }
+  .pick .k { font: 700 .62rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .pick select { min-height: 34px; background: var(--surface-2); color: var(--text); border: 1px solid var(--line-2); border-radius: 4px; padding: 2px 8px; font: 600 .9rem system-ui; }
+  .pick.y { border-top: 3px solid #f2b705; } .pick.r { border-top: 3px solid #ff4d4d; } .pick.b { border-top: 3px solid #4da3ff; }
+  .spec { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .95rem; background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--legendary); border-radius: 6px; padding: 8px 12px; }
+  .spec .muted2 { color: var(--muted); }
+  .rar { font: 800 .95rem/1 system-ui; letter-spacing: .02em; color: var(--muted); }
+  .rar.r-legendary { color: #f2b705; } .rar.r-elite { color: #b388ff; } .rar.r-transcend { color: var(--ok); } .rar.r-uncommon { color: #3ddc84; } .rar.r-common { color: #a8b0b8; }
+  .sh-info h1 { margin-top: -6px; }
+  .rar .gt { color: #f2b705; }
+  .pools3 { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .pool { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .pool .dia { position: relative; width: 40px; height: 40px; transform: rotate(45deg); border-radius: 5px; display: grid; place-items: center; overflow: hidden; border: 2px solid rgba(0,0,0,.4); flex: none; }
+  .pool .dia .g { transform: rotate(-45deg); font-size: 1.05rem; color: #fff; text-shadow: 0 1px 2px #000; }
+  .pool .dia img { position: absolute; inset: -6px; width: calc(100% + 12px); height: calc(100% + 12px); object-fit: cover; transform: rotate(-45deg); }
+  .pool.red .dia { background: linear-gradient(135deg, #b3322b, #6e1712); }
+  .pool.yellow .dia { background: linear-gradient(135deg, #d69a22, #7a4e0b); }
+  .pool.blue .dia { background: linear-gradient(135deg, #3f6fb6, #1d3561); }
+  .pool select { appearance: none; -webkit-appearance: none; background: transparent; border: 0; border-bottom: 1px dashed var(--line-2); color: var(--text); font: 600 1.05rem system-ui; padding: 2px 18px 2px 0; cursor: pointer;
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: right 6px center, right 1px center; background-size: 5px 5px; background-repeat: no-repeat; }
+  .pool select option { background: var(--surface-2); color: var(--text); }
+  .pool select:focus { outline: 2px solid var(--ok); }
+  .t-leader { color: #ff4d4d; } .t-overall { color: #f2b705; }
+  /* [/ROSTER CHANGE 10] */
+  /* [/ROSTER CHANGE 9] */
+  .builds-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .build { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .tree { background: #0d0b0a; border: 1px solid var(--line); border-radius: 8px; padding: 6px; }
+  .tree svg { width: 100%; height: auto; display: block; }
+  .tree .e { stroke: #3a3330; stroke-width: 4; }
+  .tree .e.on { stroke-width: 5; }
+  .tree .nd { fill: #1c1816; stroke: #4a423d; stroke-width: 3; cursor: pointer; }
+  .tree .nd.on { stroke-width: 5; }
+  .tree .pts { font: 700 22px system-ui; fill: #fff; text-anchor: middle; paint-order: stroke; stroke: #000; stroke-width: 4px; }
+  .tree .sec { font: 700 26px system-ui; text-anchor: middle; }
+  .tree .gl { font: 700 22px var(--mono); fill: #7a706a; text-anchor: middle; pointer-events: none; }
+  .bside { display: grid; gap: 10px; align-content: start; }
+  .bside .box { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; }
+  .bside ol { margin: 6px 0 0; padding-left: 1.2rem; display: grid; gap: 4px; font-size: .9rem; }
+  .bside p { margin: 0; color: var(--muted); font-size: .88rem; }
+  .ptsum { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ptsum span { font: 700 .78rem/1 var(--mono); padding: 6px 8px; border-radius: 3px; border: 1px solid currentColor; }
+  @media (max-width: 860px) { .sh-hero, .build { grid-template-columns: 1fr; } }
+  /* [ROSTER CHANGE 19] Game strategy block */
+  .gs { display: grid; gap: 14px; }
+  .gs .desc { font-size: 1rem; border-left: 3px solid var(--accent, #00ffcc); padding: 4px 0 4px 12px; color: var(--text); }
+  .gs .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+  .gs .box { background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: grid; gap: 8px; align-content: start; }
+  .gs .box .k { font: 700 .65rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .gs .sprio { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .gs .sprio .sk { position: relative; width: 44px; height: 44px; border-radius: 6px; overflow: hidden; border: 1px solid var(--line-2); background: var(--surface-3); display: grid; place-items: center; font: 700 .7rem var(--mono); color: var(--muted); }
+  .gs .sprio .sk img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .gs .sprio .sk b { position: absolute; left: 2px; top: 1px; z-index: 1; font-size: .62rem; color: #fff; text-shadow: 0 0 3px #000; }
+  .gs .lu { border: 1px solid var(--line); border-radius: 8px; padding: 10px; display: grid; gap: 6px; background: var(--surface); }
+  .gs .lu .hd { display: flex; align-items: center; gap: 6px; font-weight: 700; } .gs .lu .hd img { width: 16px; height: 16px; object-fit: contain; }
+  .gs .lu .duo { display: flex; align-items: center; gap: 8px; } .gs .lu .duo .nm { font-weight: 700; font-size: .88rem; line-height: 1.2; }
+  .gs .lu .duo .nm small { display: block; font: .62rem/1.2 var(--mono); color: var(--muted); font-weight: 400; text-transform: uppercase; }
+  .gs .lu p { font-size: .82rem; color: var(--muted); margin: 0; }
+  .gs .partners { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .gs .meter { height: 5px; background: var(--surface-3); border-radius: 3px; overflow: hidden; } .gs .meter i { display: block; height: 100%; background: #b388ff; }
+  .gs button.chip { justify-self: start; }
+  /* [ROSTER CHANGE 20] real talent trees */
+  .tt-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .tt3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 860px) { .tt3 { grid-template-columns: 1fr; } }
+  .ttree { background: #0d0b0a; border: 1px solid var(--line); border-radius: 8px; padding: 8px; display: grid; gap: 6px; }
+  .ttree .th { display: flex; align-items: center; gap: 6px; font: 700 .72rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+  .ttree .th img { width: 20px; height: 20px; object-fit: contain; } .ttree .th .pts { margin-left: auto; color: var(--muted); }
+  .ttree.y { border-top: 3px solid #ffe04a; } .ttree.r { border-top: 3px solid #ff4d4d; } .ttree.b { border-top: 3px solid #4da6ff; }
+  .ttree svg { width: 100%; height: auto; display: block; }
+  .ttree .nd { cursor: pointer; } .ttree .nd text { font: 700 9px system-ui, sans-serif; fill: #a098b0; }
+  .ttree .nd .lv { font: 700 9px ui-monospace, monospace; fill: #e8e0f0; }
+  .ttree .nd.on .ring { stroke: #00ffcc; } .ttree .nd.plan .ring { stroke: #ffe04a; } .ttree .nd.tgt .ring { stroke-width: 3; }
+  .tt-side { background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: grid; gap: 6px; font-size: .88rem; }
+  .tt-side ol { margin: 0; padding-left: 1.2rem; display: grid; gap: 3px; }
+  details.oldb > summary { cursor: pointer; font: 700 .75rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 8px 0; }
+  /* [/ROSTER CHANGE 8] */
+  /* [ROSTER CHANGE 23] meta lineup */
+  .msq { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+  .msq .march .k b { color: var(--text); }
+  .mbadge { display: inline-block; font: 700 0.62rem/1 var(--mono); letter-spacing: .05em; text-transform: uppercase; padding: 4px 6px; border-radius: 3px; border: 1px solid var(--line-2); color: var(--muted); }
+  .mbadge.meta { color: #0a0a12; background: #b388ff; border-color: transparent; } .mbadge.game { color: #0a0a12; background: #00ffcc; border-color: transparent; } .mbadge.fill { border-style: dashed; }
+  .msum { font-size: .88rem; color: var(--muted); margin: 0; } .msum b { color: var(--text); }
+  .mcols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  .mcols h3 { margin: 0 0 8px; font: 700 0.7rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .mh { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; }
+  .mh .mr { font: 700 0.6rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .mh .mp { font: 700 0.78rem/1 var(--mono); color: #b388ff; }
+  .mmiss { opacity: .45; filter: grayscale(1); }
+  /* [ROSTER CHANGE 24] sub tabs + lineup builder */
+  .subtabs { display: flex; gap: 6px; border-bottom: 1px solid var(--line); }
+  .subtabs button { background: transparent; border: 0; border-bottom: 3px solid transparent; color: var(--muted); font: 700 .8rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 12px 14px; cursor: pointer; }
+  .subtabs button[aria-selected="true"] { color: var(--text); border-bottom-color: #b388ff; }
+  body.lb-on .wrap > :not(header):not(.subtabs):not(#lb) { display: none !important; }
+  #lb { display: grid; gap: 16px; } #lb[hidden] { display: none; }
+  .lb-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: grid; gap: 12px; }
+  .lb-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; } .lb-head h2 { margin: 0; font-size: 1.1rem; margin-right: auto; }
+  .lb-sub { font: 400 .8rem/1 system-ui, sans-serif; color: var(--muted); margin-left: 6px; }
+  .lb-head input { background: var(--surface-2); border: 1px solid var(--line); color: var(--text); border-radius: 5px; padding: 8px 10px; min-width: 180px; }
+  .lb-scores { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .lb-score { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 6px; }
+  .lb-score .k { font: 700 .68rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .lb-score .v { font: 800 2.2rem/1 var(--mono); } .lb-score .v small { font-size: .9rem; color: var(--muted); }
+  .lb-score.pred .v { color: #b388ff; } .lb-score.mine .v { color: #00ffcc; } .lb-score .up { color: #3ddc84; } .lb-score .dn { color: #ff6b4a; }
+  .lb-squads { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+  .lb-sq { background: var(--surface-2); border: 1px solid var(--line); border-left: 4px solid var(--line-2); border-radius: 6px; padding: 10px; display: grid; gap: 8px; align-content: start; }
+  .lb-sq.t-Infantry { border-left-color: var(--infantry); } .lb-sq.t-Rider { border-left-color: var(--rider); } .lb-sq.t-Ranged { border-left-color: var(--ranged); }
+  .lb-sq .top { display: flex; justify-content: space-between; align-items: baseline; font: 700 .66rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .lb-sq .top b { font-size: 1rem; color: var(--text); letter-spacing: 0; }
+  .lb-slot { min-height: 60px; border: 1px dashed var(--line-2); border-radius: 6px; display: grid; grid-template-columns: 44px 1fr auto; gap: 8px; align-items: center; padding: 6px 8px; cursor: pointer; position: relative; }
+  .lb-slot.empty { grid-template-columns: 1fr; place-items: center; color: var(--muted); font: 700 .66rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+  .lb-slot.filled { border-style: solid; background: var(--surface-3); }
+  .lb-slot.over, .lb-tray.over { outline: 2px solid #00ffcc; outline-offset: 1px; }
+  .lb-slot .r { font: 700 .58rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .lb-slot .n { font-weight: 700; font-size: .9rem; } .lb-slot .p { font: 700 .72rem/1 var(--mono); color: #b388ff; }
+  .lb-slot .x { position: absolute; top: 3px; right: 4px; background: transparent; border: 0; color: var(--muted); cursor: pointer; font-size: .9rem; padding: 2px 4px; }
+  .lb-slot .no { font: 700 .55rem/1 var(--mono); color: var(--miss); text-transform: uppercase; letter-spacing: .05em; }
+  .lb-bd { display: flex; flex-wrap: wrap; gap: 4px; } .lb-bd span { font: 600 .62rem/1 var(--mono); padding: 3px 5px; border-radius: 3px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); }
+  .lb-bd span.hit { color: var(--text); border-color: var(--line-2); } .lb-bd span.neg { color: #ff9f1c; border-color: #ff9f1c88; }
+  .lb-sq .why { font: .68rem/1.3 var(--mono); color: var(--muted); }
+  .lb-sq .swap { justify-self: start; font: 700 .6rem/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; background: transparent; border: 1px solid var(--line); color: var(--muted); border-radius: 4px; padding: 4px 6px; cursor: pointer; }
+  .lb-tray { display: flex; flex-wrap: wrap; gap: 8px; min-height: 70px; border-radius: 6px; }
+  .lbt { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; cursor: grab; user-select: none; font-size: .85rem; font-weight: 600; }
+  .lbt.used { opacity: .35; } .lbt.sel, .lb-slot.sel { outline: 2px solid #ffd23f; outline-offset: 1px; }
+  .lbt .p { font: 700 .66rem/1 var(--mono); color: #b388ff; } .lbt .t { width: 14px; height: 14px; object-fit: contain; }
+  .lbt .i, .lb-slot .i { font: 700 .7rem/1 var(--mono); color: var(--muted); cursor: pointer; border: 1px solid var(--line); border-radius: 50%; width: 18px; height: 18px; display: inline-grid; place-items: center; }
+  .lb-how { color: var(--muted); font-size: .88rem; } .lb-how summary { cursor: pointer; font-weight: 700; color: var(--text); } .lb-how b { color: var(--text); }
+  /* [ROSTER CHANGE 25] meta profile */
+  .lbt .pf { font: 700 .66rem/1 var(--mono); color: #ffd23f; }
+  .lb-paste { display: grid; gap: 8px; background: var(--surface-2); border: 1px solid var(--line-2); border-radius: 6px; padding: 12px; font-size: .85rem; color: var(--muted); }
+  .lb-paste[hidden] { display: none; }
+  .lb-paste textarea { width: 100%; box-sizing: border-box; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 5px; padding: 10px; font: .85rem/1.5 var(--mono); resize: vertical; }
+  .lb-paste .row { display: flex; flex-wrap: wrap; gap: 8px; } .lb-paste .pri { background: #00ffcc; color: #0a0a12; border-color: transparent; }
+  .lb-pf { display: grid; gap: 8px; font-size: .85rem; color: var(--muted); }
+  .lb-pf .fx { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  .lb-pf .fx span { font: 600 .66rem/1 var(--mono); padding: 4px 6px; border-radius: 3px; border: 1px solid var(--line); }
+  .lb-pf .fx .pos { color: #3ddc84; border-color: #3ddc8466; } .lb-pf .fx .neg { color: #ff6b4a; border-color: #ff6b4a66; }
+  .lb-pf b { color: var(--text); }
+  /* [ROSTER CHANGE 26] candidate strength colours on the whole hero box */
+  .lbt.g4 { border: 3px solid #39ff6a; background: #39ff6a38; box-shadow: 0 0 10px #39ff6a55; } .lbt.g3 { border: 3px solid #1f9e45; background: #1f9e4526; }
+  .lbt.g2 { border: 2px solid #9fc7a6; background: #9fc7a60f; } .lbt.g1 { border: 2px dashed #3d5c45; background: transparent; opacity: .8; }
+  .lb-leg { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font: 600 .7rem/1 var(--mono); color: var(--muted); }
+  .lb-leg i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -3px; margin-right: 5px; }
+  /* [ROSTER CHANGE 27] leader / assistant role check on slots */
+  .lb-slot.role-ok { border: 2px solid #39ff6a; background: #39ff6a14; }
+  .lb-slot.role-bad { border: 2px solid #ff9f1c; background: #ff9f1c1f; }
+  .lb-slot .rl { font: 700 .56rem/1.2 var(--mono); letter-spacing: .04em; text-transform: uppercase; }
+  .lb-slot.role-ok .rl { color: #39ff6a; } .lb-slot.role-bad .rl { color: #ff9f1c; } .lb-slot.role-na .rl { color: var(--muted); }
+  /* [ROSTER CHANGE 31] focus tracking */
+  .focus-btn { border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 5px; padding: 8px 10px; font: 700 .7rem/1 var(--mono); letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
+  .focus-btn.on { border-color: var(--fc); color: #0a0a12; background: var(--fc); }
+  .focus-ribbon { position: absolute; right: 6px; z-index: 2; font: 800 .6rem/1 var(--mono); letter-spacing: .05em; text-transform: uppercase; padding: 4px 6px; border-radius: 3px; background: var(--fc); color: #0a0a12; }
+  .card .pic { position: relative; }
+  .chip.track { border-color: #ffd23f; color: #ffd23f; }
+  .lb-fx { display: grid; gap: 8px; background: var(--surface-2); border: 1px solid #ffd23f66; border-radius: 6px; padding: 10px 12px; font-size: .85rem; color: var(--muted); }
+  .lb-fx .hd { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .lb-fx .hd b { color: #ffd23f; } .lb-fx .hd .sp { margin-left: auto; display: flex; gap: 6px; }
+  .lb-fx .ls { display: flex; flex-wrap: wrap; gap: 6px; }
+  .lb-fx .it { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px 3px 3px; border: 1px solid var(--line); border-radius: 5px; color: var(--text); font-weight: 600; }
+  .lb-fx .it.out { border-style: dashed; opacity: .7; }
+  .lb-fx .it button { background: transparent; border: 0; color: var(--muted); cursor: pointer; }
+  .lbt .fk { font-size: .75rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Hero Roster</h1>
+    <p class="sub">Every hero used in the guide, with two separate checks: <strong>Owned</strong> is whether you have the hero in-game (click to mark it). <strong>Image</strong> is whether the game portrait (<code>heroes/&lt;id&gt;/round.png</code> or <code>portrait.png</code>) or <code>icons/&lt;file&gt;.png</code> exists next to the guide (detected automatically).</p>
+  </header>
+
+  <!-- [ROSTER CHANGE 24] Sub-tabs: Roster | Lineup builder -->
+  <nav class="subtabs" role="tablist" aria-label="Roster views">
+    <button type="button" role="tab" data-rview="roster" aria-selected="true">Roster</button>
+    <button type="button" role="tab" data-rview="builder" aria-selected="false">⚔ Lineup builder</button>
+  </nav>
+  <section id="lb" hidden aria-label="Lineup builder">
+    <div class="lb-scores" id="lb-scores"></div>
+    <div class="lb-leg lb-edge"><span>Squad edge colour = leader's troop type (from the game's talent tag):</span>
+      <span><i style="background:var(--infantry)"></i>Infantry</span><span><i style="background:var(--rider)"></i>Rider</span>
+      <span><i style="background:var(--ranged)"></i>Ranged</span><span><i style="background:var(--line-2)"></i>Grey = Leader / Overall hero (no troop type, fits any troop)</span>
+      <span>· Slot border: <b style="color:#39ff6a">green</b> right role · <b style="color:#ff9f1c">orange</b> wrong role · grey too little data</span></div>
+    <div class="lb-panel">
+      <div class="lb-head"><h2>Predicted lineup <span class="lb-sub">from the arena meta + your owned heroes</span></h2>
+        <button type="button" class="chip" data-lbexp="pred" data-fmt="csv" title="Download the predicted lineup as CSV (importable)">⬇ CSV</button>
+        <button type="button" class="chip" data-lbexp="pred" data-fmt="json" title="Download the predicted lineup as JSON (importable)">⬇ JSON</button>
+        <button type="button" class="chip" data-lbtxt="pred" title="Copy as CSV: paste into Excel, Sheets, chat or the Paste lineup box">Copy CSV</button>
+        <button type="button" class="chip" id="lb-copy">Copy into my lineup ↓</button></div>
+      <div class="lb-squads" id="lb-pred"></div>
+    </div>
+    <div class="lb-panel">
+      <div class="lb-head"><h2>My lineup <span class="lb-sub">drag heroes into a slot · or click a hero, then a slot · <b style="color:#39ff6a">green</b> = right role · <b style="color:#ff9f1c">orange</b> = top players usually use this hero in the other slot</span></h2>
+        <button type="button" class="chip" data-lbexp="mine" data-fmt="csv" title="Download my lineup as CSV (importable)">⬇ CSV</button>
+        <button type="button" class="chip" data-lbexp="mine" data-fmt="json" title="Download my lineup as JSON (importable)">⬇ JSON</button>
+        <button type="button" class="chip" data-lbtxt="mine" title="Copy as CSV: paste into Excel, Sheets, chat or the Paste lineup box">Copy CSV</button>
+        <button type="button" class="chip" id="lb-imp" title="Import a lineup: CSV, JSON or text (Leader + Assistant per line), detected automatically">⬆ Import lineup</button>
+        <button type="button" class="chip" id="lb-pastebtn" title="Paste a lineup in CSV format">📋 Paste lineup</button>
+        <input type="file" id="lb-file" accept=".json,.csv,.txt,application/json,text/plain" hidden>
+        <button type="button" class="chip track" data-trackline="arena" title="Track every hero in My lineup as your current Arena focus">🎯 Track lineup for Arena</button>
+        <button type="button" class="chip" id="lb-clear">Clear</button></div>
+      <div id="lb-focus"></div>
+      <div id="lb-paste" class="lb-paste" hidden>
+        <label for="lb-pastetxt">Paste a lineup in CSV: one squad per row, <code>Squad,Leader,Assistant</code>. A header row and extra columns are fine.</label>
+        <textarea id="lb-pastetxt" rows="7" spellcheck="false" placeholder="Squad,Leader,Assistant
+1,Cynthia Calamity,Maxine Wincott
+2,Norah,Louis
+3,Charlie,Gwon Hana
+4,Liam McFadden,Jaden
+5,Thunder Peterson,Ammara"></textarea>
+        <div class="row"><button type="button" class="chip pri" id="lb-pasteok">Apply to my lineup</button>
+          <button type="button" class="chip" id="lb-pasteclip">Paste from clipboard</button>
+          <button type="button" class="chip" id="lb-pastecancel">Cancel</button></div>
+      </div>
+      <div class="lb-squads" id="lb-mine"></div>
+    </div>
+    <div class="lb-panel" id="lb-tray-wrap">
+      <div class="lb-head"><h2>Hero tray <span class="lb-sub">drop a hero here to remove it from your lineup</span></h2>
+        <span class="grp" role="group" aria-label="Tray filter">
+          <button type="button" class="chip" data-lbf="owned" aria-pressed="true">Owned</button>
+          <button type="button" class="chip" data-lbf="all" aria-pressed="false">All heroes</button>
+        </span>
+        <span class="grp" role="group" aria-label="Recommend by">
+          <button type="button" class="chip" data-lbm="use" aria-pressed="true">By meta use</button>
+          <button type="button" class="chip" data-lbm="profile" aria-pressed="false">By meta profile</button>
+        </span>
+        <span class="grp" role="group" aria-label="Tray troop">
+          <button type="button" class="chip" data-lbt="all" aria-pressed="true">All troops</button>
+          <button type="button" class="chip" data-lbt="Infantry" aria-pressed="false">Infantry</button>
+          <button type="button" class="chip" data-lbt="Rider" aria-pressed="false">Rider</button>
+          <button type="button" class="chip" data-lbt="Ranged" aria-pressed="false">Ranged</button>
+        </span>
+        <button type="button" class="chip" id="lb-owncsv" title="Download your owned heroes as CSV">⬇ Owned CSV</button>
+        <button type="button" class="chip" id="lb-ownjson" title="Download your owned heroes as JSON">⬇ Owned JSON</button>
+        <input type="search" id="lb-q" placeholder="Find a hero…" aria-label="Find a hero">
+      </div>
+      <div id="lb-prof"></div>
+      <div class="lb-tray" id="lb-tray"></div>
+    </div>
+    <details class="lb-how"><summary>How the value score works</summary>
+      <p>Each squad scores up to <b>20</b>, so 5 squads make <b>100</b>:</p>
+      <ul>
+        <li><b>Meta heroes, up to 8:</b> how many top arena players run each hero, compared with the most-used hero.</li>
+        <li><b>Pairing, up to 8:</b> an arena pair top players field gives 4–8 (more players = more points, −1 if leader and assistant are swapped). A game lineup from strategy.json gives 5. A guide pair gives 4. Anything else gives 0.</li>
+        <li><b>Rarity, up to 2:</b> Legendary/Transcend 2, Elite 1.2, Uncommon 0.6, Common 0.2, averaged over both heroes.</li>
+        <li><b>Troop match, up to 2:</b> leader and assistant share a troop type.</li>
+        <li><b>Role, −1 per slot:</b> a hero that usually leads placed as assistant, or one that usually assists placed as leader (orange slots).</li>
+      </ul>
+      <p>Heroes you don't own still score, with a "not owned" flag. The predicted lineup only uses heroes you own: it tries the combinations of your owned heroes and keeps the 5 squads with the highest total value score.</p>
+    </details>
+  </section>
+  <section class="stats" aria-label="Roster summary">
+    <div class="stat"><div class="k">Heroes listed</div><div class="v" id="s-total">0</div></div>
+    <div class="stat"><div class="k">Owned in game</div><div class="v own" id="s-own">0</div></div>
+    <div class="stat"><div class="k">Have image</div><div class="v ok" id="s-have">0</div><div class="bar"><i id="s-bar"></i></div></div>
+    <div class="stat"><div class="k">Owned, no image</div><div class="v miss" id="s-todo">0</div></div>
+  </section>
+
+  <div class="key">
+    <span><b>Gold border + "Owned" tag</b> = you have the hero</span>
+    <span><b>Dashed picture + "No image"</b> = portrait file missing</span>
+  </div>
+
+  <!-- [ROSTER CHANGE 5] -->
+  <section class="sugg" aria-labelledby="sugg-h">
+    <h2 id="sugg-h">Suggested lineups from your owned heroes</h2>
+    <span class="lab">Your main troop type (drives gear, shards and books)</span>
+    <div class="mainbar" role="group" aria-label="Main troop type">
+      <button type="button" class="mainbtn" data-main="infantry" aria-pressed="false"><span class="mt"><span data-tagswap="Infantry">🛡️</span> Infantry main</span><small>Knife + Shirt gear</small></button>
+      <button type="button" class="mainbtn" data-main="rider" aria-pressed="false"><span class="mt"><span data-tagswap="Rider">🐎</span> Rider main</span><small>Sneakers + Jeans gear</small></button>
+      <button type="button" class="mainbtn" data-main="ranged" aria-pressed="false"><span class="mt"><span data-tagswap="Ranged">🎯</span> Ranged main</span><small>Pistol + Helmet gear</small></button>
+    </div>
+    <div class="row">
+      <span class="lab">Unlocked</span>
+      <label class="chk"><input type="checkbox" data-unlock="transBard"> Bard transcended</label>
+      <label class="chk"><input type="checkbox" data-unlock="transChasey"> Chasey transcended</label>
+      <label class="chk"><input type="checkbox" data-unlock="skins"> Calamity skins</label>
+    </div>
+    <div id="sugg-out"></div>
+    <!-- [ROSTER CHANGE 23] Arena meta lineups built from owned heroes -->
+    <h2 style="margin-top:6px; display:flex; flex-wrap:wrap; align-items:center; gap:10px;">Arena meta lineup from your heroes
+      <span class="grp" role="group" aria-label="Meta days" style="margin-left:auto;">
+        <button type="button" class="chip" data-mdays="all" aria-pressed="true">All days</button>
+        <button type="button" class="chip" data-mdays="latest" aria-pressed="false">Latest day</button>
+      </span></h2>
+    <div id="meta-sugg"></div>
+    <h2 style="margin-top:6px;">Investment focus</h2>
+    <div id="invest-out"></div>
+  </section>
+
+  <nav class="controls" aria-label="Roster filters">
+    <div class="grp" role="group" aria-label="Owned">
+      <button type="button" class="chip" data-f="owned" data-v="all" aria-pressed="true">All heroes</button>
+      <button type="button" class="chip" data-f="owned" data-v="yes" aria-pressed="false">Owned</button>
+      <button type="button" class="chip" data-f="owned" data-v="no" aria-pressed="false">Not owned</button>
+    </div>
+    <div class="grp" role="group" aria-label="Focus" id="focus-chips"></div>
+    <!-- [ROSTER CHANGE 22] Owned heroes: export / copy / import -->
+    <div class="grp" role="group" aria-label="Owned list export">
+      <button type="button" class="chip" id="own-csv" title="Download your owned heroes as a CSV (opens in Excel / Sheets)">⬇ Owned CSV</button>
+      <button type="button" class="chip" id="own-json" title="Download your owned heroes as JSON">⬇ Owned JSON</button>
+      <button type="button" class="chip" id="own-copy" title="Copy owned hero names, one per line">Copy owned</button>
+      <button type="button" class="chip" id="own-imp" title="Import owned heroes: CSV or JSON (detected automatically)">⬆ Import owned</button>
+      <input type="file" id="own-file" accept=".csv,.txt,.json,text/plain,application/json" hidden>
+    </div>
+    <span class="sep" aria-hidden="true"></span>
+    <div class="grp" role="group" aria-label="Image">
+      <button type="button" class="chip" data-f="status" data-v="all" aria-pressed="true">Any image</button>
+      <button type="button" class="chip" data-f="status" data-v="have" aria-pressed="false">Has image</button>
+      <button type="button" class="chip" data-f="status" data-v="missing" aria-pressed="false">No image</button>
+    </div>
+    <span class="sep" aria-hidden="true"></span>
+    <div class="grp" role="group" aria-label="Troop">
+      <button type="button" class="chip" data-f="troop" data-v="all" aria-pressed="true">All troops</button>
+      <button type="button" class="chip" data-f="troop" data-v="Rider" aria-pressed="false">Rider</button>
+      <button type="button" class="chip" data-f="troop" data-v="Infantry" aria-pressed="false">Infantry</button>
+      <button type="button" class="chip" data-f="troop" data-v="Ranged" aria-pressed="false">Ranged</button>
+      <button type="button" class="chip" data-f="troop" data-v="Leader" aria-pressed="false">Leader</button>
+      <button type="button" class="chip" data-f="troop" data-v="Overall" aria-pressed="false">Overall</button>
+      <button type="button" class="chip" data-f="troop" data-v="Avoid" aria-pressed="false">Do not invest</button>
+    </div>
+    <span class="sep" aria-hidden="true"></span>
+    <div class="grp" role="group" aria-label="Rarity"><!-- [ROSTER CHANGE 13] -->
+      <button type="button" class="chip" data-f="rarity" data-v="all" aria-pressed="true">All rarities</button>
+      <button type="button" class="chip r-legendary" data-f="rarity" data-v="Legendary" aria-pressed="false">Legendary</button>
+      <button type="button" class="chip r-elite" data-f="rarity" data-v="Elite" aria-pressed="false">Elite</button>
+      <button type="button" class="chip r-uncommon" data-f="rarity" data-v="Uncommon" aria-pressed="false">Uncommon</button>
+      <button type="button" class="chip r-common" data-f="rarity" data-v="Common" aria-pressed="false">Common</button>
+    </div>
+    <span class="sep" aria-hidden="true"></span>
+    <div class="grp" role="group" aria-label="Guide">
+      <button type="button" class="chip" data-f="guide" data-v="all" aria-pressed="true">All guides</button>
+      <button type="button" class="chip" data-f="guide" data-v="F2P" aria-pressed="false">F2P</button>
+      <button type="button" class="chip" data-f="guide" data-v="P2W" aria-pressed="false">P2W</button>
+      <button type="button" class="chip" data-f="guide" data-v="Notes" aria-pressed="false">Legendaries</button>
+      <button type="button" class="chip" data-f="guide" data-v="Farm" aria-pressed="false">Farming</button>
+    </div>
+    <span class="sep" aria-hidden="true"></span>
+    <div class="grp" role="group" aria-label="Sort"><!-- [ROSTER CHANGE 21] -->
+      <button type="button" class="chip" data-f="sort" data-v="name" aria-pressed="true">A–Z</button>
+      <button type="button" class="chip" data-f="sort" data-v="arena" aria-pressed="false" title="Share of captured Arena of Glory top players using the hero">⚔ Arena meta</button>
+    </div>
+    <input type="search" id="q" placeholder="Search hero or filename…" aria-label="Search heroes">
+  </nav>
+
+  <main id="grid" class="grid" aria-live="polite"></main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div id="sheet" role="dialog" aria-modal="true" aria-label="Hero sheet"></div>
+
+<script>
+  // Hero data — add a row to track any extra hero. file = icons/<file>.png
+  // troop: Rider | Infantry | Ranged | Avoid | Unknown   rarity: Elite | Legendary | Transcend   guides: F2P / P2W / Notes
+  // [ROSTER CHANGE 11] Talent pool lists + specialist roles (Sid 2026-11-23)
+  const POOLS = {
+    red:    [`Infantry Squad`, `Rider Squad`, `Ranged Squad`, `Leader`, `Overall`],
+    yellow: [`Zombie Hunter`, `Gather`, `Garrison`, `Siege`, `General`, `Cooperation`],
+    blue:   [`Attack`, `Defense`, `Field Battle`, `Skills`, `Support`]
+  };
+  const TROOPS = [`Infantry`, `Rider`, `Ranged`, `Unknown`];
+  const SPEC = {
+    'felix': [`Rider`, `Basic Attack & Counter-Damage Reduction`], 'elena': [`Rider`, `Basic Attack Boost & Anti-Flank Defense`],
+    'mai-shiranui': [`Rider`, `Rider Squad Attack Leader`], 'bella': [`Rider`, `Rider Squad Attack & Map Travel Speed`],
+    'catherine-calamity': [`Rider`, `HP & Damage Scaling with Skins`], 'cynthia-calamity': [`Rider`, `HP & Damage Scaling with Skins`],
+    'sven-schaefer': [`Rider`, `Counter-Damage Reduction & Rider Defense`], 'chasey': [`Rider`, `Rider / Garrison Specialist`],
+    'marco-eri': [`Infantry`, `Debuffs, HP Slash, Self-Shield & Area Healing`], 'raigoro': [`Infantry`, `Heavy 9,600 Shield & Counter-Damage`],
+    'riven': [`Infantry`, `Shield Amplification & Counter-Damage`], 'miyamoto-doichi': [`Infantry`, `Infantry Circular AoE Skill Damage`],
+    'eddie': [`Infantry`, `Counter-Damage & Infantry Support`], 'bianca-drake': [`Infantry`, `Area Buffs/Debuffs & Infantry Support`],
+    'thunder-peterson': [`Infantry`, `Sustained Battle Healing`], 'tom': [`Infantry`, `Sustained Battle Healing`],
+    'chun': [`Ranged`, `Single-Target & AoE Leader`], 'julia': [`Ranged`, `Sniper Execution & Silence Synergy`],
+    'bard': [`Ranged`, `Circular AoE Damage, Silence, Defense & Siege (Transcended)`], 'akemi': [`Ranged`, `"Co": Ranged Squad Buffs`],
+    'jaden': [`Utility`, `Zombie Hunter Tree & Squad XP Boosts`], 'martin': [`Utility`, `Zombie Hunter Tree & Squad XP Boosts`],
+    'capt-russell': [`Utility`, `Zombie Hunter Tree & Squad XP Boosts`], 'lee-seung-won': [`Utility`, `Zombie Hunter Leader`],
+    'liam-mcfadden': [`Utility`, `Zombie Hunter Leader`], 'xia': [`Utility`, `Area Healing & Support`],
+    'charlie': [`Utility`, `Zombie Hunter & Map Utility`], 'freya-herman': [`Utility`, `Zombie Hunter & Map Utility`],
+    'gwon-hana': [`Utility`, `Gathering Specialist`], 'peggy': [`Utility`, `Gathering Specialist`], 'park-dong-wook': [`Utility`, `Gathering Specialist`]
+  };
+  const SPEC_ICON = { Rider: `🐎`, Infantry: `🛡️`, Ranged: `🎯`, Utility: `🟡` };
+  const tagIc = t => window.dlsTroop ? dlsTroop(t === `Utility` ? `Zombie Hunter` : t) : ``;
+  // Default yellow pool from the specialty
+  const DEF_YELLOW = { 'jaden': `Zombie Hunter`, 'martin': `Zombie Hunter`, 'capt-russell': `Zombie Hunter`, 'lee-seung-won': `Zombie Hunter`, 'liam-mcfadden': `Zombie Hunter`,
+    'charlie': `Zombie Hunter`, 'freya-herman': `Zombie Hunter`, 'gwon-hana': `Gather`, 'peggy': `Gather`, 'park-dong-wook': `Gather`, 'chasey': `Garrison`, 'bard': `Siege` };
+  const POOL_GLYPH = { 'Infantry Squad': `🛡`, 'Rider Squad': `🏍`, 'Ranged Squad': `🎯`, 'Leader': `★`, 'Overall': `✦`,
+    'Zombie Hunter': `☣`, 'Gather': `⛏`, 'Garrison': `🏰`, 'Siege': `⚑`, 'General': `⚙`,
+    'Attack': `⚔`, 'Defense': `⛨`, 'Field Battle': `✸`, 'Skills': `✧`, 'Support': `✚` };
+  const slugify = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, `-`).replace(/^-|-$/g, ``);
+  // Real in-game pools (from Sid's screenshots): [yellow, red, blue]
+  const GAME_POOLS = { 'jaden': [`Zombie Hunter`, `Leader`, `Attack`], 'gwon-hana': [`Garrison`, `Infantry Squad`, `Defense`] };
+  // [/ROSTER CHANGE 11]
+
+  const HEROES = [
+    { name: `Ammara`,             file: `ammara`,               troop: `Infantry`, rarity: `Legendary`, guides: [`P2W`] },
+    { name: `Bard`,               file: `bard`,               troop: `Ranged`,   rarity: `Legendary`, guides: [`F2P`, `P2W`, `Notes`] },
+    { name: `Bella`,              file: `bella`,              troop: `Rider`,    rarity: `Legendary`, guides: [`F2P`, `P2W`] },
+    { name: `Bianca Drake`,       file: `bianca-drake`,       troop: `Infantry`, rarity: `Legendary`, guides: [`F2P`, `P2W`] },
+    { name: `Catherine Calamity`, file: `catherine-calamity`, troop: `Rider`,    rarity: `Legendary`, guides: [`P2W`, `Notes`] },
+    { name: `Charlie`,            file: `charlie`,            troop: `Infantry`, rarity: `Elite`,     guides: [`F2P`] },
+    { name: `Chasey`,             file: `chasey`,             troop: `Rider`,    rarity: `Legendary`, guides: [`P2W`, `Notes`] },
+    { name: `Chun`,               file: `chun`,               troop: `Ranged`,   rarity: `Legendary`, guides: [`F2P`, `P2W`] },
+    { name: `Cynthia Calamity`,   file: `cynthia-calamity`,   troop: `Rider`,    rarity: `Legendary`, guides: [`P2W`, `Notes`] },
+    { name: `Daryl`,              file: `daryl`,              troop: `Unknown`,  rarity: `Legendary`, guides: [`Notes`] }, // [ROSTER CHANGE 3]
+    { name: `Eddie`,              file: `eddie`,              troop: `Infantry`, rarity: `Legendary`, guides: [`F2P`, `P2W`] },
+    { name: `Elena`,              file: `elena`,              troop: `Rider`,    rarity: `Legendary`, guides: [`F2P`, `P2W`] },
+    { name: `Eren Yeager`,        file: `eren-yeager`,        troop: `Unknown`,  rarity: `Legendary`, guides: [`Notes`] }, // [ROSTER CHANGE 3]
+    { name: `Felix`,              file: `felix`,              troop: `Rider`,    rarity: `Legendary`, guides: [`F2P`, `P2W`] },
+    { name: `Freya Herman`,       file: `freya-herman`,       troop: `Rider`,    rarity: `Elite`,     guides: [`F2P`, `Farm`] },
+    { name: `Gwon Hana`,          file: `gwon-hana`,          troop: `Infantry`,   rarity: `Elite`,     guides: [`F2P`, `Farm`] },
+    { name: `Hank Jannowitz`,     file: `hank-jannowitz`,     troop: `Avoid`,    rarity: `Legendary`, guides: [`F2P`, `P2W`] },
+    { name: `Jaden`,              file: `jaden`,              troop: `Avoid`,    rarity: `Legendary`, guides: [`F2P`, `P2W`, `Farm`] },
+    { name: `Johnny Kerry`,       file: `johnny-kerry`,       troop: `Avoid`,    rarity: `Legendary`, guides: [`F2P`, `P2W`] },
+    { name: `Jonathan`,           file: `jonathan`,           troop: `Avoid`,    rarity: `Legendary`, guides: [`F2P`, `P2W`] },
+    { name: `Julia`,              file: `julia`,              troop: `Ranged`,   rarity: `Legendary`, guides: [`F2P`, `P2W`] },
+    { name: `Akemi`,              file: `akemi`,              troop: `Ranged`,    rarity: `Elite`,     guides: [`F2P`, `Farm`] },
+    { name: `Lee Seung-won`,      file: `lee-seung-won`,      troop: `Avoid`,    rarity: `Legendary`, guides: [`P2W`, `Farm`] },
+    { name: `Liam McFadden`,      file: `liam-mcfadden`,      troop: `Infantry`, rarity: `Elite`,     guides: [`F2P`, `Farm`] },
+    { name: `Lynne`,              file: `lynne`,              troop: `Ranged`,   rarity: `Legendary`, guides: [`F2P`, `P2W`] },
+    { name: `Mai Shiranui`,       file: `mai-shiranui`,       troop: `Rider`,    rarity: `Legendary`, guides: [`F2P`, `P2W`, `Notes`] },
+    { name: `Marco & Eri`,        file: `marco-eri`,          troop: `Infantry`, rarity: `Legendary`, guides: [`F2P`, `P2W`, `Notes`] },
+    { name: `Martin`,             file: `martin`,             troop: `Avoid`,    rarity: `Legendary`, guides: [`F2P`, `P2W`, `Farm`] },
+    { name: `Miyamoto Doichi`,    file: `miyamoto-doichi`,    troop: `Infantry`, rarity: `Legendary`, guides: [`P2W`, `Notes`] },
+    { name: `Nakano Maaya`,       file: `nakano-maaya`,       troop: `Avoid`,    rarity: `Legendary`, guides: [`F2P`, `P2W`] },
+    { name: `Norah`,              file: `norah`,              troop: `Unknown`,  rarity: `Transcend`, guides: [`F2P`, `Notes`] }, // [ROSTER CHANGE 3] Elite -> Legendary
+    { name: `Park Dong-wook`,     file: `park-dong-wook`,     troop: `Rider`,    rarity: `Elite`,     guides: [`F2P`, `Farm`] },
+    { name: `Peggy`,              file: `peggy`,              troop: `Ranged`,   rarity: `Elite`,     guides: [`F2P`, `Farm`] },
+    { name: `Peter Karelin`,      file: `peter-karelin`,      troop: `Avoid`,    rarity: `Legendary`, guides: [`F2P`, `P2W`] },
+    { name: `Raigoro`,            file: `raigoro`,            troop: `Infantry`, rarity: `Legendary`, guides: [`F2P`, `P2W`, `Farm`] },
+    { name: `Riven`,              file: `riven`,              troop: `Infantry`, rarity: `Legendary`, guides: [`F2P`, `P2W`] },
+    { name: `Capt.Russell`,       file: `capt-russell`,             troop: `Unknown`,  rarity: `Legendary`, guides: [`Farm`] }, // [ROSTER CHANGE 7] Zombie Hunter leader
+    { name: `Sven Schaefer`,      file: `sven-schaefer`,      troop: `Rider`,    rarity: `Legendary`, guides: [`F2P`, `P2W`, `Notes`] },
+    { name: `Thunder Peterson`,   file: `thunder-peterson`,   troop: `Infantry`, rarity: `Legendary`, guides: [`F2P`, `P2W`, `Notes`] },
+    { name: `Tom`,                file: `tom`,                troop: `Infantry`, rarity: `Legendary`, guides: [`F2P`, `P2W`, `Notes`] },
+    { name: `Xia`,                file: `xia`,                troop: `Ranged`,   rarity: `Elite`,     guides: [`F2P`, `Farm`] }
+  ];
+  // [ROSTER CHANGE 11] ban flag separate from troop; apply your troop choices
+  HEROES.forEach(h => { if (h.troop === `Avoid`) { h.ban = true; h.troop = `Unknown`; } });
+  // [ROSTER CHANGE 12] Game data (heroes.json) — embedded at build time
+  /*GAME_DATA*/
+  const ASSET = ``; // folder holding heroes/ and tags/ (same folder as this HTML)
+  const GBY = Object.fromEntries(GAME.map(g => [g.slug, g]));
+  const RED_TROOP = { 'Infantry Squad': `Infantry`, 'Rider Squad': `Rider`, 'Ranged Squad': `Ranged`, 'Leader': `Leader`, 'Overall': `Overall` };
+  const TAG_ICON = {}; GAME.forEach(g => g.tags.forEach(([n, i]) => TAG_ICON[n] = ASSET + i));
+  // [ROSTER CHANGE 13] rarity straight from game quality; lower forms (Peggy, Norah) shown as "Uncommon → Elite" etc.
+  const RAR = { 1: `Common`, 2: `Uncommon`, 3: `Elite`, 4: `Legendary` };
+  const gRar = g => { const lo = Math.min(g.q, ...g.forms.map(f => f.q)); return [RAR[g.q], lo < g.q ? RAR[lo] : ``]; };
+  HEROES.forEach(h => { const g = GBY[h.file]; if (!g) return; h.game = g; h.troop = RED_TROOP[g.tags[0][0]] || h.troop; [h.rarity, h.fromRar] = gRar(g); });
+  GAME.forEach(g => { if (!HEROES.some(h => h.file === g.slug)) { const [r, fr] = gRar(g); HEROES.push({ name: g.name, file: g.slug, troop: RED_TROOP[g.tags[0][0]] || `Unknown`, rarity: r, fromRar: fr, guides: [], game: g }); } });
+  HEROES.forEach(h => { if (h.rarity === `Transcend`) { h.rarity = `Legendary`; h.fromRar = `Elite`; } });
+  const rarLabel = h => h.fromRar ? `${h.fromRar} → ${h.rarity}` : h.rarity;
+  // [/ROSTER CHANGE 13]
+  HEROES.sort((a, b) => a.name.localeCompare(b.name));
+  HEROES.forEach(h => { h.baseTroop = h.troop; });
+  // [/ROSTER CHANGE 12]
+  // [ROSTER CHANGE 15] Kashima Akemi renamed to Akemi: move saved state from the old key once
+  try { [`dls-sheet-edits`, `dls-skins`, `dls-mytree`].forEach(k => { const o = JSON.parse(localStorage.getItem(k) || `{}`); if (o[`kashima-akemi`] && !o.akemi) { o.akemi = o[`kashima-akemi`]; delete o[`kashima-akemi`]; localStorage.setItem(k, JSON.stringify(o)); } });
+    const ow = JSON.parse(localStorage.getItem(`dls-owned`) || `[]`); if (ow.includes(`kashima-akemi`)) localStorage.setItem(`dls-owned`, JSON.stringify(ow.map(x => x === `kashima-akemi` ? `akemi` : x))); } catch (e) {}
+  try { const ed0 = JSON.parse(localStorage.getItem(`dls-sheet-edits`) || `{}`); HEROES.forEach(h => { if (ed0[h.file] && ed0[h.file].troop) h.troop = ed0[h.file].troop; }); } catch (e) {}
+
+  const status = {};                       // file -> 'have' | 'missing' | 'wait'   (image check, automatic)
+  let owned = new Set();                    // files you own in-game (manual, saved)
+  try { owned = new Set(JSON.parse(localStorage.getItem(`dls-owned`) || `[]`)); } catch (e) {}
+  const saveOwned = () => { try { localStorage.setItem(`dls-owned`, JSON.stringify([...owned])); } catch (e) {} };
+  // [ROSTER CHANGE 31] Focus tracking: heroes you are currently making stronger, per goal. Add new goals to FOCUS_LISTS.
+  const FOCUS_LISTS = [
+    { id: `arena`, label: `Arena`, icon: `🎯`, color: `#ffd23f`, note: `Arena of Glory squads` }
+    // later: { id: `field`, label: `Open field`, icon: `⚔`, color: `#ff6b4a`, note: `Open field, siege & rallies` },
+    //        { id: `bounty`, label: `Bounty Ground`, icon: `🏆`, color: `#00ffcc`, note: `Bounty Ground & mini battles` }
+  ];
+  let focus = {}; try { focus = JSON.parse(localStorage.getItem(`dls-focus`) || `{}`) || {}; } catch (e) {}
+  FOCUS_LISTS.forEach(l => { if (!Array.isArray(focus[l.id])) focus[l.id] = []; });
+  const saveFocus = () => { try { localStorage.setItem(`dls-focus`, JSON.stringify(focus)); } catch (e) {} };
+  const focusOf = f => FOCUS_LISTS.filter(l => focus[l.id].includes(f));
+  const filters = { owned: `all`, status: `all`, troop: `all`, rarity: `all`, guide: `all`, sort: `name`, q: ``, focus: `all` };
+  // [ROSTER CHANGE 21] arena usage (all capture days merged) from the build-time DLS_ARENA
+  const arenaUse = f => { const A = window.DLS_ARENA; return A && A.N ? (A.use[f] || 0) / A.N : 0; };
+
+  function initials(n) {
+    const p = n.replace(/&/g, ` `).split(/\s+/).filter(Boolean);
+    return ((p[0] || `?`)[0] + (p[1] ? p[1][0] : ``)).toUpperCase();
+  }
+
+  const IMG = {}; // file -> working portrait path
+  const srcOf = f => IMG[f] || `icons/${f}.png`;
+  function probeAll() {
+    HEROES.forEach(h => {
+      status[h.file] = `wait`;
+      const tries = [...(h.game && h.game.round ? [ASSET + h.game.round] : []), ...(h.game && h.game.portrait ? [ASSET + h.game.portrait] : []), `icons/${h.file}.png`];
+      const next = i => {
+        if (i >= tries.length) { status[h.file] = `missing`; render(); return; }
+        const img = new Image();
+        img.onload = () => { IMG[h.file] = tries[i]; status[h.file] = `have`; render(); };
+        img.onerror = () => next(i + 1);
+        img.src = tries[i];
+      };
+      next(0);
+    });
+  }
+
+  function updateStats() {
+    const total = HEROES.length;
+    const have = HEROES.filter(h => status[h.file] === `have`).length;
+    const own = HEROES.filter(h => owned.has(h.file)).length;
+    const todo = HEROES.filter(h => owned.has(h.file) && status[h.file] === `missing`).length;
+    document.getElementById(`s-total`).textContent = total;
+    document.getElementById(`s-own`).textContent = own;
+    document.getElementById(`s-have`).textContent = have;
+    document.getElementById(`s-todo`).textContent = todo;
+    document.getElementById(`s-bar`).style.width = `${Math.round((have / total) * 100)}%`;
+  }
+
+  function visibleHeroes() {
+    const q = filters.q;
+    const out = HEROES.filter(h => {
+      if (filters.owned === `yes` && !owned.has(h.file)) return false;
+      if (filters.owned === `no` && owned.has(h.file)) return false;
+      if (filters.focus && filters.focus !== `all` && !(focus[filters.focus] || []).includes(h.file)) return false;
+      if (filters.status !== `all` && status[h.file] !== filters.status) return false;
+      if (filters.troop !== `all` && (filters.troop === `Avoid` ? !h.ban : h.troop !== filters.troop)) return false;
+      if (filters.rarity !== `all` && h.rarity !== filters.rarity) return false;
+      if (filters.guide !== `all` && !h.guides.includes(filters.guide)) return false;
+      if (q && !(`${h.name} ${h.file}`.toLowerCase().includes(q))) return false;
+      return true;
+    });
+    return filters.sort === `arena` ? out.slice().sort((a, b) => arenaUse(b.file) - arenaUse(a.file) || a.name.localeCompare(b.name)) : out;
+  }
+
+  let render = function () {
+    updateStats();
+    const grid = document.getElementById(`grid`);
+    const list = visibleHeroes();
+    if (list.length === 0) { grid.innerHTML = `<div class="empty">No heroes match these filters.</div>`; return; }
+    grid.innerHTML = list.map(h => {
+      const st = status[h.file] || `wait`;
+      const isOwn = owned.has(h.file);
+      const flag = st === `have` ? `` : st === `missing` ? `<span class="flag miss">No image</span>` : `<span class="flag wait">…</span>`;
+      const img = st === `have` ? `<img src="${srcOf(h.file)}" alt="${h.name}">` : ``;
+      const troopLabel = h.troop === `Unknown` ? `Troop ?` : h.troop;
+      return `
+        <article class="card ${isOwn ? `is-owned` : ``}">
+          <div class="pic ${st === `missing` ? `no-img` : ``}">${isOwn ? `<span class="owned-ribbon">Owned</span>` : ``}${focusOf(h.file).map((l, i) => `<span class="focus-ribbon" style="--fc:${l.color}; top:${6 + i * 24}px">${l.icon} ${l.label}</span>`).join(``)}<span aria-hidden="true">${initials(h.name)}</span>${img}${flag}</div>
+          <div class="name" data-hero="${h.file}">${h.name}</div>
+          <div class="tags">
+            <span class="tag t-${h.troop.toLowerCase()}">${tagIc(h.troop)}${troopLabel}</span>${h.ban ? `<span class="tag t-avoid">Do not invest</span>` : ``}
+            <span class="tag r-${h.rarity.toLowerCase()}">${rarLabel(h)}</span>${arenaUse(h.file) ? `<span class="tag t-arena" title="${window.DLS_ARENA.use[h.file]} of ${window.DLS_ARENA.N} captured Arena of Glory top players">⚔ Meta ${Math.round(arenaUse(h.file) * 100)}%</span>` : ``}${h.game && h.game.skins.length > 1 ? `<span class="tag t-skin" title="${h.game.skins.length} skins">🎨 Skins</span>` : ``}
+            ${h.guides.map(g => `<span class="tag g-tag">${g === `Notes` ? `Legendaries` : g === `Farm` ? `Farming` : g}</span>`).join(``)}
+          </div>
+          <button type="button" class="sheet-btn" data-sheet="${h.file}">📄 ${SHEETS[h.file] ? `Character sheet` : `Sheet (blank)`}</button>
+          <button type="button" class="own-btn" data-own="${h.file}" aria-pressed="${isOwn}">${isOwn ? `✓ Owned` : `+ Mark as owned`}</button>
+          ${FOCUS_LISTS.map(l => { const on = focus[l.id].includes(h.file); return `<button type="button" class="focus-btn${on ? ` on` : ``}" data-focus="${l.id}" data-ff="${h.file}" aria-pressed="${on}" style="--fc:${l.color}">${l.icon} ${on ? `${l.label} focus` : `Track for ${l.label}`}</button>`; }).join(``)}
+          <button type="button" class="file" data-copy="${h.file}.png" title="Copy filename">icons/${h.file}.png</button>
+        </article>`;
+    }).join(``);
+  };
+
+  function toast(msg) {
+    const t = document.getElementById(`toast`);
+    t.textContent = msg; t.classList.add(`show`);
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove(`show`), 1400);
+  }
+
+  document.addEventListener(`click`, e => {
+    const chip = e.target.closest(`.chip`);
+    if (chip) {
+      const f = chip.dataset.f;
+      filters[f] = chip.dataset.v;
+      document.querySelectorAll(`.chip[data-f="${f}"]`).forEach(c => c.setAttribute(`aria-pressed`, c === chip ? `true` : `false`));
+      render(); return;
+    }
+    const own = e.target.closest(`.own-btn`);
+    if (own) {
+      const f = own.dataset.own;
+      if (owned.has(f)) owned.delete(f); else owned.add(f);
+      saveOwned(); render(); return;
+    }
+    const file = e.target.closest(`.file`);
+    if (file) {
+      const name = file.dataset.copy;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(name).then(() => toast(`Copied ${name}`), () => toast(name));
+      else toast(name);
+    }
+  });
+  document.getElementById(`q`).addEventListener(`input`, e => { filters.q = e.target.value.trim().toLowerCase(); render(); });
+
+
+  // =====================================================================
+  // [ROSTER CHANGE 8] CHARACTER SHEETS
+  // To add a hero: copy the jaden block below, change the key to the hero's
+  // file slug, and fill in what you have. Every field is optional.
+  //   art:     big image path (falls back to icons/<file>.png)
+  //   facts:   [label, value] pairs
+  //   skills:  in-game order; prio = 1 is learned first
+  //   orders:  named skill orders, e.g. { 'Farming': [1, 4, 3, 2] } (skill numbers)
+  //   sectors: talent pool names for this hero, left / middle / right
+  //   builds:  node id -> "x/y" (points) or true (lit, points unknown). Node ids below in TREE.
+  // =====================================================================
+  const SHEETS = {
+    'jaden': {
+      art: `icons/jaden-full.png`,
+      title: `Jaden`,
+      lead: `Zombie Hunter leader. On the Universal Shard ban list, so level him with Police Station shards only. As a farming leader he doesn't need stars: his value is the talent tree.`,
+      facts: [[`Role`, `Farming leader`], [`Shards`, `Police Station only`], [`Best slot`, `Leader (talents only work in front)`]],
+      sectors: [`Zombie Hunter`, `Leader`, `Attack`],
+      skills: [
+        { name: `End's Awakening`, typeNote: `Rage 1000`, prio: 1, lvl: 1,
+          up: [[`Damage Factor (leader)`, [`2,400`, `3,200`, `4,000`, `5,600`, `8,000`]], [`Damage Factor (Vice-General)`, [`1,200`, `1,600`, `2,000`, `2,800`, `4,000`]], [`DEF reduction`, [`8%`, `10%`, `12%`, `17%`, `25%`]]],
+          tip: `Learn first. Works for zombie hunting and fighting. Halves as Vice-General, another reason Jaden leads.` },
+        { name: `Desperate Escape`, typeNote: `zombies only`, prio: 4, lvl: 2,
+          up: [[`Zombie DMG +`, [`7.5%`, `10%`, `12.5%`, `17.5%`, `25%`]], [`Heal Factor`, [`450`, `600`, `750`, `1,050`, `1,500`]]],
+          tip: `Pure farmers: max this early, it cuts wounded on every zombie. No effect in field battles or arena.` },
+        { name: `Omen of Disaster`, prio: 2, lvl: 2,
+          up: [[`Skill DMG taken −`, [`7.5%`, `10%`, `12.5%`, `17.5%`, `25%`]]],
+          tip: `20% triggers often, so it's worth more than it looks.` },
+        { name: `Zombie Herding`, prio: 3, lvl: 1,
+          up: [[`ATK +`, [`4%`, `5%`, `6%`, `8.5%`, `12%`]], [`DEF +`, [`4%`, `5%`, `6%`, `8.5%`, `12%`]]] },
+        { name: `Wasteland Eulogy`, prio: 5 }
+      ],
+      orders: { 'General': [1, 3, 4, 2], 'Pure farmer': [1, 2, 3, 4] },
+      builds: [
+        { name: `Zombie Hunting`, color: `#f2b705`,
+          order: [`Zombie Hunter (gold): all of it`, `Attack (blue): damage nodes`, `Skip the Leader pool`],
+          note: `Zombie Hunter lowers stamina cost and raises rewards; combine with Attack to raise damage. First Zombie Hunter node: +18% Squad XP.`,
+          nodes: { z0: true, z1: true, z2: true, z3: true, z4: true, z5: true, z6: true, z7: true, z8: true, z9: true, z10: true, z11: true, z12: true, z13: true,
+                   l0: true, a0: true, a1: true, a2: true, a3: true, a4: true, a5: true, a6: true, a10: true, a11: true, a12: true, a13: true } },
+        { name: `Arena / Field Battle`, color: `#ff4d4d`,
+          order: [`Attack (blue) first`, `then Leader (red)`, `Zombie Hunter: nothing`],
+          note: `For PvP and field fights. 53 points in this example.`,
+          nodes: { l0: `2/2`, l1: `2/2`, l2: `0/4`, l3: `2/2`, l4: `3/3`, l5: `2/2`, l6: `4/4`, l7: `4/4`,
+                   a0: `2/2`, a1: `3/3`, a2: `4/4`, a3: `2/2`, a4: `4/4`, a5: `2/2`, a6: `5/5`, a11: `2/2`, a10: `4/4`, a12: `2/2`, a13: `4/4`, a9: `0/2`, z0: `0/2` } },
+        { name: `Your Jaden · blank`, color: `#a098b0`, mine: true,
+          order: [`18 talent points available`, `Follow the Zombie Hunting build: gold pool first`], note: `Your current tree, nothing spent yet. Click nodes to plan; your plan is saved.`,
+          nodes: {} }
+      ]
+    }
+  };
+
+  // Shared talent tree layout (from Sid's blank screenshot, 1893×998). Sectors: z = left (yellow), l = middle (red), a = right (blue).
+  const TREE = {
+    nodes: {
+      z0: [755, 840, 0], z1: [665, 743, 0], z2: [588, 618, 1, `pistol`], z3: [497, 535, 0], z4: [313, 530, 1, `tower`], z5: [113, 577, 1, `skulls`],
+      z6: [205, 757, 1, `sack`], z7: [310, 878, 0], z8: [475, 885, 1, `bottle`], z9: [615, 880, 0], z10: [493, 720, 1, `burst`], z11: [381, 636, 0], z12: [315, 700, 0], z13: [390, 787, 1, `head`],
+      l0: [940, 730, 0], l1: [838, 632, 0], l2: [787, 508, 1, `shield`], l3: [910, 458, 0], l4: [973, 445, 0], l5: [1043, 632, 0], l6: [1083, 508, 1, `wolf`],
+      l7: [1153, 378, 1, `slash`], l8: [717, 370, 1, `group`], l9: [795, 248, 1, `blood`], l10: [897, 320, 0], l11: [940, 88, 1, `axe`], l12: [975, 318, 0], l13: [1095, 248, 1, `vest`],
+      a0: [1128, 840, 0], a1: [1188, 745, 0], a2: [1327, 722, 1, `pistol`], a3: [1240, 608, 0], a4: [1377, 530, 1, `slash`], a5: [1470, 652, 0], a6: [1548, 537, 1, `bullets`],
+      a7: [1755, 572, 1, `mg`], a8: [1722, 737, 1, `heart`], a9: [1553, 718, 0], a10: [1412, 820, 1, `fist`], a11: [1245, 895, 0], a12: [1442, 928, 0], a13: [1588, 865, 1, `wolf`]
+    },
+    edges: `z0-z1 z1-z2 z2-z3 z3-z4 z4-z5 z5-z6 z6-z7 z7-z8 z8-z9 z9-z0 z1-z10 z10-z11 z11-z4 z9-z13 z13-z12 z12-z6
+            l0-l1 l1-l2 l0-l3 l3-l2 l0-l4 l4-l6 l0-l5 l5-l6 l6-l7 l2-l8 l8-l10 l10-l9 l9-l11 l11-l13 l13-l12 l12-l7
+            a0-a1 a1-a2 a1-a3 a3-a4 a2-a5 a5-a6 a6-a7 a7-a8 a8-a13 a13-a12 a12-a11 a11-a0 a11-a10 a10-a9 a9-a8`.trim().split(/\s+/).map(e => e.split(`-`))
+  };
+  const SEC_COLOR = { z: `#f2b705`, l: `#ff4d4d`, a: `#4da3ff` };
+  const GLYPH = { pistol: `⌐`, tower: `▥`, skulls: `☠`, sack: `◍`, bottle: `▯`, burst: `✸`, head: `◔`, shield: `⛨`, wolf: `ʬ`, slash: `⫽`, group: `⚇`, blood: `☂`, axe: `⚒`, vest: `▣`, bullets: `⁞`, mg: `⌇`, heart: `♥`, fist: `✊` };
+
+  let myTree = {}; try { myTree = JSON.parse(localStorage.getItem(`dls-mytree`) || `{}`); } catch (e) {}
+
+  function treeSvg(sheet, b, file) {
+    const nodes = b.mine ? (myTree[file] || {}) : b.nodes;
+    const isOn = id => { const v = nodes[id]; return v === true || (typeof v === `string` && !v.startsWith(`0/`)); };
+    let s = ``;
+    TREE.edges.forEach(([p, q]) => {
+      const A = TREE.nodes[p], B = TREE.nodes[q], on = isOn(p) && isOn(q), c = SEC_COLOR[p[0]];
+      s += `<line class="e${on ? ` on` : ``}" x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}"${on ? ` style="stroke:${c}"` : ``}/>`;
+    });
+    Object.entries(TREE.nodes).forEach(([id, [x, y, big, icon]]) => {
+      const on = isOn(id), c = SEC_COLOR[id[0]], v = nodes[id];
+      const r = big ? 36 : (id.endsWith(`0`) && id.length === 2 ? 16 : 11);
+      s += `<g data-node="${id}"><circle class="nd${on ? ` on` : ``}" cx="${x}" cy="${y}" r="${r}"${on ? ` style="stroke:${c}; fill:color-mix(in srgb, ${c} 28%, #1c1816)"` : ``}><title>${id}${icon ? ` · ${icon}` : ``}</title></circle>`;
+      if (big) s += `<text class="gl" x="${x}" y="${y + 8}"${on ? ` style="fill:#fff"` : ``}>${GLYPH[icon] || `•`}</text>`;
+      if (typeof v === `string`) s += `<text class="pts" x="${x}" y="${y + (big ? 62 : 38)}">${v}</text>`;
+      s += `</g>`;
+    });
+    const sec = sheet.sectors || [`Left pool`, `Middle pool`, `Right pool`];
+    s += `<text class="sec" x="760" y="985" style="fill:${SEC_COLOR.z}">${sec[0]}</text><text class="sec" x="940" y="985" style="fill:${SEC_COLOR.l}">${sec[1]}</text><text class="sec" x="1120" y="985" style="fill:${SEC_COLOR.a}">${sec[2]}</text>`;
+    return `<svg viewBox="40 40 1810 960" role="img" aria-label="${b.name} talent tree">${s}</svg>`;
+  }
+
+  function buildSide(b, file) {
+    const nodes = b.mine ? (myTree[file] || {}) : b.nodes;
+    const sum = { z: 0, l: 0, a: 0 };
+    Object.entries(nodes).forEach(([id, v]) => { if (typeof v === `string`) sum[id[0]] += Number(v.split(`/`)[0]); });
+    const lit = Object.values(nodes).filter(v => v === true).length;
+    return `<div class="bside">
+      <div class="box"><span class="lab">Order</span><ol>${b.order.map(o => `<li>${o}</li>`).join(``)}</ol></div>
+      ${sum.z + sum.l + sum.a ? `<div class="ptsum"><span style="color:${SEC_COLOR.z}">ZH ${sum.z}</span><span style="color:${SEC_COLOR.l}">Leader ${sum.l}</span><span style="color:${SEC_COLOR.a}">Attack ${sum.a}</span></div>` : ``}
+      ${lit ? `<p>${lit} nodes lit. Point counts per node weren't shown for this build.</p>` : ``}
+      <p>${b.note}</p>
+      ${b.mine ? `<button type="button" class="reset-tree sh-back" data-file="${file}">Clear my plan</button>` : ``}
+    </div>`;
+  }
+
+  // [ROSTER CHANGE 10] Every hero has a sheet. SHEETS holds guide data; EDITS holds your own changes (saved).
+  let sheetBuild = 0, sheetSkill = 0;
+  const skImg = (file, n, alt) => alt
+    ? `<img src="${ASSET}${alt}" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='icons/skills/${file}-${n}.png'}else{this.remove()}">`
+    : `<img src="icons/skills/${file}-${n}.png" alt="" onerror="this.remove()">`;
+  let SKIN_SEL = {}; try { SKIN_SEL = JSON.parse(localStorage.getItem(`dls-skins`) || `{}`); } catch (e) {}
+  const saveSkins = () => { try { localStorage.setItem(`dls-skins`, JSON.stringify(SKIN_SEL)); } catch (e) {} };
+  const skinName = (sk, i) => sk.name || `Skin ${i + 1}`;
+  // [ROSTER CHANGE 16] emoji -> game tag icons on main-troop buttons and troop filter chips
+  document.querySelectorAll(`[data-tagswap]`).forEach(el => { const ic = tagIc(el.dataset.tagswap); if (ic) { const em = el.textContent; el.innerHTML = ic; el.querySelector(`img`).onerror = () => { el.textContent = em; }; } });
+  document.querySelectorAll(`.chip[data-f="troop"]`).forEach(c => { if (c.dataset.v !== `all` && c.dataset.v !== `Avoid`) c.insertAdjacentHTML(`afterbegin`, tagIc(c.dataset.v)); });
+  let EDITS = {}; try { EDITS = JSON.parse(localStorage.getItem(`dls-sheet-edits`) || `{}`); } catch (e) {}
+  const saveEdits = () => { try { localStorage.setItem(`dls-sheet-edits`, JSON.stringify(EDITS)); } catch (e) {} };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': `&amp;`, '<': `&lt;`, '>': `&gt;`, '"': `&quot;` }[c]));
+
+  function getSheet(file) {
+    const base = SHEETS[file] || {}, h = BY_FILE[file] || { name: file, troop: `Unknown`, rarity: ``, guides: [] };
+    const g = GBY[file];
+    const gs = g ? [...g.skills.filter(s => s[0] !== `awakening`).slice(0, 4), ...g.skills.filter(s => s[0] === `awakening`).slice(0, 1)] : [];
+    while (g && gs.length < 5) gs.splice(gs.length === 4 ? 4 : gs.length, 0, null);
+    const KIND = { active: `Active Skill`, passive: `Passive Skill`, awakening: `Awakened Skill`, other: `Skill` };
+    const fmt = d => String(d).replace(/(\d[\d,.]*%?)/g, `<b>$1</b>`).replace(/<a[^>]*>(.*?)<\/a>/g, `<b>$1</b>`).replace(/Vice-General/g, `Vice-General (assistant)`);
+    const skills = [0, 1, 2, 3, 4].map(i => {
+      const s = gs[i];
+      const b = (base.skills || []).find(x => s && x.name === s[1]) || (!g ? (base.skills || [])[i] : null) || {};
+      return { name: s ? s[1] : (b.name || (i === 4 ? `Awakened skill` : `Skill ${i + 1}`)), type: s ? (KIND[s[0]] || s[0]) + (b.typeNote ? ` · ${b.typeNote}` : ``) : (b.type || (i === 4 ? `Awakened` : ``)),
+               desc: s ? fmt(s[2]) : (b.desc || ``), up: b.up || [], tip: b.tip || ``, prio: b.prio || i + 1, lvl: b.lvl || 0, file: s ? s[3] : ``, filled: !!(s || b.name) };
+    });
+    // [ROSTER CHANGE 14] selected skin swaps art + the skills it replaces (heroes.json skins[].skill_upgrades)
+    const skins = (g && g.skins || []).filter(x => x && typeof x === `object`);
+    const skinI = Math.min(SKIN_SEL[file] || 0, Math.max(0, skins.length - 1)), skin = skins[skinI];
+    if (skin && !skin.default) (skin.skill_upgrades || []).forEach(u => {
+      const sk = skills.find(x => x.name === u.replaces); if (!sk) return;
+      const changed = u.name !== u.replaces || fmt(u.description) !== sk.desc;
+      Object.assign(sk, { orig: sk.name, origDesc: sk.desc, name: u.name, desc: fmt(u.description), file: u.file || sk.file, skin: true, changed });
+    });
+    const ed = EDITS[file] || {};
+    const prio = ed.prio || skills.map(s => s.prio), lvl = ed.lvl || skills.map(s => s.lvl);
+    const troop = h.troop || `Unknown`;
+    const sp = SPEC[file];
+    const redDef = { Infantry: `Infantry Squad`, Rider: `Rider Squad`, Ranged: `Ranged Squad`, Leader: `Leader`, Overall: `Overall` }[troop] || `Leader`;
+    const gp = GBY[file] ? [GBY[file].tags[1][0], GBY[file].tags[0][0], GBY[file].tags[2][0]] : null;
+    const sectors = (ed0 => ed0 || gp || GAME_POOLS[file] || base.sectors || [DEF_YELLOW[file] || `General`, redDef, `Attack`])((EDITS[file] || {}).sectors);
+    return {
+      title: (GBY[file] && GBY[file].name) || base.title || h.name, gtitle: GBY[file] ? GBY[file].title : ``, portrait: skin && !skin.default && skin.file ? ASSET + skin.file : GBY[file] ? ASSET + GBY[file].portrait : ``, skins, skinI,
+      art: base.art || `icons/${file}-full.png`, lead: base.lead || ``,
+      troop, sp, ban: !!h.ban,
+      rarity: h.rarity, rarLabel: rarLabel(h), forms: h.game ? h.game.forms : [],
+      facts: base.facts || [[`In guides`, (h.guides || []).map(g => g === `Notes` ? `Legendaries` : g === `Farm` ? `Farming` : g).join(` · `) || `–`]],
+      skills, prio, lvl, orders: base.orders, sectors,
+      builds: base.builds || [{ name: `Your plan`, color: `#a098b0`, mine: true, order: [`Click nodes to plan this hero's build`], note: `Talent pools differ per hero; the layout is shared.` }],
+      ed
+    };
+  }
+  const skillView = (S, file, i) => {
+    const s = S.skills[i], e = (S.ed.skills || {})[i] || {};
+    return { skin: s.skin, orig: s.orig, origDesc: s.origDesc, changed: s.changed, name: e.name ?? s.name, type: e.type ?? s.type, desc: e.desc ?? s.desc, upText: e.up ?? null, up: s.up, tip: s.tip, edited: !!(S.ed.skills || {})[i] };
+  };
+  const upHtml = text => text.split(`\n`).filter(Boolean).map(line => {
+    const idx = line.lastIndexOf(`/`);
+    return idx < 0 ? `<div class="upl">${esc(line)}</div>` : `<div class="upl">${esc(line.slice(0, idx + 1))}<span class="max">${esc(line.slice(idx + 1))}</span></div>`;
+  }).join(``);
+
+  // [ROSTER CHANGE 17] Spine 3.8 animation stage (heroes.json anims, player in anim/_runtime/). Needs http(s); falls back to the still image.
+  let ANIM_SEL = {}; try { ANIM_SEL = JSON.parse(localStorage.getItem(`dls-anim`) || `{}`); } catch (e) {}
+  let ANIM_STILL = false; try { ANIM_STILL = localStorage.getItem(`dls-anim-still`) === `1`; } catch (e) {}
+  const saveAnim = () => { try { localStorage.setItem(`dls-anim`, JSON.stringify(ANIM_SEL)); localStorage.setItem(`dls-anim-still`, ANIM_STILL ? `1` : `0`); } catch (e) {} };
+  const RT_JS = (typeof GAME_SOURCES !== `undefined` && GAME_SOURCES.spine_runtime) || `anim/_runtime/spine-player.js`;
+  const RT_CSS = (typeof GAME_SOURCES !== `undefined` && GAME_SOURCES.spine_runtime_css) || `anim/_runtime/spine-player.css`;
+  let rtP = null;
+  function loadRuntime() {
+    if (window.spine && spine.SpinePlayer) return Promise.resolve();
+    if (rtP) return rtP;
+    rtP = new Promise((res, rej) => {
+      const l = document.createElement(`link`); l.rel = `stylesheet`; l.href = ASSET + RT_CSS; document.head.appendChild(l);
+      const sc = document.createElement(`script`); sc.src = ASSET + RT_JS; sc.onload = () => (window.spine && spine.SpinePlayer ? res() : rej(`runtime loaded but spine.SpinePlayer missing`)); sc.onerror = () => { rtP = null; rej(`can't load ${RT_JS}`); };
+      document.head.appendChild(sc);
+    });
+    return rtP;
+  }
+  function animSpec(file, S) {
+    const g = GBY[file]; if (!g || !g.anims || !g.anims.length) return null;
+    const sel = ANIM_SEL[file] || {}, skin = S.skins[S.skinI];
+    const forms = g.anims;
+    let spec, form = -1;
+    if (skin && !skin.default && skin.anim && skin.anim.skeleton_file) spec = skin.anim;
+    else {
+      const def = Math.max(0, forms.findIndex(a => /evolved/i.test(a.label || ``)));
+      form = Math.min(sel.form ?? def, forms.length - 1); spec = forms[form];
+    }
+    if (!spec || !spec.skeleton_file) return null;
+    let stage = null, list = spec.animations || [];
+    if (spec.stage_animations) { const st = Object.keys(spec.stage_animations); stage = st.includes(String(sel.stage)) ? String(sel.stage) : st[st.length - 1]; list = spec.stage_animations[stage]; }
+    const anim = list.includes(sel.anim) ? sel.anim : list.includes(spec.default_animation) ? spec.default_animation : (list.find(a => /idle/.test(a)) || list[0]);
+    return { spec, forms, form, stage, list, anim, skinned: form < 0, key: `${file}|${spec.skeleton}|${stage || ``}` };
+  }
+  let PLAYER = null, STAGE_EL = null, STAGE_KEY = ``;
+  // [ROSTER CHANGE 18] Auto-fit: the JSON bounds include effects/props far from the hero (Robert: 11,957 wide),
+  // so after loading we read the drawn pixels for ~1.5s, find where the hero actually is, and zoom to that. Cached per skeleton.
+  let FIT = {}; try { FIT = JSON.parse(localStorage.getItem(`dls-anim-fit`) || `{}`); } catch (e) {}
+  function autoFit(p, key, done) {
+    if (FIT[key]) { Object.assign(p.config.viewport, FIT[key]); p.setAnimation(p.animationState.getCurrent(0).animation.name, true); done(); return; }
+    const gl = p.context && p.context.gl, cv = p.canvas; if (!gl || !cv) { done(); return; }
+    let n = 0, mnx = 1e9, mny = 1e9, mxx = -1e9, mxy = -1e9, t0 = performance.now(), cam = null, buf = null;
+    const orig = p.drawFrame;
+    p.drawFrame = function (req) {
+      orig.call(this, req);
+      if (++n % 2) return;
+      const w = cv.width, h = cv.height; if (!w || !h) return;
+      if (!buf || buf.length !== w * h * 4) buf = new Uint8Array(w * h * 4);
+      gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+      for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) if (buf[(y * w + x) * 4 + 3] > 24) { if (x < mnx) mnx = x; if (x > mxx) mxx = x; if (y < mny) mny = y; if (y > mxy) mxy = y; }
+      const v = this.currentViewport; if (!v) return; /* player resets camera.zoom to 0 after each frame, so redo its maths */
+      const vw = v.width + v.padLeft + v.padRight, vh = v.height + v.padBottom + v.padTop, sz = this.scale(vw, vh, w, h);
+      cam = { x: v.x - v.padLeft + vw / 2, y: v.y - v.padBottom + vh / 2, z: vw / sz.x, w, h };
+      if (performance.now() - t0 < 1500) return;
+      this.drawFrame = orig;
+      if (mxx < 0 || !cam) { done(); return; }
+      const wx = px => cam.x + (px - cam.w / 2) * cam.z, wy = py => cam.y + (py - cam.h / 2) * cam.z;
+      const vp = { x: wx(mnx - 2), y: wy(mny - 2), width: (mxx - mnx + 4) * cam.z, height: (mxy - mny + 4) * cam.z };
+      FIT[key] = vp; try { localStorage.setItem(`dls-anim-fit`, JSON.stringify(FIT)); } catch (e) {}
+      Object.assign(this.config.viewport, vp);
+      this.setAnimation(this.animationState.getCurrent(0).animation.name, true);
+      done();
+    };
+  }
+  function killPlayer() {
+    if (STAGE_EL) { const c = STAGE_EL.querySelector(`canvas`); try { PLAYER && PLAYER.stopRendering(); } catch (e) {}
+      try { const gl = c && (c.getContext(`webgl`) || c.getContext(`experimental-webgl`)); const x = gl && gl.getExtension(`WEBGL_lose_context`); x && x.loseContext(); } catch (e) {}
+      STAGE_EL.remove(); }
+    PLAYER = null; STAGE_EL = null; STAGE_KEY = ``;
+  }
+  function mountStage(file, S) {
+    const art = document.querySelector(`#sheet .sh-art`), hint = art && art.querySelector(`.hint`);
+    const A = animSpec(file, S);
+    if (!art || !A || ANIM_STILL) { killPlayer(); return; }
+    if (STAGE_KEY === A.key && STAGE_EL) { art.appendChild(STAGE_EL); if (PLAYER && PLAYER.loaded) { art.classList.add(`anim-on`); if (hint) hint.textContent = A.spec.skeleton_file; } return; }
+    killPlayer();
+    if (!/^https?:/.test(document.baseURI || location.href)) { /* srcdoc frames report about:, so check the base URL */ if (hint) hint.textContent = `Animation: open the guide via http (python -m http.server) to play it`; return; }
+    STAGE_EL = document.createElement(`div`); STAGE_EL.className = `stage`; art.appendChild(STAGE_EL); STAGE_KEY = A.key;
+    const el = STAGE_EL, sp = A.spec, b = sp.bounds || {};
+    if (hint) hint.textContent = `Loading ${sp.skeleton}…`;
+    const fail = msg => { if (STAGE_EL !== el) return; killPlayer(); const h = document.querySelector(`#sheet .sh-art .hint`); if (h) h.textContent = msg; };
+    fetch(ASSET + sp.skeleton_file, { method: `HEAD` }).then(r => { if (!r.ok) throw `missing ${sp.skeleton_file}`; return loadRuntime(); }).then(() => {
+      if (STAGE_EL !== el) return;
+      setTimeout(() => { if (STAGE_EL === el && !(PLAYER && PLAYER.loaded)) fail(`Animation didn't load: ${sp.skeleton}`); }, 15000);
+      const cfg = { atlasUrl: ASSET + sp.atlas_file, /* animation set after load, so a missing name can't break loading */ premultipliedAlpha: !!sp.premultiplied_alpha, alpha: true, backgroundColor: `#00000000`, showControls: false,
+        viewport: { x: b.x, y: b.y, width: b.width, height: b.height, padLeft: `6%`, padRight: `6%`, padTop: `4%`, padBottom: `3%`, transitionTime: 0 },
+        success: p => { if (STAGE_EL !== el) return; el.style.opacity = `0`;
+          { const d = p.skeleton.data, nm = d.findAnimation(A.anim) ? A.anim : (d.findAnimation(sp.default_animation) ? sp.default_animation : (d.animations[0] || {}).name); if (nm) p.setAnimation(nm, true); }
+          autoFit(p, `${sp.skeleton}|${A.anim}`, () => { if (STAGE_EL !== el) return; el.style.opacity = ``; const a2 = document.querySelector(`#sheet .sh-art`); if (a2) { a2.classList.add(`anim-on`); const h = a2.querySelector(`.hint`); if (h) h.textContent = sp.skeleton_file; } }); },
+        error: (p, msg) => { if (STAGE_EL !== el) return; killPlayer(); const h = document.querySelector(`#sheet .sh-art .hint`); if (h) h.textContent = `Animation failed: ${msg}`; } };
+      if (/\.json$/i.test(sp.skeleton_file)) cfg.jsonUrl = ASSET + sp.skeleton_file; else cfg.skelUrl = ASSET + sp.skeleton_file;
+      if (sp.skins && sp.skins.length) cfg.skin = sp.skins[0];
+      try { PLAYER = new spine.SpinePlayer(el, cfg); } catch (e) { killPlayer(); if (hint) hint.textContent = `Animation failed: ${e.message || e}`; }
+    }).catch(err => fail(`Animation off: ${err}`));
+  }
+  const animCtl = (file, S) => {
+    const A = animSpec(file, S); if (!A) return ``;
+    const pr = v => `aria-pressed="${v}"`;
+    return `<div class="actl">
+      ${!A.skinned && A.forms.length > 1 ? `<div class="row"><span class="lab2">Form</span>${A.forms.map((f, i) => `<button type="button" data-aform="${i}" ${pr(i === A.form)}>${esc(f.label || `Form ${i + 1}`)}</button>`).join(``)}</div>` : ``}
+      ${A.stage ? `<div class="row"><span class="lab2">Stage</span>${Object.keys(A.spec.stage_animations).map(st => `<button type="button" data-astage="${st}" ${pr(st === A.stage)}>${st}</button>`).join(``)}</div>` : ``}
+      <div class="row"><span class="lab2">Anim</span>${A.list.map(a => `<button type="button" data-anim="${esc(a)}" ${pr(a === A.anim)}>${esc(A.stage ? a.replace(/^norah_\d+_/, ``) : a)}</button>`).join(``)}
+        <button type="button" data-apause title="Pause / play">${PLAYER && PLAYER.loaded && STAGE_KEY === A.key && PLAYER.animationState.timeScale === 0 ? `▶` : `❚❚`}</button></div>
+      <label><input type="checkbox" data-astill ${ANIM_STILL ? `checked` : ``}> Still image instead of animation</label>
+    </div>`;
+  };
+
+  // [ROSTER CHANGE 19] Game strategy (heroes.json strategy + strategy.json + obtain_names.json + arena meta)
+  const idSlug = id => (window.DLS_ID || {})[String(id)] || ``;
+  const idName = id => { const sl = idSlug(id); return sl && BY_FILE[sl] ? BY_FILE[sl].name : `#${id}`; };
+  const idPic = id => { const sl = idSlug(id); return `<span class="mini" data-hero="${sl}" title="${esc(idName(id))}"><span aria-hidden="true">${initials(idName(id))}</span>${sl && window.dlsImg ? dlsImg(sl, ``) : ``}</span>`; };
+  const idLink = id => { const sl = idSlug(id); return sl ? `<span data-hero="${sl}">${esc(idName(id))}</span>` : esc(idName(id)); };
+  const tagIcon = id => { const t = (typeof STRAT !== `undefined` && STRAT.talent_trees[String(id)]) || null; return t && t.icon ? `<img src="${ASSET}${t.icon}" alt="" onerror="this.remove()">` : ``; };
+  function arenaFor(gid) {
+    if (typeof META_BUILTIN === `undefined`) return null;
+    const days = Object.keys(META_BUILTIN).sort(), latest = {};
+    days.forEach(d => META_BUILTIN[d].players.forEach(p => { if (p.lineup && p.lineup.length) latest[p.name] = p; }));
+    const ps = Object.values(latest), N = ps.length; if (!N) return null;
+    const ids = [gid, ...((GBY[idSlug(gid)] || {}).forms || []).map(f => f.id)];
+    const has = ps.filter(p => p.lineup.some(x => ids.includes(x)));
+    const mates = {}; let asLead = 0, asAsst = 0;
+    has.forEach(p => (p.squads || []).forEach(sq => { const i = sq.findIndex(x => ids.includes(x)); if (i < 0) return; if (i === 0) asLead++; else asAsst++; sq.forEach(x => { if (!ids.includes(x)) mates[x] = (mates[x] || 0) + 1; }); }));
+    return { N, n: has.length, days: days.length, asLead, asAsst, mates: Object.entries(mates).sort((a, b) => b[1] - a[1]).slice(0, 5) };
+  }
+  function strategyBlock(file, S) {
+    const g = GBY[file]; if (!g || typeof STRAT === `undefined`) return ``;
+    const st = g.strategy || ((g.forms || []).find(f => f.strategy) || {}).strategy || {}, ids = [g.id, ...(g.forms || []).map(f => f.id)];
+    const lus = STRAT.lineups.filter(l => (st.lineups || []).includes(l.id) || ids.includes(l.leader) || ids.includes(l.assistant)).sort((a, b) => a.order - b.order);
+    const plan = id => STRAT.talent_plans[String(id)];
+    const sp = st.skill_priority || [];
+    const ob = (st.obtain_jump_ids || []).map(j => (OBTAIN.names || {})[String(j)]).filter(Boolean);
+    const A = arenaFor(g.id), ex = st.exploration;
+    const box = (k, body) => `<div class="box"><span class="k">${k}</span>${body}</div>`;
+    return `<h2><span class="n">02</span>Game strategy</h2><div class="gs">
+      ${st.description ? `<p class="desc">${esc(st.description)}</p>` : `<p class="lab">The game's Strategy screen has no entry for this hero.</p>`}
+      <div class="grid2">
+        ${sp.length ? box(`Game skill priority`, `<div class="sprio">${sp.map((x, i) => `<span class="sk" title="${esc(x.name)}"><b>${i + 1}</b>${x.file ? `<img src="${ASSET}${x.file}" alt="" onerror="this.remove()">` : ``}S${x.slot}</span>${i < sp.length - 1 ? `<span class="muted2">›</span>` : ``}`).join(``)}</div>
+          <p style="margin:0;font-size:.85rem">${esc(st.skill_priority_text || ``)}</p><p class="lab" style="margin:0">${sp.map(x => esc(x.name)).join(` › `)}</p>
+          <button type="button" class="chip" data-gameorder>Use as my learn order</button>`) : ``}
+        ${A ? box(`Arena of Glory · top players`, `<div style="display:flex;align-items:baseline;gap:8px"><b style="font-size:1.4rem">${Math.round(A.n / A.N * 100)}%</b><span class="lab">${A.n} of ${A.N} players · ${A.days} capture day${A.days > 1 ? `s` : ``}</span></div>
+          <div class="meter"><i style="width:${Math.round(A.n / A.N * 100)}%"></i></div>
+          ${A.n ? `<p class="lab" style="margin:0">Leader in ${A.asLead} squads · assistant in ${A.asAsst}</p>${A.mates.length ? `<span class="k">Usually paired with</span><div class="partners">${A.mates.map(([id, c]) => `${idPic(id)}<span style="font-size:.82rem">${idLink(id)} <span class="lab">×${c}</span></span>`).join(``)}</div>` : ``}` : `<p class="lab" style="margin:0">Not seen in the captured top lineups.</p>`}`) : ``}
+        ${ob.length || (st.obtain_jump_ids || []).length ? box(`Obtain from`, ob.length ? `<b>${ob.map(esc).join(`, `)}</b>` : `<p class="lab" style="margin:0">Source ${(st.obtain_jump_ids || []).join(`, `)}: name not filled in obtain_names.json yet.</p>`) : ``}
+        ${ex ? box(`Zombie exploration`, `<p style="margin:0;font-size:.88rem">${esc(ex.text || ``)}</p>${(ex.skills || []).length ? `<ul style="margin:0;padding-left:1.1rem;font-size:.82rem">${ex.skills.map(x => `<li>${esc(x)}</li>`).join(``)}</ul>` : ``}
+          ${(ex.partners || []).length ? `<span class="k">Partners</span><div class="partners">${ex.partners.map(id => `${idPic(id)}<span style="font-size:.82rem">${idLink(id)}</span>`).join(``)}</div><p class="lab" style="margin:0">${esc(ex.partners_text || ``)}</p>` : ``}`) : ``}
+      </div>
+      ${lus.length ? `<span class="lab">Game-recommended lineups</span><div class="grid2">${lus.map(l => { const pl = plan(l.talent_plan);
+        return `<div class="lu"><div class="hd">${tagIcon(l.troop_tag)}${esc(l.name)}<span class="lab" style="margin-left:auto">${esc(l.troop)}</span></div>
+          <div class="duo">${idPic(l.leader)}<span class="nm"><small>Leader</small>${idLink(l.leader)}</span><span class="muted2">+</span>${idPic(l.assistant)}<span class="nm"><small>Assistant</small>${idLink(l.assistant)}</span></div>
+          <p>${esc(l.text)}</p>${pl && l.leader === g.id ? `<button type="button" class="chip" data-tplan="${pl.id}">Talent plan: ${esc(pl.name)}</button>` : pl ? `<span class="lab">Talent plan (for ${esc(idName(l.leader))}): ${esc(pl.name)}</span>` : ``}</div>`; }).join(``)}</div>` : ``}
+    </div>`;
+  }
+  // [ROSTER CHANGE 20] Real talent trees from strategy.json (node names, icons, max levels, prerequisites) + the game's talent plans
+  let MYTAL = {}; try { MYTAL = JSON.parse(localStorage.getItem(`dls-talents`) || `{}`); } catch (e) {}
+  const saveTal = () => { try { localStorage.setItem(`dls-talents`, JSON.stringify(MYTAL)); } catch (e) {} };
+  let TPLAN = {}; // per file: plan id | `mine` | ``
+  const treeIdByName = n => typeof STRAT === `undefined` ? null : (Object.values(STRAT.talent_trees).find(t => t.name === n) || {}).tag;
+  function treeLayout(t) {
+    const byD = {}; t.nodes.forEach(n => (byD[n.depth] = byD[n.depth] || []).push(n));
+    const X = {}, RI = {}, RW = {}, W = 300, depths = Object.keys(byD).map(Number).sort((a, b) => a - b);
+    depths.forEach(d => { const row = byD[d];
+      row.sort((a, b) => { const ax = a.front.length ? a.front.reduce((s, f) => s + (X[f] ?? 150), 0) / a.front.length : 150, bx = b.front.length ? b.front.reduce((s, f) => s + (X[f] ?? 150), 0) / b.front.length : 150; return ax - bx || a.id - b.id; });
+      row.forEach((n, i) => { X[n.id] = W * (i + 1) / (row.length + 1); RI[n.id] = row.length > 3 ? i % 2 : 0; RW[n.id] = row.length; }); });
+    return { X, RI, RW, Y: Object.fromEntries(t.nodes.map(n => [n.id, 34 + n.depth * 86])), H: 34 + (depths[depths.length - 1] || 0) * 86 + 56, W };
+  }
+  function treeView(file, tag, col, planObj) {
+    const t = STRAT.talent_trees[String(tag)]; if (!t) return `<div class="ttree ${col}"><div class="th">No tree data</div></div>`;
+    const L = treeLayout(t), mine = ((MYTAL[file] || {})[tag]) || {}, isMine = TPLAN[file] === `mine`;
+    const path = planObj && planObj.path ? (planObj.path[String(tag)] || []) : [], tgt = {};
+    (planObj && planObj.targets || []).filter(x => String(x.tree) === String(tag)).forEach(x => tgt[x.talent] = x.points);
+    const spent = isMine ? Object.values(mine).reduce((a, b) => a + b, 0) : path.reduce((a, id) => a + (tgt[id] ?? (t.nodes.find(n => n.id === id) || {}).max_level ?? 0), 0);
+    const lines = t.nodes.flatMap(n => n.front.map(f => `<line x1="${L.X[f]}" y1="${L.Y[f]}" x2="${L.X[n.id]}" y2="${L.Y[n.id]}" stroke="${(isMine ? mine[f] && mine[n.id] : path.includes(f) && path.includes(n.id)) ? `#00ffcc66` : `#3a3248`}" stroke-width="2"/>`)).join(``);
+    const nodes = t.nodes.map(n => { const x = L.X[n.id], y = L.Y[n.id], r = n.kind === `skill` ? 20 : 15, lv = isMine ? (mine[n.id] || 0) : 0, step = path.indexOf(n.id);
+      const cls = `nd${isMine && lv ? ` on` : ``}${!isMine && step >= 0 ? ` plan` : ``}${tgt[n.id] != null ? ` tgt` : ``}`;
+      const lim = L.RW[n.id] > 3 ? 13 : 18, short = n.name.length > lim ? n.name.slice(0, lim - 1) + `…` : n.name;
+      const badge = isMine ? `${lv}/${n.max_level}` : step >= 0 ? `#${step + 1}${tgt[n.id] != null ? ` · ${tgt[n.id]}pt` : ``}` : `max ${n.max_level}`;
+      return `<g class="${cls}" data-tnode="${tag}:${n.id}"><title>${esc(n.name)} · max level ${n.max_level}\n${esc(n.max_effect || ``)}</title>
+        <circle class="ring" cx="${x}" cy="${y}" r="${r}" fill="${n.kind === `skill` ? `#2a2038` : `#1a1626`}" stroke="#5a5068" stroke-width="2"/>
+        ${n.icon ? `<image href="${ASSET}${(isMine ? lv : step >= 0) ? n.icon : (n.icon_locked || n.icon)}" x="${x - r + 3}" y="${y - r + 3}" width="${2 * r - 6}" height="${2 * r - 6}" onerror="this.remove()"/>` : `<text x="${x}" y="${y + 3}" text-anchor="middle" class="lv">${n.max_effect && /%/.test(n.max_effect) ? (n.max_effect.match(/[+-]?[\d.]+%/) || [``])[0] : ``}</text>`}
+        <text x="${x}" y="${y + r + 11 + L.RI[n.id] * 10}" text-anchor="middle">${esc(short)}</text>
+        <text x="${x}" y="${y - r - 4}" text-anchor="middle" class="lv">${badge}</text></g>`; }).join(``);
+    return `<div class="ttree ${col}"><div class="th">${t.icon ? `<img src="${ASSET}${t.icon}" alt="" onerror="this.remove()">` : ``}${esc(t.name)}<span class="pts">${spent ? `${spent} pts` : ``}</span></div>
+      <svg viewBox="0 0 ${L.W} ${L.H}" role="img" aria-label="${esc(t.name)} talent tree">${lines}${nodes}</svg></div>`;
+  }
+  function talentBlock(file, S) {
+    if (typeof STRAT === `undefined`) return ``;
+    const g = GBY[file], st = (g && (g.strategy || ((g.forms || []).find(f => f.strategy) || {}).strategy)) || {};
+    const planIds = [...new Set([...(st.talent_plans || []), ...STRAT.lineups.filter(l => g && l.leader === g.id).map(l => l.talent_plan)])].filter(id => STRAT.talent_plans[String(id)]);
+    if (TPLAN[file] === undefined) TPLAN[file] = planIds[0] != null ? String(planIds[0]) : `mine`;
+    const cur = TPLAN[file], planObj = cur && cur !== `mine` ? STRAT.talent_plans[cur] : null;
+    const trees = [[S.sectors[0], `y`], [S.sectors[1], `r`], [S.sectors[2], `b`]].map(([n, c]) => [treeIdByName(n), c, n]);
+    const extra = planObj ? (planObj.trees || []).filter(tid => !trees.some(x => String(x[0]) === String(tid))) : [];
+    return `<h2><span class="n">03</span>Talent trees</h2>
+      <div class="tt-bar">${planIds.map(id => `<button type="button" class="chip" data-tplan="${id}" aria-pressed="${String(id) === cur}">Game plan: ${esc(STRAT.talent_plans[String(id)].name)}</button>`).join(``)}
+        <button type="button" class="chip" data-tplan="mine" aria-pressed="${cur === `mine`}">My build</button>
+        <button type="button" class="chip" data-tplan="" aria-pressed="${!cur}">Plain tree</button>
+        ${cur === `mine` ? `<button type="button" class="chip" data-tclear>Reset my build</button>` : ``}</div>
+      <div class="tt3">${trees.map(([tid, c, n]) => tid ? treeView(file, tid, c, planObj) : `<div class="ttree ${c}"><div class="th">${esc(n || `–`)}: no tree data</div></div>`).join(``)}</div>
+      ${planObj ? `<div class="tt-side"><b>${esc(planObj.name)}</b><span>${esc(planObj.text || ``)}</span>
+        <span class="lab">Key talents to reach:</span><ol>${(planObj.targets || []).map(x => { const t = STRAT.talent_trees[String(x.tree)] || { nodes: [] }, nd = t.nodes.find(n => n.id === x.talent) || {};
+          return `<li><b>${esc(nd.name || `#` + x.talent)}</b> · ${x.points} pts <span class="lab">(${esc(t.name || x.tree)}) ${esc(nd.max_effect || ``)}</span></li>`; }).join(``)}</ol>
+        <span class="lab">Numbers on the nodes are the unlock order (#) and the points the plan puts there.${extra.length ? ` This plan also uses the ${extra.map(x => esc((STRAT.talent_trees[String(x)] || {}).name || x)).join(`, `)} tree, which isn't one of this hero's pools as set above.` : ``}</span></div>`
+      : cur === `mine` ? `<p class="lab">Click a talent to add a level (wraps back to 0 after max). Saved per hero.</p>` : ``}`;
+  }
+
+  function openSheet(file) {
+    if (STAGE_EL) STAGE_EL.remove(); // keep a running animation alive across re-renders of the same sheet
+    if (!BY_FILE[file] && !SHEETS[file]) return;
+    const S = getSheet(file), el = document.getElementById(`sheet`);
+    const b = S.builds[sheetBuild] || S.builds[0];
+    const order = [0, 1, 2, 3, 4].sort((x, y) => S.prio[x] - S.prio[y]);
+    const k = skillView(S, file, sheetSkill);
+    const upText = k.upText ?? k.up.map(([l, v]) => `${l}: ${v.join(` / `)}`).join(`\n`);
+    const slot = i => `<button type="button" class="skslot p${i + 1}${S.skills[i].skin ? ` skinned` : ``}" data-skill="${i}" aria-pressed="${i === sheetSkill}" title="${esc(skillView(S, file, i).name)}${S.skills[i].skin ? ` (skin: replaces ${esc(S.skills[i].orig)})` : ``}">${S.skills[i].skin ? `<span class="skb">🎨</span>` : ``}
+        <span class="ph"><b>${i === 4 ? `AW` : `S${i + 1}`}</b>${S.skills[i].file ? S.skills[i].file.split(`/`).pop() : `${file}-${i + 1}.png`}</span>${skImg(file, i + 1, S.skills[i].file)}
+        <span class="pr" data-prio="${i}" title="Learn priority: click to move later">${S.prio[i]}</span>
+        ${i < 4 ? `<span class="lv" data-lvl="${i}" title="Skill level: click to change">${S.lvl[i]}/5</span>` : ``}</button>`;
+    el.innerHTML = `<div class="sh">
+      <div class="sh-top"><button type="button" class="sh-back" data-close>← Back to roster</button><span class="lab">Character sheet</span></div>
+      <div class="sh-hero">
+        <div><div class="sh-art${animSpec(file, S) && !ANIM_STILL ? ` has-anim` : ``}"><span>${initials(S.title)}</span>
+          <img src="${S.portrait || S.art}" alt="${esc(S.title)}" data-alt="${S.portrait ? S.art + `|` : ``}icons/${file}.png" onload="this.parentNode.querySelector('.hint').textContent=this.getAttribute('src')" onerror="const a=(this.dataset.alt||'').split('|').filter(Boolean);if(a.length){this.dataset.alt=a.slice(1).join('|');this.src=a[0]}else{this.remove()}">
+          <span class="hint">${S.portrait || S.art}</span></div>
+        ${animCtl(file, S)}
+        ${S.skins.length > 1 ? `<div><div class="skins">${S.skins.map((sk, i) => `<button type="button" data-skin="${i}" aria-pressed="${i === S.skinI}" title="${esc(skinName(sk, i))}"><span>${esc(skinName(sk, i))}</span><img src="${ASSET}${sk.file}" alt="" onerror="this.remove()"></button>`).join(``)}</div>
+          ${(sk => `<div class="skinfo"><b>${esc(skinName(sk, S.skinI))}</b>${sk.default ? ` · default` : ``}${(sk.benefits || []).map(x => ` · ${esc(x.stat)} ${esc(x.value)}`).join(``)}${sk.power ? ` · +${sk.power.toLocaleString()} power` : ``}${(n => n ? ` · ${n} skill${n > 1 ? `s` : ``} changed` : (sk.skill_upgrades || []).length ? ` · new skill icons only` : ``)(S.skills.filter(x => x.changed).length)}</div>`)(S.skins[S.skinI])}</div>` : ``}</div>
+        <div class="sh-info"><div class="rar r-${(S.rarity || ``).toLowerCase()}">${S.gtitle ? `<span class="gt">${esc(S.gtitle)}</span> · ` : ``}${S.rarLabel || S.rarity || ``}${(S.forms || []).filter(f => f.title && f.title !== S.gtitle).map(f => ` <span class="gt" title="Lower-rarity form (id ${f.id})">· was ${RAR[f.q]}: ${esc(f.title)}</span>`).join(``)}</div><h1>${esc(S.title)}</h1>
+          <div class="pools3">${[[`s1`, `red`, POOLS.red], [`s0`, `yellow`, POOLS.yellow], [`s2`, `blue`, POOLS.blue]].map(([key, col, list]) => { const v = S.sectors[Number(key[1])];
+            return `<label class="pool ${col}" title="${col} talent pool: change"><span class="dia"><span class="g">${POOL_GLYPH[v] || `◆`}</span><img src="${TAG_ICON[v] || `icons/pools/${slugify(v)}.png`}" alt="" onerror="${TAG_ICON[v] ? `if(!this.dataset.f){this.dataset.f=1;this.src='icons/pools/${slugify(v)}.png'}else{this.remove()}` : `this.remove()`}"></span>
+              <select data-pick="${key}">${list.map(t => `<option ${t === v ? `selected` : ``}>${t}</option>`).join(``)}</select></label>`; }).join(``)}</div>
+          ${S.sp ? `<div class="spec"><span>${tagIc(S.sp[0]) || SPEC_ICON[S.sp[0]]}</span><b>${S.sp[0] === `Utility` ? `Zombie Hunter / Utility` : S.sp[0] + ` Squad`} specialist</b><span class="muted2">· ${S.sp[1]}</span></div>` : ``}
+          ${S.lead ? `<p class="lead">${S.lead}</p>` : ``}
+          ${S.ban ? `<div><span class="tag t-avoid">Do not invest · Police Station only</span></div>` : ``}
+          <div class="sh-facts">${S.facts.map(([kk, v]) => `<div class="sh-fact"><div class="k">${kk}</div><div class="v">${v}</div></div>`).join(``)}</div>
+          <div><span class="lab">Learn order</span><div class="lorder" style="margin-top:6px;">${order.map(i => `<span class="mini2" title="${esc(skillView(S, file, i).name)}">${i === 4 ? `AW` : i + 1}${skImg(file, i + 1, S.skills[i].file)}</span>`).join(`<span class="ar">›</span>`)}</div>
+            ${S.orders ? `<div class="presets"><span class="lab">Presets</span>${Object.keys(S.orders).map(n => `<button type="button" class="chip" data-preset="${esc(n)}">${esc(n)}</button>`).join(``)}</div>` : ``}</div>
+        </div>
+      </div>
+      <h2><span class="n">01</span>Skills</h2>
+      <div class="skwrap">
+        <div class="skx">${[0, 1, 2, 3].map(slot).join(``)}${slot(4)}
+          <div class="pips" title="Awakening stars: click to set">${[1, 2, 3, 4].map(n => `<i data-pip="${n}" class="${(S.ed.aw || 0) >= n ? `on` : ``}"></i>`).join(``)}</div></div>
+        <div class="gtip" data-file="${file}" data-i="${sheetSkill}">
+          <h3 contenteditable="true" data-f="name" data-ph="Skill name">${esc(k.name)}</h3>
+          <div class="ty" contenteditable="true" data-f="type" data-ph="Skill type (e.g. Passive Skill)">${esc(k.type)}</div>
+          <p class="d" contenteditable="true" data-f="desc" data-ph="Description">${k.desc}</p>
+          ${k.skin ? `<div class="note2"><b>🎨 Skin version.</b> ${k.changed ? `Replaces <b>${esc(k.orig)}</b>: ${k.origDesc}` : `Same skill, new icon only.`}</div>` : ``}
+          <div class="upt">Upgrade preview:</div>
+          <div class="ups-edit" contenteditable="true" data-f="up" data-ph="Label: 1 / 2 / 3 / 4 / 5  (one line per stat)">${upText ? (k.upText === null ? upHtml(upText) : esc(upText)) : ``}</div>
+          ${k.tip ? `<div class="note2"><b>Guide tip:</b> ${k.tip}</div>` : ``}
+          <div class="meta"><span>Click any text to edit · saved automatically</span>${k.edited ? `<button type="button" data-resetskill>Reset this skill</button>` : ``}</div>
+        </div>
+      </div>
+      ${GBY[file] ? `<p class="lab" style="margin:-8px 0 0;">Skill names, descriptions, title and pools: game data (heroes.json, hero ${GBY[file].id}). Descriptions show skill level 1.</p>` : ``}
+      ${strategyBlock(file, S)}
+      ${talentBlock(file, S)}
+      <details class="oldb"${GBY[file] && typeof STRAT !== `undefined` ? `` : ` open`}><summary>Guide builds · old screenshot tree layout</summary>
+      <div class="builds-tabs">${S.builds.map((bb, i) => `<button type="button" class="chip" data-build="${i}" aria-pressed="${bb === b}" style="${bb === b ? `background:${bb.color};border-color:${bb.color};color:#0a0a12` : ``}">${bb.name}</button>`).join(``)}</div>
+      <div class="picks" style="margin-top:4px;">
+        <label class="pick y"><span class="k">🟡 Yellow · left pool</span><select data-pick="s0">${POOLS.yellow.map(t => `<option ${t === S.sectors[0] ? `selected` : ``}>${t}</option>`).join(``)}</select></label>
+        <label class="pick r"><span class="k">🔴 Red · middle pool</span><select data-pick="s1">${POOLS.red.map(t => `<option ${t === S.sectors[1] ? `selected` : ``}>${t}</option>`).join(``)}</select></label>
+        <label class="pick b"><span class="k">🔵 Blue · right pool</span><select data-pick="s2">${POOLS.blue.map(t => `<option ${t === S.sectors[2] ? `selected` : ``}>${t}</option>`).join(``)}</select></label>
+      </div>
+      <div class="build"><div class="tree" data-file="${file}" data-mine="${b.mine ? 1 : 0}">${treeSvg(S, b, file)}</div>${buildSide(b, file)}</div>
+      </details>
+    </div>`;
+    const keepY = el.dataset.file === file && el.classList.contains(`open`);
+    el.classList.add(`open`); if (!keepY) el.scrollTop = 0; el.dataset.file = file;
+    mountStage(file, S);
+    try { history.replaceState(null, ``, `#sheet=${file}`); } catch (e) {}
+  }
+  function closeSheet() { killPlayer(); const el = document.getElementById(`sheet`); el.classList.remove(`open`); el.innerHTML = ``; el.dataset.file = ``; try { history.replaceState(null, ``, `#`); } catch (e) {} }
+  const reopen = () => { const el = document.getElementById(`sheet`), y = el.scrollTop; openSheet(el.dataset.file); el.scrollTop = y; };
+  const edFor = f => (EDITS[f] = EDITS[f] || {});
+
+  // Save text edits when leaving a field
+  document.addEventListener(`focusout`, e => {
+    const fld = e.target.closest(`.gtip [data-f]`); if (!fld) return;
+    const box = fld.closest(`.gtip`), f = box.dataset.file, i = box.dataset.i, key = fld.dataset.f;
+    const val = key === `desc` ? fld.innerHTML.trim() : fld.innerText.trim();
+    const ed = edFor(f); ed.skills = ed.skills || {}; ed.skills[i] = ed.skills[i] || {};
+    if (key === `up` && ed.skills[i].up === undefined) {
+      const S = getSheet(f), orig = S.skills[i].up.map(([l, v]) => `${l}: ${v.join(` / `)}`).join(`\n`);
+      if (val === orig) return;
+    }
+    ed.skills[i][key] = val; saveEdits();
+  });
+  document.addEventListener(`keydown`, e => { if (e.key === `Enter` && e.target.closest(`.gtip h3, .gtip .ty`)) { e.preventDefault(); e.target.blur(); } });
+
+  document.addEventListener(`click`, e => {
+    const sheetEl = document.getElementById(`sheet`), f = sheetEl.dataset.file;
+    const o = e.target.closest(`[data-sheet]`); if (o) { sheetBuild = 0; sheetSkill = 0; openSheet(o.dataset.sheet); return; }
+    const nm2 = e.target.closest(`.card .name`); if (nm2 && !sheetEl.classList.contains(`open`)) { const c = nm2.closest(`.card`).querySelector(`[data-own]`); if (c) { sheetBuild = 0; sheetSkill = 0; openSheet(c.dataset.own); } return; }
+    if (e.target.closest(`[data-close]`)) { closeSheet(); return; }
+    const pr = e.target.closest(`[data-prio]`);
+    if (pr) { const S = getSheet(f), i = Number(pr.dataset.prio), p = S.prio.slice(), cur = p[i], nxt = cur % 5 + 1, j = p.indexOf(nxt);
+      p[i] = nxt; if (j >= 0) p[j] = cur; edFor(f).prio = p; saveEdits(); reopen(); return; }
+    const lv = e.target.closest(`[data-lvl]`);
+    if (lv) { const S = getSheet(f), i = Number(lv.dataset.lvl), l = S.lvl.slice(); l[i] = (l[i] + 1) % 6; edFor(f).lvl = l; saveEdits(); reopen(); return; }
+    const pip = e.target.closest(`[data-pip]`);
+    if (pip) { const n = Number(pip.dataset.pip), ed = edFor(f); ed.aw = ed.aw === n ? n - 1 : n; saveEdits(); reopen(); return; }
+    const ps = e.target.closest(`[data-preset]`);
+    if (ps) { const ord = SHEETS[f].orders[ps.dataset.preset], p = [0, 0, 0, 0, 5]; ord.forEach((s, pos) => p[s - 1] = pos + 1); edFor(f).prio = p; saveEdits(); reopen(); return; }
+    if (e.target.closest(`[data-resetskill]`)) { const ed = edFor(f); if (ed.skills) delete ed.skills[sheetSkill]; saveEdits(); reopen(); return; }
+    // [ROSTER CHANGE 19/20] game order, talent plans, my build
+    if (e.target.closest(`[data-gameorder]`)) { const g = GBY[f], sp = (g && g.strategy && g.strategy.skill_priority) || [], p = [0, 0, 0, 0, 0];
+      sp.forEach((x, pos) => { if (x.slot >= 1 && x.slot <= 5) p[x.slot - 1] = pos + 1; }); let nx = sp.length + 1; p.forEach((v, i) => { if (!v) p[i] = nx++; }); edFor(f).prio = p; saveEdits(); reopen(); return; }
+    const tp = e.target.closest(`[data-tplan]`); if (tp) { TPLAN[f] = tp.dataset.tplan; reopen(); const h = document.querySelector(`#sheet .tt-bar`); if (h && tp.closest(`.gs`)) h.scrollIntoView({ block: `start`, behavior: `smooth` }); return; }
+    if (e.target.closest(`[data-tclear]`)) { delete MYTAL[f]; saveTal(); reopen(); return; }
+    const tn = e.target.closest(`[data-tnode]`); if (tn) { if (TPLAN[f] !== `mine`) { TPLAN[f] = `mine`; }
+      const [tag, id] = tn.dataset.tnode.split(`:`), t = STRAT.talent_trees[tag], nd = t.nodes.find(n => String(n.id) === id);
+      const m = ((MYTAL[f] = MYTAL[f] || {})[tag] = (MYTAL[f] || {})[tag] || {}); m[id] = ((m[id] || 0) + 1) % (nd.max_level + 1); if (!m[id]) delete m[id]; saveTal(); reopen(); return; }
+    // [ROSTER CHANGE 17] animation controls
+    const ab = e.target.closest(`[data-anim]`); if (ab) { const sel = (ANIM_SEL[f] = ANIM_SEL[f] || {}); sel.anim = ab.dataset.anim; saveAnim();
+      if (PLAYER && PLAYER.loaded) { if (!PLAYER.skeleton.data.findAnimation(ab.dataset.anim)) return; try { PLAYER.setAnimation(ab.dataset.anim, true); PLAYER.animationState.timeScale = 1; } catch (er) {} document.querySelectorAll(`#sheet [data-anim]`).forEach(x => x.setAttribute(`aria-pressed`, x === ab ? `true` : `false`)); } else reopen(); return; }
+    const af = e.target.closest(`[data-aform]`); if (af) { const sel = (ANIM_SEL[f] = ANIM_SEL[f] || {}); sel.form = Number(af.dataset.aform); delete sel.anim; saveAnim(); reopen(); return; }
+    const ast = e.target.closest(`[data-astage]`); if (ast) { const sel = (ANIM_SEL[f] = ANIM_SEL[f] || {}); sel.stage = ast.dataset.astage; delete sel.anim; saveAnim(); reopen(); return; }
+    const ap = e.target.closest(`[data-apause]`); if (ap) { if (PLAYER && PLAYER.loaded) { const st = PLAYER.animationState; st.timeScale = st.timeScale ? 0 : 1; ap.textContent = st.timeScale ? `❚❚` : `▶`; } return; }
+    const ass = e.target.closest(`[data-astill]`); if (ass) { ANIM_STILL = ass.checked; saveAnim(); reopen(); return; }
+    const skn = e.target.closest(`[data-skin]`); if (skn) { SKIN_SEL[document.getElementById(`sheet`).dataset.file] = Number(skn.dataset.skin); saveSkins(); reopen(); return; }
+    const sk = e.target.closest(`[data-skill]`); if (sk) { sheetSkill = Number(sk.dataset.skill); reopen(); return; }
+    const bt = e.target.closest(`[data-build]`); if (bt) { sheetBuild = Number(bt.dataset.build); reopen(); return; }
+    const rs = e.target.closest(`.reset-tree`); if (rs) { delete myTree[rs.dataset.file]; try { localStorage.setItem(`dls-mytree`, JSON.stringify(myTree)); } catch (er) {} reopen(); return; }
+    const nd = e.target.closest(`.tree[data-mine="1"] [data-node]`);
+    if (nd) { const tf = nd.closest(`.tree`).dataset.file, id = nd.dataset.node; myTree[tf] = myTree[tf] || {};
+      if (myTree[tf][id]) delete myTree[tf][id]; else myTree[tf][id] = true;
+      try { localStorage.setItem(`dls-mytree`, JSON.stringify(myTree)); } catch (er) {} reopen(); }
+  });
+  document.addEventListener(`keydown`, e => { if (e.key === `Escape` && document.getElementById(`sheet`).classList.contains(`open`) && !e.target.closest(`[contenteditable]`)) closeSheet(); });
+  // [ROSTER CHANGE 11] Troop + talent pool pickers. Red pool and troop stay in sync.
+  const RED_OF = { Infantry: `Infantry Squad`, Rider: `Rider Squad`, Ranged: `Ranged Squad` };
+  const TROOP_OF = { 'Infantry Squad': `Infantry`, 'Rider Squad': `Rider`, 'Ranged Squad': `Ranged` };
+  document.addEventListener(`change`, e => {
+    const s = e.target.closest(`[data-pick]`); if (!s) return;
+    const f = document.getElementById(`sheet`).dataset.file, S = getSheet(f), ed = edFor(f), v = s.value;
+    const sec = S.sectors.slice();
+    if (s.dataset.pick === `troop`) { ed.troop = v; if (RED_OF[v]) sec[1] = RED_OF[v]; ed.sectors = sec; }
+    else { sec[Number(s.dataset.pick[1])] = v; ed.sectors = sec; if (s.dataset.pick === `s1`) ed.troop = TROOP_OF[v] || v; }
+    if (ed.troop && BY_FILE[f]) BY_FILE[f].troop = ed.troop;
+    saveEdits(); render(); reopen();
+  });
+
+  // Open a sheet when another tab asks (hero name clicked anywhere in the guide)
+  window.addEventListener(`message`, e => { const f = e.data && e.data.dlsOpenSheet; if (f && (BY_FILE[f] || SHEETS[f])) { sheetBuild = 0; sheetSkill = 0; openSheet(f); } });
+  // [/ROSTER CHANGE 8]
+
+  // [ROSTER CHANGE 5] Suggested lineups — every pair from the guide's tabs.
+  // a = leader options, b = assistant options (any owned option fills the slot). score = strength (higher = better).
+  const PAIRS = [
+    { a: [`marco-eri`], b: [`bianca-drake`], troop: `Infantry`, score: 100, src: `P2W #1 · overall best` },
+    { a: [`felix`], b: [`elena`], troop: `Rider`, score: 98, src: `P2W #2 · top Rider` },
+    { a: [`bard`], b: [`julia`], troop: `Ranged`, score: 96, req: `transBard`, src: `P2W #3 · needs Transcended Bard` },
+    { a: [`mai-shiranui`], b: [`bella`], troop: `Rider`, score: 94, lock: true, src: `P2W #4 · Mai must lead` },
+    { a: [`felix`], b: [`sven-schaefer`], troop: `Rider`, score: 92, src: `P2W #5 · tanky Rider` },
+    { a: [`marco-eri`], b: [`eddie`], troop: `Infantry`, score: 90, src: `P2W Meta · fallback without Bianca` },
+    { a: [`catherine-calamity`], b: [`cynthia-calamity`], troop: `Rider`, score: 88, req: `skins`, src: `P2W honorable mention · needs skins` },
+    { a: [`lynne`], b: [`julia`], troop: `Ranged`, score: 86, src: `P2W Meta · fast Ranged` },
+    { a: [`miyamoto-doichi`], b: [`eddie`], troop: `Infantry`, score: 85, src: `F2P #2 · Infantry AoE` },
+    { a: [`chun`], b: [`julia`], troop: `Ranged`, score: 84, lock: true, src: `P2W Meta · Chun must lead` },
+    { a: [`felix`], b: [`chasey`], troop: `Rider`, score: 84, req: `transChasey`, src: `P2W Meta · needs Transcended Chasey` },
+    { a: [`raigoro`], b: [`riven`], troop: `Infantry`, score: 82, src: `F2P #1 · shield tank` },
+    { a: [`mai-shiranui`], b: [`cynthia-calamity`], troop: `Rider`, score: 80, lock: true, src: `P2W Meta · slow synergy` },
+    { a: [`raigoro`], b: [`eddie`], troop: `Infantry`, score: 72, src: `P2W Meta · Raigoro fallback` },
+    { a: [`thunder-peterson`, `tom`], b: [`eddie`], troop: `Infantry`, score: 70, src: `F2P #3 · healing` },
+    { a: [`bella`], b: [`elena`], troop: `Rider`, score: 66, src: `P2W Meta · transitional` },
+    { a: [`raigoro`], b: [`liam-mcfadden`, `charlie`], troop: `Infantry`, score: 62, src: `F2P starter · Infantry` },
+    { a: [`xia`, `gwon-hana`], b: [`peggy`], troop: `Ranged`, score: 56, src: `F2P starter · Ranged` },
+    { a: [`freya-herman`], b: [`akemi`, `park-dong-wook`], troop: `Rider`, score: 55, src: `F2P starter · Rider` },
+    { a: [`ammara`], b: [`thunder-peterson`, `tom`], troop: `Infantry`, score: 50, src: `3rd Infantry march only (Ammara ramps ~20s)` }
+  ];
+  const JOBS = [
+    { a: [`liam-mcfadden`], b: [`charlie`, `freya-herman`], job: `Zombie Hunter / PvE`, src: `F2P #4 · Zombie Hunter trees` },
+    { a: [`gwon-hana`, `peggy`, `park-dong-wook`], b: [`xia`], job: `Gathering`, src: `F2P #5 · Gathering trees` }
+  ];
+  const UNLOCK_NAME = { transBard: `Bard transcended`, transChasey: `Chasey transcended`, skins: `Calamity skins` };
+  const BY_FILE = Object.fromEntries(HEROES.map(h => [h.file, h]));
+  const nm = f => (BY_FILE[f] || { name: f }).name;
+  let unlocks = {}; try { unlocks = JSON.parse(localStorage.getItem(`dls-unlocks`) || `{}`); } catch (e) {}
+  let mainClass = `any`;
+  try { const g = localStorage.getItem(`dls-gear-focus`); if ([`infantry`, `rider`, `ranged`].includes(g)) mainClass = g; } catch (e) {}
+
+  const nmL = f => `<span data-hero="${f}">${nm(f)}</span>`; // [ROSTER CHANGE 16] every listed name opens its sheet
+  const mini = f => `<span class="mini" title="${nm(f)}" data-hero="${f}"><span aria-hidden="true">${initials(nm(f))}</span>${status[f] === `have` ? `<img src="${srcOf(f)}" alt="">` : ``}</span>`;
+  const pickOwned = (opts, used) => opts.find(f => owned.has(f) && !used.has(f));
+
+  function suggest() {
+    const out = document.getElementById(`sugg-out`);
+    document.querySelectorAll(`[data-main]`).forEach(b => b.setAttribute(`aria-pressed`, b.dataset.main === mainClass ? `true` : `false`));
+    document.querySelectorAll(`[data-unlock]`).forEach(c => c.checked = !!unlocks[c.dataset.unlock]);
+    if (owned.size === 0) {
+      out.innerHTML = `<div class="empty">Mark the heroes you own below (<b>+ Mark as owned</b>) and your best lineups appear here.</div>`;
+      invest([], new Set());
+      return;
+    }
+    const bonus = p => (mainClass !== `any` && p.troop.toLowerCase() === mainClass) ? 20 : 0;
+    const ranked = [...PAIRS].sort((x, y) => (y.score + bonus(y)) - (x.score + bonus(x)));
+
+    // Greedy: best pairs first, never reuse a hero across marches
+    const used = new Set(), marches = [], held = [];
+    for (const p of ranked) {
+      const tmp = new Set(used);
+      const L = pickOwned(p.a, tmp); if (!L) continue; tmp.add(L);
+      const A = pickOwned(p.b, tmp); if (!A) continue;
+      if (p.req && !unlocks[p.req]) { held.push({ p, L, A }); continue; }
+      if (marches.length < 4) { marches.push({ p, L, A }); used.add(L); used.add(A); }
+    }
+
+    // One hero away: one slot filled, the other slot has no owned option
+    const next = {};
+    for (const p of PAIRS) {
+      const hasA = p.a.some(f => owned.has(f)), hasB = p.b.some(f => owned.has(f));
+      if (hasA === hasB) continue;
+      const missing = hasA ? p.b[0] : p.a[0];
+      const have = hasA ? p.a.find(f => owned.has(f)) : p.b.find(f => owned.has(f));
+      (next[missing] = next[missing] || { best: 0, pairs: [] });
+      next[missing].pairs.push(`${nmL(hasA ? have : missing)} + ${nmL(hasA ? missing : have)}`);
+      next[missing].best = Math.max(next[missing].best, p.score + bonus(p));
+    }
+    const targets = Object.entries(next).sort((x, y) => y[1].best - x[1].best).slice(0, 5);
+
+    const jobs = JOBS.map(j => {
+      const tmp = new Set(used);
+      const L = pickOwned(j.a, tmp); if (!L) return null; tmp.add(L);
+      const A = pickOwned(j.b, tmp); if (!A) return null;
+      return { j, L, A };
+    }).filter(Boolean);
+
+    const traps = HEROES.filter(h => h.ban && owned.has(h.file));
+
+    const label = i => i === 0 ? `March 1 · main` : `March ${i + 1}`;
+    let html = ``;
+    html += marches.length
+      ? `<div class="marches">${marches.map((m, i) => `
+          <div class="march t-${m.p.troop}">
+            <span class="k">${label(i)} · ${m.p.troop}</span>
+            <div class="duo">${mini(m.L)} ${nmL(m.L)} <span style="color:var(--muted)">+</span> ${mini(m.A)} ${nmL(m.A)}</div>
+            <span class="src">${m.p.src}</span>
+            ${m.p.lock ? `<span class="warn">Keep ${nmL(m.L)} in the Leader slot</span>` : ``}
+          </div>`).join(``)}</div>`
+      : `<div class="empty">None of the guide's pairs is complete with your owned heroes yet. Check <b>Next heroes to get</b> below.</div>`;
+    if (marches.some(m => m.p.troop.toLowerCase() !== mainClass) && mainClass !== `any`)
+      html += `<p style="margin:0; color: var(--muted); font-size: .85rem;">Marches outside your main class are fine as extra marches, but focus research and gear on <b style="color:var(--text)">${mainClass[0].toUpperCase() + mainClass.slice(1)}</b> (see Squad Rules).</p>`;
+
+    html += `<div class="cols3">`;
+    html += `<div><span class="lab">Next heroes to get</span><ul class="sublist" style="margin-top:8px;">${targets.length
+      ? targets.map(([f, v]) => `<li><b>${nmL(f)}</b> <span>completes ${v.pairs.slice(0, 2).join(`, `)}</span></li>`).join(``)
+      : `<li><span>Nothing one hero away right now.</span></li>`}</ul></div>`;
+    html += `<div><span class="lab">Non-combat jobs</span><ul class="sublist" style="margin-top:8px;">${jobs.length
+      ? jobs.map(x => `<li><b>${nmL(x.L)} + ${nmL(x.A)}</b> <span>· ${x.j.job}</span></li>`).join(``)
+      : `<li><span>No free Elite pair for Zombie Hunter or Gathering yet.</span></li>`}
+      ${owned.has(`chasey`) && !unlocks.transChasey && !used.has(`chasey`) ? `<li><b>Chasey</b> <span>· Garrison (not transcended)</span></li>` : ``}</ul></div>`;
+    html += `<div><span class="lab">Watch out</span><ul class="sublist" style="margin-top:8px;">
+      ${held.map(x => `<li><b>${nmL(x.L)} + ${nmL(x.A)}</b> <span>owned, but needs ${UNLOCK_NAME[x.p.req]}</span></li>`).join(``)}
+      ${traps.map(h => `<li class="trap"><b data-hero="${h.file}">${h.name}</b> <span>do-not-invest: no Universal Shards</span></li>`).join(``)}
+      ${!held.length && !traps.length ? `<li><span>Nothing to flag.</span></li>` : ``}</ul></div>`;
+    html += `</div>`;
+    out.innerHTML = html;
+    invest(marches, used);
+  }
+
+  // [ROSTER CHANGE 6] Where gold shards, purple shards, skill books and gear go — all driven by main class
+  const ELITE_ORDER = {
+    Infantry: [`liam-mcfadden`, `charlie`],
+    Rider:    [`freya-herman`, `akemi`, `park-dong-wook`],
+    Ranged:   [`xia`, `gwon-hana`, `peggy`]
+  };
+  const GEAR = { Infantry: [`Knife`, `Shirt`], Rider: [`Sneakers`, `Jeans`], Ranged: [`Pistol`, `Helmet`] };
+  function invest(marches, used) {
+    const box = document.getElementById(`invest-out`);
+    if (mainClass === `any`) {
+      box.innerHTML = `<div class="nomain">Pick your <b>main troop type</b> above. Shard, skill-book and gear focus all follow from it.</div>`;
+      return;
+    }
+    const main = mainClass[0].toUpperCase() + mainClass.slice(1);
+    const isLeg = f => BY_FILE[f] && BY_FILE[f].rarity === `Legendary` && !BY_FILE[f].ban;
+    const mainMarches = marches.filter(m => m.p.troop === main);
+
+    // Gold: main march leader, then its assistant, then the next main-class march
+    const gold = [];
+    mainMarches.forEach(m => [m.L, m.A].forEach(f => isLeg(f) && !gold.includes(f) && gold.push(f)));
+    // Save-for target: best main-class pair you're missing a Legendary for
+    const saveFor = PAIRS.filter(p => p.troop === main && (!p.req || unlocks[p.req]))
+      .sort((a, b) => b.score - a.score)
+      .flatMap(p => [...p.a, ...p.b]).filter(f => isLeg(f) && !owned.has(f))[0];
+
+    // Purple: owned Elites of main class, in guide priority order
+    const purple = ELITE_ORDER[main].filter(f => owned.has(f));
+    const purpleWant = ELITE_ORDER[main].filter(f => !owned.has(f));
+
+    // Skill books: main march leader → assistant → top Elite
+    const books = [];
+    if (mainMarches[0]) books.push([mainMarches[0].L, `March 1 leader: only the leader's talent tree applies`], [mainMarches[0].A, `March 1 assistant`]);
+    if (mainMarches[1]) books.push([mainMarches[1].L, `March 2 leader`]);
+    if (purple[0]) books.push([purple[0], `top Elite: cheap level-ups with Elite Badges`]);
+
+    const li = (f, note) => `<li class="ili">${mini(f)}<div>${nmL(f)}${note ? ` <span>· ${note}</span>` : ``}</div></li>`;
+    box.innerHTML = `<div class="invest">
+      <div class="inv gold"><span class="k">Gold (Legendary) shards</span>
+        ${gold.length ? `<ol>${gold.slice(0, 3).map((f, i) => li(f, i === 0 ? `main ${main} leader` : ``)).join(``)}</ol>`
+          : `<p>No owned ${main} Legendary in a lineup yet.</p>`}
+        ${saveFor ? `<p>Next ${main} Legendary to save for: <b style="color:var(--text)">${nmL(saveFor)}</b></p>` : ``}
+        <p>Universal shards: never on do-not-invest heroes.</p></div>
+      <div class="inv purple"><span class="k">Purple (Elite) shards</span>
+        ${purple.length ? `<ol>${purple.map((f, i) => li(f, i === 0 ? `main ${main} Elite` : ``)).join(``)}</ol>`
+          : `<p>No ${main} Elite owned yet.</p>`}
+        ${purpleWant.length ? `<p>${main} Elites to pick up: ${purpleWant.map(nm).join(`, `)}</p>` : ``}</div>
+      <div class="inv book"><span class="k">Skill books / Battle Manuals</span>
+        ${books.length ? `<ol>${books.map(([f, n]) => li(f, n)).join(``)}</ol>` : `<p>Complete a ${main} pair to get a book order.</p>`}
+        <p>Badges for each 10-level gate must match the hero's rarity.</p></div>
+      <div class="inv gear"><span class="k">Gear (Gear Focus tab)</span>
+        <ol><li>${GEAR[main][0]} <span>· ${main} ATK</span></li><li>${GEAR[main][1]} <span>· ${main} DEF</span></li><li>Pouch <span>· all squads</span></li></ol>
+        <p>Other pieces only for their shelter stat.</p></div>
+    </div>`;
+  }
+
+  document.addEventListener(`click`, e => {
+    const m = e.target.closest(`[data-main]`);
+    if (m) { mainClass = mainClass === m.dataset.main ? `any` : m.dataset.main; try { if (mainClass === `any`) localStorage.removeItem(`dls-gear-focus`); else localStorage.setItem(`dls-gear-focus`, mainClass); } catch (er) {} suggest(); }
+  });
+  document.addEventListener(`change`, e => {
+    const c = e.target.closest(`[data-unlock]`);
+    if (c) { unlocks[c.dataset.unlock] = c.checked; try { localStorage.setItem(`dls-unlocks`, JSON.stringify(unlocks)); } catch (er) {} suggest(); }
+  });
+  const _render = render;
+  render = function () { _render(); suggest(); };
+  window.addEventListener(`storage`, e => { if (e.key === `dls-gear-focus`) { mainClass = e.newValue || `any`; suggest(); } });
+  // [/ROSTER CHANGE 5]
+
+  probeAll();
+  render();
+  { const m = location.hash.match(/sheet=([\w-]+)/); if (m && (BY_FILE[m[1]] || SHEETS[m[1]])) openSheet(m[1]); }
+
+  // [ROSTER CHANGE 22] Owned heroes export / import
+  const ownRows = () => HEROES.filter(h => owned.has(h.file)).sort((a, b) => (RAR_ORD[a.rarity] ?? 9) - (RAR_ORD[b.rarity] ?? 9) || a.troop.localeCompare(b.troop) || a.name.localeCompare(b.name));
+  const RAR_ORD = { Transcend: 0, Legendary: 1, Elite: 2, Uncommon: 3, Common: 4 };
+  const csvQ = v => /[",\n]/.test(v) ? `"${String(v).replace(/"/g, `""`)}"` : String(v);
+  document.getElementById(`own-csv`).addEventListener(`click`, () => {
+    const rows = ownRows(); if (!rows.length) { toast(`No owned heroes marked yet`); return; }
+    const csv = [`Name,Rarity,Troop,Slug`, ...rows.map(h => [h.name, h.rarity, h.troop, h.file].map(csvQ).join(`,`))].join(`\r\n`);
+    const a = document.createElement(`a`); a.href = URL.createObjectURL(new Blob([`\ufeff` + csv], { type: `text/csv` }));
+    a.download = `doomsday-owned-heroes-${new Date().toISOString().slice(0, 10)}.csv`; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000); toast(`Exported ${rows.length} owned heroes`);
+  });
+  document.getElementById(`own-json`).addEventListener(`click`, () => {
+    const rows = ownRows(); if (!rows.length) { toast(`No owned heroes marked yet`); return; }
+    const out = { app: `doomsday-hero-guide`, kind: `owned`, exported: new Date().toISOString(), count: rows.length, heroes: rows.map(h => ({ name: h.name, rarity: h.rarity, troop: h.troop, slug: h.file })) };
+    const a = document.createElement(`a`); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: `application/json` }));
+    a.download = `doomsday-owned-heroes-${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000); toast(`Exported ${rows.length} owned heroes as JSON`);
+  });
+  document.getElementById(`own-copy`).addEventListener(`click`, () => {
+    const rows = ownRows(); if (!rows.length) { toast(`No owned heroes marked yet`); return; }
+    const txt = rows.map(h => `${h.name} (${h.rarity}, ${h.troop})`).join(`\n`);
+    navigator.clipboard.writeText(txt).then(() => toast(`Copied ${rows.length} owned heroes`), () => toast(`Clipboard blocked: use Owned CSV`));
+  });
+  document.getElementById(`own-imp`).addEventListener(`click`, () => document.getElementById(`own-file`).click());
+  document.getElementById(`own-file`).addEventListener(`change`, ev => {
+    const f = ev.target.files && ev.target.files[0]; ev.target.value = ``; if (!f) return;
+    f.text().then(t => {
+      let items = [];
+      try { const j = JSON.parse(t); items = Array.isArray(j) ? j : j && Array.isArray(j.heroes) ? j.heroes.map(h => h.slug || h.name) : (j && j.data && j.data[`dls-owned`] ? JSON.parse(j.data[`dls-owned`]) : []); }
+      catch (e) { items = t.replace(/^\ufeff/, ``).split(/\r?\n/).map(l => { const c = l.split(`,`); return c.length >= 4 && c[3].trim() && !/^slug$/i.test(c[3].trim()) ? c[3] : c[0]; }).map(l => l.replace(/^"|"$/g, ``).replace(/\s*\(.*\)\s*$/, ``).trim()).filter(Boolean); }
+      const norm = x => String(x).toLowerCase().replace(/[^a-z0-9]+/g, ``);
+      const idx = {}; HEROES.forEach(h => { idx[norm(h.file)] = h.file; idx[norm(h.name)] = h.file; });
+      const hit = [], miss = [];
+      items.forEach(x => { const k = idx[norm(x)] || (typeof dlsSlug === `function` ? idx[norm(dlsSlug(x))] : null); if (k) hit.push(k); else if (norm(x) !== `name`) miss.push(x); });
+      if (!hit.length) { toast(`No hero names recognised in that file`); return; }
+      const replace = confirm(`Found ${hit.length} heroes${miss.length ? ` (${miss.length} not recognised: ${miss.slice(0, 5).join(`, `)}${miss.length > 5 ? `…` : ``})` : ``}.\n\nOK = replace your owned list\nCancel = add them to it`);
+      if (replace) owned = new Set(); hit.forEach(k => owned.add(k)); saveOwned(); render();
+      toast(`${replace ? `Owned list replaced` : `Added`}: ${hit.length} heroes`);
+    });
+  });
+
+  // [ROSTER CHANGE 23] Arena meta lineup from owned heroes. Data: META_BUILTIN (build time), refreshed live from meta/ over http.
+  let MDAYS = { ...(typeof META_BUILTIN !== `undefined` ? META_BUILTIN : {}) }, mdMode = `all`;
+  const mSlug = id => (window.DLS_ID || {})[String(id)] || null;
+  function metaStats() {
+    const keys = Object.keys(MDAYS).sort(); const use = keys.length && mdMode === `latest` ? [keys[keys.length - 1]] : keys;
+    const latest = {}; use.forEach(d => (MDAYS[d].players || []).forEach(p => { if (p.lineup && p.lineup.length) latest[p.name] = p; }));
+    const players = Object.values(latest), cnt = {}, pairs = {}, lead = {}, asst = {};
+    players.forEach(p => {
+      new Set(p.lineup.map(mSlug).filter(Boolean)).forEach(sl => cnt[sl] = (cnt[sl] || 0) + 1);
+      (p.squads || []).forEach(sq => { const a = mSlug(sq[0]), b = mSlug(sq[1]); if (sq.length === 2 && a && b) { const k = a + `|` + b; pairs[k] = (pairs[k] || 0) + 1; lead[a] = (lead[a] || 0) + 1; asst[b] = (asst[b] || 0) + 1; } });
+    });
+    return { N: players.length, days: use.length, last: use[use.length - 1], players, cnt, pairs, lead, asst };
+  }
+  function metaSuggest() {
+    const box = document.getElementById(`meta-sugg`); if (!box) return;
+    const M = metaStats();
+    if (!M.N) { box.innerHTML = `<div class="empty">No arena captures found in meta/.</div>`; return; }
+    if (!owned.size) { window.LB_PRED = []; if (typeof lbRender === `function`) lbRender(); box.innerHTML = `<div class="empty">Mark the heroes you own and a 5-squad arena lineup built from the meta appears here.</div>`; return; }
+    const U = f => M.cnt[f] || 0, pct = n => Math.round(n / M.N * 100) + `%`;
+    const troopOf = f => (HEROES.find(h => h.file === f) || {}).troop || ``;
+    // merge both orders of a pair; keep the order players use most as leader | assistant
+    const P = {};
+    Object.entries(M.pairs).forEach(([k, c]) => { const [a, b] = k.split(`|`), key = [a, b].sort().join(`|`);
+      const o = P[key] = P[key] || { n: 0, best: 0, L: a, A: b }; o.n += c; if (c > o.best) { o.best = c; o.L = a; o.A = b; } });
+    const metaPairs = Object.values(P).sort((x, y) => y.n - x.n || (U(y.L) + U(y.A)) - (U(x.L) + U(x.A)));
+    const used = new Set(), squads = [];
+    const take = (L, A, kind, why) => { if (squads.length < 5 && !used.has(L) && !used.has(A) && L !== A) { squads.push({ L, A, kind, why }); used.add(L); used.add(A); } };
+    metaPairs.filter(p => owned.has(p.L) && owned.has(p.A)).forEach(p => take(p.L, p.A, `meta`, `${p.n}× in top lineups`));
+    Object.entries(window.DLS_GAMEPAIRS || {}).map(([k, v]) => { const [L, A] = k.split(`|`); return { L, A, v }; })
+      .filter(p => owned.has(p.L) && owned.has(p.A)).sort((x, y) => (U(y.L) + U(y.A)) - (U(x.L) + U(x.A)))
+      .forEach(p => take(p.L, p.A, `game`, `game lineup: ${p.v[0]}`));
+    // filler: leftover owned heroes by meta usage, then rarity
+    const RO = { Transcend: 0, Legendary: 1, Elite: 2, Uncommon: 3, Common: 4 };
+    const left = HEROES.filter(h => owned.has(h.file) && !used.has(h.file)).sort((x, y) => U(y.file) - U(x.file) || (RO[x.rarity] ?? 9) - (RO[y.rarity] ?? 9)).map(h => h.file);
+    while (squads.length < 5 && left.length >= 2) { const L = left.shift(), A = left.shift(); take(L, A, `fill`, `best leftover by meta use`); }
+    // [ROSTER CHANGE 28] optimiser replaces the greedy picks once it is loaded
+    if (window.lbOptimize) { const opt = window.lbOptimize(); if (opt) { squads.length = 0; opt.forEach(q => squads.push(q)); } }
+    window.LB_PRED = squads.map(q => [q.L, q.A]); if (typeof lbRender === `function`) lbRender();
+    const metaHeroes = squads.reduce((s, q) => s + (U(q.L) ? 1 : 0) + (U(q.A) ? 1 : 0), 0);
+    const badge = { meta: `<span class="mbadge meta">⚔ Arena pair</span>`, game: `<span class="mbadge game">★ Game lineup</span>`, fill: `<span class="mbadge fill">Value pick</span>` };
+    const hero = (f, r) => `<div class="mh">${mini(f)}<span><span class="mr">${r}</span><br><b>${nmL(f)}</b></span><span class="mp">${U(f) ? pct(U(f)) : `–`}</span></div>`;
+    let html = `<p class="msum">From <b>${M.N}</b> top arena players (${M.days > 1 ? `${M.days} days, latest capture per player` : `capture ${M.last}`}). <b>${metaHeroes}/${squads.length * 2}</b> of your picks appear in the meta. % = share of top players using that hero.</p>`;
+    html += squads.length ? `<div class="msq">${squads.map((q, i) => `<div class="march t-${troopOf(q.L)}"><span class="k">Squad ${i + 1} · <b>${troopOf(q.L) || `?`}</b></span>
+        ${hero(q.L, `Leader`)}${hero(q.A, `Assistant`)}<span>${badge[q.kind]} <span class="src">${q.why}</span></span></div>`).join(``)}</div>`
+      : `<div class="empty">Own at least two heroes to build a squad.</div>`;
+    if (squads.length < 5) html += `<p class="msum">Only ${squads.length} squad${squads.length === 1 ? `` : `s`}: mark more owned heroes to fill all 5.</p>`;
+    // next heroes: unowned heroes that complete meta pairs with heroes you own
+    const gain = {};
+    metaPairs.forEach(p => { const oL = owned.has(p.L), oA = owned.has(p.A); if (oL === oA) return; const miss = oL ? p.A : p.L, have = oL ? p.L : p.A;
+      const g = gain[miss] = gain[miss] || { s: 0, with: [] }; g.s += p.n; g.with.push(have); });
+    Object.keys(M.cnt).filter(f => !owned.has(f)).forEach(f => { (gain[f] = gain[f] || { s: 0, with: [] }).s += M.cnt[f] / 2; });
+    const tgt = Object.entries(gain).sort((x, y) => y[1].s - x[1].s).slice(0, 6);
+    // closest top players
+    const close = M.players.map(p => { const sl = [...new Set(p.lineup.map(mSlug).filter(Boolean))]; return { p, sl, have: sl.filter(f => owned.has(f)) }; })
+      .filter(c => c.sl.length >= 6).sort((x, y) => y.have.length - x.have.length || y.have.length / y.sl.length - x.have.length / x.sl.length || (x.p.rank || 99) - (y.p.rank || 99)).slice(0, 4);
+    html += `<div class="mcols"><div><h3>Next heroes to get for the meta</h3><ul class="sublist">${tgt.map(([f, g]) =>
+        `<li>${mini(f)} <b>${nmL(f)}</b> <span>· used by ${pct(U(f))}${g.with.length ? ` · pairs with your ${[...new Set(g.with)].slice(0, 3).map(nmL).join(`, `)}` : ``}</span></li>`).join(``) || `<li><span>You own every meta hero.</span></li>`}</ul></div>
+      <div><h3>Top players closest to your roster</h3><ul class="sublist">${close.map(c =>
+        `<li><b>#${c.p.rank ?? `?`} ${c.p.name}</b> <span>· you own ${c.have.length}/${c.sl.length}</span><br>${c.sl.map(f => `<span class="${owned.has(f) ? `` : `mmiss`}">${mini(f)}</span>`).join(` `)}</li>`).join(``)}</ul></div></div>`;
+    box.innerHTML = html;
+  }
+  document.addEventListener(`click`, e => { const b = e.target.closest(`[data-mdays]`); if (!b) return; mdMode = b.dataset.mdays;
+    document.querySelectorAll(`[data-mdays]`).forEach(c => c.setAttribute(`aria-pressed`, c === b ? `true` : `false`)); metaSuggest(); });
+  { const _r2 = render; render = function () { _r2(); metaSuggest(); }; }
+  metaSuggest();
+  if (/^https?:/.test(document.baseURI)) {
+    fetch(`meta/meta.json`, { cache: `no-store` }).then(r => r.ok ? r.json() : Promise.reject()).then(cur => {
+      const fresh = { [cur.day]: cur };
+      return Promise.all((cur.saved_days || []).map(d => fetch(`meta/days/${d}/meta.json`, { cache: `no-store` }).then(r => r.ok ? r.json() : null).catch(() => null)))
+        .then(l => { l.forEach(m => { if (m) fresh[m.day] = m; }); return fresh; });
+    }).then(f => { MDAYS = f; metaSuggest(); }).catch(() => {});
+  }
+
+  // [ROSTER CHANGE 24] Lineup builder: predicted (meta) lineup vs your own drag-and-drop lineup, both scored 0–100
+  let MY = [[``, ``], [``, ``], [``, ``], [``, ``], [``, ``]], lbOwnedOnly = true, lbTroop = `all`, lbSel = null;
+  try { const x = JSON.parse(localStorage.getItem(`dls-mylineup`) || `null`); if (Array.isArray(x) && x.length === 5) MY = x.map(q => [q[0] || ``, q[1] || ``]); } catch (e) {}
+  const lbSave = () => { try { localStorage.setItem(`dls-mylineup`, JSON.stringify(MY)); } catch (e) {} };
+  const LB_RAR = { Transcend: 2, Legendary: 2, Elite: 1.2, Uncommon: 0.6, Common: 0.2 };
+  const lbHero = f => BY_FILE[f] || HEROES.find(h => h.file === f) || { name: f, troop: ``, rarity: `` };
+  function lbScorer() {
+    const M = metaStats(), maxU = Math.max(1, ...Object.values(M.cnt));
+    const P = {}; Object.entries(M.pairs).forEach(([k, c]) => { P[k] = (P[k] || 0) + c; });
+    const maxP = Math.max(1, ...Object.keys(P).map(k => { const [a, b] = k.split(`|`); return (P[a + `|` + b] || 0) + (P[b + `|` + a] || 0); }));
+    const GP = window.DLS_GAMEPAIRS || {};
+    return (L, A) => {
+      const r = { heroes: 0, pair: 0, rar: 0, troop: 0, role: 0, why: `` };
+      const hs = [L, A].filter(Boolean); if (!hs.length) return Object.assign(r, { total: 0 });
+      r.heroes = 8 * [L, A].reduce((s, f) => s + (f ? (M.cnt[f] || 0) / maxU : 0), 0) / 2;
+      r.rar = [L, A].reduce((s, f) => s + (f ? LB_RAR[lbHero(f).rarity] || 0 : 0), 0) / 2;
+      if (L && A) {
+        const fw = P[L + `|` + A] || 0, bw = P[A + `|` + L] || 0, n = fw + bw;
+        if (n) { r.pair = Math.min(8, 4 + 4 * n / maxP) - (bw > fw ? 1 : 0); r.why = `arena pair ×${n}${bw > fw ? ` · usually ${lbHero(A).name} leads` : ``}`; }
+        else if (GP[L + `|` + A] || GP[A + `|` + L]) { r.pair = 5; r.why = `game lineup: ${(GP[L + `|` + A] || GP[A + `|` + L])[0]}`; }
+        else if (PAIRS.some(p => (p.a.includes(L) && p.b.includes(A)) || (p.a.includes(A) && p.b.includes(L)))) { r.pair = 4; r.why = `guide pair`; }
+        else r.why = `no known pairing`;
+        const tl = lbHero(L).troop, ta = lbHero(A).troop; if (tl && tl === ta && TROOPS.includes(tl) && tl !== `Unknown`) r.troop = 2;
+        { const RL = lbRole(M, L), RA = lbRole(M, A); r.role = -((RL.kind === `asst` ? 1 : 0) + (RA.kind === `lead` ? 1 : 0)); }
+      } else r.why = `assistant / leader missing`;
+      r.total = Math.max(0, r.heroes + r.pair + r.rar + r.troop + r.role); return r;
+    };
+  }
+  const lbPic = f => `<span class="mini" title="${nm(f)}"><span aria-hidden="true">${initials(nm(f))}</span>${status[f] === `have` ? `<img src="${srcOf(f)}" alt="">` : ``}</span>`;
+  function lbSquads(list, mine, sc, U) {
+    return list.map((q, i) => {
+      const r = sc(q[0], q[1]), t = lbHero(q[0] || q[1]).troop;
+      const slot = (f, k) => {
+        const role = k ? `Assistant` : `Leader`;
+        if (!f) return mine ? `<div class="lb-slot empty" data-slot="${i}-${k}">+ ${role}</div>` : `<div class="lb-slot empty">${role} · none</div>`;
+        return `<div class="lb-slot filled" ${mine ? `data-slot="${i}-${k}" draggable="true"` : ``}>${lbPic(f)}<span><span class="r">${role}</span><br><span class="n">${nm(f)}</span>${owned.has(f) ? `` : ` <span class="no">not owned</span>`}</span>
+          <span class="p">${U(f)}</span><span class="i" data-hero="${f}" title="Open sheet">i</span>${mine ? `<button type="button" class="x" data-lbx="${i}-${k}" aria-label="Remove">✕</button>` : ``}</div>`;
+      };
+      const seg = (lab, v, max) => `<span class="${v > 0 ? `hit` : ``}">${lab} ${v.toFixed(1)}/${max}</span>`;
+      return `<div class="lb-sq t-${t}"><div class="top"><span>Squad ${i + 1}${t ? ` · ${t}` : ``}</span><b>${r.total.toFixed(1)}</b></div>${slot(q[0], 0)}${slot(q[1], 1)}
+        <div class="lb-bd">${seg(`Meta`, r.heroes, 8)}${seg(`Pair`, r.pair, 8)}${seg(`Rarity`, r.rar, 2)}${seg(`Troop`, r.troop, 2)}${r.role ? `<span class="neg" title="hero in the slot top players rarely use it in">Role ${r.role}</span>` : ``}</div>
+        ${r.why ? `<div class="why">${r.why}</div>` : ``}${mine && q[0] && q[1] ? `<button type="button" class="swap" data-lbswap="${i}">⇄ Swap leader / assistant</button>` : ``}</div>`;
+    }).join(``);
+  }
+  function lbRender() {
+    const root = document.getElementById(`lb`); if (!root || root.hidden) return;
+    const M = metaStats(), sc = lbScorer(), U = f => M.N && M.cnt[f] ? Math.round(M.cnt[f] / M.N * 100) + `%` : `–`;
+    const pred = (window.LB_PRED || []).slice(0, 5); while (pred.length < 5) pred.push([``, ``]);
+    const tot = l => l.reduce((s, q) => s + sc(q[0], q[1]).total, 0);
+    const tp = tot(pred), tm = tot(MY), d = tm - tp, n = MY.flat().filter(Boolean).length;
+    const unowned = MY.flat().filter(f => f && !owned.has(f)).length;
+    document.getElementById(`lb-scores`).innerHTML = `
+      <div class="lb-score pred"><span class="k">Predicted value score</span><span class="v">${tp.toFixed(1)}<small> / 100</small></span><span class="k">${M.N} top players · ${mdMode === `latest` ? `latest day` : `all days`}</span></div>
+      <div class="lb-score mine"><span class="k">My lineup value score</span><span class="v">${tm.toFixed(1)}<small> / 100</small></span><span class="k">${n}/10 slots filled${unowned ? ` · ${unowned} not owned` : ``}</span></div>
+      <div class="lb-score"><span class="k">Difference</span><span class="v ${d >= 0 ? `up` : `dn`}">${d >= 0 ? `+` : ``}${d.toFixed(1)}</span><span class="k">${n === 0 ? `build your lineup below` : d >= 0 ? `yours scores at or above the prediction` : `the prediction scores higher`}</span></div>`;
+    document.getElementById(`lb-pred`).innerHTML = owned.size ? lbSquads(pred, false, sc, U) : `<div class="empty">Mark the heroes you own to get a predicted lineup.</div>`;
+    document.getElementById(`lb-mine`).innerHTML = lbSquads(MY, true, sc, U);
+    const q = (document.getElementById(`lb-q`).value || ``).toLowerCase(), inMy = new Set(MY.flat().filter(Boolean));
+    const list = HEROES.filter(h => (!lbOwnedOnly || owned.has(h.file)) && (lbTroop === `all` || h.troop === lbTroop) && (!q || h.name.toLowerCase().includes(q)))
+      .sort((a, b) => (M.cnt[b.file] || 0) - (M.cnt[a.file] || 0) || a.name.localeCompare(b.name));
+    document.getElementById(`lb-tray`).innerHTML = list.length ? list.map(h => `<span class="lbt${inMy.has(h.file) ? ` used` : ``}${lbSel && lbSel.f === h.file && lbSel.from == null ? ` sel` : ``}" draggable="true" data-lb="${h.file}">${lbPic(h.file)}${window.dlsTroop ? dlsTroop(h.troop, `t`) : ``}${h.name} <span class="p">${U(h.file)}</span><span class="i" data-hero="${h.file}" title="Open sheet">i</span></span>`).join(``)
+      : `<div class="empty">${lbOwnedOnly && !owned.size ? `No owned heroes marked yet: switch to All heroes, or mark owned heroes in the Roster view.` : `No heroes match.`}</div>`;
+    if (lbSel && lbSel.from != null) { const el = document.querySelector(`#lb-mine [data-slot="${lbSel.from}"]`); if (el) el.classList.add(`sel`); }
+  }
+  const lbAt = id => { const [i, k] = id.split(`-`).map(Number); return [i, k]; };
+  function lbPlace(f, to, from) {
+    const [ti, tk] = lbAt(to), prev = MY[ti][tk];
+    if (from != null) { const [fi, fk] = lbAt(from); MY[fi][fk] = prev; }          // slot -> slot: swap
+    else MY.forEach(q => { [0, 1].forEach(k => { if (q[k] === f) q[k] = ``; }); }); // tray -> slot: a hero appears once
+    MY[ti][tk] = f; lbSel = null; lbSave(); lbRender();
+  }
+  function lbRemove(from) { const [i, k] = lbAt(from); MY[i][k] = ``; lbSel = null; lbSave(); lbRender(); }
+  function rView(v) {
+    document.querySelectorAll(`[data-rview]`).forEach(b => b.setAttribute(`aria-selected`, b.dataset.rview === v ? `true` : `false`));
+    document.getElementById(`lb`).hidden = v !== `builder`; document.body.classList.toggle(`lb-on`, v === `builder`);
+    try { localStorage.setItem(`dls-roster-view`, v); } catch (e) {} if (v === `builder`) lbRender();
+  }
+  document.addEventListener(`click`, e => {
+    const rv = e.target.closest(`[data-rview]`); if (rv) { rView(rv.dataset.rview); return; }
+    if (!e.target.closest(`#lb`) || e.target.closest(`[data-hero]`)) return;
+    const f1 = e.target.closest(`[data-lbf]`); if (f1) { lbOwnedOnly = f1.dataset.lbf === `owned`; document.querySelectorAll(`[data-lbf]`).forEach(c => c.setAttribute(`aria-pressed`, c === f1 ? `true` : `false`)); lbRender(); return; }
+    const f2 = e.target.closest(`[data-lbt]`); if (f2) { lbTroop = f2.dataset.lbt; document.querySelectorAll(`[data-lbt]`).forEach(c => c.setAttribute(`aria-pressed`, c === f2 ? `true` : `false`)); lbRender(); return; }
+    const x = e.target.closest(`[data-lbx]`); if (x) { lbRemove(x.dataset.lbx); return; }
+    const sw = e.target.closest(`[data-lbswap]`); if (sw) { const q = MY[+sw.dataset.lbswap]; [q[0], q[1]] = [q[1], q[0]]; lbSave(); lbRender(); return; }
+    if (e.target.closest(`#lb-copy`)) { const p = (window.LB_PRED || []).slice(0, 5); MY = [0, 1, 2, 3, 4].map(i => p[i] ? [p[i][0], p[i][1]] : [``, ``]); lbSave(); lbRender(); toast(`Predicted lineup copied: now tweak it`); return; }
+    if (e.target.closest(`#lb-clear`)) { if (confirm(`Clear your lineup?`)) { MY = MY.map(() => [``, ``]); lbSave(); lbRender(); } return; }
+    const t = e.target.closest(`.lbt`); if (t) { lbSel = lbSel && lbSel.f === t.dataset.lb && lbSel.from == null ? null : { f: t.dataset.lb }; lbRender(); return; }
+    const sl = e.target.closest(`#lb-mine [data-slot]`);
+    if (sl) { const [i, k] = lbAt(sl.dataset.slot), cur = MY[i][k];
+      if (lbSel) { if (lbSel.from === sl.dataset.slot) { lbSel = null; lbRender(); } else lbPlace(lbSel.f, sl.dataset.slot, lbSel.from); }
+      else if (cur) { lbSel = { f: cur, from: sl.dataset.slot }; lbRender(); }
+      return; }
+    if (lbSel && lbSel.from != null && e.target.closest(`#lb-tray`)) lbRemove(lbSel.from);
+  });
+  document.addEventListener(`input`, e => { if (e.target.id === `lb-q`) lbRender(); });
+  // drag and drop
+  document.addEventListener(`dragstart`, e => {
+    const t = e.target.closest && e.target.closest(`#lb .lbt, #lb-mine [data-slot][draggable]`); if (!t) return;
+    const pay = t.dataset.lb ? { f: t.dataset.lb } : { f: MY[lbAt(t.dataset.slot)[0]][lbAt(t.dataset.slot)[1]], from: t.dataset.slot };
+    e.dataTransfer.setData(`text/plain`, JSON.stringify(pay)); e.dataTransfer.effectAllowed = `move`;
+  });
+  const lbZone = e => e.target.closest && (e.target.closest(`#lb-mine [data-slot]`) || e.target.closest(`#lb-tray`));
+  document.addEventListener(`dragover`, e => { const z = lbZone(e); if (z) { e.preventDefault(); z.classList.add(`over`); } });
+  document.addEventListener(`dragleave`, e => { const z = lbZone(e); if (z) z.classList.remove(`over`); });
+  document.addEventListener(`drop`, e => {
+    const z = lbZone(e); if (!z) return; e.preventDefault(); z.classList.remove(`over`);
+    let p; try { p = JSON.parse(e.dataTransfer.getData(`text/plain`)); } catch (er) { return; } if (!p || !p.f) return;
+    if (z.id === `lb-tray`) { if (p.from) lbRemove(p.from); return; }
+    if (p.from === z.dataset.slot) return; lbPlace(p.f, z.dataset.slot, p.from);
+  });
+  { const _r3 = render; render = function () { _r3(); lbRender(); }; }
+  document.addEventListener(`click`, e => { if (e.target.closest(`[data-mdays]`)) lbRender(); });
+  try { if (localStorage.getItem(`dls-roster-view`) === `builder`) rView(`builder`); } catch (e) {}
+
+  // [ROSTER CHANGE 25] Meta profile: what the most-used arena heroes have in common (skill text + combat tags),
+  // learned from the captures each time, then every hero is scored on how well it fits. Adapts as captures change.
+  let lbMode = `use`;
+  const PF_WORDS = [[`basic attack`, /basic attack|normal attack/], [`heal`, /\bheal/], [`shield`, /shield/], [`counter`, /counter/], [`area dmg`, /area|all enemies|nearby enem|aoe/],
+    [`crit`, /crit/], [`dodge`, /dodge|evasion/], [`dmg reduction`, /damage reduction|reduces damage taken|damage taken (is )?reduced/], [`debuff`, /reduces? (the )?(target|enem)|debuff/],
+    [`control`, /stun|silence|freeze|fear|taunt|disarm/], [`rage`, /rage|energy/], [`true dmg`, /true damage/], [`lifesteal`, /lifesteal|life steal/], [`immunity`, /immun/], [`revive`, /reviv/]];
+  const PF_SKIP_TAGS = new Set([`Zombie Hunter`, `Garrison`, `Gather`, `Cooperation`]); // talent-tree tags with no arena meaning
+  const gameOf = f => (typeof GAME !== `undefined` ? GAME.find(g => g.slug === f) : null);
+  function pfFeat(f) {
+    const g = gameOf(f); if (!g) return null;
+    const txt = (g.skills || []).map(x => (x[2] || ``)).join(` `).toLowerCase(), out = new Set();
+    PF_WORDS.forEach(([k, re]) => { if (re.test(txt)) out.add(k); });
+    (g.tags || []).forEach(t => { const n = Array.isArray(t) ? t[0] : t; if (n && !PF_SKIP_TAGS.has(n) && !/ Squad$/.test(n)) out.add(`tag: ` + n); });
+    return out;
+  }
+  let PF_CACHE = null;
+  function pfModel() {
+    const M = metaStats(), key = M.N + `|` + mdMode; if (PF_CACHE && PF_CACHE.key === key) return PF_CACHE;
+    const uni = HEROES.map(h => h.file).filter(f => { const g = gameOf(f); return g && g.q >= 3; });
+    const F = {}; uni.forEach(f => F[f] = pfFeat(f) || new Set());
+    let top = uni.filter(f => (M.cnt[f] || 0) / Math.max(1, M.N) >= 0.2);
+    if (top.length < 6) top = uni.filter(f => M.cnt[f]).sort((a, b) => M.cnt[b] - M.cnt[a]).slice(0, 8);
+    const tc = {}, ac = {}; top.forEach(f => F[f].forEach(k => tc[k] = (tc[k] || 0) + 1)); uni.forEach(f => F[f].forEach(k => ac[k] = (ac[k] || 0) + 1));
+    const W = {};
+    Object.keys(ac).forEach(k => { const t = ((tc[k] || 0) + 1) / (top.length + 2), a = ((ac[k] || 0) + 1) / (uni.length + 2);
+      const w = Math.max(-1.5, Math.min(1.5, Math.log(t / a))); if (Math.abs(w) >= 0.2 && ((tc[k] || 0) >= 2 || w < 0)) W[k] = w; });
+    const raw = {}; uni.forEach(f => raw[f] = [...F[f]].reduce((s, k) => s + (W[k] || 0), 0));
+    const lo = Math.min(...Object.values(raw)), hi = Math.max(...Object.values(raw)), S = {};
+    uni.forEach(f => S[f] = hi > lo ? Math.round((raw[f] - lo) / (hi - lo) * 100) : 50);
+    const why = f => { const ks = [...(F[f] || [])].filter(k => W[k]).sort((a, b) => W[b] - W[a]); return ks.map(k => (W[k] > 0 ? `+ ` : `− `) + k).join(`, `); };
+    PF_CACHE = { key, S, W, why, top, tc, N: top.length, uni: uni.length }; return PF_CACHE;
+  }
+  function pfPanel(M) {
+    const P = pfModel(), ws = Object.entries(P.W).sort((a, b) => b[1] - a[1]);
+    const chip = ([k, w]) => `<span class="${w > 0 ? `pos` : `neg`}" title="${P.tc[k] || 0} of the ${P.N} most-used heroes">${w > 0 ? `+` : `−`} ${k}</span>`;
+    const sleepers = HEROES.filter(h => owned.has(h.file) && P.S[h.file] != null && (M.cnt[h.file] || 0) / Math.max(1, M.N) < 0.1).sort((a, b) => P.S[b.file] - P.S[a.file]).slice(0, 5);
+    return `<div class="lb-pf">
+      <div class="fx"><b>Meta profile</b>&nbsp;from the ${P.N} most-used heroes vs ${P.uni} Elite+ heroes: ${ws.filter(x => x[1] > 0).map(chip).join(``)} ${ws.filter(x => x[1] < 0).reverse().map(chip).join(``)}</div>
+      ${sleepers.length ? `<div>Owned heroes that fit the profile but few top players run: ${sleepers.map(h => `<b>${h.name}</b> <span class="pf">${P.S[h.file]}</span>`).join(` · `)}</div>` : ``}
+      <div>Score 0–100 = fit to this profile, not proof of strength. It is learned from the skill text and recalculated whenever captures change.</div></div>`;
+  }
+  { const _lr = lbRender;
+    lbRender = function () {
+      _lr(); const root = document.getElementById(`lb`); if (!root || root.hidden) return;
+      const pf = document.getElementById(`lb-prof`), M = metaStats();
+      if (lbMode !== `profile`) { pf.innerHTML = ``; return; }
+      const P = pfModel(); pf.innerHTML = pfPanel(M);
+      const tray = document.getElementById(`lb-tray`), toks = [...tray.querySelectorAll(`.lbt`)];
+      toks.sort((a, b) => (P.S[b.dataset.lb] ?? -1) - (P.S[a.dataset.lb] ?? -1)).forEach(t => {
+        const f = t.dataset.lb, sc = P.S[f]; t.title = sc == null ? `No game data` : `Profile fit ${sc}/100: ${P.why(f) || `no profile traits`}`;
+        const p = t.querySelector(`.p`); if (p) p.outerHTML = `<span class="pf">${sc == null ? `–` : sc}</span>`; tray.appendChild(t); });
+    }; }
+  document.addEventListener(`click`, e => { const b = e.target.closest(`[data-lbm]`); if (!b) return; lbMode = b.dataset.lbm;
+    document.querySelectorAll(`[data-lbm]`).forEach(c => c.setAttribute(`aria-pressed`, c === b ? `true` : `false`)); lbRender(); });
+
+  // [ROSTER CHANGE 26] colour every tray hero box: bright → weak green, by the active mode's metric
+  const LB_TIERS = { use: [[0.4, `40%+ of top players`], [0.2, `20–39%`], [0.1, `10–19%`], [0, `under 10%`]], profile: [[75, `fit 75–100`], [50, `fit 50–74`], [25, `fit 25–49`], [0, `fit 0–24`]] };
+  const LB_COL = [`#39ff6a`, `#1f9e45`, `#9fc7a6`, `#3d5c45`], LB_NAME = [`Strong`, `Good`, `Possible`, `Weak`];
+  { const _lr2 = lbRender;
+    lbRender = function () {
+      _lr2(); const root = document.getElementById(`lb`); if (!root || root.hidden) return;
+      const M = metaStats(), P = lbMode === `profile` ? pfModel() : null, T = LB_TIERS[lbMode];
+      document.querySelectorAll(`#lb-tray .lbt`).forEach(t => {
+        const f = t.dataset.lb, v = P ? P.S[f] : (M.cnt[f] || 0) / Math.max(1, M.N);
+        t.classList.remove(`g1`, `g2`, `g3`, `g4`); if (v == null) return;
+        const k = T.findIndex(([min]) => v >= min); t.classList.add(`g${4 - k}`);
+        t.title = `${LB_NAME[k]} candidate · ` + (t.title || (P ? `` : `used by ${Math.round(v * 100)}% of top players`));
+      });
+      let leg = document.getElementById(`lb-leg`);
+      if (!leg) { leg = document.createElement(`div`); leg.id = `lb-leg`; leg.className = `lb-leg`; document.getElementById(`lb-tray`).before(leg); }
+      leg.innerHTML = `<span>${lbMode === `profile` ? `Candidate by meta profile:` : `Candidate by meta use:`}</span>` + T.map(([, lab], k) => `<span><i style="background:${LB_COL[k]}"></i>${LB_NAME[k]} · ${lab}</span>`).join(``);
+    }; }
+  lbRender();
+
+  // [ROSTER CHANGE 27] Role check: does each hero sit in the slot top players usually give it? Pair need not match.
+  // lean = share of a hero's squads where it leads. >=65% leader, <=35% assistant, else flexible. Under 3 squads seen = no verdict.
+  function lbRole(M, f) {
+    const L = M.lead[f] || 0, A = M.asst[f] || 0, n = L + A;
+    if (n < 3) return { kind: `na`, txt: n ? `seen in ${n} squad${n > 1 ? `s` : ``} only` : `not seen in arena` };
+    const r = L / n; return { kind: r >= 0.65 ? `lead` : r <= 0.35 ? `asst` : `flex`, txt: `leads ${L}/${n}` };
+  }
+  { const _lr3 = lbRender;
+    lbRender = function () {
+      _lr3(); const root = document.getElementById(`lb`); if (!root || root.hidden) return;
+      const M = metaStats();
+      const paint = (box, list) => box.querySelectorAll(`.lb-sq`).forEach((sq, i) => sq.querySelectorAll(`.lb-slot.filled`).forEach(el => {
+        const k = el.querySelector(`.r`).textContent.trim() === `Leader` ? 0 : 1, f = list[i] && list[i][k]; if (!f) return;
+        const R = lbRole(M, f), want = k ? `asst` : `lead`;
+        const ok = R.kind === `flex` || R.kind === want, cls = R.kind === `na` ? `role-na` : ok ? `role-ok` : `role-bad`;
+        el.classList.remove(`role-ok`, `role-bad`, `role-na`); el.classList.add(cls);
+        const lab = R.kind === `na` ? R.txt : ok ? (R.kind === `flex` ? `flexible · ${R.txt}` : `right slot · ${R.txt}`) : `usually ${R.kind === `lead` ? `leads` : `assists`} · ${R.txt}`;
+        const host = el.querySelector(`.n`).parentElement; let t = host.querySelector(`.rl`); if (!t) { t = document.createElement(`div`); t.className = `rl`; host.appendChild(t); } t.textContent = lab;
+        el.title = cls === `role-bad` ? `Top players usually put ${nm(f)} in the ${R.kind === `lead` ? `leader` : `assistant`} slot (${R.txt}). Swap or move it.` : ``;
+      }));
+      const pred = (window.LB_PRED || []).slice(0, 5);
+      paint(document.getElementById(`lb-pred`), pred); paint(document.getElementById(`lb-mine`), MY);
+    }; }
+  lbRender();
+
+  // [ROSTER CHANGE 28] Optimiser: best 5 squads of owned heroes by total value score (beam search over leader/assistant pairs)
+  window.lbOptimize = function () {
+    const pool = HEROES.map(h => h.file).filter(f => owned.has(f)); if (pool.length < 1) return null;
+    const sc = lbScorer(), M = metaStats(), GP = window.DLS_GAMEPAIRS || {};
+    const C = [];
+    pool.forEach(L => { pool.forEach(A => { if (L !== A) C.push({ L, A, v: sc(L, A).total }); }); C.push({ L, A: ``, v: sc(L, ``).total }); });
+    C.sort((a, b) => b.v - a.v);
+    let beam = [{ sq: [], used: new Set(), v: 0, last: -1 }];
+    for (let lvl = 0; lvl < 5; lvl++) {
+      const next = [];
+      beam.forEach(st => { let k = 0;
+        for (let i = st.last + 1; i < C.length && k < 30; i++) { const c = C[i];
+          if (st.used.has(c.L) || (c.A && st.used.has(c.A))) continue; k++;
+          const u = new Set(st.used); u.add(c.L); if (c.A) u.add(c.A); next.push({ sq: st.sq.concat([c]), used: u, v: st.v + c.v, last: i }); } });
+      if (!next.length) break;
+      next.sort((a, b) => b.v - a.v); beam = next.slice(0, 150);
+    }
+    const best = beam[0]; if (!best || !best.sq.length) return null;
+    return best.sq.sort((a, b) => b.v - a.v).map(c => { const r = sc(c.L, c.A), n = (M.pairs[c.L + `|` + c.A] || 0) + (M.pairs[c.A + `|` + c.L] || 0);
+      const g = GP[c.L + `|` + c.A] || GP[c.A + `|` + c.L];
+      return { L: c.L, A: c.A, kind: n ? `meta` : g ? `game` : `fill`, why: n ? `${n}× in top lineups · value ${r.total.toFixed(1)}` : g ? `game lineup: ${g[0]} · value ${r.total.toFixed(1)}` : `best remaining by value score · ${r.total.toFixed(1)}` }; });
+  };
+  // Export / copy / import lineups
+  const lbList = w => w === `pred` ? (window.LB_PRED || []).slice(0, 5) : MY;
+  const lbText = l => { const sc = lbScorer(); return [`Squad,Leader,Assistant,Leader slug,Assistant slug,Squad score`, ...l.map((q, i) => [i + 1, q[0] ? nm(q[0]) : ``, q[1] ? nm(q[1]) : ``, q[0] || ``, q[1] || ``, sc(q[0], q[1]).total.toFixed(1)].map(csvQ).join(`,`))].join(`\n`); };
+  document.addEventListener(`click`, e => {
+    const ex = e.target.closest(`[data-lbexp]`), tx = e.target.closest(`[data-lbtxt]`);
+    if (ex) { const l = lbList(ex.dataset.lbexp), sc = lbScorer(); if (!l.some(q => q[0] || q[1])) { toast(`Lineup is empty`); return; }
+      const out = { app: `doomsday-hero-guide`, kind: `lineup`, label: ex.dataset.lbexp === `pred` ? `Predicted lineup` : `My lineup`, exported: new Date().toISOString(),
+        score: +l.reduce((s, q) => s + sc(q[0], q[1]).total, 0).toFixed(1),
+        squads: l.map(q => ({ leader: q[0] ? { slug: q[0], name: nm(q[0]) } : null, assistant: q[1] ? { slug: q[1], name: nm(q[1]) } : null })) };
+      const csvMode = ex.dataset.fmt === `csv`;
+      const body = csvMode ? `\ufeff` + [`Squad,Leader,Assistant,Leader slug,Assistant slug,Squad score`, ...l.map((q, i) => [i + 1, q[0] ? nm(q[0]) : ``, q[1] ? nm(q[1]) : ``, q[0] || ``, q[1] || ``, sc(q[0], q[1]).total.toFixed(1)].map(csvQ).join(`,`))].join(`\r\n`)
+        : JSON.stringify(out, null, 1);
+      const a = document.createElement(`a`); a.href = URL.createObjectURL(new Blob([body], { type: csvMode ? `text/csv` : `application/json` }));
+      a.download = `doomsday-${ex.dataset.lbexp === `pred` ? `predicted` : `my`}-lineup-${new Date().toISOString().slice(0, 10)}.${csvMode ? `csv` : `json`}`; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000); toast(`${out.label} exported as ${csvMode ? `CSV` : `JSON`} (score ${out.score})`); return; }
+    if (tx) { const t = lbText(lbList(tx.dataset.lbtxt)); navigator.clipboard.writeText(t).then(() => toast(`Copied lineup as CSV`), () => toast(`Clipboard blocked: use Export`)); return; }
+    if (e.target.closest(`#lb-owncsv`)) { document.getElementById(`own-csv`).click(); return; }
+    if (e.target.closest(`#lb-ownjson`)) { document.getElementById(`own-json`).click(); return; }
+    if (e.target.closest(`#lb-imp`)) { document.getElementById(`lb-file`).click(); return; }
+  });
+  document.getElementById(`lb-file`).addEventListener(`change`, ev => {
+    const f = ev.target.files && ev.target.files[0]; ev.target.value = ``; if (!f) return;
+    f.text().then(t => lbImportText(t));
+  });
+  // [ROSTER CHANGE 29] shared import (file + paste box). Returns true when a lineup was applied.
+  function lbImportText(t) {
+    {
+      const norm = x => String(x || ``).toLowerCase().replace(/[^a-z0-9]+/g, ``), idx = {};
+      HEROES.forEach(h => { idx[norm(h.file)] = h.file; idx[norm(h.name)] = h.file; });
+      const find = x => { if (!x) return ``; if (typeof x === `object`) x = x.slug || x.name; return idx[norm(x)] || ``; };
+      let sq = [], miss = [];
+      try { const j = JSON.parse(t); const arr = Array.isArray(j) ? j : j.squads || [];
+        sq = arr.map(q => Array.isArray(q) ? [q[0], q[1]] : [q.leader, q.assistant]); }
+      catch (er) { t = t.replace(/^\ufeff/, ``); sq = t.split(/\r?\n/).map(l => l.trim()).filter(l => l && !/^squad,|^name,/i.test(l)).map(l => {
+          const cs = l.split(`,`); if (cs.length >= 5 && /^\d+$/.test(cs[0].trim())) return [cs[3] || cs[1], cs[4] || cs[2]].map(x => x.trim().replace(/^"|"$/g, ``));
+          l = l.replace(/^squad\s*\d+\s*[:,]\s*/i, ``).replace(/^\d+\s*[,:.)]\s*/, ``);
+          const p = l.includes(`+`) ? l.split(`+`) : l.split(/[,;\t]/); return [p[0], p[1]].map(x => x && x.trim().replace(/^"|"$/g, ``).replace(/^—$/, ``)); }); }
+      const res = sq.slice(0, 5).map(q => q.map(x => { const k = find(x); if (x && !k) miss.push(typeof x === `object` ? (x.name || x.slug) : x); return k; }));
+      if (!res.some(q => q[0] || q[1])) { toast(`No lineup found in that file`); return; }
+      if (!confirm(`Import ${res.filter(q => q[0] || q[1]).length} squads into My lineup${miss.length ? ` (${miss.length} names not recognised: ${miss.slice(0, 4).join(`, `)})` : ``}? This replaces your current lineup.`)) return;
+      const seen = new Set(); MY = [0, 1, 2, 3, 4].map(i => (res[i] || [``, ``]).map(x => { if (!x || seen.has(x)) return ``; seen.add(x); return x; }));
+      lbSave(); lbRender(); toast(`Lineup imported`); return true;
+    }
+  }
+  // Paste box inside My lineup
+  document.addEventListener(`click`, e => {
+    const box = document.getElementById(`lb-paste`); if (!box) return;
+    if (e.target.closest(`#lb-pastebtn`)) { box.hidden = !box.hidden; if (!box.hidden) document.getElementById(`lb-pastetxt`).focus(); return; }
+    if (e.target.closest(`#lb-pastecancel`)) { box.hidden = true; return; }
+    if (e.target.closest(`#lb-pasteclip`)) { navigator.clipboard.readText().then(t => { document.getElementById(`lb-pastetxt`).value = t; }, () => toast(`Clipboard blocked: paste with Ctrl+V`)); return; }
+    if (e.target.closest(`#lb-pasteok`)) { const t = document.getElementById(`lb-pastetxt`).value.trim(); if (!t) { toast(`Paste a lineup first`); return; }
+      if (lbImportText(t)) { box.hidden = true; document.getElementById(`lb-pastetxt`).value = ``; } return; }
+  });
+  metaSuggest();
+
+  // [ROSTER CHANGE 31] Focus tracking UI
+  if (typeof filters !== `undefined` && !(`focus` in filters)) filters.focus = `all`;
+  function focusChips() {
+    const g = document.getElementById(`focus-chips`); if (!g) return;
+    g.innerHTML = `<button type="button" class="chip" data-f="focus" data-v="all" aria-pressed="${filters.focus === `all`}">Any focus</button>` +
+      FOCUS_LISTS.map(l => `<button type="button" class="chip" data-f="focus" data-v="${l.id}" aria-pressed="${filters.focus === l.id}">${l.icon} ${l.label} focus (${focus[l.id].length})</button>`).join(``);
+  }
+  function focusPanel() {
+    const box = document.getElementById(`lb-focus`); if (!box) return;
+    box.innerHTML = FOCUS_LISTS.map(l => { const L = focus[l.id]; if (!L.length) return ``;
+      const inLine = new Set(MY.flat().filter(Boolean));
+      return `<div class="lb-fx"><div class="hd"><b>${l.icon} ${l.label} focus</b> <span>${L.length} hero${L.length > 1 ? `es` : ``} you are making stronger for ${l.note}</span>
+        <span class="sp"><button type="button" class="chip" data-fcopy="${l.id}">Copy CSV</button><button type="button" class="chip" data-fclear="${l.id}">Clear focus</button></span></div>
+        <div class="ls">${L.map(f => `<span class="it${inLine.has(f) ? `` : ` out`}" title="${inLine.has(f) ? `In My lineup` : `Not in My lineup any more`}">${lbPic(f)}${nm(f)}${owned.has(f) ? `` : ` <span class="no">not owned</span>`}<button type="button" data-funtrack="${l.id}|${f}" aria-label="Stop tracking ${nm(f)}">✕</button></span>`).join(``)}</div></div>`; }).join(``);
+  }
+  function focusRefresh() { saveFocus(); focusChips(); focusPanel(); render(); }
+  document.addEventListener(`click`, e => {
+    const fb = e.target.closest(`[data-focus][data-ff]`);
+    if (fb) { const L = focus[fb.dataset.focus], f = fb.dataset.ff, i = L.indexOf(f); if (i < 0) L.push(f); else L.splice(i, 1); focusRefresh(); return; }
+    const tl = e.target.closest(`[data-trackline]`);
+    if (tl) { const id = tl.dataset.trackline, l = FOCUS_LISTS.find(x => x.id === id), heroes = [...new Set(MY.flat().filter(Boolean))];
+      if (!heroes.length) { toast(`My lineup is empty`); return; }
+      const cur = focus[id];
+      if (cur.length && !cur.every(f => heroes.includes(f))) {
+        if (confirm(`${l.label} focus already has ${cur.length} heroes.\n\nOK = replace it with the ${heroes.length} heroes in My lineup\nCancel = add them to it`)) focus[id] = heroes;
+        else heroes.forEach(f => { if (!cur.includes(f)) cur.push(f); });
+      } else focus[id] = heroes;
+      focusRefresh(); toast(`${l.icon} ${focus[id].length} heroes tracked for ${l.label}`); return; }
+    const un = e.target.closest(`[data-funtrack]`);
+    if (un) { const [id, f] = un.dataset.funtrack.split(`|`); focus[id] = focus[id].filter(x => x !== f); focusRefresh(); return; }
+    const fc = e.target.closest(`[data-fclear]`);
+    if (fc) { if (confirm(`Stop tracking all ${FOCUS_LISTS.find(x => x.id === fc.dataset.fclear).label} focus heroes?`)) { focus[fc.dataset.fclear] = []; focusRefresh(); } return; }
+    const cp = e.target.closest(`[data-fcopy]`);
+    if (cp) { const L = focus[cp.dataset.fcopy]; const t = [`Name,Rarity,Troop,Slug,Owned,In my lineup`, ...L.map(f => { const h = lbHero(f); return [h.name, h.rarity, h.troop, f, owned.has(f) ? `yes` : `no`, MY.flat().includes(f) ? `yes` : `no`].map(csvQ).join(`,`); })].join(`\n`);
+      navigator.clipboard.writeText(t).then(() => toast(`Copied focus list as CSV`), () => toast(`Clipboard blocked`)); return; }
+  });
+  { const _r4 = render; render = function () { _r4(); focusChips(); }; }
+  { const _lr4 = lbRender; lbRender = function () { _lr4(); focusPanel();
+      document.querySelectorAll(`#lb-tray .lbt`).forEach(t => { const fl = focusOf(t.dataset.lb); if (fl.length && !t.querySelector(`.fk`)) t.insertAdjacentHTML(`beforeend`, `<span class="fk" title="${fl.map(l => l.label + ` focus`).join(`, `)}">${fl.map(l => l.icon).join(``)}</span>`); }); }; }
+  focusChips(); render();
+
+  // [ROSTER CHANGE 32] live sync when another tab (e.g. F2P) changes focus or owned heroes
+  window.addEventListener(`storage`, e => {
+    if (e.key === `dls-focus`) { try { const f = JSON.parse(e.newValue || `{}`) || {}; FOCUS_LISTS.forEach(l => { focus[l.id] = Array.isArray(f[l.id]) ? f[l.id] : []; }); } catch (er) {} render(); }
+    if (e.key === `dls-owned`) { try { owned = new Set(JSON.parse(e.newValue || `[]`)); } catch (er) {} render(); }
+  });
+</script>
+</body>
+</html>

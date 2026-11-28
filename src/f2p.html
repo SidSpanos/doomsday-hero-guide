@@ -1,0 +1,2168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="briefing">
+  <title>Doomsday: Last Survivors — Early Game &amp; F2P Starter Lineup Strategy</title>
+  <!-- [CHANGE 9] light-theme web fonts removed -->
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root {
+      /* [CHANGE 9] Re-themed to match the other tabs (dark neon). Was the light "briefing" palette. */
+      color-scheme: dark;
+
+      /* Surfaces */
+      --background: #0a0a12;
+      --surface-container-low: #111118;
+      --surface-container: #161624;
+      --surface-container-high: #1e1e30;
+
+      /* Text */
+      --on-surface: #e8e0f0;
+      --on-surface-variant: #a098b0;
+
+      /* Lines */
+      --outline: #5a5068;
+      --outline-variant: #302840;
+
+      /* Accents */
+      --primary: #e8e0f0;
+      --on-primary: #0a0a12;
+      --primary-container: #ffe04a;
+      --on-primary-container: #0a0a12;
+      --secondary: #00ffcc;
+      --tertiary: #ffe04a;
+      --error: #ff6b4a;
+      --on-error: #0a0a12;
+
+      /* Data series */
+      --data-1: #00ffcc;
+      --data-2: #ffe04a;
+      --data-3: #b388ff;
+      --data-4: #ff6b4a;
+      --data-context: #302840;
+
+      /* Fonts (same stack as the other tabs) */
+      --font-headline: system-ui, 'Inter', sans-serif;
+      --font-body: system-ui, 'Inter', sans-serif;
+      --font-label: ui-monospace, 'Space Mono', Consolas, monospace;
+
+      /* Shape */
+      --rounded: 4px;
+      --rounded-lg: 6px;
+      --rounded-full: 4px;
+
+      /* Style effects */
+      --section-rule: 1px solid var(--outline-variant);
+      --card-border: 1px solid var(--outline-variant);
+      --badge-radius: 3px;
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.08em;
+
+      /* Semantic & status */
+      --positive: #00ffcc;
+      --positive-bg: #0f2a27;
+      --warning: #ffe04a;
+      --warning-bg: #2a2610;
+      --error-bg: #2a1512;
+      --elite-ink: #c9a8ff;
+      --elite-bg: #1f1830;
+      --elite-border: #4b3a70;
+      --legendary-ink: #f2b705;
+      --legendary-bg: #2a2310;
+      --legendary-border: #6b5420;
+      --slate-bg: #12242a;
+      --focus: #00ffcc;
+      --btn-secondary-border: #5a5068;
+
+      /* Dashboard type scale */
+      --display-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.3rem);
+      --headline-size: clamp(1.15rem, 1.05rem + 0.4vw, 1.35rem);
+      --subhead-size: clamp(1rem, 0.96rem + 0.2vw, 1.1rem);
+      --body-size: 15px;
+      --label-size: 0.72rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+    /* [/CHANGE 9] */
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2.5px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1240px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Briefing Dossier Header */
+    .dossier-header {
+      padding-bottom: var(--space-md);
+      border-bottom: var(--section-rule);
+    }
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .dossier-bar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.6875rem;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--badge-radius);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .standfirst {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      color: var(--secondary);
+      margin: var(--space-xs) 0 0;
+      max-width: 72ch;
+    }
+
+    /* Top KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .figure-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .figure-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface-variant);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .figure-value {
+      font-family: var(--font-headline);
+      font-size: 1.875rem;
+      font-weight: 600;
+      line-height: 1.1;
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--on-surface);
+    }
+    .figure-value.is-alert { color: var(--error); }
+    .figure-value.is-positive { color: var(--positive); }
+    .figure-value.is-slate { color: var(--secondary); }
+    .figure-note {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Control Deck: Interactive Tabs + Troop Filters + Search */
+    .control-deck {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      border-bottom: 1px solid var(--outline-variant);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .tab-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .tab-btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--btn-secondary-border);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .tab-btn:hover {
+      background: var(--surface-container-high);
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    /* [CHANGE 9] dark-theme polish */
+    .dossier-header, .section-header { border-bottom-color: var(--outline-variant); }
+    .spotlight-card { border-color: var(--secondary); box-shadow: inset 0 0 14px color-mix(in srgb, var(--secondary) 10%, transparent); }
+    .title { font-weight: 700; }
+    .standfirst { color: var(--on-surface-variant); font-weight: 500; }
+    .figure-value.is-slate, .mini-stat-val { color: var(--secondary); }
+    .warning-banner { border-left-color: var(--error); }
+    input[type=range] { accent-color: var(--secondary); }
+    .tab-index {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      opacity: 0.78;
+    }
+
+    .filter-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .filter-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--btn-secondary-border);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-weight: 600;
+      font-size: 0.8125rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .filter-btn:hover { background: var(--surface-container-high); }
+    .filter-btn[aria-pressed="true"] {
+      background: var(--secondary);
+      color: var(--on-primary);
+      border-color: var(--secondary);
+    }
+
+    .search-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: var(--space-sm);
+    }
+    .input-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .text-input, .select-input {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border: 1px solid var(--btn-secondary-border);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: 0.875rem;
+    }
+    .select-input {
+      padding-right: var(--space-xl);
+    }
+    .btn-ghost {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--btn-secondary-border);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-weight: 600;
+      font-size: 0.8125rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .btn-ghost:hover { background: var(--surface-container-high); }
+    .btn-ghost[data-armed="true"] {
+      background: var(--error);
+      color: var(--on-error);
+      border-color: var(--error);
+    }
+
+    /* Section Headings */
+    .section-block {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+    }
+    .section-title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      background: var(--surface-container);
+      padding: 0.2rem 0.45rem;
+      border-radius: var(--badge-radius);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      margin: 0;
+    }
+    .section-sub {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Status Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.1875rem 0.5rem;
+      border-radius: var(--badge-radius);
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .badge-elite {
+      background: var(--elite-bg);
+      color: var(--elite-ink);
+      border-color: var(--elite-border);
+    }
+    .badge-legendary {
+      background: var(--legendary-bg);
+      color: var(--legendary-ink);
+      border-color: var(--legendary-border);
+    }
+    .badge-safe {
+      background: var(--positive-bg);
+      color: var(--positive);
+    }
+    .badge-danger {
+      background: var(--error-bg);
+      color: var(--error);
+    }
+    .badge-troop {
+      background: var(--slate-bg);
+      color: var(--secondary);
+    }
+    .badge-gold {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Layouts */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Spotlight Hero Card (Raigoro) */
+    .spotlight-card {
+      background: var(--surface-container-low);
+      border: 1.5px solid var(--outline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: center;
+    }
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .mini-stat {
+      background: var(--surface-container);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--card-border);
+    }
+    .mini-stat-val {
+      font-family: var(--font-headline);
+      font-size: 1.375rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--secondary);
+    }
+
+    /* Hero Cards */
+    .hero-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .hero-card.is-owned {
+      border-color: var(--positive);
+      box-shadow: inset 3px 0 0 var(--positive);
+    }
+    .hero-card.is-trap {
+      border-color: var(--error);
+      box-shadow: inset 3px 0 0 var(--error);
+    }
+    .hero-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .hero-name {
+      font-family: var(--font-headline);
+      font-size: 1.1875rem;
+      font-weight: 600;
+      margin: 0;
+      line-height: 1.2;
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .hero-desc {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+    .hero-meta-line {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface);
+      background: var(--surface-container);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+    }
+    .check-toggle {
+      min-height: 44px;
+      width: 100%;
+      border-radius: var(--rounded);
+      border: 1px solid var(--btn-secondary-border);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-weight: 600;
+      font-size: 0.8125rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+    }
+    .check-toggle:hover { background: var(--surface-container-high); }
+    .check-toggle[aria-pressed="true"] {
+      background: var(--positive-bg);
+      color: var(--positive);
+      border-color: var(--positive);
+    }
+
+    /* Pairing Cards */
+    .pair-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .pair-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start; /* [CHANGE 12] */
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      border-bottom: 1px solid var(--outline-variant);
+      padding-bottom: var(--space-sm);
+    }
+    .pair-title {
+      font-family: var(--font-headline);
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin: 0; flex: 1 1 100%; /* [CHANGE 12] title owns its line */
+    }
+    .pair-roles {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+      background: var(--surface-container);
+      padding: var(--space-sm);
+      border-radius: var(--rounded);
+    }
+    .role-slot-label {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+    .role-slot-name {
+      font-weight: 700;
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+    .synergy-list {
+      margin: 0;
+      padding-left: 1.15rem;
+      font-size: 0.875rem;
+      color: var(--on-surface);
+      display: grid;
+      gap: 0.25rem;
+    }
+
+    /* Aside / Callout Box */
+    .aside-box {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+    }
+    .warning-banner {
+      background: var(--error-bg);
+      border-left: 4px solid var(--error);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--rounded);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .warning-banner-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.125rem;
+      color: var(--error);
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Tables */
+    .table-scroll {
+      overflow-x: auto;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+    th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      background: var(--surface-container);
+      border-bottom: var(--section-rule);
+      padding: var(--space-sm) var(--space-md);
+      white-space: nowrap;
+    }
+    td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    .num-cell {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Progression Stepper */
+    .stepper-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: end;
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-radius: var(--rounded-lg);
+      border: var(--card-border);
+    }
+    .gate-track {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .gate-node {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      display: grid;
+      gap: 0.25rem;
+    }
+    .gate-node.is-reached {
+      border-color: var(--secondary);
+      background: var(--slate-bg);
+    }
+    .gate-level {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.8125rem;
+      color: var(--secondary);
+    }
+
+    /* Comparison Arena */
+    .compare-controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-radius: var(--rounded-lg);
+      border: var(--card-border);
+    }
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Chart Container */
+    .chart-box {
+      position: relative;
+      min-height: 290px;
+      width: 100%;
+    }
+
+    /* Tab Panels */
+    .tab-panel[hidden] { display: none; }
+
+    /* Empty State */
+    .empty-state {
+      background: var(--surface-container);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      text-align: center;
+      display: grid;
+      gap: var(--space-sm);
+      justify-items: center;
+    }
+
+    /* Footer */
+    .dossier-footer {
+      border-top: var(--section-rule);
+      padding-top: var(--space-md);
+      margin-top: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* [CHANGE 1] Hero icon styles — monogram fallback + optional icons/<slug>.png overlay */
+    .hero-ident { display: flex; align-items: center; gap: var(--space-sm); }
+    .icon-row { display: flex; gap: 0.25rem; margin-bottom: 0.25rem; }
+    .hero-icon {
+      width: 44px; height: 44px; flex: none;
+      display: inline-grid; place-items: center;
+      position: relative; overflow: hidden;
+      border-radius: var(--rounded);
+      border: 1.5px solid var(--outline-variant);
+      font-family: var(--font-label); font-weight: 600; font-size: 0.8125rem;
+      letter-spacing: 0.02em;
+    }
+    .hero-icon.sm { width: 32px; height: 32px; font-size: 0.6875rem; }
+    .hero-icon.lg { width: 72px; height: 72px; font-size: 1.25rem; }
+    .hero-icon img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .hero-icon.tier-elite { background: var(--elite-bg); color: var(--elite-ink); border-color: var(--elite-border); }
+    .hero-icon.tier-legendary { background: var(--legendary-bg); color: var(--legendary-ink); border-color: var(--legendary-border); }
+    .hero-icon.tier-trap { background: var(--error-bg); color: var(--error); border-color: var(--error); }
+    /* [/CHANGE 1] */
+
+    /* Responsive Breakpoints */
+    @media (max-width: 820px) {
+      .split-grid,
+      .spotlight-card,
+      .two-col,
+      .compare-controls,
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .pair-roles {
+        grid-template-columns: 1fr;
+      }
+      .filter-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+    /* [F2P CHANGE 14] Arena focus shared with Roster (localStorage dls-focus) */
+    .hero-icon { position: relative; }
+    .hero-icon .fo { position: absolute; right: -5px; top: -6px; z-index: 3; width: 18px; height: 18px; border-radius: 50%; background: #ffd23f; color: #0a0a12; font-size: 11px; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px #0a0a12; pointer-events: none; }
+    .ftray { display: grid; gap: 10px; background: var(--surface-container, #15151f); border: 1px solid #ffd23f55; border-radius: 10px; padding: 14px 16px; margin-bottom: 18px; }
+    .ftray .hd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; } .ftray .hd h3 { margin: 0; font-size: 1.05rem; } .ftray .hd .n { color: #ffd23f; font: 700 .75rem/1 ui-monospace, monospace; }
+    .ftray .lg { display: flex; flex-wrap: wrap; gap: 6px 12px; font: 600 .7rem/1 ui-monospace, monospace; color: #a098b0; }
+    .ftray .lg i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
+    .ftray .ls { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ft { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border-radius: 7px; background: #1b1b28; border: 2px dashed #3d5c45; color: #e8e0f0; cursor: pointer; font: 600 .85rem/1.1 system-ui, sans-serif; }
+    .ft .hero-icon { width: 40px; height: 40px; }
+    .ft.g4 { border: 3px solid #39ff6a; background: #39ff6a30; } .ft.g3 { border: 3px solid #1f9e45; background: #1f9e4522; } .ft.g2 { border: 2px solid #9fc7a6; }
+    .ft .p { font: 700 .68rem/1 ui-monospace, monospace; color: #b388ff; } .ft .own { font: 700 .58rem/1 ui-monospace, monospace; color: #ffd23f; text-transform: uppercase; }
+    .ft .tg { font: 700 .62rem/1 ui-monospace, monospace; text-transform: uppercase; letter-spacing: .04em; padding: 4px 6px; border-radius: 4px; border: 1px solid #ffd23f88; color: #ffd23f; }
+    .ft.on .tg { background: #ffd23f; color: #0a0a12; }
+    .pair-track { margin-top: 10px; font: 700 .7rem/1 ui-monospace, monospace; text-transform: uppercase; letter-spacing: .04em; padding: 8px 10px; border-radius: 6px; border: 1px solid #ffd23f; background: transparent; color: #ffd23f; cursor: pointer; }
+    .pair-track.on { background: #ffd23f; color: #0a0a12; }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Dossier Header -->
+    <header class="dossier-header">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">
+            <i data-lucide="shield-alert" aria-hidden="true" style="width:14px;height:14px;"></i>
+            F2P Strategy Briefing
+          </span>
+          <span class="dossier-meta">Doomsday: Last Survivors &middot; Early Game &rarr; Endgame Roadmap</span>
+        </div>
+        <span class="dossier-meta" id="saved-roster-status">0 / 9 Starters Tracked</span>
+      </div>
+      <h1 class="title">Early Game &amp; F2P Starter Lineup Strategy</h1>
+      <p class="standfirst">
+        Maximize early badge economy with Elite (Purple) commanders, anchor Infantry with Raigoro, protect Universal Shards from garbage-tier traps, and transition cleanly into endgame meta pairs.
+      </p>
+    </header>
+
+    <!-- Headline KPI Strip -->
+    <section class="kpi-grid" aria-label="Key Strategy Metrics">
+      <article class="figure-card">
+        <div class="figure-label">
+          <span>Priority Elite Starters</span>
+          <i data-lucide="award" aria-hidden="true" style="width:15px;height:15px;"></i>
+        </div>
+        <div class="figure-value is-slate">8 Heroes</div>
+        <p class="figure-note">Fast Purple badges &amp; reliable skill awakening for early squads.</p>
+      </article>
+
+      <article class="figure-card">
+        <div class="figure-label">
+          <span>Early Tank Benchmark</span>
+          <i data-lucide="shield" aria-hidden="true" style="width:15px;height:15px;"></i>
+        </div>
+        <div class="figure-value is-positive">9,600</div>
+        <p class="figure-note">Raigoro base shield plus +30% Squad counter damage boost.</p>
+      </article>
+
+      <article class="figure-card">
+        <div class="figure-label">
+          <span>Universal Shard Traps</span>
+          <i data-lucide="ban" aria-hidden="true" style="width:15px;height:15px;"></i>
+        </div>
+        <div class="figure-value is-alert">7 Heroes</div>
+        <p class="figure-note">Garbage tier: upgrade via Police Station Advanced Search only.</p>
+      </article>
+
+      <article class="figure-card">
+        <div class="figure-label">
+          <span>Total Game Roster</span>
+          <i data-lucide="users" aria-hidden="true" style="width:15px;height:15px;"></i>
+        </div>
+        <div class="figure-value">79</div>
+        <p class="figure-note">59 Legendary (incl. Norah), 12 Elite, 4 Uncommon, 4 Common.</p>
+      </article>
+    </section>
+
+    <!-- Interactive Control Deck -->
+    <nav class="control-deck" aria-label="Dashboard Navigation and Filters">
+      <div class="tab-row" role="tablist" aria-label="Strategy Sections">
+        <button type="button" class="tab-btn" role="tab" id="tab-btn-starters" aria-selected="true" aria-controls="panel-starters" onclick="switchTab('starters')">
+          <span class="tab-index">01</span> Starter Lineups
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-btn-shards" aria-selected="false" aria-controls="panel-shards" onclick="switchTab('shards')">
+          <span class="tab-index">02</span> Shard Warning Hub
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-btn-progression" aria-selected="false" aria-controls="panel-progression" onclick="switchTab('progression')">
+          <span class="tab-index">03</span> Progression &amp; Talents
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-btn-endgame" aria-selected="false" aria-controls="panel-endgame" onclick="switchTab('endgame')">
+          <span class="tab-index">04</span> Endgame Targets
+        </button>
+      </div>
+
+      <div class="filter-toolbar">
+        <div class="filter-group">
+          <span class="control-label">Filter by Troop Type</span>
+          <div class="pill-group" role="group" aria-label="Troop Type Filter">
+            <button type="button" class="filter-btn" id="filter-All" aria-pressed="true" onclick="setTroopFilter('All')">All Troops</button>
+            <button type="button" class="filter-btn" id="filter-Infantry" aria-pressed="false" onclick="setTroopFilter('Infantry')">
+              <i data-lucide="shield" aria-hidden="true" style="width:14px;height:14px;"></i> Infantry
+            </button>
+            <button type="button" class="filter-btn" id="filter-Rider" aria-pressed="false" onclick="setTroopFilter('Rider')">
+              <i data-lucide="zap" aria-hidden="true" style="width:14px;height:14px;"></i> Rider
+            </button>
+            <button type="button" class="filter-btn" id="filter-Ranged" aria-pressed="false" onclick="setTroopFilter('Ranged')">
+              <i data-lucide="crosshair" aria-hidden="true" style="width:14px;height:14px;"></i> Ranged
+            </button>
+          </div>
+        </div>
+
+        <div class="search-group">
+          <div class="input-wrap">
+            <label for="hero-search" class="control-label">Search Hero or Skill Note</label>
+            <input type="search" id="hero-search" class="text-input" placeholder="e.g. Raigoro, Liam, Jaden, Bard…" oninput="setSearchQuery(this.value)">
+          </div>
+          <button type="button" class="btn-ghost" id="reset-progress-btn" onclick="handleResetProgress(this)">
+            <i data-lucide="rotate-ccw" aria-hidden="true" style="width:14px;height:14px;"></i> Reset Roster
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- TAB 01: EARLY GAME STARTER LINEUPS -->
+    <section id="panel-starters" class="tab-panel section-block" role="tabpanel" aria-labelledby="tab-btn-starters">
+      <div class="section-header">
+        <div class="section-title-group">
+          <span class="index-num">01</span>
+          <h2 class="section-title">Featured Early Legendary &amp; F2P Starter Pairings</h2>
+        </div>
+        <p class="section-sub">Build Elite (Purple) heroes first while funneling early Legendary investment only into future-proof anchors.</p>
+      </div>
+
+      <!-- Featured Spotlight: Raigoro -->
+      <article class="spotlight-card" id="raigoro-spotlight">
+        <div>
+          <div class="badge-row" style="margin-bottom: var(--space-sm);">
+            <span class="badge badge-legendary">Legendary &middot; Early Tank</span>
+            <span class="badge badge-troop">Infantry</span>
+            <span class="badge badge-safe">Future-Proof Investment</span>
+          </div>
+          <!-- [CHANGE 2] Raigoro spotlight icon slot (filled by initDashboard) -->
+          <div class="hero-ident" style="margin-bottom: var(--space-xs);">
+            <span id="raigoro-icon"></span>
+            <h3 class="hero-name" data-hero="raigoro" title="Open Raigoro's character sheet" style="font-size: 1.5rem; margin: 0;">Raigoro — Core F2P Infantry Anchor</h3>
+          </div>
+          <!-- [/CHANGE 2] -->
+          <p style="margin: 0 0 var(--space-sm); color: var(--on-surface-variant);">
+            Unlike early Legendary traps, Raigoro carries you from early shelter defense all the way into endgame field battles. His massive 9,600 shield absorbs swarm focus while punishing attackers with a 30% Squad counter-damage boost.
+          </p>
+          <p class="hero-meta-line" style="margin: 0;">
+            <strong>Endgame Transition:</strong> Pair Raigoro with <strong>Riven</strong> later — Riven's 4th skill amplifies Raigoro's shield bonus by +30% and adds extra counter damage.
+          </p>
+        </div>
+        <div class="stat-strip">
+          <div class="mini-stat">
+            <span class="control-label">Shield Value</span>
+            <div class="mini-stat-val">9,600</div>
+          </div>
+          <div class="mini-stat">
+            <span class="control-label">Counter Damage</span>
+            <div class="mini-stat-val">+30%</div>
+          </div>
+          <div class="mini-stat">
+            <span class="control-label">Early Role</span>
+            <div class="mini-stat-val" style="font-size: 1.05rem;">Frontline Tank</div>
+          </div>
+          <div class="mini-stat">
+            <span class="control-label">Endgame Partner</span>
+            <div class="mini-stat-val" style="font-size: 1.05rem;">Riven (+30% Shield)</div>
+          </div>
+        </div>
+      </article>
+
+      <!-- [F2P CHANGE 14] Hero tray: every F2P starter hero, coloured by arena meta use, click to track for Arena -->
+      <section class="ftray" id="f2p-tray" aria-label="F2P hero tray"></section>
+      <!-- Recommended F2P Starter Pairings -->
+      <div class="section-header" style="margin-top: var(--space-sm);">
+        <div class="section-title-group">
+          <span class="index-num">02</span>
+          <h2 class="section-title">Recommended F2P Starter Squad Pairings</h2>
+        </div>
+        <p class="section-sub" id="starter-pair-count">Showing 3 squad formations</p>
+      </div>
+      <div class="card-grid" id="starter-pairs-grid"></div>
+
+      <!-- Accessible Elite (Purple) Heroes Roster -->
+      <div class="section-header" style="margin-top: var(--space-sm);">
+        <div class="section-title-group">
+          <span class="index-num">03</span>
+          <h2 class="section-title">Accessible Elite (Purple) Priority Roster</h2>
+        </div>
+        <p class="section-sub">Rank up smoothly at every 10-level gate using abundant Elite Badges &amp; Relics. Click to track your roster.</p>
+      </div>
+      <div class="card-grid" id="elite-heroes-grid"></div>
+
+      <aside class="aside-box">
+        <strong>Why Elite (Purple) Heroes Beat Weak Legendaries Early:</strong>
+        <p style="margin: var(--space-xs) 0 0; font-size: 0.875rem; color: var(--on-surface-variant);">
+          In <em>Doomsday: Last Survivors</em>, leveling past every 10th level requires <strong>Rarity Badges</strong> matching the hero's tier, and awakening requires maxing all skills with hero Relics. An awakened Level 50–60 Elite commander with full passive skills consistently outperforms a stalled 1-skill Legendary stuck at Level 30—and costs zero Universal Legendary Shards. Note also that Elite <strong>Norah</strong> can eventually transcend to Legendary, while old Elites <strong>Seo Ji-na</strong> and <strong>Edward</strong> were replaced in the current version.
+        </p>
+      </aside>
+    </section>
+
+    <!-- TAB 02: SHARD MANAGEMENT & GARBAGE TIER WARNING HUB -->
+    <section id="panel-shards" class="tab-panel section-block" role="tabpanel" aria-labelledby="tab-btn-shards" hidden>
+      <div class="warning-banner" role="alert">
+        <h2 class="warning-banner-title">
+          <i data-lucide="alert-octagon" aria-hidden="true" style="width:20px;height:20px;"></i>
+          Strict F2P Rule: NEVER Spend Universal Shards on Garbage-Tier Heroes
+        </h2>
+        <p style="margin: 0; font-size: 0.9375rem;">
+          Do <strong>not</strong> invest Universal Legendary Shards in these 7 heroes during early game, mid game, or any stage of progression. Upgrade them <strong>exclusively</strong> through passive <strong>Police Station Advanced Search</strong> pulls so your Universal Shards go toward high-impact meta commanders.
+        </p>
+      </div>
+
+      <div class="split-grid">
+        <div class="section-block">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="index-num">04</span>
+              <h2 class="section-title">The 7-Hero "Do Not Invest" Watchlist</h2>
+            </div>
+            <span class="badge badge-danger">0 Universal Shards</span>
+          </div>
+          <div class="card-grid" id="garbage-heroes-grid"></div>
+        </div>
+
+        <div class="section-block">
+          <div class="figure-card">
+            <div class="section-header" style="margin-bottom: var(--space-xs);">
+              <div class="section-title-group">
+                <span class="index-num">05</span>
+                <h3 class="section-title" style="font-size: 1.15rem;">F2P Shard &amp; Badge Allocation Priority</h3>
+              </div>
+            </div>
+            <p class="figure-note" style="margin-bottom: var(--space-sm);">
+              Relative F2P investment priority (0–100 index) weighing badge availability, early field value, and endgame longevity.
+            </p>
+            <div class="chart-box">
+              <canvas id="shard-roi-chart" aria-label="F2P Shard and Badge Allocation Priority Chart"></canvas>
+            </div>
+          </div>
+
+          <div class="figure-card">
+            <h3 class="hero-name" style="margin-bottom: var(--space-xs);">Interactive Shard Decision Lookup</h3>
+            <p class="figure-note" style="margin-bottom: var(--space-sm);">
+              Select any hero below before spending shards or badges to verify their F2P status.
+            </p>
+            <div class="input-wrap">
+              <label for="shard-checker-select" class="control-label">Select Commander</label>
+              <select id="shard-checker-select" class="select-input" onchange="updateShardVerdict(this.value)"></select>
+            </div>
+            <div id="shard-verdict-box" style="margin-top: var(--space-md);"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 03: HERO PROGRESSION & MECHANICS -->
+    <section id="panel-progression" class="tab-panel section-block" role="tabpanel" aria-labelledby="tab-btn-progression" hidden>
+      <div class="section-header">
+        <div class="section-title-group">
+          <span class="index-num">06</span>
+          <h2 class="section-title">Leveling, 10-Level Rank Gates &amp; Star Awakening</h2>
+        </div>
+        <p class="section-sub">Understand why Rarity Badges and Relics dictate F2P progression speed.</p>
+      </div>
+
+      <!-- Interactive Progression Simulator -->
+      <div class="stepper-controls">
+        <div class="input-wrap">
+          <label for="prog-rarity-select" class="control-label">Hero Rarity Tier</label>
+          <select id="prog-rarity-select" class="select-input" onchange="renderProgressionTrack()">
+            <option value="elite">Elite (Purple) — Recommended Early</option>
+            <option value="legendary">Legendary (Gold) — High Badge Cost</option>
+          </select>
+        </div>
+        <div class="input-wrap" style="min-width: 220px;">
+          <label for="prog-level-slider" class="control-label">Target Hero Level: <span id="prog-level-readout">40</span></label>
+          <input type="range" id="prog-level-slider" min="10" max="60" step="10" value="40" oninput="syncProgLevel(this.value)">
+        </div>
+        <div class="badge-row" id="prog-summary-badges"></div>
+      </div>
+
+      <div class="gate-track" id="prog-gate-track"></div>
+
+      <div class="two-col">
+        <article class="figure-card">
+          <div class="badge-row" style="margin-bottom: var(--space-xs);">
+            <span class="badge badge-troop">Core Loop</span>
+          </div>
+          <h3 class="hero-name">Battle Manuals, Badges &amp; Awakening</h3>
+          <ul class="synergy-list" style="margin-top: var(--space-sm);">
+            <li><strong>EXP Battle Manuals:</strong> Basic leveling uses Battle Manuals (some manuals are specific to a given hero).</li>
+            <li><strong>10-Level Rank Gates:</strong> At every 10th level (10, 20, 30, 40, 50), heroes must rank up with <strong>Badges matching their rarity</strong> before gaining further EXP.</li>
+            <li><strong>Skills &amp; Star Count:</strong> Increasing star count unlocks passive skills (3 or 4 passives alongside 1 active skill). Skills level up using hero Relics.</li>
+            <li><strong>Awakening:</strong> For Elite and Legendary heroes, fully leveling all skills awakens the hero—unlocking a 4th passive skill or enhancing an existing skill.</li>
+          </ul>
+        </article>
+
+        <article class="figure-card">
+          <div class="badge-row" style="margin-bottom: var(--space-xs);">
+            <span class="badge badge-gold">Combat Modes</span>
+          </div>
+          <h3 class="hero-name">Adventure Mode vs. Region Map Squads</h3>
+          <ul class="synergy-list" style="margin-top: var(--space-sm);">
+            <li><strong>Adventure Mode (Early &amp; Campaign):</strong> Control <strong>3 heroes</strong> in real-time RPG stages. Basic attacks trigger automatically; active skills are dragged from the bottom bar using a <strong>shared regenerating energy pool</strong>. Roles split into Frontline (melee) and Backline (ranged), with 2 passives unlocked for Elite/Legendary (1 for Common/Uncommon).</li>
+            <li><strong>Region Map Squad Battle (RTS):</strong> Command troop marches with a <strong>Leader + Assistant</strong>. Skills fire automatically, and <strong>only the Leader's Talent Tree</strong> is active. Never put Leader-dependent heroes like <strong>Chun</strong> in the Assistant slot.</li>
+          </ul>
+        </article>
+      </div>
+
+      <!-- Talent Tree Roadmap -->
+      <div class="section-header" style="margin-top: var(--space-sm);">
+        <div class="section-title-group">
+          <span class="index-num">07</span>
+          <h2 class="section-title">Talent Tree Roadmap: Resource Start &rarr; Combat Focus</h2>
+        </div>
+        <p class="section-sub">Each hero picks from three pools (Red, Yellow, Blue). Shift points as your shelter matures.</p>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Game Phase</th>
+              <th>Primary Tree Focus</th>
+              <th>Available Pool Options</th>
+              <th>Strategic Objective</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Phase 1: Early Growth</strong></td>
+              <td><span class="badge badge-gold">Yellow Trees</span> Gather &amp; Zombie Hunter</td>
+              <td>Gather, Zombie Hunter, Garrison, Siege, General</td>
+              <td>Accelerate resource collection (Peggy, Gwon Hana, Freya) and maximize stamina efficiency against Zombie hordes before heavy PvP.</td>
+            </tr>
+            <tr>
+              <td><strong>Phase 2: Squad Specialization</strong></td>
+              <td><span class="badge badge-danger">Red Trees</span> Infantry / Rider / Ranged Squad</td>
+              <td>Infantry Squad, Rider Squad, Ranged Squad, Leader, Overall</td>
+              <td>Lock each primary field Leader into their matching troop tree so every march receives maximum attack, defense, and march speed stats.</td>
+            </tr>
+            <tr>
+              <td><strong>Phase 3: Field Optimization</strong></td>
+              <td><span class="badge badge-troop">Blue Trees</span> Field Battle, Skills &amp; Support</td>
+              <td>Attack, Defense, Field Battle, Skills, Support</td>
+              <td>Pair with Red squad nodes to boost rage generation, skill damage, and counter-swarm durability in open-field wars.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 04: ENDGAME TARGET LINEUPS & COMPARISON -->
+    <section id="panel-endgame" class="tab-panel section-block" role="tabpanel" aria-labelledby="tab-btn-endgame" hidden>
+      <div class="section-header">
+        <div class="section-title-group">
+          <span class="index-num">08</span>
+          <h2 class="section-title">Endgame Target Lineups (Future Goals)</h2>
+        </div>
+        <p class="section-sub">Save Universal Shards and armaments for these high-ceiling meta pairings.</p>
+      </div>
+
+      <div class="card-grid" id="endgame-pairs-grid"></div>
+
+      <!-- Interactive Pair Comparison Arena -->
+      <div class="section-header" style="margin-top: var(--space-sm);">
+        <div class="section-title-group">
+          <span class="index-num">09</span>
+          <h2 class="section-title">Side-by-Side Lineup Comparison</h2>
+        </div>
+        <p class="section-sub">Compare any two starter or endgame pairs across troop type, key mechanics, and investment path.</p>
+      </div>
+
+      <div class="compare-controls">
+        <div class="input-wrap">
+          <label for="compare-select-a" class="control-label">Lineup Slot A</label>
+          <select id="compare-select-a" class="select-input" onchange="updateComparison('A', this.value)"></select>
+        </div>
+        <div class="input-wrap">
+          <label for="compare-select-b" class="control-label">Lineup Slot B</label>
+          <select id="compare-select-b" class="select-input" onchange="updateComparison('B', this.value)"></select>
+        </div>
+      </div>
+
+      <div class="compare-grid" id="compare-arena"></div>
+    </section>
+
+    <footer class="dossier-footer">
+      <span>Sources: ArmouRedGG ("Best Hero Pairs &amp; Combinations | Doomsday Last Survivors") &amp; Doomsday: Last Survivors Wiki (Hero Mechanics &amp; Talents).</span>
+      <span>F2P Rule: Elite Badges First &middot; 0 Universal Shards on Garbage Tier</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    // =========================================================================
+    // DATA LAYER (Strictly backtick template literals for safe string escaping)
+    // =========================================================================
+
+    const ELITE_STARTERS = [
+      {
+        id: `liam-mcfadden`,
+        name: `Liam McFadden`,
+        rarity: `Elite`,
+        troop: `Infantry`,
+        role: `Early Infantry Frontline / Gather & Defense`,
+        badgeNote: `Elite Badges & Relics`,
+        summary: `Accessible Purple Infantry commander who bridges early Adventure stages and Region Map marches while your Raigoro develops.`
+      },
+      {
+        id: `charlie`,
+        name: `Charlie`,
+        rarity: `Elite`,
+        troop: `Infantry`,
+        role: `Early Infantry Partner / Brawling`,
+        badgeNote: `Fast Star Awakening`,
+        summary: `Easy-to-awaken Elite Infantry hero. Pairs naturally with Liam McFadden or serves as an early assistant behind Raigoro.`
+      },
+      {
+        id: `peggy`,
+        name: `Peggy`,
+        rarity: `Elite`,
+        troop: `Ranged`,
+        role: `Ranged Utility / Early Gathering`,
+        badgeNote: `Yellow Tree Value`,
+        summary: `Staple F2P Elite hero for early resource gathering and filling early Ranged marches before Legendary snipers come online.`
+      },
+      {
+        id: `freya-herman`,
+        name: `Freya Herman`,
+        rarity: `Elite`,
+        troop: `Rider`,
+        role: `Early Rider / Zombie Hunter`,
+        badgeNote: `Stamina & Mobility`,
+        summary: `Key early Elite Rider option—excels at fast map movement, early Zombie Hunter progression, and bridging toward Rider metas.`
+      },
+      {
+        id: `gwon-hana`,
+        name: `Gwon Hana`,
+        rarity: `Elite`,
+        troop: `Ranged`,
+        role: `Early Ranged Damage / Economy`,
+        badgeNote: `Low-Cost Skill Ups`,
+        summary: `Accessible Elite Ranged commander who pairs with Peggy or Xia for early Ranged marches without touching Universal Legendary Shards.`
+      },
+      {
+        id: `akemi`,
+        name: `Akemi`,
+        rarity: `Elite`,
+        troop: `Rider`,
+        role: `Early Rider Assist / Skirmish`,
+        badgeNote: `Purple Relic Supply`,
+        summary: `Reliable Elite Rider assistant alongside Freya Herman or Park Dong-wook while you stockpile shards for Felix or Elena.`
+      },
+      {
+        id: `park-dong-wook`,
+        name: `Park Dong-wook`,
+        rarity: `Elite`,
+        troop: `Rider`,
+        role: `Early Rider Support`,
+        badgeNote: `Accessible Badges`,
+        summary: `Provides an accessible Elite Rider option for multi-march early events and Zombie rallies with low rank-up friction.`
+      },
+      {
+        id: `xia`,
+        name: `Xia`,
+        rarity: `Elite`,
+        troop: `Ranged`,
+        role: `Early Ranged / Backline DPS`,
+        badgeNote: `Adventure & Field`,
+        summary: `Strong early backline Elite Ranged hero for Adventure Mode energy skills and early Region Map Ranged pairings.`
+      }
+    ];
+
+    const STARTER_PAIRINGS = [
+      {
+        id: `starter-infantry`,
+        title: `Raigoro + Liam McFadden (or Charlie)`,
+        stage: `Starter`,
+        troop: `Infantry`,
+        leader: `Raigoro`,
+        assistant: `Liam McFadden / Charlie`,
+        investment: `Early Legendary Anchor + Elite`,
+        points: [
+          `Raigoro anchors the frontline with a 9,600 shield and +30% Squad counter damage.`,
+          `Liam McFadden or Charlie provide cheap Elite skill levels and quick Purple badge rank-ups.`,
+          `Alternative sustain bridge: pair Tom or Thunder Peterson if you need healing in longer fights.`
+        ],
+        upgradePath: `Transitions into Raigoro + Riven (+30% shield bonus) or Marco & Eri + Bianca.`
+      },
+      {
+        id: `starter-rider`,
+        title: `Freya Herman + Akemi (or Park Dong-wook)`,
+        stage: `Starter`,
+        troop: `Rider`,
+        leader: `Freya Herman`,
+        assistant: `Akemi / Park Dong-wook`,
+        investment: `100% Elite (0 Legendary Shards)`,
+        points: [
+          `Uses exclusively Elite Badges and Relics so your Rider squad hits Level 40–50 without stalling.`,
+          `Ideal for early Zombie Hunter runs (Yellow tree) and fast map skirmishes.`,
+          `Keeps every Universal Legendary Shard banked for Felix, Elena, Mai Shiranui, or Bella.`
+        ],
+        upgradePath: `Transitions into Felix + Elena or Mai Shiranui + Bella.`
+      },
+      {
+        id: `starter-ranged`,
+        title: `Xia + Peggy (or Gwon Hana)`,
+        stage: `Starter`,
+        troop: `Ranged`,
+        leader: `Xia / Gwon Hana`,
+        assistant: `Peggy`,
+        investment: `100% Elite (0 Legendary Shards)`,
+        points: [
+          `Covers both early Adventure Mode backline damage and early Region Map Ranged marches.`,
+          `Peggy doubles as a Yellow Gather / resource booster so investment never goes to waste.`,
+          `Avoids sinking shards into weak Legendary traps like Jaden or Nakano Maaya.`
+        ],
+        upgradePath: `Transitions into Chun (Leader) + Julia or Transcended Bard + Julia.`
+      }
+    ];
+
+    const GARBAGE_TIER = [
+      {
+        id: `jaden`,
+        name: `Jaden`,
+        troop: `Utility`,
+        reason: `Outclassed across every stage; only upgrade passively through Police Station Advanced Search.`
+      },
+      {
+        id: `peter-karelin`,
+        name: `Peter Karelin`,
+        troop: `Utility`,
+        reason: `Weak combat scaling compared to meta commanders; spending Universal Shards here delays core squads.`
+      },
+      {
+        id: `hank-jannowitz`,
+        name: `Hank Jannowitz`,
+        troop: `Utility`,
+        reason: `Low late-game return on investment; rely strictly on passive Police Station Advanced Search drops.`
+      },
+      {
+        id: `martin`,
+        name: `Martin`,
+        troop: `Utility`,
+        reason: `Poor value for Legendary Relics/Shards in early, mid, or late game—never force upgrades.`
+      },
+      {
+        id: `nakano-maaya`,
+        name: `Nakano Maaya`,
+        troop: `Utility`,
+        reason: `Garbage-tier shard trap; passive Police Station pulls only.`
+      },
+      {
+        id: `jonathan`,
+        name: `Jonathan`,
+        troop: `Utility`,
+        reason: `Far stronger Legendary options exist for every troop type; keep Universal Shards locked away.`
+      },
+      {
+        id: `johnny-kerry`,
+        name: `Johnny Kerry`,
+        troop: `Utility`,
+        reason: `Zero Universal Shard priority at any account stage; Police Station Advanced Search only.`
+      }
+    ];
+
+    const ENDGAME_PAIRINGS = [
+      {
+        id: `end-felix-elena`,
+        title: `Felix + Elena`,
+        stage: `Endgame`,
+        troop: `Rider`,
+        leader: `Felix`,
+        assistant: `Elena`,
+        investment: `Top Meta Rider Pair`,
+        points: [
+          `Felix boosts attack damage & reduces counter damage (1st skill), amps basic attack damage (3rd), and adds Squad/Rider attack (4th).`,
+          `Elena increases basic attack damage up to +30% (and +53% when rage > 50%), plus defense and anti-swarm flank buffs.`,
+          `Alternate flex: Felix + Transcended Chasey, or Felix + Sven Schaefer (64% counter damage reduction & ~68% Rider attack).`
+        ],
+        upgradePath: `Goal #1 for Rider mains saving Universal Shards.`
+      },
+      {
+        id: `end-mai-bella`,
+        title: `Mai Shiranui + Bella`,
+        stage: `Endgame`,
+        troop: `Rider`,
+        leader: `Mai Shiranui (Must Lead)`,
+        assistant: `Bella`,
+        investment: `Speed & Attack Burst`,
+        points: [
+          `Combined ~90% Rider Squad attack buff (Mai 3rd/4th/Awakened ~60% + Bella 3rd skill +30%).`,
+          `Bella adds +30% out-of-battle travel speed (2nd skill), combining with Mai's disengage speed to move like a Ferrari.`,
+          `Alternative synergy: Mai Shiranui + Cynthia Calamity (dual slow boosts Mai's 2nd skill damage) or Calamity Sisters with Skins.`
+        ],
+        upgradePath: `Premier open-field hit-and-run Rider march.`
+      },
+      {
+        id: `end-marco-bianca`,
+        title: `Marco & Eri + Bianca`,
+        stage: `Endgame`,
+        troop: `Infantry`,
+        leader: `Marco & Eri`,
+        assistant: `Bianca (or Eddie)`,
+        investment: `Top Meta Infantry Pair`,
+        points: [
+          `Marco brings 3 debuffs (80 rage reduction + 13,000 skill damage to 5 nearby squads; 5-squad HP reduction every 5s; travel speed reduction) and 2 buffs (10s self-shield; heals 3 nearby squads on skill damage).`,
+          `4th skill adds Squad travel speed—solving Infantry's biggest weakness—while Bianca stacks multi-squad buffs and debuffs.`,
+          `Fallback if you lack Bianca: pair Marco & Eri with Eddie.`
+        ],
+        upgradePath: `Primary Infantry endgame target; replaces Ammara in field battles.`
+      },
+      {
+        id: `end-raigoro-riven`,
+        title: `Raigoro + Riven`,
+        stage: `Endgame`,
+        troop: `Infantry`,
+        leader: `Raigoro`,
+        assistant: `Riven`,
+        investment: `Shield & Counter Tank`,
+        points: [
+          `Raigoro provides a 9,600 base shield and +30% Squad counter damage.`,
+          `Riven's 4th skill increases that shield bonus by +30% and adds extra counter damage, punishing swarm attackers.`,
+          `Seamless F2P progression because early Raigoro investment stays relevant all the way to endgame.`
+        ],
+        upgradePath: `Direct evolution of the F2P Raigoro starter march.`
+      },
+      {
+        id: `end-chun-julia`,
+        title: `Chun (Leader) + Julia`,
+        stage: `Endgame`,
+        troop: `Ranged`,
+        leader: `Chun (Must Lead)`,
+        assistant: `Julia`,
+        investment: `High-Mobility Ranged`,
+        points: [
+          `Chun (or Lynne) delivers fast march speed for large maps like Archipelago plus AoE skill damage that Julia lacks.`,
+          `Critical rule: Chun MUST be Leader—her skill damage drops considerably in the Assistant slot.`,
+          `Alternative fast Ranged lead: Lynne + Julia.`
+        ],
+        upgradePath: `Core high-speed Ranged sniper squad.`
+      },
+      {
+        id: `end-bard-julia`,
+        title: `Bard (Transcended) + Julia`,
+        stage: `Endgame`,
+        troop: `Ranged`,
+        leader: `Bard (Transcended)`,
+        assistant: `Julia`,
+        investment: `Transcended Field Powerhouse`,
+        points: [
+          `Once Transcended, Bard shifts from Siege-only to top field meta: 1st skill targets 4 enemies in a circle + rage reduction + 30% attack.`,
+          `2nd skill grants 38% + 12% Ranged travel speed and bonus damage vs. silenced targets—directly amplifying Julia.`,
+          `3rd skill adds +30% Ranged Squad Defense in the field; 4th converts Siege stats to 54% skill damage + bonus hit chance.`
+        ],
+        upgradePath: `Expected whale & late-game F2P Ranged benchmark once Transcended.`
+      }
+    ];
+
+    // Combined Verdict Lookup Roster
+    const SHARD_VERDICT_DB = [
+      ...GARBAGE_TIER.map(h => ({
+        id: h.id,
+        name: h.name,
+        status: `DO NOT INVEST`,
+        badgeClass: `badge-danger`,
+        rule: `0 Universal Shards — Police Station Advanced Search pulls only.`,
+        detail: h.reason
+      })),
+      {
+        id: `raigoro`,
+        name: `Raigoro`,
+        status: `F2P EARLY ANCHOR`,
+        badgeClass: `badge-safe`,
+        rule: `Safe Early Legendary Investment`,
+        detail: `9,600 shield & +30% counter damage; transitions cleanly into endgame Raigoro + Riven.`
+      },
+      ...ELITE_STARTERS.map(h => ({
+        id: h.id,
+        name: h.name,
+        status: `ELITE PRIORITY`,
+        badgeClass: `badge-elite`,
+        rule: `Use Elite Relics & Purple Badges Only`,
+        detail: `${h.role}. ${h.summary}`
+      })),
+      {
+        id: `felix`,
+        name: `Felix`,
+        status: `ENDGAME META TARGET`,
+        badgeClass: `badge-legendary`,
+        rule: `Save Universal Shards for Rider Meta`,
+        detail: `Pairs with Elena (or Transcended Chasey / Sven Schaefer) as the strongest Rider field pair.`
+      },
+      {
+        id: `elena`,
+        name: `Elena`,
+        status: `ENDGAME META TARGET`,
+        badgeClass: `badge-legendary`,
+        rule: `Save Universal Shards for Rider Meta`,
+        detail: `Up to +53% basic attack damage above 50% rage plus flank buffs; pairs with Felix.`
+      },
+      {
+        id: `marco-eri`,
+        name: `Marco & Eri`,
+        status: `ENDGAME META TARGET`,
+        badgeClass: `badge-legendary`,
+        rule: `Save Universal Shards for Infantry Meta`,
+        detail: `3 debuffs + 2 buffs + Squad march speed; pair with Bianca or Eddie.`
+      },
+      {
+        id: `bard`,
+        name: `Bard`,
+        status: `TRANSCENDED FIELD GOAL`,
+        badgeClass: `badge-legendary`,
+        rule: `Target Transcendence for Ranged Field`,
+        detail: `Becomes a top field Ranged leader with +30% Ranged Defense and silence synergy with Julia.`
+      }
+    ];
+
+    // =========================================================================
+    // APP STATE & PERSISTENCE
+    // =========================================================================
+    let appState = {
+      activeTab: `starters`,
+      troopFilter: `All`,
+      searchQuery: ``,
+      ownedHeroes: [],
+      compareA: `starter-infantry`,
+      compareB: `end-raigoro-riven`,
+      progRarity: `elite`,
+      progLevel: 40
+    };
+
+    let roiChartInstance = null;
+
+    // [CHANGE 3] Hero icon helpers
+    // Drop a square image at icons/<slug>.png next to this HTML to replace the monogram.
+    // Slug = lowercase name, '&' dropped, non-alphanumerics -> '-' (e.g. "Marco & Eri" -> marco-eri).
+    const ELITE_IDS = ELITE_STARTERS.map(h => h.id);
+    const TRAP_IDS = GARBAGE_TIER.map(h => h.id);
+
+    // [CHANGE 8] Aliases so both guides share one portrait per hero
+    const ICON_ALIASES = { 'shiranui-mai': 'mai-shiranui', 'bianca': 'bianca-drake' };
+    function heroSlug(name) {
+      const s = name.toLowerCase().replace(/&/g, ` `).replace(/[^a-z0-9]+/g, `-`).replace(/^-+|-+$/g, ``);
+      return ICON_ALIASES[s] || s;
+    }
+    // [/CHANGE 8]
+
+    function heroInitials(name) {
+      const parts = name.replace(/&/g, ` `).split(/\s+/).filter(Boolean);
+      return ((parts[0] || `?`)[0] + (parts[1] ? parts[1][0] : ``)).toUpperCase();
+    }
+
+    function heroIcon(rawName, size = ``) {
+      const name = rawName.replace(/\(.*?\)/g, ``).trim();
+      const slug = heroSlug(name);
+      const tier = ELITE_IDS.includes(slug) ? `elite` : TRAP_IDS.includes(slug) ? `trap` : `legendary`;
+      // [CHANGE 10] game art first (heroes/<id>/round.png → portrait.png → icons/<slug>.png); click opens the hero's sheet
+      const sheet = window.dlsSlug ? dlsSlug(name) : slug;
+      return `<span class="hero-icon tier-${tier} ${size}" title="${name}: open character sheet${inArena(sheet) ? ` · 🎯 Arena focus` : ``}" data-hero="${sheet}">` +
+             `<span aria-hidden="true">${heroInitials(name)}</span>` + (inArena(sheet) ? `<span class="fo" aria-label="Arena focus">🎯</span>` : ``) +
+             (window.dlsImg ? dlsImg(sheet, name) : `<img src="icons/${slug}.png" alt="${name}" loading="lazy" onerror="this.remove()">`) +
+             `</span>`;
+    }
+
+    // [CHANGE 11] "A / B" slot text -> each name its own sheet link
+    function heroNames(slotText) {
+      return slotText.split(`/`).map(n => { const t = n.trim(), sl = window.dlsSlug ? dlsSlug(t) : heroSlug(t);
+        return (window.DLS_ART && DLS_ART[sl]) ? `<span data-hero="${sl}" title="Open ${t}'s character sheet">${t}</span>` : t; }).join(` / `);
+    }
+    function heroIconsFor(slotText) {
+      return `<div class="icon-row">${slotText.split(`/`).map(s => heroIcon(s.trim())).join(``)}</div>`;
+    }
+    // [/CHANGE 3]
+
+    function getCssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    async function saveState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (e) {
+          // Graceful fallback if host unavailable
+        }
+      }
+    }
+
+    // =========================================================================
+    // INTERACTION HANDLERS (Hoisted function declarations)
+    // =========================================================================
+    function switchTab(tabId) {
+      appState.activeTab = tabId;
+      const tabs = [`starters`, `shards`, `progression`, `endgame`];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`tab-btn-${t}`);
+        const panel = document.getElementById(`panel-${t}`);
+        const isActive = t === tabId;
+        if (btn) btn.setAttribute(`aria-selected`, isActive ? `true` : `false`);
+        if (panel) panel.hidden = !isActive;
+      });
+      if (tabId === `shards`) {
+        renderRoiChart();
+      }
+      saveState();
+    }
+
+    function setTroopFilter(troop) {
+      appState.troopFilter = troop;
+      [`All`, `Infantry`, `Rider`, `Ranged`].forEach(t => {
+        const btn = document.getElementById(`filter-${t}`);
+        if (btn) btn.setAttribute(`aria-pressed`, t === troop ? `true` : `false`);
+      });
+      renderAllDynamicViews();
+      saveState();
+    }
+
+    function setSearchQuery(val) {
+      appState.searchQuery = val.trim().toLowerCase();
+      renderAllDynamicViews();
+      saveState();
+    }
+
+    // [F2P CHANGE 14] "Track Hero" = Arena focus, shared with Roster → Lineup builder (localStorage dls-focus)
+    function focusLoad() { let f = {}; try { f = JSON.parse(localStorage.getItem(`dls-focus`) || `{}`) || {}; } catch (e) {} if (!Array.isArray(f.arena)) f.arena = []; return f; }
+    function focusSave(f) { try { localStorage.setItem(`dls-focus`, JSON.stringify(f)); } catch (e) {} }
+    function inArena(slug) { return focusLoad().arena.includes(slug); }
+    function syncOwnedFromFocus() { const a = focusLoad().arena; appState.ownedHeroes = ELITE_STARTERS.map(h => h.id).filter(id => a.includes(window.dlsSlug ? dlsSlug(id) : id)); }
+    function toggleArena(slug) { const f = focusLoad(), i = f.arena.indexOf(slug); if (i < 0) f.arena.push(slug); else f.arena.splice(i, 1); focusSave(f); f2pFocusRefresh(); }
+    function f2pFocusRefresh() { syncOwnedFromFocus(); updateSavedStatusBadge(); renderAllDynamicViews(); renderF2PTray(); refreshIcons(); }
+    function toggleOwnedHero(heroId) { toggleArena(window.dlsSlug ? dlsSlug(heroId) : heroId); }
+
+    function handleResetProgress(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Click again to reset`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.innerHTML = `<i data-lucide="rotate-ccw" aria-hidden="true" style="width:14px;height:14px;"></i> Reset Roster`;
+      { const f = focusLoad(), ids = ELITE_STARTERS.map(h => window.dlsSlug ? dlsSlug(h.id) : h.id); f.arena = f.arena.filter(x => !ids.includes(x)); focusSave(f); }
+      appState.ownedHeroes = [];
+      appState.troopFilter = `All`;
+      appState.searchQuery = ``;
+      const searchEl = document.getElementById(`hero-search`);
+      if (searchEl) searchEl.value = ``;
+      setTroopFilter(`All`);
+      updateSavedStatusBadge();
+      refreshIcons();
+      saveState();
+    }
+
+    function updateShardVerdict(heroId) {
+      const box = document.getElementById(`shard-verdict-box`);
+      if (!box) return;
+      const entry = SHARD_VERDICT_DB.find(h => h.id === heroId);
+      if (!entry) return;
+      box.innerHTML = `
+        <div style="background: var(--surface-container); padding: var(--space-md); border-radius: var(--rounded); border: var(--card-border);">
+          <div class="badge-row" style="margin-bottom: var(--space-xs);">
+            <span class="badge ${entry.badgeClass}">${entry.status}</span>
+          </div>
+          <div style="font-weight: 700; margin-bottom: 0.25rem;">${entry.name} — ${entry.rule}</div>
+          <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);">${entry.detail}</p>
+        </div>
+      `;
+    }
+
+    function syncProgLevel(val) {
+      appState.progLevel = Number(val);
+      const readout = document.getElementById(`prog-level-readout`);
+      if (readout) readout.textContent = String(val);
+      renderProgressionTrack();
+      saveState();
+    }
+
+    function updateComparison(slot, pairId) {
+      if (slot === `A`) appState.compareA = pairId;
+      if (slot === `B`) appState.compareB = pairId;
+      renderComparisonArena();
+      saveState();
+    }
+
+    // =========================================================================
+    // RENDERERS
+    // =========================================================================
+    function matchesFilter(troop, searchableText) {
+      const troopOk = appState.troopFilter === `All` || troop === appState.troopFilter;
+      const searchOk = !appState.searchQuery || searchableText.toLowerCase().includes(appState.searchQuery);
+      return troopOk && searchOk;
+    }
+
+    function updateSavedStatusBadge() {
+      const el = document.getElementById(`saved-roster-status`);
+      if (!el) return;
+      el.textContent = `🎯 ${appState.ownedHeroes.length} / ${ELITE_STARTERS.length} Elites in Arena focus · ${focusLoad().arena.length} total`;
+    }
+
+    function renderStarterPairings() {
+      const grid = document.getElementById(`starter-pairs-grid`);
+      const countEl = document.getElementById(`starter-pair-count`);
+      const spotlight = document.getElementById(`raigoro-spotlight`);
+      if (!grid) return;
+
+      if (spotlight) {
+        const showRaigoro = matchesFilter(`Infantry`, `Raigoro Infantry 9600 shield 30% counter damage Riven`);
+        spotlight.style.display = showRaigoro ? `grid` : `none`;
+      }
+
+      const filtered = STARTER_PAIRINGS.filter(p =>
+        matchesFilter(p.troop, `${p.title} ${p.troop} ${p.leader} ${p.assistant} ${p.points.join(` `)}`)
+      );
+
+      if (countEl) {
+        countEl.textContent = `Showing ${filtered.length} of ${STARTER_PAIRINGS.length} starter formations`;
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-state"><p style="margin:0;">No starter pairings match your current filter.</p><button type="button" class="btn-ghost" onclick="setTroopFilter('All')">Show all troop types</button></div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => `
+        <article class="pair-card">
+          <div class="pair-header">
+            <h3 class="pair-title">${p.title}</h3>
+            <div class="badge-row">
+              <span class="badge badge-troop">${p.troop}</span>${window.dlsPairBadges ? dlsPairBadges(p.leader, p.assistant) : ``}<!-- [CHANGE 13] -->
+              <span class="badge badge-safe">${p.investment}</span>
+            </div>
+          </div>
+          <div class="pair-roles">
+            <div>
+              <span class="role-slot-label">Squad Leader (Talents Active)</span>
+              ${heroIconsFor(p.leader)}<!-- [CHANGE 4] --><span class="role-slot-name">${heroNames(p.leader)}</span>
+            </div>
+            <div>
+              <span class="role-slot-label">Assistant (Skills Only)</span>
+              ${heroIconsFor(p.assistant)}<!-- [CHANGE 4] --><span class="role-slot-name">${heroNames(p.assistant)}</span>
+            </div>
+          </div>
+          <ul class="synergy-list">
+            ${p.points.map(pt => `<li>${pt}</li>`).join(``)}
+          </ul>
+          <p class="hero-meta-line" style="margin: 0;"><strong>Upgrade Path:</strong> ${p.upgradePath}</p>
+          ${(() => { const pr = pairPrimary(p), on = pr.every(inArena); return `<button type="button" class="pair-track${on ? ` on` : ``}" onclick="togglePairArena('${p.id}')" aria-pressed="${on}">🎯 ${on ? `Arena focus: ` : `Track for Arena: `}${pr.map(slugName).join(` + `)}</button>`; })()}
+        </article>
+      `).join(``);
+    }
+
+    function renderEliteHeroes() {
+      const grid = document.getElementById(`elite-heroes-grid`);
+      if (!grid) return;
+
+      const filtered = ELITE_STARTERS.filter(h =>
+        matchesFilter(h.troop, `${h.name} ${h.troop} ${h.role} ${h.summary}`)
+      );
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-state"><p style="margin:0;">No Elite starter heroes match "${appState.searchQuery}" under ${appState.troopFilter}.</p><button type="button" class="btn-ghost" onclick="setTroopFilter('All')">Reset troop filter</button></div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(h => {
+        const isOwned = appState.ownedHeroes.includes(h.id);
+        return `
+          <article class="hero-card ${isOwned ? `is-owned` : ``}">
+            <div>
+              <div class="hero-card-top">
+                <div class="hero-ident">${heroIcon(h.name)}<h3 class="hero-name" data-hero="${window.dlsSlug ? dlsSlug(h.name) : heroSlug(h.name)}">${h.name}</h3></div><!-- [CHANGE 5] -->
+                <span class="badge badge-elite">Elite</span>
+              </div>
+              <div class="badge-row" style="margin: var(--space-xs) 0 var(--space-sm);">
+                <span class="badge badge-troop">${h.troop}</span>
+                <span class="badge badge-safe">${h.badgeNote}</span>
+              </div>
+              <p class="hero-desc"><strong>${h.role}:</strong> ${h.summary}</p>
+            </div>
+            <button type="button" class="check-toggle" aria-pressed="${isOwned ? `true` : `false`}" onclick="toggleOwnedHero('${h.id}')">
+              <i data-lucide="${isOwned ? `check-circle-2` : `plus-circle`}" aria-hidden="true" style="width:15px;height:15px;"></i>
+              ${isOwned ? `🎯 Arena focus` : `Track for Arena`}
+            </button>
+          </article>
+        `;
+      }).join(``);
+      refreshIcons();
+    }
+
+    function renderGarbageTier() {
+      const grid = document.getElementById(`garbage-heroes-grid`);
+      if (!grid) return;
+
+      const filtered = GARBAGE_TIER.filter(h =>
+        !appState.searchQuery || `${h.name} ${h.reason}`.toLowerCase().includes(appState.searchQuery)
+      );
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-state"><p style="margin:0;">No garbage-tier hero matches "${appState.searchQuery}".</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(h => `
+        <article class="hero-card is-trap">
+          <div>
+            <div class="hero-card-top">
+              <div class="hero-ident">${heroIcon(h.name)}<h3 class="hero-name" data-hero="${window.dlsSlug ? dlsSlug(h.name) : heroSlug(h.name)}">${h.name}</h3></div><!-- [CHANGE 6] -->
+              <span class="badge badge-danger">Do Not Invest</span>
+            </div>
+            <p class="hero-desc" style="margin-top: var(--space-xs);">${h.reason}</p>
+          </div>
+          <div class="hero-meta-line">Source Rule: Police Station Advanced Search Only</div>
+        </article>
+      `).join(``);
+    }
+
+    function renderProgressionTrack() {
+      const rarityEl = document.getElementById(`prog-rarity-select`);
+      const trackEl = document.getElementById(`prog-gate-track`);
+      const badgesEl = document.getElementById(`prog-summary-badges`);
+      if (!rarityEl || !trackEl || !badgesEl) return;
+
+      appState.progRarity = rarityEl.value;
+      const isElite = appState.progRarity === `elite`;
+      const targetLvl = appState.progLevel;
+
+      badgesEl.innerHTML = `
+        <span class="badge ${isElite ? `badge-elite` : `badge-legendary`}">
+          ${isElite ? `Purple Badges (Easy F2P Access)` : `Gold Badges (Scarce F2P Bottleneck)`}
+        </span>
+        <span class="badge badge-troop">
+          ${targetLvl >= 40 ? `All 4 Base Skills Unlocked` : `Early Skill Unlock Phase`}
+        </span>
+      `;
+
+      const gates = [10, 20, 30, 40, 50, 60];
+      trackEl.innerHTML = gates.map((lvl, idx) => {
+        const reached = targetLvl >= lvl;
+        const badgeType = isElite ? `Elite Badges` : `Legendary Badges`;
+        const note = lvl === 60
+          ? `Max Level Cap — Awaken by maxing all 4 skills`
+          : `Rank-up gate at Lv ${lvl} (${badgeType})`;
+        return `
+          <div class="gate-node ${reached ? `is-reached` : ``}">
+            <div class="gate-level">Lv ${lvl} ${lvl < 60 ? `Gate` : `Cap`}</div>
+            <div style="font-size: 0.78rem; color: var(--on-surface-variant);">${note}</div>
+            <div style="font-family: var(--font-label); font-size: 0.7rem; color: var(--on-surface);">
+              ${idx < 4 ? `Star ${idx + 2} Skill Slot` : `Full Kit Active`}
+            </div>
+          </div>
+        `;
+      }).join(``);
+    }
+
+    function renderEndgamePairings() {
+      const grid = document.getElementById(`endgame-pairs-grid`);
+      if (!grid) return;
+
+      const filtered = ENDGAME_PAIRINGS.filter(p =>
+        matchesFilter(p.troop, `${p.title} ${p.troop} ${p.leader} ${p.assistant} ${p.points.join(` `)}`)
+      );
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-state"><p style="margin:0;">No endgame targets match your current filter.</p><button type="button" class="btn-ghost" onclick="setTroopFilter('All')">Show all troop types</button></div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => `
+        <article class="pair-card">
+          <div class="pair-header">
+            <h3 class="pair-title">${p.title}</h3>
+            <div class="badge-row">
+              <span class="badge badge-troop">${p.troop}</span>${window.dlsPairBadges ? dlsPairBadges(p.leader, p.assistant) : ``}<!-- [CHANGE 13] -->
+              <span class="badge badge-legendary">${p.investment}</span>
+            </div>
+          </div>
+          <div class="pair-roles">
+            <div>
+              <span class="role-slot-label">Leader</span>
+              ${heroIconsFor(p.leader)}<!-- [CHANGE 4] --><span class="role-slot-name">${heroNames(p.leader)}</span>
+            </div>
+            <div>
+              <span class="role-slot-label">Assistant</span>
+              ${heroIconsFor(p.assistant)}<!-- [CHANGE 4] --><span class="role-slot-name">${heroNames(p.assistant)}</span>
+            </div>
+          </div>
+          <ul class="synergy-list">
+            ${p.points.map(pt => `<li>${pt}</li>`).join(``)}
+          </ul>
+          <p class="hero-meta-line" style="margin: 0;"><strong>F2P Note:</strong> ${p.upgradePath}</p>
+        </article>
+      `).join(``);
+    }
+
+    function renderComparisonArena() {
+      const arena = document.getElementById(`compare-arena`);
+      if (!arena) return;
+      const allPairs = [...STARTER_PAIRINGS, ...ENDGAME_PAIRINGS];
+      const pairA = allPairs.find(p => p.id === appState.compareA) || allPairs[0];
+      const pairB = allPairs.find(p => p.id === appState.compareB) || allPairs[3];
+
+      arena.innerHTML = [pairA, pairB].map((p, idx) => `
+        <article class="pair-card">
+          <div class="pair-header">
+            <h3 class="pair-title">${idx === 0 ? `Slot A` : `Slot B`}: ${p.title}</h3>
+            <div class="badge-row">
+              <span class="badge badge-troop">${p.troop}</span>${window.dlsPairBadges ? dlsPairBadges(p.leader, p.assistant) : ``}<!-- [CHANGE 13] -->
+              <span class="badge ${p.stage === `Starter` ? `badge-safe` : `badge-legendary`}">${p.stage}</span>
+            </div>
+          </div>
+          <div class="pair-roles">
+            <div>
+              <span class="role-slot-label">Leader</span>
+              ${heroIconsFor(p.leader)}<!-- [CHANGE 4] --><span class="role-slot-name">${heroNames(p.leader)}</span>
+            </div>
+            <div>
+              <span class="role-slot-label">Assistant</span>
+              ${heroIconsFor(p.assistant)}<!-- [CHANGE 4] --><span class="role-slot-name">${heroNames(p.assistant)}</span>
+            </div>
+          </div>
+          <ul class="synergy-list">
+            ${p.points.map(pt => `<li>${pt}</li>`).join(``)}
+          </ul>
+          <p class="hero-meta-line" style="margin: 0;"><strong>Progression:</strong> ${p.upgradePath}</p>
+        </article>
+      `).join(``);
+    }
+
+    function renderRoiChart() {
+      const canvas = document.getElementById(`shard-roi-chart`);
+      if (!canvas || typeof Chart === `undefined`) return;
+      if (roiChartInstance) {
+        roiChartInstance.destroy();
+      }
+      const c1 = getCssVar(`--data-1`);
+      const c2 = getCssVar(`--data-2`);
+      const c3 = getCssVar(`--data-3`);
+      const c4 = getCssVar(`--data-4`);
+      const cCtx = getCssVar(`--data-context`);
+      const ink = getCssVar(`--on-surface`);
+      const muted = getCssVar(`--on-surface-variant`);
+
+      roiChartInstance = new Chart(canvas, {
+        type: `bar`,
+        data: {
+          labels: [
+            `Elite Starters (8 Heroes)`,
+            `Raigoro (Early Tank)`,
+            `Endgame Meta Targets`,
+            `Garbage Tier (7 Traps)`
+          ],
+          datasets: [{
+            label: `F2P Early Resource Priority`,
+            data: [95, 88, 72, 5],
+            backgroundColor: [c1, c3, c2, c4],
+            borderRadius: 3
+          }]
+        },
+        options: {
+          indexAxis: `y`,
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function(ctx) {
+                  const notes = [
+                    `95/100 — Fast Purple badges & zero Legendary shard cost`,
+                    `88/100 — 9,600 shield & +30% counter; scales to Endgame`,
+                    `72/100 — Bank Universal Shards for Felix, Marco, Bard`,
+                    `5/100 — Passive Police Station Advanced Search only`
+                  ];
+                  return notes[ctx.dataIndex] || ``;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              min: 0,
+              max: 100,
+              grid: { color: cCtx },
+              ticks: { color: muted, font: { family: `ui-monospace, Consolas, monospace` } }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { color: ink, font: { family: `system-ui, sans-serif`, weight: `600` } }
+            }
+          }
+        }
+      });
+    }
+
+    function populateDropdowns() {
+      const shardSelect = document.getElementById(`shard-checker-select`);
+      if (shardSelect) {
+        shardSelect.innerHTML = SHARD_VERDICT_DB.map(h =>
+          `<option value="${h.id}">${h.name} (${h.status})</option>`
+        ).join(``);
+        updateShardVerdict(shardSelect.value);
+      }
+
+      const allPairs = [...STARTER_PAIRINGS, ...ENDGAME_PAIRINGS];
+      const selA = document.getElementById(`compare-select-a`);
+      const selB = document.getElementById(`compare-select-b`);
+      if (selA && selB) {
+        const opts = allPairs.map(p => `<option value="${p.id}">[${p.stage} · ${p.troop}] ${p.title}</option>`).join(``);
+        selA.innerHTML = opts;
+        selB.innerHTML = opts;
+        selA.value = appState.compareA;
+        selB.value = appState.compareB;
+      }
+    }
+
+    function renderAllDynamicViews() {
+      renderStarterPairings();
+      renderEliteHeroes();
+      renderGarbageTier();
+      renderEndgamePairings();
+      renderComparisonArena();
+      renderProgressionTrack();
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    async function initDashboard() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = { ...appState, ...saved };
+          }
+        } catch (e) {
+          // Proceed with defaults
+        }
+      }
+
+      populateDropdowns();
+      // [CHANGE 7] Fill Raigoro spotlight icon
+      const raigoroIconEl = document.getElementById(`raigoro-icon`);
+      if (raigoroIconEl) raigoroIconEl.innerHTML = heroIcon(`Raigoro`, `lg`);
+      // [/CHANGE 7]
+      const raritySel = document.getElementById(`prog-rarity-select`);
+      const levelSlider = document.getElementById(`prog-level-slider`);
+      const levelReadout = document.getElementById(`prog-level-readout`);
+      if (raritySel) raritySel.value = appState.progRarity;
+      if (levelSlider) levelSlider.value = String(appState.progLevel);
+      if (levelReadout) levelReadout.textContent = String(appState.progLevel);
+
+      setTroopFilter(appState.troopFilter || `All`);
+      switchTab(appState.activeTab || `starters`);
+      updateSavedStatusBadge();
+      refreshIcons();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initDashboard);
+    // [F2P CHANGE 14] hero tray + pair tracking + live sync with Roster
+    const slugOfName = n => { const t = n.replace(/\(.*?\)/g, ``).trim(); return window.dlsSlug ? dlsSlug(t) : heroSlug(t); };
+    const slugName = sl => { const e = ELITE_STARTERS.find(h => (window.dlsSlug ? dlsSlug(h.id) : h.id) === sl); if (e) return e.name;
+      for (const p of STARTER_PAIRINGS) for (const n of (p.leader + `/` + p.assistant).split(`/`)) if (slugOfName(n) === sl) return n.replace(/\(.*?\)/g, ``).trim(); return sl; };
+    function pairPrimary(p) { return [p.leader, p.assistant].map(x => slugOfName(x.split(`/`)[0])); }
+    function togglePairArena(id) { const p = STARTER_PAIRINGS.find(x => x.id === id); if (!p) return; const pr = pairPrimary(p), f = focusLoad(), on = pr.every(x => f.arena.includes(x));
+      if (on) f.arena = f.arena.filter(x => !pr.includes(x)); else pr.forEach(x => { if (!f.arena.includes(x)) f.arena.push(x); }); focusSave(f); f2pFocusRefresh(); }
+    function renderF2PTray() {
+      const box = document.getElementById(`f2p-tray`); if (!box) return;
+      const set = []; const add = n => { const sl = slugOfName(n); if (sl && !set.includes(sl)) set.push(sl); };
+      STARTER_PAIRINGS.forEach(p => (p.leader + `/` + p.assistant).split(`/`).forEach(add)); ELITE_STARTERS.forEach(h => add(h.name));
+      const A = window.DLS_ARENA || { N: 0, use: {} }, U = sl => A.N ? (A.use[sl] || 0) / A.N : 0;
+      let own = []; try { own = JSON.parse(localStorage.getItem(`dls-owned`) || `[]`); } catch (e) {}
+      const fa = focusLoad().arena; set.sort((a, b) => U(b) - U(a) || slugName(a).localeCompare(slugName(b)));
+      const tier = v => v >= 0.4 ? 4 : v >= 0.2 ? 3 : v >= 0.1 ? 2 : 1;
+      box.innerHTML = `<div class="hd"><h3>🎯 F2P hero tray · Arena focus</h3><span class="n">${set.filter(x => fa.includes(x)).length} / ${set.length} tracked</span>
+          <span style="color:#a098b0;font-size:.82rem">Click a hero to track or untrack it for Arena. Synced with Roster → Lineup builder.</span></div>
+        <div class="lg"><span>Arena meta use (${A.N} top players):</span><span><i style="background:#39ff6a"></i>Strong 40%+</span><span><i style="background:#1f9e45"></i>Good 20–39%</span><span><i style="background:#9fc7a6"></i>Possible 10–19%</span><span><i style="background:#3d5c45"></i>Weak under 10%</span></div>
+        <div class="ls">${set.map(sl => { const on = fa.includes(sl), v = U(sl);
+          return `<span class="ft g${tier(v)}${on ? ` on` : ``}" role="button" tabindex="0" data-ftrack="${sl}" aria-pressed="${on}" title="${slugName(sl)} · used by ${Math.round(v * 100)}% of top arena players">${heroIcon(slugName(sl), `sm`)}<span>${slugName(sl)}<br>${own.includes(sl) ? `<span class="own">owned</span>` : ``}</span><span class="p">${A.N ? Math.round(v * 100) + `%` : `–`}</span><span class="tg">${on ? `🎯 Focus` : `+ Track`}</span></span>`; }).join(``)}</div>`;
+    }
+    document.addEventListener(`click`, e => { if (e.target.closest(`[data-hero]`)) return; const t = e.target.closest(`[data-ftrack]`); if (t) toggleArena(t.dataset.ftrack); });
+    document.addEventListener(`keydown`, e => { const t = e.target.closest && e.target.closest(`[data-ftrack]`); if (t && (e.key === `Enter` || e.key === ` `)) { e.preventDefault(); toggleArena(t.dataset.ftrack); } });
+    window.addEventListener(`storage`, e => { if (e.key === `dls-focus` || e.key === `dls-owned`) f2pFocusRefresh(); });
+    document.addEventListener(`DOMContentLoaded`, () => { f2pFocusRefresh(); });
+
+    // [CHANGE 12] Cards side by side get equal-height title and role blocks, so badges and slots line up
+    (function () {
+      const PARTS = [`.pair-title`, `.pair-header`, `.pair-roles`, `.hero-ident`];
+      let queued = false;
+      function equalize() {
+        queued = false;
+        PARTS.forEach(sel => {
+          const els = [...document.querySelectorAll(sel)].filter(e => e.offsetParent);
+          els.forEach(e => e.style.minHeight = ``);
+          const rows = {};
+          els.forEach(e => { const card = e.closest(`article, .card`) || e.parentElement; const k = Math.round(card.getBoundingClientRect().top); (rows[k] = rows[k] || []).push(e); });
+          Object.values(rows).forEach(g => { if (g.length < 2) return; const h = Math.max(...g.map(e => e.getBoundingClientRect().height)); g.forEach(e => e.style.minHeight = h + `px`); });
+        });
+      }
+      const q = () => { if (!queued) { queued = true; requestAnimationFrame(equalize); } };
+      new MutationObserver(m => { if (m.some(r => r.type === `childList`)) q(); }).observe(document.body, { childList: true, subtree: true });
+      window.addEventListener(`resize`, q); document.fonts && document.fonts.ready.then(q); q();
+    })();
+  </script>
+</body>
+</html>

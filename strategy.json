@@ -1,0 +1,7960 @@
+{
+ "lineups": [
+  {
+   "id": 56,
+   "name": "Ranged Siege IV",
+   "text": "Can deal massive single-target damage during rallies. Improved Survivability when multiple enemy Squads are nearby.",
+   "leader": 1124,
+   "assistant": 1110,
+   "talent_plan": 50,
+   "order": 71,
+   "troop_tag": 103,
+   "troop": "Ranged Squad",
+   "shown": [
+    1,
+    28
+   ],
+   "army_recommend": 1
+  },
+  {
+   "id": 57,
+   "name": "Ranged Support",
+   "text": "Provides healing to allies on the battlefield and greatly increase their damage output.",
+   "leader": 1106,
+   "assistant": 1125,
+   "talent_plan": 56,
+   "order": 72,
+   "troop_tag": 104,
+   "troop": "Leader",
+   "shown": [
+    1,
+    28
+   ],
+   "army_recommend": 1
+  },
+  {
+   "id": 54,
+   "name": "Garrison Infantry II",
+   "text": "Has strong damage output and Survivability. Can deal multiple instances of bonus damage with basic attacks and counterattacks.",
+   "leader": 1121,
+   "assistant": 1109,
+   "talent_plan": 49,
+   "order": 73,
+   "troop_tag": 101,
+   "troop": "Infantry Squad",
+   "shown": [
+    1,
+    28
+   ],
+   "army_recommend": 0
+  },
+  {
+   "id": 55,
+   "name": "Field Infantry III",
+   "text": "After using the skill, it can deal heavy damage to enemies during a counterattack. If there are remaining triggers, it can also deal AoE damage.",
+   "leader": 1122,
+   "assistant": 1107,
+   "talent_plan": 48,
+   "order": 74,
+   "troop_tag": 101,
+   "troop": "Infantry Squad",
+   "shown": [
+    1,
+    28
+   ],
+   "army_recommend": 0
+  },
+  {
+   "id": 53,
+   "name": "Rider Rally II",
+   "text": "Deals high DMG and can also heal self in combat.",
+   "leader": 1120,
+   "assistant": 1104,
+   "talent_plan": 51,
+   "order": 75,
+   "troop_tag": 102,
+   "troop": "Rider Squad",
+   "shown": [
+    1,
+    28
+   ],
+   "army_recommend": 2
+  },
+  {
+   "id": 52,
+   "name": "Field Rider III",
+   "text": "Continuously reduces the enemy Squad's Travel Speed, preventing them from escaping combat, and reduces AoE DMG taken by self.",
+   "leader": 1119,
+   "assistant": 1105,
+   "talent_plan": 10,
+   "order": 76,
+   "troop_tag": 102,
+   "troop": "Rider Squad",
+   "shown": [
+    1,
+    28
+   ],
+   "army_recommend": 2
+  },
+  {
+   "id": 51,
+   "name": "Ranged Garrison II",
+   "text": "Deals high AoE DMG when garrisoned and re-enables the Leader's Rage Skill.",
+   "leader": 1118,
+   "assistant": 1102,
+   "talent_plan": 49,
+   "order": 77,
+   "troop_tag": 103,
+   "troop": "Ranged Squad",
+   "shown": [
+    1,
+    28
+   ],
+   "army_recommend": 1
+  },
+  {
+   "id": 50,
+   "name": "Ranged Field Fighter II",
+   "text": "Increases own Rage Recovery Speed and deals high DMG when fighting in the wild.",
+   "leader": 1117,
+   "assistant": 1111,
+   "talent_plan": 50,
+   "order": 78,
+   "troop_tag": 103,
+   "troop": "Ranged Squad",
+   "shown": [
+    1,
+    28
+   ],
+   "army_recommend": 1
+  },
+  {
+   "id": 49,
+   "name": "Infantry Siege",
+   "text": "Deals high DMG. After using a Rage Skill, further increases ATK and chance of heavy strikes.",
+   "leader": 1116,
+   "assistant": 1100,
+   "talent_plan": 48,
+   "order": 79,
+   "troop_tag": 101,
+   "troop": "Infantry Squad",
+   "shown": [
+    1,
+    28
+   ],
+   "army_recommend": 0
+  },
+  {
+   "id": 48,
+   "name": "Field Infantry II",
+   "text": "Continuously weakens enemy Squads. Supports allies and has high Survivability.",
+   "leader": 1115,
+   "assistant": 1101,
+   "talent_plan": 56,
+   "order": 80,
+   "troop_tag": 101,
+   "troop": "Infantry Squad",
+   "shown": [
+    1,
+    28
+   ],
+   "army_recommend": 0
+  },
+  {
+   "id": 47,
+   "name": "Field Leader II",
+   "text": "Deals high DMG. After using a Rage Skill, continuously increases Squad\u2019s damage as battle progresses.",
+   "leader": 1114,
+   "assistant": 1109,
+   "talent_plan": 55,
+   "order": 81,
+   "troop_tag": 104,
+   "troop": "Leader",
+   "shown": [
+    1,
+    60
+   ],
+   "army_recommend": 0
+  },
+  {
+   "id": 45,
+   "name": "Rider Garrison II",
+   "text": "Can perform multiple basic attacks and deal significant damage while garrisoned.",
+   "leader": 1112,
+   "assistant": 1099,
+   "talent_plan": 54,
+   "order": 82,
+   "troop_tag": 102,
+   "troop": "Rider Squad",
+   "shown": [
+    1,
+    28
+   ],
+   "army_recommend": 2
+  },
+  {
+   "id": 46,
+   "name": "Field Rider II",
+   "text": "Deals high DMG and can reduce enemy Skill DMG and AoE DMG.",
+   "leader": 1113,
+   "assistant": 1112,
+   "talent_plan": 46,
+   "order": 83,
+   "troop_tag": 102,
+   "troop": "Rider Squad",
+   "shown": [
+    1,
+    28
+   ],
+   "army_recommend": 2
+  },
+  {
+   "id": 43,
+   "name": "Ranged Siege III",
+   "text": "Can deal massive single-target damage and has strong ability to resist being surrounded during rallies.",
+   "leader": 1110,
+   "assistant": 1096,
+   "talent_plan": 50,
+   "order": 84,
+   "troop_tag": 103,
+   "troop": "Ranged Squad",
+   "shown": [
+    1,
+    28
+   ],
+   "army_recommend": 1
+  },
+  {
+   "id": 44,
+   "name": "Ranged Field Fighter II",
+   "text": "Deals high DMG and can steal enemy's Rage to restrict their damage output.",
+   "leader": 1103,
+   "assistant": 1111,
+   "talent_plan": 50,
+   "order": 85,
+   "troop_tag": 103,
+   "troop": "Ranged Squad",
+   "shown": [
+    1,
+    28
+   ],
+   "army_recommend": 1
+  },
+  {
+   "id": 41,
+   "name": "Field Infantry II",
+   "text": "Deals high DMG and has strong suppression capabilities when flanking enemies.",
+   "leader": 1107,
+   "assistant": 1095,
+   "talent_plan": 48,
+   "order": 86,
+   "troop_tag": 101,
+   "troop": "Infantry Squad",
+   "shown": [
+    1,
+    28
+   ],
+   "army_recommend": 0
+  },
+  {
+   "id": 42,
+   "name": "Garrison Infantry II",
+   "text": "Deals high DMG and capable of self-shielding, granting it stronger survivability when garrisoned.",
+   "leader": 1109,
+   "assistant": 1092,
+   "talent_plan": 49,
+   "order": 87,
+   "troop_tag": 101,
+   "troop": "Infantry Squad",
+   "shown": [
+    1,
+    28
+   ],
+   "army_recommend": 0
+  },
+  {
+   "id": 40,
+   "name": "Field Leader",
+   "text": "Supports allies and greatly enhances their strength.",
+   "leader": 1106,
+   "assistant": 1101,
+   "talent_plan": 53,
+   "order": 88,
+   "troop_tag": 104,
+   "troop": "Leader",
+   "shown": [
+    1,
+    60
+   ],
+   "army_recommend": 0
+  },
+  {
+   "id": 38,
+   "name": "Rider Rally",
+   "text": "Deals multiple bonus DMG to instantly inflict high DMG during rallies.",
+   "leader": 1104,
+   "assistant": 1105,
+   "talent_plan": 51,
+   "order": 89,
+   "troop_tag": 102,
+   "troop": "Rider Squad",
+   "shown": [
+    1,
+    28
+   ],
+   "army_recommend": 2
+  },
+  {
+   "id": 39,
+   "name": "Field Rider",
+   "text": "Deals bonus DMG to the attacker when taking AoE DMG.",
+   "leader": 1105,
+   "assistant": 1104,
+   "talent_plan": 52,
+   "order": 90,
+   "troop_tag": 102,
+   "troop": "Rider Squad",
+   "shown": [
+    1,
+    28
+   ],
+   "army_recommend": 2
+  },
+  {
+   "id": 36,
+   "name": "Ranged Garrison",
+   "text": "Deals high DMG when garrisoned.",
+   "leader": 1102,
+   "assistant": 1103,
+   "talent_plan": 49,
+   "order": 91,
+   "troop_tag": 103,
+   "troop": "Ranged Squad",
+   "shown": [
+    1,
+    28
+   ],
+   "army_recommend": 1
+  },
+  {
+   "id": 37,
+   "name": "Ranged Field Fighter",
+   "text": "Deals high DMG and extremely fast rate of using skills.",
+   "leader": 1103,
+   "assistant": 1089,
+   "talent_plan": 50,
+   "order": 92,
+   "troop_tag": 103,
+   "troop": "Ranged Squad",
+   "shown": [
+    1,
+    28
+   ],
+   "army_recommend": 1
+  },
+  {
+   "id": 34,
+   "name": "Field Infantry",
+   "text": "Has a shield and can deal damage when awakened. Balances Survivability and damage output.",
+   "leader": 1101,
+   "assistant": 1095,
+   "talent_plan": 47,
+   "order": 93,
+   "troop_tag": 101,
+   "troop": "Infantry Squad",
+   "shown": [
+    1,
+    28
+   ],
+   "army_recommend": 0
+  },
+  {
+   "id": 35,
+   "name": "Infantry Siege",
+   "text": "Has extremely strong ability to resist being surrounded during rallies.",
+   "leader": 1101,
+   "assistant": 1100,
+   "talent_plan": 47,
+   "order": 94,
+   "troop_tag": 101,
+   "troop": "Infantry Squad",
+   "shown": [
+    1,
+    28
+   ],
+   "army_recommend": 0
+  },
+  {
+   "id": 32,
+   "name": "Field Rider",
+   "text": "Able to perform multiple basic attacks and deals high damage output in melee combat.",
+   "leader": 1085,
+   "assistant": 1098,
+   "talent_plan": 34,
+   "order": 95,
+   "troop_tag": 102,
+   "troop": "Rider Squad",
+   "shown": [
+    1,
+    28
+   ],
+   "army_recommend": 2
+  },
+  {
+   "id": 33,
+   "name": "Rider Garrison",
+   "text": "Deals high DMG when garrisoned and has countermeasures when Silenced.",
+   "leader": 1099,
+   "assistant": 1098,
+   "talent_plan": 45,
+   "order": 96,
+   "troop_tag": 102,
+   "troop": "Rider Squad",
+   "shown": [
+    1,
+    28
+   ],
+   "army_recommend": 2
+  },
+  {
+   "id": 30,
+   "name": "Ranged Siege II",
+   "text": "Deals high DMG during Sieges, but also takes more DMG from Garrison Squads.",
+   "leader": 1089,
+   "assistant": 1096,
+   "talent_plan": 44,
+   "order": 97,
+   "troop_tag": 103,
+   "troop": "Ranged Squad",
+   "shown": [
+    1,
+    28
+   ],
+   "army_recommend": 1
+  },
+  {
+   "id": 31,
+   "name": "Ranged Field Fighter",
+   "text": "Has a Travel Speed boost and can deal high DMG even when flanked.",
+   "leader": 1089,
+   "assistant": 1097,
+   "talent_plan": 44,
+   "order": 98,
+   "troop_tag": 103,
+   "troop": "Ranged Squad",
+   "shown": [
+    1,
+    28
+   ],
+   "army_recommend": 1
+  },
+  {
+   "id": 28,
+   "name": "Infantry Garrison",
+   "text": "Has strong damage when garrisoned and strong defensive capabilities.",
+   "leader": 1092,
+   "assistant": 1090,
+   "talent_plan": 41,
+   "order": 99,
+   "troop_tag": 101,
+   "troop": "Infantry Squad",
+   "shown": [
+    1,
+    60
+   ],
+   "army_recommend": 4
+  },
+  {
+   "id": 29,
+   "name": "Expert Infantry III",
+   "text": "Has high Survivability and can deal damage to multiple Squads.",
+   "leader": 1081,
+   "assistant": 1095,
+   "talent_plan": 28,
+   "order": 100,
+   "troop_tag": 101,
+   "troop": "Infantry Squad",
+   "shown": [
+    1,
+    28
+   ],
+   "army_recommend": 0
+  },
+  {
+   "id": 26,
+   "name": "Leader Garrison",
+   "text": "Has strong damage when garrisoned and provides buffs for all types of Troops.",
+   "leader": 1090,
+   "assistant": 1088,
+   "talent_plan": 39,
+   "order": 101,
+   "troop_tag": 104,
+   "troop": "Leader",
+   "shown": [
+    1,
+    60
+   ],
+   "army_recommend": 4
+  },
+  {
+   "id": 27,
+   "name": "Expert Buff",
+   "text": "Grants buffs to allies, greatly enhancing their strength.",
+   "leader": 1081,
+   "assistant": 1091,
+   "talent_plan": 16,
+   "order": 102,
+   "troop_tag": 101,
+   "troop": "Infantry Squad",
+   "shown": [
+    1,
+    60
+   ],
+   "army_recommend": 0
+  },
+  {
+   "id": 24,
+   "name": "Ranged Garrison",
+   "text": "Has powerful AoE attacks and can hold their own when surrounded by multiple enemies.",
+   "leader": 1088,
+   "assistant": 1039,
+   "talent_plan": 37,
+   "order": 103,
+   "troop_tag": 103,
+   "troop": "Ranged Squad",
+   "shown": [
+    1,
+    28
+   ],
+   "army_recommend": 1
+  },
+  {
+   "id": 25,
+   "name": "Ranged Experts II",
+   "text": "Ranged Squads can also have good Survivability with both offensive and defensive capabilities.",
+   "leader": 1089,
+   "assistant": 1088,
+   "talent_plan": 38,
+   "order": 104,
+   "troop_tag": 103,
+   "troop": "Ranged Squad",
+   "shown": [
+    1,
+    28
+   ],
+   "army_recommend": 1
+  },
+  {
+   "id": 22,
+   "name": "Infantry Tank",
+   "text": "Has high Survivability and can inflict debuffs on surrounding enemies while providing continuous buffs to allies.",
+   "leader": 1086,
+   "assistant": 1081,
+   "talent_plan": 35,
+   "order": 105,
+   "troop_tag": 101,
+   "troop": "Infantry Squad",
+   "shown": [
+    1,
+    28
+   ],
+   "army_recommend": 0
+  },
+  {
+   "id": 23,
+   "name": "Expert Infantry II",
+   "text": "Can grant Shields and launch counterattacks. Has Survivability and can deal massive damage to the enemy.",
+   "leader": 1087,
+   "assistant": 1086,
+   "talent_plan": 36,
+   "order": 106,
+   "troop_tag": 101,
+   "troop": "Infantry Squad",
+   "shown": [
+    1,
+    28
+   ],
+   "army_recommend": 0
+  },
+  {
+   "id": 21,
+   "name": "Expert Rider II",
+   "text": "Adept at countering rallies, and excellent at fighting in Alliance territory.",
+   "leader": 1085,
+   "assistant": 1084,
+   "talent_plan": 34,
+   "order": 107,
+   "troop_tag": 102,
+   "troop": "Rider Squad",
+   "shown": [
+    1,
+    28
+   ],
+   "army_recommend": 2
+  },
+  {
+   "id": 18,
+   "name": "Ranged Siege",
+   "text": "Deals high DMG during Sieges.",
+   "leader": 1080,
+   "assistant": 1082,
+   "talent_plan": 31,
+   "order": 108,
+   "troop_tag": 103,
+   "troop": "Ranged Squad",
+   "shown": [
+    1,
+    28
+   ],
+   "army_recommend": 1
+  },
+  {
+   "id": 19,
+   "name": "Ranged Experts",
+   "text": "Deals powerful AoE DMG with a chance to Silence enemies.",
+   "leader": 1080,
+   "assistant": 1039,
+   "talent_plan": 31,
+   "order": 109,
+   "troop_tag": 103,
+   "troop": "Ranged Squad",
+   "shown": [
+    1,
+    28
+   ],
+   "army_recommend": 1
+  },
+  {
+   "id": 16,
+   "name": "Expert Garrison",
+   "text": "Super tank. Partner with Tom to maximize Healing effects.",
+   "leader": 1081,
+   "assistant": 1032,
+   "talent_plan": 29,
+   "order": 110,
+   "troop_tag": 101,
+   "troop": "Infantry Squad",
+   "shown": [
+    1,
+    28
+   ],
+   "army_recommend": 0
+  },
+  {
+   "id": 17,
+   "name": "Expert Infantry",
+   "text": "Enhances Infantry Squads' DEF and allows them to deal terrifying damage.",
+   "leader": 1063,
+   "assistant": 1081,
+   "talent_plan": 3,
+   "order": 120,
+   "troop_tag": 101,
+   "troop": "Infantry Squad",
+   "shown": [
+    1,
+    8
+   ],
+   "army_recommend": 0
+  },
+  {
+   "id": 15,
+   "name": "Expert Riders",
+   "text": "Rider Squads will move and release skills more quickly, increasing their Survivability.",
+   "leader": 1083,
+   "assistant": 1009,
+   "talent_plan": 27,
+   "order": 130,
+   "troop_tag": 102,
+   "troop": "Rider Squad",
+   "shown": [
+    1,
+    28
+   ],
+   "army_recommend": 2
+  },
+  {
+   "id": 1,
+   "name": "Novice (General)",
+   "text": "A lineup that can be achieved in the early stages. Doubles garrison ability and may be used in field battles and garrison.",
+   "leader": 1024,
+   "assistant": 1002,
+   "talent_plan": 1,
+   "order": 140,
+   "troop_tag": 104,
+   "troop": "Leader",
+   "shown": [
+    1,
+    1
+   ],
+   "army_recommend": 4
+  },
+  {
+   "id": 3,
+   "name": "Novice Field Fighter",
+   "text": "A lineup that can be achieved in the early stages. Has rare AOE DMG skills that target multiple enemies.",
+   "leader": 1002,
+   "assistant": 1024,
+   "talent_plan": 3,
+   "order": 150,
+   "troop_tag": 101,
+   "troop": "Infantry Squad",
+   "shown": [
+    1,
+    1
+   ],
+   "army_recommend": 0
+  },
+  {
+   "id": 2,
+   "name": "Standard Field Fighter",
+   "text": "Easy to obtain. McFadden's single-target DEF reduction makes him a strong fighter.",
+   "leader": 1061,
+   "assistant": 1024,
+   "talent_plan": 5,
+   "order": 160,
+   "troop_tag": 104,
+   "troop": "Leader",
+   "shown": [
+    1,
+    3
+   ],
+   "army_recommend": 4
+  },
+  {
+   "id": 20,
+   "name": "Novice Hunter",
+   "text": "Peggy's skill reduces Stamina consumption and is suitable for killing zombies on the World Map.",
+   "leader": 1065,
+   "assistant": 1024,
+   "talent_plan": 32,
+   "order": 165,
+   "troop_tag": 105,
+   "troop": "Overall",
+   "shown": [
+    2,
+    1065
+   ],
+   "army_recommend": 4
+  },
+  {
+   "id": 4,
+   "name": "Novice Hunter",
+   "text": "Upgrading talents reduces Stamina consumed when killing Zombies and increases EXP gained.",
+   "leader": 1061,
+   "assistant": 1002,
+   "talent_plan": 6,
+   "order": 170,
+   "troop_tag": 104,
+   "troop": "Leader",
+   "shown": [
+    1,
+    3
+   ],
+   "army_recommend": 4
+  },
+  {
+   "id": 58,
+   "name": "Field Leader",
+   "text": "Strengthens allies while dealing DMG to multiple targets. Ideal for large-scale battles.",
+   "leader": 1123,
+   "assistant": 1036,
+   "talent_plan": 55,
+   "order": 175,
+   "troop_tag": 104,
+   "troop": "Leader",
+   "shown": [
+    1,
+    99999
+   ],
+   "army_recommend": 4
+  },
+  {
+   "id": 6,
+   "name": "Advanced Riders",
+   "text": "Deals high DMG and grants buffs against Zombies. Extremely powerful in field battles and against Hiveminds.",
+   "leader": 1011,
+   "assistant": 1034,
+   "talent_plan": 8,
+   "order": 180,
+   "troop_tag": 102,
+   "troop": "Rider Squad",
+   "shown": [
+    1,
+    1
+   ],
+   "army_recommend": 2
+  },
+  {
+   "id": 7,
+   "name": "Kill and Conquer",
+   "text": "Ideal for pursuing enemies, and able to easily enter and leave the battlefield due to its superb MOV SPD.",
+   "leader": 1034,
+   "assistant": 1011,
+   "talent_plan": 10,
+   "order": 190,
+   "troop_tag": 102,
+   "troop": "Rider Squad",
+   "shown": [
+    1,
+    1
+   ],
+   "army_recommend": 2
+  },
+  {
+   "id": 14,
+   "name": "Mixed Battle",
+   "text": "2 AoE Heroes provide high DMG but low Survivability.",
+   "leader": 1036,
+   "assistant": 1039,
+   "talent_plan": 23,
+   "order": 200,
+   "troop_tag": 104,
+   "troop": "Leader",
+   "shown": [
+    1,
+    28
+   ],
+   "army_recommend": 4
+  },
+  {
+   "id": 8,
+   "name": "Siege Tactics",
+   "text": "Greatly increases ability during Sieges, and allows more teammates to join Siege rallies.",
+   "leader": 1040,
+   "assistant": 1013,
+   "talent_plan": 15,
+   "order": 210,
+   "troop_tag": 104,
+   "troop": "Leader",
+   "shown": [
+    1,
+    3
+   ],
+   "army_recommend": 4
+  },
+  {
+   "id": 13,
+   "name": "Advanced Infantry",
+   "text": "Raigoro's shield and Tom's HP recovery strike a good balance between offense and defense.",
+   "leader": 1031,
+   "assistant": 1032,
+   "talent_plan": 16,
+   "order": 220,
+   "troop_tag": 101,
+   "troop": "Infantry Squad",
+   "shown": [
+    1,
+    28
+   ],
+   "army_recommend": 0
+  },
+  {
+   "id": 11,
+   "name": "Advanced Field Fighter",
+   "text": "Raigoro can block DMG with his shield and increase Louis' DMG.",
+   "leader": 1031,
+   "assistant": 1039,
+   "talent_plan": 16,
+   "order": 230,
+   "troop_tag": 101,
+   "troop": "Infantry Squad",
+   "shown": [
+    1,
+    28
+   ],
+   "army_recommend": 0
+  },
+  {
+   "id": 12,
+   "name": "Advanced Ranged",
+   "text": "Nakano Maaya's skill increases ATK and Louis' DMG.",
+   "leader": 1023,
+   "assistant": 1039,
+   "talent_plan": 20,
+   "order": 240,
+   "troop_tag": 103,
+   "troop": "Ranged Squad",
+   "shown": [
+    1,
+    28
+   ],
+   "army_recommend": 1
+  },
+  {
+   "id": 5,
+   "name": "Advanced Gathering",
+   "text": "Ideal for Gathering. Able to obtain extra resources, and is best used for Gathering Alliance Resource Nodes.",
+   "leader": 1062,
+   "assistant": 1021,
+   "talent_plan": 7,
+   "order": 260,
+   "troop_tag": 105,
+   "troop": "Overall",
+   "shown": [
+    1,
+    1
+   ],
+   "army_recommend": 3
+  }
+ ],
+ "talent_plans": {
+  "1": {
+   "id": 1,
+   "name": "Skill Leader",
+   "text": "Select Skill Talents first to recover Rage. Match with Leader Talents to strengthen Mixed Squads.",
+   "targets": [
+    {
+     "tree": 301,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 301,
+     "talent": 11,
+     "points": 4
+    },
+    {
+     "tree": 104,
+     "talent": 6,
+     "points": 4
+    },
+    {
+     "tree": 104,
+     "talent": 9,
+     "points": 4
+    }
+   ],
+   "path": {
+    "301": [
+     1,
+     2,
+     4,
+     6,
+     10,
+     14,
+     7,
+     11
+    ],
+    "104": [
+     1,
+     2,
+     6,
+     4,
+     7,
+     9
+    ]
+   },
+   "trees": [
+    301,
+    104
+   ]
+  },
+  "2": {
+   "id": 2,
+   "name": "Skill Garrison",
+   "text": "Select Skill Talents first to recover Rage. Match with Garrison Talents to increase structural defenses.",
+   "targets": [
+    {
+     "tree": 301,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 301,
+     "talent": 11,
+     "points": 4
+    },
+    {
+     "tree": 203,
+     "talent": 5,
+     "points": 4
+    },
+    {
+     "tree": 203,
+     "talent": 12,
+     "points": 4
+    }
+   ],
+   "path": {
+    "301": [
+     1,
+     2,
+     4,
+     6,
+     10,
+     14,
+     7,
+     11
+    ],
+    "203": [
+     1,
+     2,
+     5,
+     3,
+     6,
+     9,
+     12
+    ]
+   },
+   "trees": [
+    301,
+    203
+   ]
+  },
+  "3": {
+   "id": 3,
+   "name": "Skill Infantry",
+   "text": "Skill Talents recover Rage. Match with Infantry Squad Talents' DMG reduction to provide solid offense and defense.",
+   "targets": [
+    {
+     "tree": 301,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 301,
+     "talent": 11,
+     "points": 4
+    },
+    {
+     "tree": 101,
+     "talent": 11,
+     "points": 5
+    },
+    {
+     "tree": 101,
+     "talent": 7,
+     "points": 4
+    }
+   ],
+   "path": {
+    "301": [
+     1,
+     2,
+     4,
+     6,
+     10,
+     14,
+     7,
+     11
+    ],
+    "101": [
+     1,
+     2,
+     6,
+     9,
+     11,
+     3,
+     7
+    ]
+   },
+   "trees": [
+    301,
+    101
+   ]
+  },
+  "4": {
+   "id": 4,
+   "name": "Skill Garrison",
+   "text": "Select Skill Talents first to recover Rage. Match with Garrison Talents to increase structural defenses.",
+   "targets": [
+    {
+     "tree": 301,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 301,
+     "talent": 11,
+     "points": 4
+    },
+    {
+     "tree": 203,
+     "talent": 5,
+     "points": 4
+    },
+    {
+     "tree": 203,
+     "talent": 12,
+     "points": 4
+    }
+   ],
+   "path": {
+    "301": [
+     1,
+     2,
+     4,
+     6,
+     10,
+     14,
+     7,
+     11
+    ],
+    "203": [
+     1,
+     2,
+     5,
+     3,
+     6,
+     9,
+     12
+    ]
+   },
+   "trees": [
+    301,
+    203
+   ]
+  },
+  "5": {
+   "id": 5,
+   "name": "ATK Leader",
+   "text": "Attack Talents increase overall DMG. Match with Leader Talents to strengthen Mixed Squads.",
+   "targets": [
+    {
+     "tree": 305,
+     "talent": 6,
+     "points": 4
+    },
+    {
+     "tree": 305,
+     "talent": 12,
+     "points": 5
+    },
+    {
+     "tree": 305,
+     "talent": 9,
+     "points": 4
+    },
+    {
+     "tree": 305,
+     "talent": 8,
+     "points": 4
+    },
+    {
+     "tree": 104,
+     "talent": 12,
+     "points": 5
+    },
+    {
+     "tree": 104,
+     "talent": 13,
+     "points": 3
+    }
+   ],
+   "path": {
+    "305": [
+     1,
+     2,
+     4,
+     6,
+     7,
+     10,
+     12,
+     3,
+     5,
+     9,
+     8
+    ],
+    "104": [
+     1,
+     2,
+     6,
+     8,
+     10,
+     12,
+     4,
+     7,
+     9,
+     11,
+     13
+    ]
+   },
+   "trees": [
+    305,
+    104
+   ]
+  },
+  "6": {
+   "id": 6,
+   "name": "Zombie Hunter",
+   "text": "Zombie Hunter Talents reduce Stamina and increase rewards. Match with Attack Talents to increase DMG.",
+   "targets": [
+    {
+     "tree": 302,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 305,
+     "talent": 6,
+     "points": 4
+    },
+    {
+     "tree": 305,
+     "talent": 9,
+     "points": 4
+    },
+    {
+     "tree": 305,
+     "talent": 8,
+     "points": 4
+    },
+    {
+     "tree": 305,
+     "talent": 12,
+     "points": 4
+    }
+   ],
+   "path": {
+    "302": [
+     1,
+     2,
+     4,
+     8,
+     12,
+     14
+    ],
+    "305": [
+     1,
+     2,
+     4,
+     6,
+     3,
+     5,
+     9,
+     8,
+     7,
+     10,
+     12
+    ]
+   },
+   "trees": [
+    302,
+    305
+   ]
+  },
+  "7": {
+   "id": 7,
+   "name": "Adept Gathering",
+   "text": "Select a Gathering Talent first, and match with General Talents to increase Squad Capacity.",
+   "targets": [
+    {
+     "tree": 202,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 105,
+     "talent": 14,
+     "points": 5
+    }
+   ],
+   "path": {
+    "202": [
+     1,
+     2,
+     4,
+     8,
+     10,
+     12,
+     14
+    ],
+    "105": [
+     1,
+     2,
+     6,
+     10,
+     14
+    ]
+   },
+   "trees": [
+    202,
+    105
+   ]
+  },
+  "8": {
+   "id": 8,
+   "name": "Skill Rider",
+   "text": "Select Skill Talents first to recover Rage. Match with Rider Talents to increase field battle ability.",
+   "targets": [
+    {
+     "tree": 301,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 102,
+     "talent": 11,
+     "points": 4
+    },
+    {
+     "tree": 102,
+     "talent": 12,
+     "points": 4
+    }
+   ],
+   "path": {
+    "301": [
+     1,
+     2,
+     4,
+     6,
+     10,
+     14
+    ],
+    "102": [
+     1,
+     3,
+     6,
+     10,
+     11,
+     2,
+     5,
+     8,
+     12
+    ]
+   },
+   "trees": [
+    301,
+    102
+   ]
+  },
+  "9": {
+   "id": 9,
+   "name": "Hunter Skill",
+   "text": "Zombie Hunter Talents reduce Stamina and increase rewards. Match with Skill Talents to activate Skills faster.",
+   "targets": [
+    {
+     "tree": 302,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 301,
+     "talent": 10,
+     "points": 5
+    },
+    {
+     "tree": 301,
+     "talent": 12,
+     "points": 3
+    }
+   ],
+   "path": {
+    "302": [
+     1,
+     2,
+     4,
+     8,
+     12,
+     14
+    ],
+    "301": [
+     1,
+     2,
+     4,
+     6,
+     10,
+     3,
+     5,
+     8,
+     12
+    ]
+   },
+   "trees": [
+    302,
+    301
+   ]
+  },
+  "10": {
+   "id": 10,
+   "name": "Field Rider",
+   "text": "Select Field Talents first to increase MOV SPD. Match with Rider Talents to increase DMG. Ideal for enemy pursuit.",
+   "targets": [
+    {
+     "tree": 201,
+     "talent": 13,
+     "points": 4
+    },
+    {
+     "tree": 201,
+     "talent": 12,
+     "points": 5
+    },
+    {
+     "tree": 102,
+     "talent": 14,
+     "points": 6
+    }
+   ],
+   "path": {
+    "201": [
+     1,
+     4,
+     7,
+     10,
+     13,
+     2,
+     6,
+     9,
+     12
+    ],
+    "102": [
+     1,
+     2,
+     5,
+     8,
+     12,
+     14
+    ]
+   },
+   "trees": [
+    201,
+    102
+   ]
+  },
+  "11": {
+   "id": 11,
+   "name": "Hunter Rider",
+   "text": "Zombie Hunter Talents reduce Stamina and increase rewards. Match with Rider Talents to increase DMG.",
+   "targets": [
+    {
+     "tree": 302,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 102,
+     "talent": 6,
+     "points": 4
+    }
+   ],
+   "path": {
+    "302": [
+     1,
+     2,
+     4,
+     8,
+     12,
+     14
+    ],
+    "102": [
+     1,
+     3,
+     6
+    ]
+   },
+   "trees": [
+    302,
+    102
+   ]
+  },
+  "12": {
+   "id": 12,
+   "name": "ATK Leader",
+   "text": "Attack Talents increase overall DMG. Match with Leader Talents to strengthen Mixed Squads.",
+   "targets": [
+    {
+     "tree": 305,
+     "talent": 6,
+     "points": 4
+    },
+    {
+     "tree": 305,
+     "talent": 12,
+     "points": 5
+    },
+    {
+     "tree": 305,
+     "talent": 9,
+     "points": 4
+    },
+    {
+     "tree": 305,
+     "talent": 8,
+     "points": 4
+    },
+    {
+     "tree": 104,
+     "talent": 12,
+     "points": 5
+    }
+   ],
+   "path": {
+    "305": [
+     1,
+     2,
+     4,
+     6,
+     7,
+     10,
+     12,
+     3,
+     5,
+     9,
+     8
+    ],
+    "104": [
+     1,
+     2,
+     6,
+     8,
+     10,
+     12
+    ]
+   },
+   "trees": [
+    305,
+    104
+   ]
+  },
+  "13": {
+   "id": 13,
+   "name": "Siege Attack",
+   "text": "Siege Talents increase Siege ability. Match with Attack Talents to increase Squad DMG.",
+   "targets": [
+    {
+     "tree": 204,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 204,
+     "talent": 13,
+     "points": 5
+    },
+    {
+     "tree": 204,
+     "talent": 12,
+     "points": 5
+    },
+    {
+     "tree": 305,
+     "talent": 6,
+     "points": 4
+    },
+    {
+     "tree": 305,
+     "talent": 12,
+     "points": 5
+    }
+   ],
+   "path": {
+    "204": [
+     1,
+     2,
+     4,
+     8,
+     10,
+     14,
+     3,
+     6,
+     9,
+     11,
+     13,
+     12
+    ],
+    "305": [
+     1,
+     2,
+     4,
+     6,
+     7,
+     10,
+     12
+    ]
+   },
+   "trees": [
+    204,
+    305
+   ]
+  },
+  "14": {
+   "id": 14,
+   "name": "Support Leader",
+   "text": "Select Support Talents first to recover Rage. Match with Leader Talents to strengthen Mixed Squads.",
+   "targets": [
+    {
+     "tree": 304,
+     "talent": 12,
+     "points": 5
+    },
+    {
+     "tree": 304,
+     "talent": 4,
+     "points": 4
+    },
+    {
+     "tree": 104,
+     "talent": 14,
+     "points": 6
+    }
+   ],
+   "path": {
+    "304": [
+     1,
+     2,
+     6,
+     10,
+     12,
+     5,
+     4
+    ],
+    "104": [
+     1,
+     2,
+     6,
+     8,
+     10,
+     12,
+     14
+    ]
+   },
+   "trees": [
+    304,
+    104
+   ]
+  },
+  "15": {
+   "id": 15,
+   "name": "Support Siege",
+   "text": "Select Support Talents first to recover Rage. Match with Siege Talents to increase Siege ability.",
+   "targets": [
+    {
+     "tree": 304,
+     "talent": 12,
+     "points": 5
+    },
+    {
+     "tree": 304,
+     "talent": 4,
+     "points": 4
+    },
+    {
+     "tree": 204,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 204,
+     "talent": 13,
+     "points": 5
+    },
+    {
+     "tree": 204,
+     "talent": 12,
+     "points": 5
+    }
+   ],
+   "path": {
+    "304": [
+     1,
+     2,
+     6,
+     10,
+     12,
+     5,
+     4
+    ],
+    "204": [
+     1,
+     2,
+     4,
+     8,
+     10,
+     14,
+     3,
+     6,
+     9,
+     11,
+     13,
+     12
+    ]
+   },
+   "trees": [
+    304,
+    204
+   ]
+  },
+  "16": {
+   "id": 16,
+   "name": "DEF Infantry",
+   "text": "DEF Talents increase Survivability. Match with Infantry Talents to increase defense ability.",
+   "targets": [
+    {
+     "tree": 303,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 303,
+     "talent": 10,
+     "points": 5
+    },
+    {
+     "tree": 101,
+     "talent": 11,
+     "points": 5
+    },
+    {
+     "tree": 101,
+     "talent": 7,
+     "points": 4
+    }
+   ],
+   "path": {
+    "303": [
+     1,
+     2,
+     4,
+     6,
+     8,
+     14,
+     9,
+     10
+    ],
+    "101": [
+     1,
+     2,
+     6,
+     9,
+     11,
+     3,
+     7
+    ]
+   },
+   "trees": [
+    303,
+    101
+   ]
+  },
+  "17": {
+   "id": 17,
+   "name": "DEF Garrison",
+   "text": "DEF Talents increase Suvivability. Match with Garrison Talents to increase structural defenses.",
+   "targets": [
+    {
+     "tree": 303,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 303,
+     "talent": 10,
+     "points": 5
+    },
+    {
+     "tree": 203,
+     "talent": 5,
+     "points": 4
+    },
+    {
+     "tree": 203,
+     "talent": 12,
+     "points": 4
+    }
+   ],
+   "path": {
+    "303": [
+     1,
+     2,
+     4,
+     6,
+     8,
+     14,
+     9,
+     10
+    ],
+    "203": [
+     1,
+     2,
+     5,
+     3,
+     6,
+     9,
+     12
+    ]
+   },
+   "trees": [
+    303,
+    203
+   ]
+  },
+  "18": {
+   "id": 18,
+   "name": "DEF Infantry",
+   "text": "DEF Talents increase Survivability. Match with Infantry Talents to increase defense ability.",
+   "targets": [
+    {
+     "tree": 303,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 303,
+     "talent": 10,
+     "points": 5
+    },
+    {
+     "tree": 101,
+     "talent": 11,
+     "points": 5
+    },
+    {
+     "tree": 101,
+     "talent": 7,
+     "points": 4
+    }
+   ],
+   "path": {
+    "303": [
+     1,
+     2,
+     4,
+     6,
+     8,
+     14,
+     9,
+     10
+    ],
+    "101": [
+     1,
+     2,
+     6,
+     9,
+     11,
+     3,
+     7
+    ]
+   },
+   "trees": [
+    303,
+    101
+   ]
+  },
+  "19": {
+   "id": 19,
+   "name": "DEF Garrison",
+   "text": "DEF Talents increase Suvivability. Match with Garrison Talents to increase structural defenses.",
+   "targets": [
+    {
+     "tree": 303,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 303,
+     "talent": 10,
+     "points": 5
+    },
+    {
+     "tree": 203,
+     "talent": 5,
+     "points": 4
+    },
+    {
+     "tree": 203,
+     "talent": 12,
+     "points": 4
+    }
+   ],
+   "path": {
+    "303": [
+     1,
+     2,
+     4,
+     6,
+     8,
+     14,
+     9,
+     10
+    ],
+    "203": [
+     1,
+     2,
+     5,
+     3,
+     6,
+     9,
+     12
+    ]
+   },
+   "trees": [
+    303,
+    203
+   ]
+  },
+  "20": {
+   "id": 20,
+   "name": "Ranged Skills",
+   "text": "Select Skill Talents first to recover Rage. Match with Ranged Talents to increase DMG.",
+   "targets": [
+    {
+     "tree": 301,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 301,
+     "talent": 11,
+     "points": 4
+    },
+    {
+     "tree": 103,
+     "talent": 12,
+     "points": 5
+    }
+   ],
+   "path": {
+    "301": [
+     1,
+     2,
+     4,
+     6,
+     10,
+     14,
+     7,
+     11
+    ],
+    "103": [
+     1,
+     2,
+     6,
+     9,
+     10,
+     12
+    ]
+   },
+   "trees": [
+    301,
+    103
+   ]
+  },
+  "21": {
+   "id": 21,
+   "name": "Ranged Skills",
+   "text": "Select Skill Talents first to recover Rage. Match with Ranged Talents to increase DMG.",
+   "targets": [
+    {
+     "tree": 301,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 301,
+     "talent": 11,
+     "points": 4
+    },
+    {
+     "tree": 103,
+     "talent": 12,
+     "points": 5
+    }
+   ],
+   "path": {
+    "301": [
+     1,
+     2,
+     4,
+     6,
+     10,
+     14,
+     7,
+     11
+    ],
+    "103": [
+     1,
+     2,
+     6,
+     9,
+     10,
+     12
+    ]
+   },
+   "trees": [
+    301,
+    103
+   ]
+  },
+  "22": {
+   "id": 22,
+   "name": "Skill Garrison",
+   "text": "Select Skill Talents first to recover Rage. Match with Garrison Talents to increase structural defenses.",
+   "targets": [
+    {
+     "tree": 301,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 301,
+     "talent": 11,
+     "points": 4
+    },
+    {
+     "tree": 203,
+     "talent": 5,
+     "points": 4
+    },
+    {
+     "tree": 203,
+     "talent": 12,
+     "points": 4
+    }
+   ],
+   "path": {
+    "301": [
+     1,
+     2,
+     4,
+     6,
+     10,
+     14,
+     7,
+     11
+    ],
+    "203": [
+     1,
+     2,
+     5,
+     3,
+     6,
+     9,
+     12
+    ]
+   },
+   "trees": [
+    301,
+    203
+   ]
+  },
+  "23": {
+   "id": 23,
+   "name": "Support Leader",
+   "text": "Select Support Talents first to recover Rage. Match with Leader Talents to strengthen Mixed Squads.",
+   "targets": [
+    {
+     "tree": 304,
+     "talent": 12,
+     "points": 5
+    },
+    {
+     "tree": 304,
+     "talent": 4,
+     "points": 4
+    },
+    {
+     "tree": 104,
+     "talent": 14,
+     "points": 6
+    }
+   ],
+   "path": {
+    "304": [
+     1,
+     2,
+     6,
+     10,
+     12,
+     5,
+     4
+    ],
+    "104": [
+     1,
+     2,
+     6,
+     8,
+     10,
+     12,
+     14
+    ]
+   },
+   "trees": [
+    304,
+    104
+   ]
+  },
+  "24": {
+   "id": 24,
+   "name": "Hunter Support",
+   "text": "Zombie Hunter Talents reduce Stamina and increase rewards. Match with Support Talents to increase skill activation rate.",
+   "targets": [
+    {
+     "tree": 302,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 304,
+     "talent": 12,
+     "points": 5
+    },
+    {
+     "tree": 304,
+     "talent": 4,
+     "points": 4
+    }
+   ],
+   "path": {
+    "302": [
+     1,
+     2,
+     4,
+     8,
+     12,
+     14
+    ],
+    "304": [
+     1,
+     2,
+     6,
+     10,
+     12,
+     5,
+     4
+    ]
+   },
+   "trees": [
+    302,
+    304
+   ]
+  },
+  "25": {
+   "id": 25,
+   "name": "Rider Support",
+   "text": "Select Support Talents first to recover Rage. Match with Rider Talents to increase DMG.",
+   "targets": [
+    {
+     "tree": 304,
+     "talent": 12,
+     "points": 5
+    },
+    {
+     "tree": 304,
+     "talent": 4,
+     "points": 4
+    },
+    {
+     "tree": 102,
+     "talent": 14,
+     "points": 6
+    }
+   ],
+   "path": {
+    "304": [
+     1,
+     2,
+     6,
+     10,
+     12,
+     5,
+     4
+    ],
+    "102": [
+     1,
+     2,
+     5,
+     8,
+     12,
+     14
+    ]
+   },
+   "trees": [
+    304,
+    102
+   ]
+  },
+  "26": {
+   "id": 26,
+   "name": "Rider Siege",
+   "text": "Select Rider Talents to increase DMG. Match with Siege talents to increase Siege ability.",
+   "targets": [
+    {
+     "tree": 204,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 204,
+     "talent": 13,
+     "points": 5
+    },
+    {
+     "tree": 204,
+     "talent": 12,
+     "points": 5
+    },
+    {
+     "tree": 102,
+     "talent": 12,
+     "points": 4
+    }
+   ],
+   "path": {
+    "204": [
+     1,
+     2,
+     4,
+     8,
+     10,
+     14,
+     3,
+     6,
+     9,
+     11,
+     13,
+     12
+    ],
+    "102": [
+     1,
+     2,
+     5,
+     8,
+     12
+    ]
+   },
+   "trees": [
+    204,
+    102
+   ]
+  },
+  "27": {
+   "id": 27,
+   "name": "Skill Rider",
+   "text": "Select Skill Talents first to recover Rage. Match with Rider Talents to increase field battle ability.",
+   "targets": [
+    {
+     "tree": 301,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 102,
+     "talent": 11,
+     "points": 4
+    },
+    {
+     "tree": 102,
+     "talent": 12,
+     "points": 4
+    }
+   ],
+   "path": {
+    "301": [
+     1,
+     2,
+     4,
+     6,
+     10,
+     14
+    ],
+    "102": [
+     1,
+     3,
+     6,
+     10,
+     11,
+     2,
+     5,
+     8,
+     12
+    ]
+   },
+   "trees": [
+    301,
+    102
+   ]
+  },
+  "28": {
+   "id": 28,
+   "name": "DEF Infantry",
+   "text": "DEF Talents increase Survivability. Match with Infantry Talents to increase defense ability.",
+   "targets": [
+    {
+     "tree": 303,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 303,
+     "talent": 10,
+     "points": 5
+    },
+    {
+     "tree": 101,
+     "talent": 11,
+     "points": 5
+    },
+    {
+     "tree": 101,
+     "talent": 7,
+     "points": 4
+    }
+   ],
+   "path": {
+    "303": [
+     1,
+     2,
+     4,
+     6,
+     8,
+     14,
+     9,
+     10
+    ],
+    "101": [
+     1,
+     2,
+     6,
+     9,
+     11,
+     3,
+     7
+    ]
+   },
+   "trees": [
+    303,
+    101
+   ]
+  },
+  "29": {
+   "id": 29,
+   "name": "DEF Garrison",
+   "text": "Defensive Talent boosts Survivability. Pair with a Garrison Talent to boost DEF.",
+   "targets": [
+    {
+     "tree": 303,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 303,
+     "talent": 10,
+     "points": 5
+    },
+    {
+     "tree": 101,
+     "talent": 6,
+     "points": 4
+    },
+    {
+     "tree": 203,
+     "talent": 6,
+     "points": 4
+    },
+    {
+     "tree": 203,
+     "talent": 7,
+     "points": 5
+    }
+   ],
+   "path": {
+    "303": [
+     1,
+     2,
+     4,
+     6,
+     8,
+     14,
+     9,
+     10
+    ],
+    "101": [
+     1,
+     2,
+     6
+    ],
+    "203": [
+     1,
+     3,
+     6,
+     7
+    ]
+   },
+   "trees": [
+    303,
+    101,
+    203
+   ]
+  },
+  "30": {
+   "id": 30,
+   "name": "Ranged Siege",
+   "text": "Ranged Talents increase DMG. Siege Talents increase DMG during Sieges.",
+   "targets": [
+    {
+     "tree": 103,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 103,
+     "talent": 8,
+     "points": 4
+    },
+    {
+     "tree": 103,
+     "talent": 5,
+     "points": 4
+    },
+    {
+     "tree": 305,
+     "talent": 6,
+     "points": 4
+    },
+    {
+     "tree": 204,
+     "talent": 6,
+     "points": 4
+    }
+   ],
+   "path": {
+    "103": [
+     1,
+     2,
+     6,
+     9,
+     10,
+     12,
+     14,
+     4,
+     8,
+     5
+    ],
+    "305": [
+     1,
+     2,
+     4,
+     6
+    ],
+    "204": [
+     1,
+     3,
+     6
+    ]
+   },
+   "trees": [
+    103,
+    305,
+    204
+   ]
+  },
+  "31": {
+   "id": 31,
+   "name": "Ranged Skills",
+   "text": "Select Skill Talents to recover Rage. Match with Ranged Talents to increase DMG.",
+   "targets": [
+    {
+     "tree": 301,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 301,
+     "talent": 11,
+     "points": 4
+    },
+    {
+     "tree": 103,
+     "talent": 12,
+     "points": 5
+    }
+   ],
+   "path": {
+    "301": [
+     1,
+     2,
+     4,
+     6,
+     10,
+     14,
+     7,
+     11
+    ],
+    "103": [
+     1,
+     2,
+     6,
+     9,
+     10,
+     12
+    ]
+   },
+   "trees": [
+    301,
+    103
+   ]
+  },
+  "32": {
+   "id": 32,
+   "name": "Zombie Hunter",
+   "text": "Zombie Hunter Talents reduce Stamina and increase rewards. Match with Support Talents to increase skill activation rate.",
+   "targets": [
+    {
+     "tree": 302,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 304,
+     "talent": 12,
+     "points": 5
+    }
+   ],
+   "path": {
+    "302": [
+     1,
+     2,
+     4,
+     8,
+     12,
+     14
+    ],
+    "304": [
+     1,
+     2,
+     6,
+     10,
+     12
+    ]
+   },
+   "trees": [
+    302,
+    304
+   ]
+  },
+  "33": {
+   "id": 33,
+   "name": "Rider Support",
+   "text": "Select Support Talents first to recover Rage. Match with Rider Talents to increase DMG.",
+   "targets": [
+    {
+     "tree": 304,
+     "talent": 12,
+     "points": 5
+    },
+    {
+     "tree": 304,
+     "talent": 4,
+     "points": 4
+    },
+    {
+     "tree": 102,
+     "talent": 14,
+     "points": 6
+    }
+   ],
+   "path": {
+    "304": [
+     1,
+     2,
+     6,
+     10,
+     12,
+     5,
+     4
+    ],
+    "102": [
+     1,
+     2,
+     5,
+     8,
+     12,
+     14
+    ]
+   },
+   "trees": [
+    304,
+    102
+   ]
+  },
+  "34": {
+   "id": 34,
+   "name": "Skill Rider",
+   "text": "Select Skill Talents first to recover Rage. Match with Rider Talents to increase field battle ability.",
+   "targets": [
+    {
+     "tree": 301,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 102,
+     "talent": 11,
+     "points": 4
+    },
+    {
+     "tree": 102,
+     "talent": 12,
+     "points": 4
+    }
+   ],
+   "path": {
+    "301": [
+     1,
+     2,
+     4,
+     6,
+     10,
+     14
+    ],
+    "102": [
+     1,
+     3,
+     6,
+     10,
+     11,
+     2,
+     5,
+     8,
+     12
+    ]
+   },
+   "trees": [
+    301,
+    102
+   ]
+  },
+  "35": {
+   "id": 35,
+   "name": "DEF Infantry",
+   "text": "DEF Talents increase Survivability. Match with Infantry Talents to increase defense ability.",
+   "targets": [
+    {
+     "tree": 303,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 303,
+     "talent": 10,
+     "points": 5
+    },
+    {
+     "tree": 101,
+     "talent": 11,
+     "points": 5
+    },
+    {
+     "tree": 101,
+     "talent": 7,
+     "points": 4
+    }
+   ],
+   "path": {
+    "303": [
+     1,
+     2,
+     4,
+     6,
+     8,
+     14,
+     9,
+     10
+    ],
+    "101": [
+     1,
+     2,
+     6,
+     9,
+     11,
+     3,
+     7
+    ]
+   },
+   "trees": [
+    303,
+    101
+   ]
+  },
+  "36": {
+   "id": 36,
+   "name": "Skill Infantry",
+   "text": "Skill Talents recover Rage. Match with Infantry Squad Talents' DMG reduction to provide solid offense and defense.",
+   "targets": [
+    {
+     "tree": 301,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 301,
+     "talent": 11,
+     "points": 4
+    },
+    {
+     "tree": 101,
+     "talent": 11,
+     "points": 5
+    },
+    {
+     "tree": 101,
+     "talent": 7,
+     "points": 4
+    }
+   ],
+   "path": {
+    "301": [
+     1,
+     2,
+     4,
+     6,
+     10,
+     14,
+     7,
+     11
+    ],
+    "101": [
+     1,
+     2,
+     6,
+     9,
+     11,
+     3,
+     7
+    ]
+   },
+   "trees": [
+    301,
+    101
+   ]
+  },
+  "37": {
+   "id": 37,
+   "name": "DEF Ranged",
+   "text": "Defensive Talent and survivability. Pair with a Ranged Talent to boost ATK.",
+   "targets": [
+    {
+     "tree": 303,
+     "talent": 10,
+     "points": 5
+    },
+    {
+     "tree": 203,
+     "talent": 6,
+     "points": 4
+    },
+    {
+     "tree": 103,
+     "talent": 12,
+     "points": 5
+    },
+    {
+     "tree": 303,
+     "talent": 13,
+     "points": 4
+    }
+   ],
+   "path": {
+    "303": [
+     1,
+     2,
+     4,
+     6,
+     8,
+     9,
+     10,
+     3,
+     5,
+     7,
+     13
+    ],
+    "203": [
+     1,
+     3,
+     6
+    ],
+    "103": [
+     1,
+     2,
+     6,
+     9,
+     10,
+     12
+    ]
+   },
+   "trees": [
+    303,
+    203,
+    103
+   ]
+  },
+  "38": {
+   "id": 38,
+   "name": "Ranged Skills",
+   "text": "Select Skill Talents first to recover Rage. Match with Ranged Talents to increase DMG.",
+   "targets": [
+    {
+     "tree": 301,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 301,
+     "talent": 11,
+     "points": 4
+    },
+    {
+     "tree": 103,
+     "talent": 12,
+     "points": 5
+    }
+   ],
+   "path": {
+    "301": [
+     1,
+     2,
+     4,
+     6,
+     10,
+     14,
+     7,
+     11
+    ],
+    "103": [
+     1,
+     2,
+     6,
+     9,
+     10,
+     12
+    ]
+   },
+   "trees": [
+    301,
+    103
+   ]
+  },
+  "39": {
+   "id": 39,
+   "name": "DEF Garrison",
+   "text": "Defensive Talents increase Survivability. Pair with a Garrison Talent to defend the Shelter better.",
+   "targets": [
+    {
+     "tree": 303,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 303,
+     "talent": 10,
+     "points": 5
+    },
+    {
+     "tree": 101,
+     "talent": 6,
+     "points": 4
+    },
+    {
+     "tree": 203,
+     "talent": 6,
+     "points": 4
+    },
+    {
+     "tree": 203,
+     "talent": 7,
+     "points": 5
+    }
+   ],
+   "path": {
+    "303": [
+     1,
+     2,
+     4,
+     6,
+     8,
+     14,
+     9,
+     10
+    ],
+    "101": [
+     1,
+     2,
+     6
+    ],
+    "203": [
+     1,
+     3,
+     6,
+     7
+    ]
+   },
+   "trees": [
+    303,
+    101,
+    203
+   ]
+  },
+  "40": {
+   "id": 40,
+   "name": "Support Leader",
+   "text": "Select Support Talents first to recover Rage. Match with Leader Talents to strengthen Mixed Squads.",
+   "targets": [
+    {
+     "tree": 304,
+     "talent": 12,
+     "points": 5
+    },
+    {
+     "tree": 304,
+     "talent": 4,
+     "points": 4
+    },
+    {
+     "tree": 104,
+     "talent": 14,
+     "points": 6
+    }
+   ],
+   "path": {
+    "304": [
+     1,
+     2,
+     6,
+     10,
+     12,
+     5,
+     4
+    ],
+    "104": [
+     1,
+     2,
+     6,
+     8,
+     10,
+     12,
+     14
+    ]
+   },
+   "trees": [
+    304,
+    104
+   ]
+  },
+  "41": {
+   "id": 41,
+   "name": "DEF Infantry",
+   "text": "DEF Talents increase Survivability. Match with Infantry Talents to increase defense ability.",
+   "targets": [
+    {
+     "tree": 303,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 303,
+     "talent": 10,
+     "points": 5
+    },
+    {
+     "tree": 101,
+     "talent": 11,
+     "points": 5
+    },
+    {
+     "tree": 101,
+     "talent": 7,
+     "points": 4
+    },
+    {
+     "tree": 203,
+     "talent": 7,
+     "points": 5
+    }
+   ],
+   "path": {
+    "303": [
+     1,
+     2,
+     4,
+     6,
+     8,
+     14,
+     9,
+     10
+    ],
+    "101": [
+     1,
+     2,
+     6,
+     9,
+     11,
+     3,
+     7
+    ],
+    "203": [
+     1,
+     3,
+     7
+    ]
+   },
+   "trees": [
+    303,
+    101,
+    203
+   ]
+  },
+  "42": {
+   "id": 42,
+   "name": "Skill Infantry",
+   "text": "Skill Talents recover Rage. Match with Infantry Squad Talents' DMG reduction to provide solid offense and defense.",
+   "targets": [
+    {
+     "tree": 301,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 301,
+     "talent": 11,
+     "points": 4
+    },
+    {
+     "tree": 101,
+     "talent": 11,
+     "points": 5
+    },
+    {
+     "tree": 101,
+     "talent": 7,
+     "points": 4
+    }
+   ],
+   "path": {
+    "301": [
+     1,
+     2,
+     4,
+     6,
+     10,
+     14,
+     7,
+     11
+    ],
+    "101": [
+     1,
+     2,
+     6,
+     9,
+     11,
+     3,
+     7
+    ]
+   },
+   "trees": [
+    301,
+    101
+   ]
+  },
+  "43": {
+   "id": 43,
+   "name": "DEF Ranged",
+   "text": "Defensive Talent and survivability. Pair with a Ranged Talent to boost ATK.",
+   "targets": [
+    {
+     "tree": 303,
+     "talent": 10,
+     "points": 5
+    },
+    {
+     "tree": 203,
+     "talent": 6,
+     "points": 4
+    },
+    {
+     "tree": 103,
+     "talent": 12,
+     "points": 5
+    },
+    {
+     "tree": 303,
+     "talent": 13,
+     "points": 4
+    }
+   ],
+   "path": {
+    "303": [
+     1,
+     2,
+     4,
+     6,
+     8,
+     9,
+     10,
+     3,
+     5,
+     7,
+     13
+    ],
+    "203": [
+     1,
+     3,
+     6
+    ],
+    "103": [
+     1,
+     2,
+     6,
+     9,
+     10,
+     12
+    ]
+   },
+   "trees": [
+    303,
+    203,
+    103
+   ]
+  },
+  "44": {
+   "id": 44,
+   "name": "Ranged Skills",
+   "text": "Select Skill Talents first to recover Rage. Match with Ranged Talents to increase DMG.",
+   "targets": [
+    {
+     "tree": 301,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 301,
+     "talent": 11,
+     "points": 4
+    },
+    {
+     "tree": 103,
+     "talent": 12,
+     "points": 5
+    }
+   ],
+   "path": {
+    "301": [
+     1,
+     2,
+     4,
+     6,
+     10,
+     14,
+     7,
+     11
+    ],
+    "103": [
+     1,
+     2,
+     6,
+     9,
+     10,
+     12
+    ]
+   },
+   "trees": [
+    301,
+    103
+   ]
+  },
+  "45": {
+   "id": 45,
+   "name": "Rider Garrison",
+   "text": "Rider Talent. Boosts damage output. Pair with a Garrison Talent to boost DEF.",
+   "targets": [
+    {
+     "tree": 102,
+     "talent": 11,
+     "points": 4
+    },
+    {
+     "tree": 102,
+     "talent": 12,
+     "points": 5
+    },
+    {
+     "tree": 203,
+     "talent": 5,
+     "points": 5
+    },
+    {
+     "tree": 203,
+     "talent": 12,
+     "points": 4
+    },
+    {
+     "tree": 301,
+     "talent": 10,
+     "points": 5
+    }
+   ],
+   "path": {
+    "102": [
+     1,
+     3,
+     6,
+     10,
+     11,
+     2,
+     5,
+     8,
+     12
+    ],
+    "203": [
+     1,
+     2,
+     5,
+     3,
+     6,
+     9,
+     12
+    ],
+    "301": [
+     1,
+     2,
+     4,
+     6,
+     10
+    ]
+   },
+   "trees": [
+    102,
+    203,
+    301
+   ]
+  },
+  "46": {
+   "id": 46,
+   "name": "Skill Rider",
+   "text": "Select Skill Talents first to recover Rage. Match with Rider Talents to increase field battle ability.",
+   "targets": [
+    {
+     "tree": 301,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 102,
+     "talent": 11,
+     "points": 4
+    },
+    {
+     "tree": 102,
+     "talent": 12,
+     "points": 5
+    }
+   ],
+   "path": {
+    "301": [
+     1,
+     2,
+     4,
+     6,
+     10,
+     14
+    ],
+    "102": [
+     1,
+     3,
+     6,
+     10,
+     11,
+     2,
+     5,
+     8,
+     12
+    ]
+   },
+   "trees": [
+    301,
+    102
+   ]
+  },
+  "47": {
+   "id": 47,
+   "name": "Skill Infantry",
+   "text": "Skill Talents recover Rage. Match with Infantry Squad Talents' DMG reduction to provide solid offense and defense.",
+   "targets": [
+    {
+     "tree": 301,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 301,
+     "talent": 11,
+     "points": 4
+    },
+    {
+     "tree": 101,
+     "talent": 11,
+     "points": 5
+    },
+    {
+     "tree": 101,
+     "talent": 7,
+     "points": 4
+    }
+   ],
+   "path": {
+    "301": [
+     1,
+     2,
+     4,
+     6,
+     10,
+     14,
+     7,
+     11
+    ],
+    "101": [
+     1,
+     2,
+     6,
+     9,
+     11,
+     3,
+     7
+    ]
+   },
+   "trees": [
+    301,
+    101
+   ]
+  },
+  "48": {
+   "id": 48,
+   "name": "Skill Infantry",
+   "text": "Skill Talents recover Rage. Match with Infantry Squad Talents' DMG reduction to provide solid offense and defense.",
+   "targets": [
+    {
+     "tree": 301,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 301,
+     "talent": 11,
+     "points": 4
+    },
+    {
+     "tree": 101,
+     "talent": 11,
+     "points": 5
+    },
+    {
+     "tree": 101,
+     "talent": 7,
+     "points": 4
+    }
+   ],
+   "path": {
+    "301": [
+     1,
+     2,
+     4,
+     6,
+     10,
+     14,
+     7,
+     11
+    ],
+    "101": [
+     1,
+     2,
+     6,
+     9,
+     11,
+     3,
+     7
+    ]
+   },
+   "trees": [
+    301,
+    101
+   ]
+  },
+  "49": {
+   "id": 49,
+   "name": "Skill Garrison",
+   "text": "Select Skill Talents first to recover Rage. Match with Garrison Talents to increase structural defenses.",
+   "targets": [
+    {
+     "tree": 203,
+     "talent": 5,
+     "points": 5
+    },
+    {
+     "tree": 203,
+     "talent": 12,
+     "points": 4
+    },
+    {
+     "tree": 203,
+     "talent": 12,
+     "points": 4
+    },
+    {
+     "tree": 301,
+     "talent": 14,
+     "points": 6
+    }
+   ],
+   "path": {
+    "203": [
+     1,
+     2,
+     5,
+     3,
+     6,
+     9,
+     12
+    ],
+    "301": [
+     1,
+     2,
+     4,
+     6,
+     10,
+     14
+    ]
+   },
+   "trees": [
+    203,
+    301
+   ]
+  },
+  "50": {
+   "id": 50,
+   "name": "Ranged Skills",
+   "text": "Select Skill Talents first to recover Rage. Match with Ranged Talents to increase DMG.",
+   "targets": [
+    {
+     "tree": 301,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 301,
+     "talent": 11,
+     "points": 4
+    },
+    {
+     "tree": 103,
+     "talent": 12,
+     "points": 5
+    }
+   ],
+   "path": {
+    "301": [
+     1,
+     2,
+     4,
+     6,
+     10,
+     14,
+     7,
+     11
+    ],
+    "103": [
+     1,
+     2,
+     6,
+     9,
+     10,
+     12
+    ]
+   },
+   "trees": [
+    301,
+    103
+   ]
+  },
+  "51": {
+   "id": 51,
+   "name": "Skill Rider",
+   "text": "Select Skill Talents first to recover Rage. Match with Rider Talents to increase field battle ability.",
+   "targets": [
+    {
+     "tree": 301,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 102,
+     "talent": 11,
+     "points": 4
+    },
+    {
+     "tree": 102,
+     "talent": 12,
+     "points": 5
+    }
+   ],
+   "path": {
+    "301": [
+     1,
+     2,
+     4,
+     6,
+     10,
+     14
+    ],
+    "102": [
+     1,
+     3,
+     6,
+     10,
+     11,
+     2,
+     5,
+     8,
+     12
+    ]
+   },
+   "trees": [
+    301,
+    102
+   ]
+  },
+  "52": {
+   "id": 52,
+   "name": "Skill Rider",
+   "text": "Select Skill Talents first to recover Rage. Match with Rider Talents to increase field battle ability.",
+   "targets": [
+    {
+     "tree": 301,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 102,
+     "talent": 11,
+     "points": 4
+    },
+    {
+     "tree": 102,
+     "talent": 12,
+     "points": 5
+    }
+   ],
+   "path": {
+    "301": [
+     1,
+     2,
+     4,
+     6,
+     10,
+     14
+    ],
+    "102": [
+     1,
+     3,
+     6,
+     10,
+     11,
+     2,
+     5,
+     8,
+     12
+    ]
+   },
+   "trees": [
+    301,
+    102
+   ]
+  },
+  "53": {
+   "id": 53,
+   "name": "Support Cooperation",
+   "text": "Select Support Talents first to recover Rage. Match with Cooperation Talents to enhance overall strength.",
+   "targets": [
+    {
+     "tree": 206,
+     "talent": 12,
+     "points": 6
+    },
+    {
+     "tree": 304,
+     "talent": 12,
+     "points": 5
+    },
+    {
+     "tree": 304,
+     "talent": 4,
+     "points": 4
+    },
+    {
+     "tree": 104,
+     "talent": 7,
+     "points": 4
+    }
+   ],
+   "path": {
+    "206": [
+     1,
+     2,
+     5,
+     9,
+     13,
+     11,
+     12
+    ],
+    "304": [
+     1,
+     2,
+     6,
+     10,
+     12,
+     5,
+     4
+    ],
+    "104": [
+     1,
+     4,
+     7
+    ]
+   },
+   "trees": [
+    206,
+    304,
+    104
+   ]
+  },
+  "54": {
+   "id": 54,
+   "name": "Rider Garrison",
+   "text": "Rider Talent. Boosts damage output. Pair with a Garrison Talent to boost DEF.",
+   "targets": [
+    {
+     "tree": 102,
+     "talent": 6,
+     "points": 4
+    },
+    {
+     "tree": 102,
+     "talent": 12,
+     "points": 5
+    },
+    {
+     "tree": 203,
+     "talent": 5,
+     "points": 5
+    },
+    {
+     "tree": 203,
+     "talent": 12,
+     "points": 4
+    },
+    {
+     "tree": 305,
+     "talent": 13,
+     "points": 5
+    }
+   ],
+   "path": {
+    "102": [
+     1,
+     3,
+     6,
+     2,
+     5,
+     8,
+     12
+    ],
+    "203": [
+     1,
+     2,
+     5,
+     3,
+     6,
+     9,
+     12
+    ],
+    "305": [
+     1,
+     3,
+     5,
+     9,
+     13
+    ]
+   },
+   "trees": [
+    102,
+    203,
+    305
+   ]
+  },
+  "55": {
+   "id": 55,
+   "name": "Cooperation skill",
+   "text": "Select Skill Talents first to recover Rage. Match with Cooperation Talents to enhance overall strength.",
+   "targets": [
+    {
+     "tree": 301,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 206,
+     "talent": 13,
+     "points": 5
+    },
+    {
+     "tree": 206,
+     "talent": 7,
+     "points": 4
+    },
+    {
+     "tree": 206,
+     "talent": 6,
+     "points": 4
+    }
+   ],
+   "path": {
+    "301": [
+     1,
+     2,
+     4,
+     6,
+     10,
+     14
+    ],
+    "206": [
+     1,
+     2,
+     5,
+     9,
+     13,
+     3,
+     7,
+     6
+    ]
+   },
+   "trees": [
+    301,
+    206
+   ]
+  },
+  "56": {
+   "id": 56,
+   "name": "Infantry Support",
+   "text": "Select Support Talents first to recover Rage. Match with Infantry Squad Talents to enhance overall strength.",
+   "targets": [
+    {
+     "tree": 304,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 304,
+     "talent": 4,
+     "points": 4
+    },
+    {
+     "tree": 101,
+     "talent": 11,
+     "points": 5
+    },
+    {
+     "tree": 101,
+     "talent": 7,
+     "points": 4
+    }
+   ],
+   "path": {
+    "304": [
+     1,
+     2,
+     6,
+     10,
+     12,
+     14,
+     5,
+     4
+    ],
+    "101": [
+     1,
+     2,
+     6,
+     9,
+     11,
+     3,
+     7
+    ]
+   },
+   "trees": [
+    304,
+    101
+   ]
+  },
+  "57": {
+   "id": 57,
+   "name": "Ranged Support",
+   "text": "Select Support Talents first to recover Rage. Match with Ranged Squad Talents to enhance overall strength.",
+   "targets": [
+    {
+     "tree": 304,
+     "talent": 14,
+     "points": 6
+    },
+    {
+     "tree": 304,
+     "talent": 4,
+     "points": 4
+    },
+    {
+     "tree": 103,
+     "talent": 12,
+     "points": 5
+    }
+   ],
+   "path": {
+    "304": [
+     1,
+     2,
+     6,
+     10,
+     12,
+     14,
+     5,
+     4
+    ],
+    "103": [
+     1,
+     2,
+     6,
+     9,
+     10,
+     12
+    ]
+   },
+   "trees": [
+    304,
+    103
+   ]
+  }
+ },
+ "talent_trees": {
+  "101": {
+   "tag": 101,
+   "name": "Infantry Squad",
+   "root": 1,
+   "icon": "tags/icon_hero_tagname101.png",
+   "nodes": [
+    {
+     "id": 1,
+     "name": "Infantry Attack",
+     "icon": null,
+     "icon_locked": null,
+     "front": [],
+     "after": [
+      2,
+      3,
+      4
+     ],
+     "max_level": 2,
+     "order": 1,
+     "depth": 0,
+     "kind": "stat",
+     "max_effect": "Infantry Squad ATK +3%"
+    },
+    {
+     "id": 2,
+     "name": "Infantry Defense",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      6
+     ],
+     "max_level": 2,
+     "order": 5,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Infantry Squad DEF +3%"
+    },
+    {
+     "id": 3,
+     "name": "Infantry HP",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      6,
+      7
+     ],
+     "max_level": 2,
+     "order": 2,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Infantry Squad HP +3%"
+    },
+    {
+     "id": 4,
+     "name": "Infantry Speed",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      7
+     ],
+     "max_level": 2,
+     "order": 3,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Infantry Squad TRVL SPD +6%"
+    },
+    {
+     "id": 5,
+     "name": "Gunfire Sentence",
+     "icon": "talents/icon_talent_attack_1.png",
+     "icon_locked": "talents/icon_talent_attack_2.png",
+     "front": [
+      6
+     ],
+     "after": [],
+     "max_level": 4,
+     "order": 13,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Squad's basic attack DMG +2%"
+    },
+    {
+     "id": 6,
+     "name": "No Riding",
+     "icon": "talents/icon_talent_infantry1_1.png",
+     "icon_locked": "talents/icon_talent_infantry1_2.png",
+     "front": [
+      2,
+      3
+     ],
+     "after": [
+      5,
+      9
+     ],
+     "max_level": 4,
+     "order": 6,
+     "depth": 2,
+     "kind": "stat",
+     "max_effect": "DMG dealt to Rider Squads +8%"
+    },
+    {
+     "id": 7,
+     "name": "Raging Heart",
+     "icon": "talents/icon_talent_rage1_1.png",
+     "icon_locked": "talents/icon_talent_rage1_2.png",
+     "front": [
+      3,
+      4
+     ],
+     "after": [
+      8,
+      10
+     ],
+     "max_level": 4,
+     "order": 4,
+     "depth": 2,
+     "kind": "skill",
+     "max_effect": "Squads gain 8 Rage when using basic attacks.",
+     "skill_id": 101012,
+     "skill_name": "Raging Heart"
+    },
+    {
+     "id": 8,
+     "name": "Speed Cut",
+     "icon": "talents/icon_talent_slow_1.png",
+     "icon_locked": "talents/icon_talent_slow_2.png",
+     "front": [
+      7
+     ],
+     "after": [],
+     "max_level": 4,
+     "order": 14,
+     "depth": 3,
+     "kind": "skill",
+     "max_effect": "Squads have 10% chance to reduce the target's Travel Speed by 20% for 2s when using basic attacks.",
+     "skill_id": 101019,
+     "skill_name": "Speed Cut"
+    },
+    {
+     "id": 9,
+     "name": "Infantry HP",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      6
+     ],
+     "after": [
+      11,
+      12
+     ],
+     "max_level": 3,
+     "order": 7,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Infantry Squad HP +4.5%"
+    },
+    {
+     "id": 10,
+     "name": "Infantry Defense",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      7
+     ],
+     "after": [
+      12,
+      13
+     ],
+     "max_level": 3,
+     "order": 9,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Infantry Squad DEF +4.5%"
+    },
+    {
+     "id": 11,
+     "name": "Infantry Guard",
+     "icon": "talents/icon_talent_guard_1.png",
+     "icon_locked": "talents/icon_talent_guard_2.png",
+     "front": [
+      9
+     ],
+     "after": [
+      14
+     ],
+     "max_level": 5,
+     "order": 8,
+     "depth": 4,
+     "kind": "skill",
+     "max_effect": "When leading only Infantry Squads, has 10% chance to reduce DMG taken by 20% for 2s when attacked.",
+     "skill_id": 101010,
+     "skill_name": "Infantry Guard"
+    },
+    {
+     "id": 12,
+     "name": "Infantry Speed",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      9,
+      10
+     ],
+     "after": [],
+     "max_level": 3,
+     "order": 12,
+     "depth": 4,
+     "kind": "stat",
+     "max_effect": "Infantry Squad TRVL SPD +9%"
+    },
+    {
+     "id": 13,
+     "name": "Endurance",
+     "icon": "talents/icon_talent_defese1_1.png",
+     "icon_locked": "talents/icon_talent_defese1_2.png",
+     "front": [
+      10
+     ],
+     "after": [
+      14
+     ],
+     "max_level": 5,
+     "order": 10,
+     "depth": 4,
+     "kind": "skill",
+     "max_effect": "Increases Squad DEF by 7.5% when your remaining Squad Size is less than 50%.",
+     "skill_id": 101004,
+     "skill_name": "Endurance"
+    },
+    {
+     "id": 14,
+     "name": "Burning Passion",
+     "icon": "talents/icon_talent_infantry2_1.png",
+     "icon_locked": "talents/icon_talent_infantry2_2.png",
+     "front": [
+      11,
+      13
+     ],
+     "after": [],
+     "max_level": 6,
+     "order": 11,
+     "depth": 5,
+     "kind": "skill",
+     "max_effect": "When leading only Infantry Squads, increases Squad ATK, DEF, and HP by 3%.",
+     "skill_id": 101020,
+     "skill_name": "Burning Passion"
+    }
+   ]
+  },
+  "102": {
+   "tag": 102,
+   "name": "Rider Squad",
+   "root": 1,
+   "icon": "tags/icon_hero_tagname102.png",
+   "nodes": [
+    {
+     "id": 1,
+     "name": "Rider Attack",
+     "icon": null,
+     "icon_locked": null,
+     "front": [],
+     "after": [
+      2,
+      3,
+      4
+     ],
+     "max_level": 2,
+     "order": 1,
+     "depth": 0,
+     "kind": "stat",
+     "max_effect": "Rider Squad ATK +3%"
+    },
+    {
+     "id": 2,
+     "name": "Rider Defense",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      5
+     ],
+     "max_level": 2,
+     "order": 5,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Rider Squad DEF +3%"
+    },
+    {
+     "id": 3,
+     "name": "Rider HP",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      5,
+      6
+     ],
+     "max_level": 2,
+     "order": 2,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Rider Squad HP +3%"
+    },
+    {
+     "id": 4,
+     "name": "Rider Speed",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      6
+     ],
+     "max_level": 2,
+     "order": 3,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Rider Squad TRVL SPD +6%"
+    },
+    {
+     "id": 5,
+     "name": "Rear Attack",
+     "icon": "talents/icon_talent_rider1_1.png",
+     "icon_locked": "talents/icon_talent_rider1_2.png",
+     "front": [
+      2,
+      3
+     ],
+     "after": [
+      8
+     ],
+     "max_level": 4,
+     "order": 6,
+     "depth": 2,
+     "kind": "stat",
+     "max_effect": "DMG dealt to Ranged Squads +8%"
+    },
+    {
+     "id": 6,
+     "name": "Unstoppable Fury",
+     "icon": "talents/icon_talent_rage1_1.png",
+     "icon_locked": "talents/icon_talent_rage1_2.png",
+     "front": [
+      3,
+      4
+     ],
+     "after": [
+      10
+     ],
+     "max_level": 4,
+     "order": 4,
+     "depth": 2,
+     "kind": "skill",
+     "max_effect": "Squads gain 8 Rage when using basic attacks.",
+     "skill_id": 102013,
+     "skill_name": "Unstoppable Fury"
+    },
+    {
+     "id": 7,
+     "name": "Take Flight",
+     "icon": "talents/icon_talent_speed2_1.png",
+     "icon_locked": "talents/icon_talent_speed2_2.png",
+     "front": [
+      8
+     ],
+     "after": [],
+     "max_level": 4,
+     "order": 14,
+     "depth": 4,
+     "kind": "skill",
+     "max_effect": "Squads have 10% chance to increase Travel Speed by 16% for 2s when using basic attacks.",
+     "skill_id": 102017,
+     "skill_name": "Take Flight"
+    },
+    {
+     "id": 8,
+     "name": "Rider HP",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      5
+     ],
+     "after": [
+      7,
+      9,
+      12
+     ],
+     "max_level": 3,
+     "order": 7,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Rider Squad HP +4.5%"
+    },
+    {
+     "id": 9,
+     "name": "Rider Attack",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      8,
+      10
+     ],
+     "after": [],
+     "max_level": 3,
+     "order": 12,
+     "depth": 4,
+     "kind": "stat",
+     "max_effect": "Rider Squad ATK +4.5%"
+    },
+    {
+     "id": 10,
+     "name": "Rider Speed",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      6
+     ],
+     "after": [
+      9,
+      13,
+      11
+     ],
+     "max_level": 3,
+     "order": 9,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Rider Squad TRVL SPD +9%"
+    },
+    {
+     "id": 11,
+     "name": "Disruptive Tactics",
+     "icon": "talents/icon_talent_lowattack_1.png",
+     "icon_locked": "talents/icon_talent_lowattack_2.png",
+     "front": [
+      10
+     ],
+     "after": [],
+     "max_level": 4,
+     "order": 13,
+     "depth": 4,
+     "kind": "skill",
+     "max_effect": "Squads have 10% chance to reduce the target's ATK by 20% for the next 2s when using basic attacks.",
+     "skill_id": 102018,
+     "skill_name": "Disruptive Tactics"
+    },
+    {
+     "id": 12,
+     "name": "Resin Guard",
+     "icon": "talents/icon_talent_lowskill_1.png",
+     "icon_locked": "talents/icon_talent_lowskill_2.png",
+     "front": [
+      8
+     ],
+     "after": [
+      14
+     ],
+     "max_level": 5,
+     "order": 8,
+     "depth": 4,
+     "kind": "skill",
+     "max_effect": "When leading only Rider Squads, reduces Skill DMG taken by 15%.",
+     "skill_id": 102012,
+     "skill_name": "Resin Guard"
+    },
+    {
+     "id": 13,
+     "name": "Swift Movement",
+     "icon": "talents/icon_talent_speed1_1.png",
+     "icon_locked": "talents/icon_talent_speed1_2.png",
+     "front": [
+      10
+     ],
+     "after": [
+      14
+     ],
+     "max_level": 5,
+     "order": 10,
+     "depth": 4,
+     "kind": "skill",
+     "max_effect": "Increases Travel Speed by 30% when your remaining Squad Size is less than 50%.",
+     "skill_id": 102007,
+     "skill_name": "Swift Movement"
+    },
+    {
+     "id": 14,
+     "name": "Fighting Spirit",
+     "icon": "talents/icon_talent_rider2_1.png",
+     "icon_locked": "talents/icon_talent_rider2_2.png",
+     "front": [
+      12,
+      13
+     ],
+     "after": [],
+     "max_level": 6,
+     "order": 11,
+     "depth": 5,
+     "kind": "skill",
+     "max_effect": "Increases all DMG dealt by 15% for the first 10s in battle.",
+     "skill_id": 102020,
+     "skill_name": "Fighting Spirit"
+    }
+   ]
+  },
+  "103": {
+   "tag": 103,
+   "name": "Ranged Squad",
+   "root": 1,
+   "icon": "tags/icon_hero_tagname103.png",
+   "nodes": [
+    {
+     "id": 1,
+     "name": "Ranged Attack",
+     "icon": null,
+     "icon_locked": null,
+     "front": [],
+     "after": [
+      2,
+      3,
+      4
+     ],
+     "max_level": 2,
+     "order": 1,
+     "depth": 0,
+     "kind": "stat",
+     "max_effect": "Ranged Squad ATK +3%"
+    },
+    {
+     "id": 2,
+     "name": "Ranged Defense",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      5,
+      6
+     ],
+     "max_level": 2,
+     "order": 5,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Ranged Squad DEF +3%"
+    },
+    {
+     "id": 3,
+     "name": "Ranged HP",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      6,
+      7
+     ],
+     "max_level": 2,
+     "order": 2,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Ranged Squad HP +3%"
+    },
+    {
+     "id": 4,
+     "name": "Ranged Speed",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      7,
+      8
+     ],
+     "max_level": 2,
+     "order": 3,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Ranged Squad TRVL SPD +6%"
+    },
+    {
+     "id": 5,
+     "name": "Armor-Breaking Bullet",
+     "icon": "talents/icon_talent_power1_1.png",
+     "icon_locked": "talents/icon_talent_power1_2.png",
+     "front": [
+      2
+     ],
+     "after": [],
+     "max_level": 4,
+     "order": 12,
+     "depth": 2,
+     "kind": "stat",
+     "max_effect": "Ranged Squad ATK +6%"
+    },
+    {
+     "id": 6,
+     "name": "Precise Strike",
+     "icon": "talents/icon_talent_range1_1.png",
+     "icon_locked": "talents/icon_talent_range1_2.png",
+     "front": [
+      2,
+      3
+     ],
+     "after": [
+      9
+     ],
+     "max_level": 4,
+     "order": 6,
+     "depth": 2,
+     "kind": "stat",
+     "max_effect": "DMG dealt to Infantry Squads +8%"
+    },
+    {
+     "id": 7,
+     "name": "Battle Craze",
+     "icon": "talents/icon_talent_rage1_1.png",
+     "icon_locked": "talents/icon_talent_rage1_2.png",
+     "front": [
+      3,
+      4
+     ],
+     "after": [
+      9
+     ],
+     "max_level": 4,
+     "order": 4,
+     "depth": 2,
+     "kind": "skill",
+     "max_effect": "Gain 8 additional Rage when using basic attacks.",
+     "skill_id": 103017,
+     "skill_name": "Battle Craze"
+    },
+    {
+     "id": 8,
+     "name": "Brave Counter",
+     "icon": "talents/icon_talent_power2_1.png",
+     "icon_locked": "talents/icon_talent_power2_2.png",
+     "front": [
+      4
+     ],
+     "after": [],
+     "max_level": 4,
+     "order": 14,
+     "depth": 2,
+     "kind": "skill",
+     "max_effect": "Increases Squad ATK by 10% when your remaining Squad Size is less than 50%.",
+     "skill_id": 103004,
+     "skill_name": "Brave Counter"
+    },
+    {
+     "id": 9,
+     "name": "Ranged Attack",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      6,
+      7
+     ],
+     "after": [
+      10,
+      11
+     ],
+     "max_level": 3,
+     "order": 7,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Ranged Squad ATK +4.5%"
+    },
+    {
+     "id": 10,
+     "name": "Ranged Speed",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      9
+     ],
+     "after": [
+      12
+     ],
+     "max_level": 3,
+     "order": 8,
+     "depth": 4,
+     "kind": "stat",
+     "max_effect": "Ranged Squad TRVL SPD +9%"
+    },
+    {
+     "id": 11,
+     "name": "Ranged Defense",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      9
+     ],
+     "after": [
+      13
+     ],
+     "max_level": 3,
+     "order": 10,
+     "depth": 4,
+     "kind": "stat",
+     "max_effect": "Ranged Squad DEF +4.5%"
+    },
+    {
+     "id": 12,
+     "name": "High Precision Blast",
+     "icon": "talents/icon_talent_skilldmg1_1.png",
+     "icon_locked": "talents/icon_talent_skilldmg1_2.png",
+     "front": [
+      10
+     ],
+     "after": [
+      14
+     ],
+     "max_level": 5,
+     "order": 9,
+     "depth": 5,
+     "kind": "stat",
+     "max_effect": "Skill DMG dealt +7.5%"
+    },
+    {
+     "id": 13,
+     "name": "Secondary Weapon",
+     "icon": "talents/icon_talent_extra_1.png",
+     "icon_locked": "talents/icon_talent_extra_2.png",
+     "front": [
+      11
+     ],
+     "after": [
+      14
+     ],
+     "max_level": 5,
+     "order": 11,
+     "depth": 5,
+     "kind": "skill",
+     "max_effect": "When leading only Ranged Squads, basic attacks have 10% chance to trigger an additional attack on the target (Damage Factor: 1000).",
+     "skill_id": 103018,
+     "skill_name": "Secondary Weapon"
+    },
+    {
+     "id": 14,
+     "name": "Targeted Shot",
+     "icon": "talents/icon_talent_range2_1.png",
+     "icon_locked": "talents/icon_talent_range2_2.png",
+     "front": [
+      12,
+      13
+     ],
+     "after": [],
+     "max_level": 6,
+     "order": 13,
+     "depth": 6,
+     "kind": "skill",
+     "max_effect": "When leading only Ranged Squads, Squads have 10% chance to increase ATK by 24% for 2s when using basic attacks.",
+     "skill_id": 103020,
+     "skill_name": "Targeted Shot"
+    }
+   ]
+  },
+  "104": {
+   "tag": 104,
+   "name": "Leader",
+   "root": 1,
+   "icon": "tags/icon_hero_tagname105.png",
+   "nodes": [
+    {
+     "id": 1,
+     "name": "All Squad Attack",
+     "icon": null,
+     "icon_locked": null,
+     "front": [],
+     "after": [
+      2,
+      3,
+      4,
+      5
+     ],
+     "max_level": 2,
+     "order": 1,
+     "depth": 0,
+     "kind": "stat",
+     "max_effect": "Squad ATK +1.5%"
+    },
+    {
+     "id": 2,
+     "name": "All Squad Defense",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      6
+     ],
+     "max_level": 2,
+     "order": 6,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Squad DEF +1.5%"
+    },
+    {
+     "id": 3,
+     "name": "All Squad HP",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      6
+     ],
+     "max_level": 2,
+     "order": 5,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Squad HP +1.5%"
+    },
+    {
+     "id": 4,
+     "name": "All Squad Speed",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      7
+     ],
+     "max_level": 3,
+     "order": 3,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Squad TRVL SPD +9%"
+    },
+    {
+     "id": 5,
+     "name": "All Squad Attack",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      7
+     ],
+     "max_level": 2,
+     "order": 2,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Squad ATK +1.5%"
+    },
+    {
+     "id": 6,
+     "name": "Steadfast Defense",
+     "icon": "talents/icon_talent_defese1_1.png",
+     "icon_locked": "talents/icon_talent_defese1_2.png",
+     "front": [
+      2,
+      3
+     ],
+     "after": [
+      8
+     ],
+     "max_level": 4,
+     "order": 7,
+     "depth": 2,
+     "kind": "skill",
+     "max_effect": "Increases Squad DEF by 20% for 2s after using a skill.",
+     "skill_id": 104017,
+     "skill_name": "Steadfast Defense"
+    },
+    {
+     "id": 7,
+     "name": "Raging Will",
+     "icon": "talents/icon_talent_rage1_1.png",
+     "icon_locked": "talents/icon_talent_rage1_2.png",
+     "front": [
+      4,
+      5
+     ],
+     "after": [
+      9
+     ],
+     "max_level": 4,
+     "order": 4,
+     "depth": 2,
+     "kind": "skill",
+     "max_effect": "Squads gain 8 Rage when attacked.",
+     "skill_id": 104006,
+     "skill_name": "Raging Will"
+    },
+    {
+     "id": 8,
+     "name": "Charisma",
+     "icon": "talents/icon_talent_amount_1.png",
+     "icon_locked": "talents/icon_talent_amount_2.png",
+     "front": [
+      6
+     ],
+     "after": [
+      10
+     ],
+     "max_level": 4,
+     "order": 11,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Rally Capacity +4%, Rally Capacity +4%"
+    },
+    {
+     "id": 9,
+     "name": "All Out Counter",
+     "icon": "talents/icon_talent_power1_1.png",
+     "icon_locked": "talents/icon_talent_power1_2.png",
+     "front": [
+      7
+     ],
+     "after": [
+      11
+     ],
+     "max_level": 4,
+     "order": 8,
+     "depth": 3,
+     "kind": "skill",
+     "max_effect": "Increases ATK by 12% when your remaining Squad Size is less than 50%.",
+     "skill_id": 104016,
+     "skill_name": "All Out Counter"
+    },
+    {
+     "id": 10,
+     "name": "All Squad Speed",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      8
+     ],
+     "after": [
+      12
+     ],
+     "max_level": 3,
+     "order": 12,
+     "depth": 4,
+     "kind": "stat",
+     "max_effect": "Squad TRVL SPD +9%"
+    },
+    {
+     "id": 11,
+     "name": "All Squad Defense",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      9
+     ],
+     "after": [
+      13
+     ],
+     "max_level": 2,
+     "order": 9,
+     "depth": 4,
+     "kind": "stat",
+     "max_effect": "Squad DEF +1.5%"
+    },
+    {
+     "id": 12,
+     "name": "Joint Attack",
+     "icon": "talents/icon_talent_damage_1.png",
+     "icon_locked": "talents/icon_talent_damage_2.png",
+     "front": [
+      10
+     ],
+     "after": [
+      14
+     ],
+     "max_level": 5,
+     "order": 13,
+     "depth": 5,
+     "kind": "skill",
+     "max_effect": "When leading 3 or more different troop types, increases Squad ATK by 5%.",
+     "skill_id": 104015,
+     "skill_name": "Joint Attack"
+    },
+    {
+     "id": 13,
+     "name": "Segmented Defense",
+     "icon": "talents/icon_talent_guard_1.png",
+     "icon_locked": "talents/icon_talent_guard_2.png",
+     "front": [
+      11
+     ],
+     "after": [
+      14
+     ],
+     "max_level": 5,
+     "order": 10,
+     "depth": 5,
+     "kind": "skill",
+     "max_effect": "When leading 3 or more different troop types, increases Squad DEF by 5%.",
+     "skill_id": 104012,
+     "skill_name": "Segmented Defense"
+    },
+    {
+     "id": 14,
+     "name": "Inspirit",
+     "icon": "talents/icon_talent_king_1.png",
+     "icon_locked": "talents/icon_talent_king_2.png",
+     "front": [
+      12,
+      13
+     ],
+     "after": [],
+     "max_level": 6,
+     "order": 14,
+     "depth": 6,
+     "kind": "skill",
+     "max_effect": "When a Rally Attack is launched by this Hero, increases Rally Squad ATK, DEF, and HP by 3%.",
+     "skill_id": 104018,
+     "skill_name": "Inspirit"
+    }
+   ]
+  },
+  "105": {
+   "tag": 105,
+   "name": "Overall",
+   "root": 1,
+   "icon": "tags/icon_hero_tagname106.png",
+   "nodes": [
+    {
+     "id": 1,
+     "name": "All Squad Speed",
+     "icon": null,
+     "icon_locked": null,
+     "front": [],
+     "after": [
+      2,
+      3,
+      4,
+      5
+     ],
+     "max_level": 3,
+     "order": 1,
+     "depth": 0,
+     "kind": "stat",
+     "max_effect": "Squad TRVL SPD +9%"
+    },
+    {
+     "id": 2,
+     "name": "Engine Speed",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      6
+     ],
+     "max_level": 3,
+     "order": 2,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Engine Squad TRVL SPD +9%"
+    },
+    {
+     "id": 3,
+     "name": "Rider Speed",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      7
+     ],
+     "max_level": 2,
+     "order": 6,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Rider Squad TRVL SPD +6%"
+    },
+    {
+     "id": 4,
+     "name": "Ranged Attack",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      8
+     ],
+     "max_level": 2,
+     "order": 10,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Ranged Squad ATK +3%"
+    },
+    {
+     "id": 5,
+     "name": "Infantry Defense",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      9
+     ],
+     "max_level": 2,
+     "order": 14,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Infantry Squad DEF +3%"
+    },
+    {
+     "id": 6,
+     "name": "Tough Armor",
+     "icon": "talents/icon_talent_title2_1.png",
+     "icon_locked": "talents/icon_talent_title2_2.png",
+     "front": [
+      2
+     ],
+     "after": [
+      10
+     ],
+     "max_level": 4,
+     "order": 3,
+     "depth": 2,
+     "kind": "skill",
+     "max_effect": "Increases Engine Squad DEF by 12% when your remaining Squad Size is less than 50%.",
+     "skill_id": 105005,
+     "skill_name": "Tough Armor"
+    },
+    {
+     "id": 7,
+     "name": "Accelerate",
+     "icon": "talents/icon_talent_title3_1.png",
+     "icon_locked": "talents/icon_talent_title3_2.png",
+     "front": [
+      3
+     ],
+     "after": [
+      11
+     ],
+     "max_level": 4,
+     "order": 7,
+     "depth": 2,
+     "kind": "skill",
+     "max_effect": "Increases Rider Squad Travel Speed by 8% when your remaining Squad Size is less than 50%.",
+     "skill_id": 105006,
+     "skill_name": "Accelerate"
+    },
+    {
+     "id": 8,
+     "name": "Retaliate",
+     "icon": "talents/icon_talent_title4_1.png",
+     "icon_locked": "talents/icon_talent_title4_2.png",
+     "front": [
+      4
+     ],
+     "after": [
+      12
+     ],
+     "max_level": 4,
+     "order": 11,
+     "depth": 2,
+     "kind": "skill",
+     "max_effect": "Increases Ranged Squad ATK by 8% when your remaining Squad Size is less than 50%.",
+     "skill_id": 105007,
+     "skill_name": "Retaliate"
+    },
+    {
+     "id": 9,
+     "name": "Stand Firm",
+     "icon": "talents/icon_talent_title1_1.png",
+     "icon_locked": "talents/icon_talent_title1_2.png",
+     "front": [
+      5
+     ],
+     "after": [
+      13
+     ],
+     "max_level": 4,
+     "order": 15,
+     "depth": 2,
+     "kind": "skill",
+     "max_effect": "Increases Infantry Squad DEF by 8% when your remaining Squad Size is less than 50%.",
+     "skill_id": 105004,
+     "skill_name": "Stand Firm"
+    },
+    {
+     "id": 10,
+     "name": "Engine Defense",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      6
+     ],
+     "after": [
+      14
+     ],
+     "max_level": 2,
+     "order": 4,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Engine Squad DEF +3%"
+    },
+    {
+     "id": 11,
+     "name": "Rider Attack",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      7
+     ],
+     "after": [
+      15
+     ],
+     "max_level": 2,
+     "order": 8,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Rider Squad ATK +3%"
+    },
+    {
+     "id": 12,
+     "name": "Ranged HP",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      8
+     ],
+     "after": [
+      16
+     ],
+     "max_level": 2,
+     "order": 12,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Ranged Squad HP +3%"
+    },
+    {
+     "id": 13,
+     "name": "Infantry HP",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      9
+     ],
+     "after": [
+      17
+     ],
+     "max_level": 2,
+     "order": 16,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Infantry Squad HP +3%"
+    },
+    {
+     "id": 14,
+     "name": "Restructure",
+     "icon": "talents/icon_talent_amount_1.png",
+     "icon_locked": "talents/icon_talent_amount_2.png",
+     "front": [
+      10
+     ],
+     "after": [],
+     "max_level": 5,
+     "order": 5,
+     "depth": 4,
+     "kind": "stat",
+     "max_effect": "Squad Capacity +2.5%"
+    },
+    {
+     "id": 15,
+     "name": "New Firearms",
+     "icon": "talents/icon_talent_attack_1.png",
+     "icon_locked": "talents/icon_talent_attack_2.png",
+     "front": [
+      11
+     ],
+     "after": [],
+     "max_level": 5,
+     "order": 9,
+     "depth": 4,
+     "kind": "skill",
+     "max_effect": "When leading 3 or more troop types, increases Squads' DMG by 5%.",
+     "skill_id": 105016,
+     "skill_name": "Mixed Defense"
+    },
+    {
+     "id": 16,
+     "name": "Emergency Rescue",
+     "icon": "talents/icon_talent_multi_1.png",
+     "icon_locked": "talents/icon_talent_multi_2.png",
+     "front": [
+      12
+     ],
+     "after": [],
+     "max_level": 5,
+     "order": 13,
+     "depth": 4,
+     "kind": "stat",
+     "max_effect": "Emergency Rescue +10%"
+    },
+    {
+     "id": 17,
+     "name": "Mixed Defense",
+     "icon": "talents/icon_talent_guard_1.png",
+     "icon_locked": "talents/icon_talent_guard_2.png",
+     "front": [
+      13
+     ],
+     "after": [],
+     "max_level": 5,
+     "order": 17,
+     "depth": 4,
+     "kind": "skill",
+     "max_effect": "When leading 3 or more troop types, reduces Squads' DMG taken by 5%.",
+     "skill_id": 105013,
+     "skill_name": "New Firearms"
+    }
+   ]
+  },
+  "201": {
+   "tag": 201,
+   "name": "Field Battle",
+   "root": 1,
+   "icon": "tags/icon_hero_tagname302.png",
+   "nodes": [
+    {
+     "id": 1,
+     "name": "All Squad Defense",
+     "icon": null,
+     "icon_locked": null,
+     "front": [],
+     "after": [
+      2,
+      3,
+      4,
+      5
+     ],
+     "max_level": 2,
+     "order": 1,
+     "depth": 0,
+     "kind": "stat",
+     "max_effect": "Squad DEF +1.5%"
+    },
+    {
+     "id": 2,
+     "name": "All Squad Attack",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      6
+     ],
+     "max_level": 2,
+     "order": 2,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Squad ATK +1.5%"
+    },
+    {
+     "id": 3,
+     "name": "All Squad HP",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      6
+     ],
+     "max_level": 2,
+     "order": 3,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Squad HP +1.5%"
+    },
+    {
+     "id": 4,
+     "name": "All Squad Defense",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      7
+     ],
+     "max_level": 2,
+     "order": 8,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Squad DEF +1.5%"
+    },
+    {
+     "id": 5,
+     "name": "All Squad Attack",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      7
+     ],
+     "max_level": 2,
+     "order": 7,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Squad ATK +1.5%"
+    },
+    {
+     "id": 6,
+     "name": "Speed Up",
+     "icon": "talents/icon_talent_speed1_1.png",
+     "icon_locked": "talents/icon_talent_speed1_2.png",
+     "front": [
+      2,
+      3
+     ],
+     "after": [
+      9
+     ],
+     "max_level": 4,
+     "order": 4,
+     "depth": 2,
+     "kind": "stat",
+     "max_effect": "Squad TRVL SPD +12%"
+    },
+    {
+     "id": 7,
+     "name": "Counter Strike",
+     "icon": "talents/icon_talent_back_1.png",
+     "icon_locked": "talents/icon_talent_back_2.png",
+     "front": [
+      4,
+      5
+     ],
+     "after": [
+      10
+     ],
+     "max_level": 4,
+     "order": 9,
+     "depth": 2,
+     "kind": "stat",
+     "max_effect": "Squad Counter DMG +2%"
+    },
+    {
+     "id": 8,
+     "name": "Damage Waiver",
+     "icon": "talents/icon_talent_lowskill_1.png",
+     "icon_locked": "talents/icon_talent_lowskill_2.png",
+     "front": [
+      9
+     ],
+     "after": [
+      12
+     ],
+     "max_level": 4,
+     "order": 6,
+     "depth": 4,
+     "kind": "stat",
+     "max_effect": "Skill DMG taken by Troop -10%"
+    },
+    {
+     "id": 9,
+     "name": "All Squad HP",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      6
+     ],
+     "after": [
+      8,
+      12
+     ],
+     "max_level": 2,
+     "order": 5,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Squad HP +1.5%"
+    },
+    {
+     "id": 10,
+     "name": "All Squad Speed",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      7
+     ],
+     "after": [
+      11,
+      13
+     ],
+     "max_level": 3,
+     "order": 10,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Squad TRVL SPD +9%"
+    },
+    {
+     "id": 11,
+     "name": "Quick Escape",
+     "icon": "talents/icon_talent_speed2_1.png",
+     "icon_locked": "talents/icon_talent_speed2_2.png",
+     "front": [
+      10
+     ],
+     "after": [],
+     "max_level": 4,
+     "order": 13,
+     "depth": 4,
+     "kind": "skill",
+     "max_effect": "When Squads are attacked by skills, increases Travel Speed by 16% for 5s.",
+     "skill_id": 201013,
+     "skill_name": "Quick Escape"
+    },
+    {
+     "id": 12,
+     "name": "March On",
+     "icon": "talents/icon_talent_speed5_1.png",
+     "icon_locked": "talents/icon_talent_speed5_2.png",
+     "front": [
+      8,
+      9
+     ],
+     "after": [
+      14
+     ],
+     "max_level": 5,
+     "order": 12,
+     "depth": 4,
+     "kind": "stat",
+     "max_effect": "March On +30%"
+    },
+    {
+     "id": 13,
+     "name": "Pace Change",
+     "icon": "talents/icon_talent_rider1_1.png",
+     "icon_locked": "talents/icon_talent_rider1_2.png",
+     "front": [
+      10
+     ],
+     "after": [
+      14
+     ],
+     "max_level": 5,
+     "order": 11,
+     "depth": 4,
+     "kind": "skill",
+     "max_effect": "Travel Speed increases by 15% for 10s after leaving battle.",
+     "skill_id": 201019,
+     "skill_name": "Pace Change"
+    },
+    {
+     "id": 14,
+     "name": "Marching Strategy",
+     "icon": "talents/icon_talent_speed4_1.png",
+     "icon_locked": "talents/icon_talent_speed4_2.png",
+     "front": [
+      12,
+      13
+     ],
+     "after": [],
+     "max_level": 6,
+     "order": 14,
+     "depth": 5,
+     "kind": "skill",
+     "max_effect": "When not in battle, Squad Travel Speed increases by 12%, but Travel Speed reduces by 12% in battle.",
+     "skill_id": 201020,
+     "skill_name": "Marching Strategy"
+    }
+   ]
+  },
+  "202": {
+   "tag": 202,
+   "name": "Gather",
+   "root": 1,
+   "icon": "tags/icon_status_collection.png",
+   "nodes": [
+    {
+     "id": 1,
+     "name": "All Squad Attack",
+     "icon": null,
+     "icon_locked": null,
+     "front": [],
+     "after": [
+      2,
+      3
+     ],
+     "max_level": 2,
+     "order": 1,
+     "depth": 0,
+     "kind": "stat",
+     "max_effect": "Squad ATK +1.5%"
+    },
+    {
+     "id": 2,
+     "name": "All Squad Speed",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      4,
+      5
+     ],
+     "max_level": 3,
+     "order": 2,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Squad TRVL SPD +9%"
+    },
+    {
+     "id": 3,
+     "name": "All Squad Defense",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      6,
+      7
+     ],
+     "max_level": 2,
+     "order": 7,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Squad DEF +1.5%"
+    },
+    {
+     "id": 4,
+     "name": "Food Expert",
+     "icon": "talents/icon_talent_food_1.png",
+     "icon_locked": "talents/icon_talent_food_2.png",
+     "front": [
+      2
+     ],
+     "after": [
+      8
+     ],
+     "max_level": 4,
+     "order": 3,
+     "depth": 2,
+     "kind": "stat",
+     "max_effect": "Food Gathering Speed +30%"
+    },
+    {
+     "id": 5,
+     "name": "Wood Expert",
+     "icon": "talents/icon_talent_wood_1.png",
+     "icon_locked": "talents/icon_talent_wood_2.png",
+     "front": [
+      2
+     ],
+     "after": [
+      8
+     ],
+     "max_level": 4,
+     "order": 4,
+     "depth": 2,
+     "kind": "stat",
+     "max_effect": "Wood Gathering Speed +30%"
+    },
+    {
+     "id": 6,
+     "name": "Steel Expert",
+     "icon": "talents/icon_talent_steel_1.png",
+     "icon_locked": "talents/icon_talent_steel_2.png",
+     "front": [
+      3
+     ],
+     "after": [
+      9
+     ],
+     "max_level": 4,
+     "order": 8,
+     "depth": 2,
+     "kind": "stat",
+     "max_effect": "Steel Gathering Speed +30%"
+    },
+    {
+     "id": 7,
+     "name": "Oil Expert",
+     "icon": "talents/icon_talent_oil_1.png",
+     "icon_locked": "talents/icon_talent_oil_2.png",
+     "front": [
+      3
+     ],
+     "after": [
+      9
+     ],
+     "max_level": 4,
+     "order": 9,
+     "depth": 2,
+     "kind": "stat",
+     "max_effect": "Oil Gathering Speed +30%"
+    },
+    {
+     "id": 8,
+     "name": "All Squad HP",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      4,
+      5
+     ],
+     "after": [
+      10
+     ],
+     "max_level": 2,
+     "order": 5,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Squad HP +1.5%"
+    },
+    {
+     "id": 9,
+     "name": "All Squad Speed",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      6,
+      7
+     ],
+     "after": [
+      11
+     ],
+     "max_level": 3,
+     "order": 10,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Squad TRVL SPD +9%"
+    },
+    {
+     "id": 10,
+     "name": "Bonus Yield",
+     "icon": "talents/icon_talent_resource_1.png",
+     "icon_locked": "talents/icon_talent_resource_2.png",
+     "front": [
+      8
+     ],
+     "after": [
+      12
+     ],
+     "max_level": 5,
+     "order": 6,
+     "depth": 4,
+     "kind": "stat",
+     "max_effect": "Gathering Bonus +7.5%"
+    },
+    {
+     "id": 11,
+     "name": "Secure Gathering",
+     "icon": "talents/icon_talent_defese1_1.png",
+     "icon_locked": "talents/icon_talent_defese1_2.png",
+     "front": [
+      9
+     ],
+     "after": [
+      13
+     ],
+     "max_level": 5,
+     "order": 11,
+     "depth": 4,
+     "kind": "skill",
+     "max_effect": "When gathering on the map, increases Squad DEF by 15%.",
+     "skill_id": 202016,
+     "skill_name": "Secure Gathering"
+    },
+    {
+     "id": 12,
+     "name": "All Squad Defense",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      10
+     ],
+     "after": [
+      14
+     ],
+     "max_level": 2,
+     "order": 13,
+     "depth": 5,
+     "kind": "stat",
+     "max_effect": "Squad DEF +1.5%"
+    },
+    {
+     "id": 13,
+     "name": "All Squad HP",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      11
+     ],
+     "after": [
+      14
+     ],
+     "max_level": 2,
+     "order": 12,
+     "depth": 5,
+     "kind": "stat",
+     "max_effect": "Squad HP +1.5%"
+    },
+    {
+     "id": 14,
+     "name": "Fast Fingers",
+     "icon": "talents/icon_talent_gather_1.png",
+     "icon_locked": "talents/icon_talent_gather_2.png",
+     "front": [
+      12,
+      13
+     ],
+     "after": [],
+     "max_level": 6,
+     "order": 14,
+     "depth": 6,
+     "kind": "stat",
+     "max_effect": "Gathering Speed +30%"
+    }
+   ]
+  },
+  "203": {
+   "tag": 203,
+   "name": "Garrison",
+   "root": 1,
+   "icon": "tags/icon_status_garrison.png",
+   "nodes": [
+    {
+     "id": 1,
+     "name": "All Squad Defense",
+     "icon": null,
+     "icon_locked": null,
+     "front": [],
+     "after": [
+      2,
+      3
+     ],
+     "max_level": 2,
+     "order": 1,
+     "depth": 0,
+     "kind": "stat",
+     "max_effect": "Squad DEF +1.5%"
+    },
+    {
+     "id": 2,
+     "name": "All Squad Attack",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      4,
+      5
+     ],
+     "max_level": 2,
+     "order": 2,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Squad ATK +1.5%"
+    },
+    {
+     "id": 3,
+     "name": "All Squad Speed",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      6,
+      7
+     ],
+     "max_level": 3,
+     "order": 4,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Squad TRVL SPD +9%"
+    },
+    {
+     "id": 4,
+     "name": "Field of Fire",
+     "icon": "talents/icon_talent_power2_1.png",
+     "icon_locked": "talents/icon_talent_power2_2.png",
+     "front": [
+      2
+     ],
+     "after": [
+      8
+     ],
+     "max_level": 4,
+     "order": 9,
+     "depth": 2,
+     "kind": "stat",
+     "max_effect": "Lookout Tower DMG +12%, DMG taken by Lookout Tower +12%"
+    },
+    {
+     "id": 5,
+     "name": "Shelter Guard",
+     "icon": "talents/icon_talent_rage1_1.png",
+     "icon_locked": "talents/icon_talent_rage1_2.png",
+     "front": [
+      2
+     ],
+     "after": [
+      8
+     ],
+     "max_level": 5,
+     "order": 3,
+     "depth": 2,
+     "kind": "skill",
+     "max_effect": "When garrisoning, Squads gain 10 Rage when attacked.",
+     "skill_id": 203017,
+     "skill_name": "Shelter Guard"
+    },
+    {
+     "id": 6,
+     "name": "Skillful Defense",
+     "icon": "talents/icon_talent_lowskill_1.png",
+     "icon_locked": "talents/icon_talent_lowskill_2.png",
+     "front": [
+      3
+     ],
+     "after": [
+      9
+     ],
+     "max_level": 4,
+     "order": 5,
+     "depth": 2,
+     "kind": "skill",
+     "max_effect": "When garrisoning, reduces Skill DMG taken by 16%.",
+     "skill_id": 203013,
+     "skill_name": "Skillful Defense"
+    },
+    {
+     "id": 7,
+     "name": "High Walls",
+     "icon": "talents/icon_talent_power1_1.png",
+     "icon_locked": "talents/icon_talent_power1_2.png",
+     "front": [
+      3
+     ],
+     "after": [
+      9
+     ],
+     "max_level": 5,
+     "order": 6,
+     "depth": 2,
+     "kind": "skill",
+     "max_effect": "When garrisoning, increases Squad ATK by 5% and Squad DEF by 5%.",
+     "skill_id": 203007,
+     "skill_name": "High Walls"
+    },
+    {
+     "id": 8,
+     "name": "All Squad HP",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      4,
+      5
+     ],
+     "after": [
+      11
+     ],
+     "max_level": 2,
+     "order": 10,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Squad HP +1.5%"
+    },
+    {
+     "id": 9,
+     "name": "All Squad Defense",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      6,
+      7
+     ],
+     "after": [
+      12
+     ],
+     "max_level": 2,
+     "order": 7,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Squad DEF +1.5%"
+    },
+    {
+     "id": 10,
+     "name": "All Squad Attack",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      11
+     ],
+     "after": [],
+     "max_level": 2,
+     "order": 14,
+     "depth": 5,
+     "kind": "stat",
+     "max_effect": "Squad ATK +1.5%"
+    },
+    {
+     "id": 11,
+     "name": "Defense Formation",
+     "icon": "talents/icon_talent_atkdef_1.png",
+     "icon_locked": "talents/icon_talent_atkdef_2.png",
+     "front": [
+      8
+     ],
+     "after": [
+      10,
+      14
+     ],
+     "max_level": 4,
+     "order": 11,
+     "depth": 4,
+     "kind": "skill",
+     "max_effect": "When garrisoning, increases Squad ATK, DEF, and HP by 2%.",
+     "skill_id": 203019,
+     "skill_name": "Defense Formation"
+    },
+    {
+     "id": 12,
+     "name": "Responsive Defense",
+     "icon": "talents/icon_talent_defese1_1.png",
+     "icon_locked": "talents/icon_talent_defese1_2.png",
+     "front": [
+      9
+     ],
+     "after": [
+      13,
+      14
+     ],
+     "max_level": 4,
+     "order": 8,
+     "depth": 4,
+     "kind": "skill",
+     "max_effect": "When garrisoning, if the Garrison Squad takes a flank attack, reduces all DMG taken by 8%.",
+     "skill_id": 203018,
+     "skill_name": "Responsive Defense"
+    },
+    {
+     "id": 13,
+     "name": "All Squad HP",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      12
+     ],
+     "after": [],
+     "max_level": 2,
+     "order": 13,
+     "depth": 5,
+     "kind": "stat",
+     "max_effect": "Squad HP +1.5%"
+    },
+    {
+     "id": 14,
+     "name": "Protective Shield",
+     "icon": "talents/icon_talent_garrison_1.png",
+     "icon_locked": "talents/icon_talent_garrison_2.png",
+     "front": [
+      11,
+      12
+     ],
+     "after": [],
+     "max_level": 6,
+     "order": 12,
+     "depth": 5,
+     "kind": "skill",
+     "max_effect": "When garrisoning, the Garrison Squad has 10% chance to gain a Shield that absorbs DMG (Damage Factor: 1500) when attacked. This effect can be triggered only once in 6s.",
+     "skill_id": 203020,
+     "skill_name": "Protective Shield"
+    }
+   ]
+  },
+  "204": {
+   "tag": 204,
+   "name": "Siege",
+   "root": 1,
+   "icon": "tags/icon_hero_tagname204.png",
+   "nodes": [
+    {
+     "id": 1,
+     "name": "All Squad Attack",
+     "icon": null,
+     "icon_locked": null,
+     "front": [],
+     "after": [
+      2,
+      3
+     ],
+     "max_level": 2,
+     "order": 1,
+     "depth": 0,
+     "kind": "stat",
+     "max_effect": "Squad ATK +1.5%"
+    },
+    {
+     "id": 2,
+     "name": "All Squad Defense",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      4,
+      5
+     ],
+     "max_level": 2,
+     "order": 8,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Squad DEF +1.5%"
+    },
+    {
+     "id": 3,
+     "name": "All Squad Speed",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      6,
+      7
+     ],
+     "max_level": 3,
+     "order": 2,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Squad TRVL SPD +9%"
+    },
+    {
+     "id": 4,
+     "name": "Armor-Piercing Core",
+     "icon": "talents/icon_talent_power1_1.png",
+     "icon_locked": "talents/icon_talent_power1_2.png",
+     "front": [
+      2
+     ],
+     "after": [
+      8
+     ],
+     "max_level": 4,
+     "order": 9,
+     "depth": 2,
+     "kind": "stat",
+     "max_effect": "DMG dealt to Lookout Tower +12%, DMG taken from Lookout Tower +12%"
+    },
+    {
+     "id": 5,
+     "name": "Quick Rally",
+     "icon": "talents/icon_talent_speed1_1.png",
+     "icon_locked": "talents/icon_talent_speed1_2.png",
+     "front": [
+      2
+     ],
+     "after": [
+      8
+     ],
+     "max_level": 4,
+     "order": 10,
+     "depth": 2,
+     "kind": "skill",
+     "max_effect": "When a Rally Attack is launched by this Hero, increases Rally Squad Travel Speed by 10%.",
+     "skill_id": 204015,
+     "skill_name": "Quick Rally"
+    },
+    {
+     "id": 6,
+     "name": "Futile Resistance",
+     "icon": "talents/icon_talent_lowback_1.png",
+     "icon_locked": "talents/icon_talent_lowback_2.png",
+     "front": [
+      3
+     ],
+     "after": [
+      9
+     ],
+     "max_level": 4,
+     "order": 3,
+     "depth": 2,
+     "kind": "stat",
+     "max_effect": "Counter DMG taken -10%"
+    },
+    {
+     "id": 7,
+     "name": "Cargo Overload",
+     "icon": "talents/icon_talent_load_1.png",
+     "icon_locked": "talents/icon_talent_load_2.png",
+     "front": [
+      3
+     ],
+     "after": [
+      9
+     ],
+     "max_level": 4,
+     "order": 4,
+     "depth": 2,
+     "kind": "stat",
+     "max_effect": "Squad Load +10%"
+    },
+    {
+     "id": 8,
+     "name": "All Squad HP",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      4,
+      5
+     ],
+     "after": [
+      10
+     ],
+     "max_level": 2,
+     "order": 11,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Squad HP +1.5%"
+    },
+    {
+     "id": 9,
+     "name": "All Squad Defense",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      6,
+      7
+     ],
+     "after": [
+      11
+     ],
+     "max_level": 2,
+     "order": 5,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Squad DEF +1.5%"
+    },
+    {
+     "id": 10,
+     "name": "All Squad Attack",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      8
+     ],
+     "after": [
+      12,
+      14
+     ],
+     "max_level": 2,
+     "order": 12,
+     "depth": 4,
+     "kind": "stat",
+     "max_effect": "Squad ATK +1.5%"
+    },
+    {
+     "id": 11,
+     "name": "All Squad HP",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      9
+     ],
+     "after": [
+      13,
+      14
+     ],
+     "max_level": 2,
+     "order": 6,
+     "depth": 4,
+     "kind": "stat",
+     "max_effect": "Squad HP +1.5%"
+    },
+    {
+     "id": 12,
+     "name": "Defensive Attack",
+     "icon": "talents/icon_talent_atkdef_1.png",
+     "icon_locked": "talents/icon_talent_atkdef_2.png",
+     "front": [
+      10
+     ],
+     "after": [],
+     "max_level": 5,
+     "order": 13,
+     "depth": 5,
+     "kind": "skill",
+     "max_effect": "During Siege, increases Squad ATK by 5% and Squad DEF by 5%.",
+     "skill_id": 204012,
+     "skill_name": "Defensive Attack"
+    },
+    {
+     "id": 13,
+     "name": "Brave Fight",
+     "icon": "talents/icon_talent_damage_1.png",
+     "icon_locked": "talents/icon_talent_damage_2.png",
+     "front": [
+      11
+     ],
+     "after": [],
+     "max_level": 5,
+     "order": 7,
+     "depth": 5,
+     "kind": "skill",
+     "max_effect": "During Siege, Squads' basic attacks have 10% chance to increase all DMG dealt on the next turn by 50%.",
+     "skill_id": 204018,
+     "skill_name": "Brave Fight"
+    },
+    {
+     "id": 14,
+     "name": "Clinical Treatment",
+     "icon": "talents/icon_talent_attackcity_1.png",
+     "icon_locked": "talents/icon_talent_attackcity_2.png",
+     "front": [
+      10,
+      11
+     ],
+     "after": [],
+     "max_level": 6,
+     "order": 14,
+     "depth": 5,
+     "kind": "skill",
+     "max_effect": "During Siege, the number of units killed in battle will be reduced by 9%. These units will be converted to Heavily Wounded units and sent to the Hospital.",
+     "skill_id": 204016,
+     "skill_name": "Clinical Treatment"
+    }
+   ]
+  },
+  "205": {
+   "tag": 205,
+   "name": "General",
+   "root": 1,
+   "icon": "tags/icon_hero_tagname205.png",
+   "nodes": [
+    {
+     "id": 1,
+     "name": "All Squad Attack",
+     "icon": null,
+     "icon_locked": null,
+     "front": [],
+     "after": [
+      2,
+      3,
+      4,
+      5
+     ],
+     "max_level": 2,
+     "order": 1,
+     "depth": 0,
+     "kind": "stat",
+     "max_effect": "Squad ATK +1.5%"
+    },
+    {
+     "id": 2,
+     "name": "All Squad Attack",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      6
+     ],
+     "max_level": 2,
+     "order": 2,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Squad ATK +1.5%"
+    },
+    {
+     "id": 3,
+     "name": "All Squad Speed",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      7
+     ],
+     "max_level": 3,
+     "order": 8,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Squad TRVL SPD +9%"
+    },
+    {
+     "id": 4,
+     "name": "All Squad HP",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      8
+     ],
+     "max_level": 2,
+     "order": 5,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Squad HP +1.5%"
+    },
+    {
+     "id": 5,
+     "name": "All Squad Defense",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      9
+     ],
+     "max_level": 2,
+     "order": 12,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Squad DEF +1.5%"
+    },
+    {
+     "id": 6,
+     "name": "Heavy Fire",
+     "icon": "talents/icon_talent_atkdef_1.png",
+     "icon_locked": "talents/icon_talent_atkdef_2.png",
+     "front": [
+      2
+     ],
+     "after": [
+      10
+     ],
+     "max_level": 4,
+     "order": 3,
+     "depth": 2,
+     "kind": "skill",
+     "max_effect": "During Siege, increases Squad ATK by 4%.",
+     "skill_id": 205016,
+     "skill_name": "Combat Ready"
+    },
+    {
+     "id": 7,
+     "name": "High Alert",
+     "icon": "talents/icon_talent_tower_1.png",
+     "icon_locked": "talents/icon_talent_tower_2.png",
+     "front": [
+      3
+     ],
+     "after": [
+      11
+     ],
+     "max_level": 4,
+     "order": 9,
+     "depth": 2,
+     "kind": "stat",
+     "max_effect": "DMG dealt to Lookout Tower +12%, DMG taken from Lookout Tower +12%"
+    },
+    {
+     "id": 8,
+     "name": "Combat Ready",
+     "icon": "talents/icon_talent_lowrage_1.png",
+     "icon_locked": "talents/icon_talent_lowrage_2.png",
+     "front": [
+      4
+     ],
+     "after": [
+      12
+     ],
+     "max_level": 4,
+     "order": 6,
+     "depth": 2,
+     "kind": "skill",
+     "max_effect": "When garrisoning, increases Garrison Squad ATK, DEF, and HP by 2%.",
+     "skill_id": 205014,
+     "skill_name": "Bulletproof"
+    },
+    {
+     "id": 9,
+     "name": "Quick Work",
+     "icon": "talents/icon_talent_resource_1.png",
+     "icon_locked": "talents/icon_talent_resource_2.png",
+     "front": [
+      5
+     ],
+     "after": [
+      13
+     ],
+     "max_level": 4,
+     "order": 13,
+     "depth": 2,
+     "kind": "stat",
+     "max_effect": "Gathering Speed +20%"
+    },
+    {
+     "id": 10,
+     "name": "Bulletproof",
+     "icon": "talents/icon_talent_skilldmg1_1.png",
+     "icon_locked": "talents/icon_talent_skilldmg1_2.png",
+     "front": [
+      6
+     ],
+     "after": [],
+     "max_level": 5,
+     "order": 4,
+     "depth": 3,
+     "kind": "skill",
+     "max_effect": "During Siege, reduces all DMG taken from Garrison Squads by 2.5%.",
+     "skill_id": 205017,
+     "skill_name": "Heavy Fire"
+    },
+    {
+     "id": 11,
+     "name": "All Squad Defense",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      7
+     ],
+     "after": [
+      14
+     ],
+     "max_level": 2,
+     "order": 10,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Squad DEF +1.5%"
+    },
+    {
+     "id": 12,
+     "name": "All Squad HP",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      8
+     ],
+     "after": [
+      14
+     ],
+     "max_level": 2,
+     "order": 7,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Squad HP +1.5%"
+    },
+    {
+     "id": 13,
+     "name": "Hands-On Experience",
+     "icon": "talents/icon_talent_ps_1.png",
+     "icon_locked": "talents/icon_talent_ps_2.png",
+     "front": [
+      9
+     ],
+     "after": [],
+     "max_level": 5,
+     "order": 14,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Stamina Consumption +10"
+    },
+    {
+     "id": 14,
+     "name": "Fate's Decree",
+     "icon": "talents/icon_talent_common_1.png",
+     "icon_locked": "talents/icon_talent_common_2.png",
+     "front": [
+      11,
+      12
+     ],
+     "after": [],
+     "max_level": 6,
+     "order": 11,
+     "depth": 4,
+     "kind": "skill",
+     "max_effect": "Squads will randomly receive one of the following effects when they enter battle: Squad ATK increased by 6%, Squad DEF increased by 6%, all DMG increased by 6%, or Travel Speed increased by 6%. Lasts 5s.",
+     "skill_id": 205018,
+     "skill_name": "Fate's Decree"
+    }
+   ]
+  },
+  "206": {
+   "tag": 206,
+   "name": "Cooperation",
+   "root": 1,
+   "icon": "tags/icon_hero_tagname206.png",
+   "nodes": [
+    {
+     "id": 1,
+     "name": "All Squad Attack",
+     "icon": null,
+     "icon_locked": null,
+     "front": [],
+     "after": [
+      2,
+      3,
+      4
+     ],
+     "max_level": 2,
+     "order": 1,
+     "depth": 0,
+     "kind": "stat",
+     "max_effect": "Squad ATK +1.5%"
+    },
+    {
+     "id": 2,
+     "name": "All Squad Defense",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      5
+     ],
+     "max_level": 2,
+     "order": 5,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Squad DEF +1.5%"
+    },
+    {
+     "id": 3,
+     "name": "All Squad HP",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      7
+     ],
+     "max_level": 2,
+     "order": 2,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Squad HP +1.5%"
+    },
+    {
+     "id": 4,
+     "name": "All Squad Attack",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      5,
+      7
+     ],
+     "max_level": 2,
+     "order": 3,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Squad ATK +1.5%"
+    },
+    {
+     "id": 5,
+     "name": "Wild Onslaught",
+     "icon": "talents/icon_talent_damage_1.png",
+     "icon_locked": "talents/icon_talent_damage_2.png",
+     "front": [
+      2,
+      4
+     ],
+     "after": [
+      6,
+      9
+     ],
+     "max_level": 4,
+     "order": 6,
+     "depth": 2,
+     "kind": "skill",
+     "max_effect": "Increases Squad ATK by 6% for Squads not Rallying or Garrisoned.",
+     "skill_id": 206004,
+     "skill_name": "Wild Onslaught"
+    },
+    {
+     "id": 6,
+     "name": "Quick Sprint",
+     "icon": "talents/icon_talent_speed1_1.png",
+     "icon_locked": "talents/icon_talent_speed1_2.png",
+     "front": [
+      5
+     ],
+     "after": [],
+     "max_level": 4,
+     "order": 13,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Squad TRVL SPD +12%"
+    },
+    {
+     "id": 7,
+     "name": "Ignition Spark",
+     "icon": "talents/icon_talent_rage1_1.png",
+     "icon_locked": "talents/icon_talent_rage1_2.png",
+     "front": [
+      3,
+      4
+     ],
+     "after": [
+      8,
+      10
+     ],
+     "max_level": 4,
+     "order": 4,
+     "depth": 2,
+     "kind": "skill",
+     "max_effect": "Squads not Rallying or Garrisoned gain an additional 12 Rage when attacked.",
+     "skill_id": 206007,
+     "skill_name": "Ignition Spark"
+    },
+    {
+     "id": 8,
+     "name": "Victory Pursuit",
+     "icon": "talents/icon_talent_attack_1.png",
+     "icon_locked": "talents/icon_talent_attack_2.png",
+     "front": [
+      7
+     ],
+     "after": [],
+     "max_level": 4,
+     "order": 14,
+     "depth": 3,
+     "kind": "skill",
+     "max_effect": "Increases basic attack DMG by 4% when flanking.",
+     "skill_id": 206012,
+     "skill_name": "Victory Pursuit"
+    },
+    {
+     "id": 9,
+     "name": "All Squad Defense",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      5
+     ],
+     "after": [
+      13
+     ],
+     "max_level": 2,
+     "order": 7,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Squad DEF +1.5%"
+    },
+    {
+     "id": 10,
+     "name": "All Squad HP",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      7
+     ],
+     "after": [
+      14
+     ],
+     "max_level": 2,
+     "order": 9,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Squad HP +1.5%"
+    },
+    {
+     "id": 11,
+     "name": "All Squad Speed",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      13,
+      14
+     ],
+     "after": [
+      12
+     ],
+     "max_level": 3,
+     "order": 11,
+     "depth": 5,
+     "kind": "stat",
+     "max_effect": "Squad TRVL SPD +9%"
+    },
+    {
+     "id": 12,
+     "name": "Call to Arms",
+     "icon": "talents/icon_talent_unite_1.png",
+     "icon_locked": "talents/icon_talent_unite_2.png",
+     "front": [
+      11
+     ],
+     "after": [],
+     "max_level": 6,
+     "order": 12,
+     "depth": 6,
+     "kind": "skill",
+     "max_effect": "Increases Squad ATK and HP by 1.8%, up to a maximum of 9%, for 5s for each Squad nearby when using a Rage Skill.",
+     "skill_id": 206014,
+     "skill_name": "Call to Arms"
+    },
+    {
+     "id": 13,
+     "name": "First-Strike Advantage",
+     "icon": "talents/icon_talent_rage2_1.png",
+     "icon_locked": "talents/icon_talent_rage2_2.png",
+     "front": [
+      9
+     ],
+     "after": [
+      11
+     ],
+     "max_level": 5,
+     "order": 8,
+     "depth": 4,
+     "kind": "skill",
+     "max_effect": "Immediately gains 75 Rage when entering battle.",
+     "skill_id": 206013,
+     "skill_name": "First-Strike Advantage"
+    },
+    {
+     "id": 14,
+     "name": "Defensive Counterattack",
+     "icon": "talents/icon_talent_back_1.png",
+     "icon_locked": "talents/icon_talent_back_2.png",
+     "front": [
+      10
+     ],
+     "after": [
+      11
+     ],
+     "max_level": 5,
+     "order": 10,
+     "depth": 4,
+     "kind": "skill",
+     "max_effect": "Increases Counter DMG by 5% for Squads not Rallying or Garrisoned.",
+     "skill_id": 206006,
+     "skill_name": "Defensive Counterattack"
+    }
+   ]
+  },
+  "301": {
+   "tag": 301,
+   "name": "Skills",
+   "root": 1,
+   "icon": "tags/icon_hero_tagname301.png",
+   "nodes": [
+    {
+     "id": 1,
+     "name": "All Squad Attack",
+     "icon": null,
+     "icon_locked": null,
+     "front": [],
+     "after": [
+      2,
+      3
+     ],
+     "max_level": 2,
+     "order": 1,
+     "depth": 0,
+     "kind": "stat",
+     "max_effect": "Squad ATK +1.5%"
+    },
+    {
+     "id": 2,
+     "name": "All Squad Defense",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      4
+     ],
+     "max_level": 2,
+     "order": 2,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Squad DEF +1.5%"
+    },
+    {
+     "id": 3,
+     "name": "All Squad Speed",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      5
+     ],
+     "max_level": 3,
+     "order": 6,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Squad TRVL SPD +9%"
+    },
+    {
+     "id": 4,
+     "name": "Howl of Fury",
+     "icon": "talents/icon_talent_rage1_1.png",
+     "icon_locked": "talents/icon_talent_rage1_2.png",
+     "front": [
+      2
+     ],
+     "after": [
+      6,
+      7
+     ],
+     "max_level": 4,
+     "order": 3,
+     "depth": 2,
+     "kind": "skill",
+     "max_effect": "Squads gain 8 Rage when using basic attacks.",
+     "skill_id": 301003,
+     "skill_name": "Howl of Fury"
+    },
+    {
+     "id": 5,
+     "name": "Strategy Review",
+     "icon": "talents/icon_talent_skilldmg1_1.png",
+     "icon_locked": "talents/icon_talent_skilldmg1_2.png",
+     "front": [
+      3
+     ],
+     "after": [
+      8,
+      9
+     ],
+     "max_level": 4,
+     "order": 7,
+     "depth": 2,
+     "kind": "stat",
+     "max_effect": "Skill DMG dealt +8%"
+    },
+    {
+     "id": 6,
+     "name": "All Squad HP",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      4
+     ],
+     "after": [
+      10
+     ],
+     "max_level": 2,
+     "order": 4,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Squad HP +1.5%"
+    },
+    {
+     "id": 7,
+     "name": "All Squad Attack",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      4
+     ],
+     "after": [
+      11
+     ],
+     "max_level": 2,
+     "order": 13,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Squad ATK +1.5%"
+    },
+    {
+     "id": 8,
+     "name": "All Squad Defense",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      5
+     ],
+     "after": [
+      12
+     ],
+     "max_level": 2,
+     "order": 8,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Squad DEF +1.5%"
+    },
+    {
+     "id": 9,
+     "name": "All Squad HP",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      5
+     ],
+     "after": [
+      13
+     ],
+     "max_level": 2,
+     "order": 10,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Squad HP +1.5%"
+    },
+    {
+     "id": 10,
+     "name": "Raging Fire",
+     "icon": "talents/icon_talent_rage2_1.png",
+     "icon_locked": "talents/icon_talent_rage2_2.png",
+     "front": [
+      6
+     ],
+     "after": [
+      14
+     ],
+     "max_level": 5,
+     "order": 5,
+     "depth": 4,
+     "kind": "skill",
+     "max_effect": "Gain 60 Rage after using a skill.",
+     "skill_id": 301009,
+     "skill_name": "Raging Fire"
+    },
+    {
+     "id": 11,
+     "name": "Double-Edged Sword",
+     "icon": "talents/icon_talent_skilldmg3_1.png",
+     "icon_locked": "talents/icon_talent_skilldmg3_2.png",
+     "front": [
+      7
+     ],
+     "after": [],
+     "max_level": 4,
+     "order": 14,
+     "depth": 4,
+     "kind": "stat",
+     "max_effect": "Skill DMG dealt +6%, Skill DMG taken by Troop +6%"
+    },
+    {
+     "id": 12,
+     "name": "Metal Guard",
+     "icon": "talents/icon_talent_lowskill_1.png",
+     "icon_locked": "talents/icon_talent_lowskill_2.png",
+     "front": [
+      8
+     ],
+     "after": [
+      14
+     ],
+     "max_level": 4,
+     "order": 9,
+     "depth": 4,
+     "kind": "stat",
+     "max_effect": "Skill DMG taken by Troop -6%"
+    },
+    {
+     "id": 13,
+     "name": "Skillful Firepower",
+     "icon": "talents/icon_talent_skilldmg4_1.png",
+     "icon_locked": "talents/icon_talent_skilldmg4_2.png",
+     "front": [
+      9
+     ],
+     "after": [
+      14
+     ],
+     "max_level": 5,
+     "order": 11,
+     "depth": 4,
+     "kind": "skill",
+     "max_effect": "Increases Skill DMG by 7.5% for 6s after using a skill.",
+     "skill_id": 301016,
+     "skill_name": "Skillful Firepower"
+    },
+    {
+     "id": 14,
+     "name": "Predator's Rage",
+     "icon": "talents/icon_talent_skill_1.png",
+     "icon_locked": "talents/icon_talent_skill_2.png",
+     "front": [
+      10,
+      13,
+      12
+     ],
+     "after": [],
+     "max_level": 6,
+     "order": 12,
+     "depth": 5,
+     "kind": "skill",
+     "max_effect": "Squads have 10% chance to gain 120 Rage when using basic attacks.",
+     "skill_id": 301019,
+     "skill_name": "Predator's Rage"
+    }
+   ]
+  },
+  "302": {
+   "tag": 302,
+   "name": "Zombie Hunter",
+   "root": 1,
+   "icon": "tags/icon_hero_tagname201.png",
+   "nodes": [
+    {
+     "id": 1,
+     "name": "All Squad Attack",
+     "icon": null,
+     "icon_locked": null,
+     "front": [],
+     "after": [
+      2,
+      3
+     ],
+     "max_level": 2,
+     "order": 1,
+     "depth": 0,
+     "kind": "stat",
+     "max_effect": "Squad ATK +1.5%"
+    },
+    {
+     "id": 2,
+     "name": "All Squad Speed",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      4,
+      5
+     ],
+     "max_level": 2,
+     "order": 8,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Squad TRVL SPD +6%"
+    },
+    {
+     "id": 3,
+     "name": "All Squad HP",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      6,
+      7
+     ],
+     "max_level": 2,
+     "order": 2,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Squad HP +1.5%"
+    },
+    {
+     "id": 4,
+     "name": "Weakness Detection",
+     "icon": "talents/icon_talent_attack_1.png",
+     "icon_locked": "talents/icon_talent_attack_2.png",
+     "front": [
+      2
+     ],
+     "after": [
+      8
+     ],
+     "max_level": 4,
+     "order": 10,
+     "depth": 2,
+     "kind": "stat",
+     "max_effect": "Basic Attack DMG on zombies +10%"
+    },
+    {
+     "id": 5,
+     "name": "Fatal Attack",
+     "icon": "talents/icon_talent_skilldmg1_1.png",
+     "icon_locked": "talents/icon_talent_skilldmg1_2.png",
+     "front": [
+      2
+     ],
+     "after": [
+      9
+     ],
+     "max_level": 4,
+     "order": 9,
+     "depth": 2,
+     "kind": "stat",
+     "max_effect": "Skill DMG on zombies +18%"
+    },
+    {
+     "id": 6,
+     "name": "Practical Experience",
+     "icon": "talents/icon_talent_exp_1.png",
+     "icon_locked": "talents/icon_talent_exp_2.png",
+     "front": [
+      3
+     ],
+     "after": [
+      10
+     ],
+     "max_level": 4,
+     "order": 4,
+     "depth": 2,
+     "kind": "stat",
+     "max_effect": "Zombie Kill EXP +18%"
+    },
+    {
+     "id": 7,
+     "name": "Perfect Policy",
+     "icon": "talents/icon_talent_ps_1.png",
+     "icon_locked": "talents/icon_talent_ps_2.png",
+     "front": [
+      3
+     ],
+     "after": [
+      11
+     ],
+     "max_level": 4,
+     "order": 3,
+     "depth": 2,
+     "kind": "stat",
+     "max_effect": "Stamina Consumption +10"
+    },
+    {
+     "id": 8,
+     "name": "All Squad Attack",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      4
+     ],
+     "after": [
+      12
+     ],
+     "max_level": 2,
+     "order": 11,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Squad ATK +1.5%"
+    },
+    {
+     "id": 9,
+     "name": "All Squad Speed",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      5
+     ],
+     "after": [
+      12
+     ],
+     "max_level": 3,
+     "order": 12,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Squad TRVL SPD +9%"
+    },
+    {
+     "id": 10,
+     "name": "All Squad HP",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      6
+     ],
+     "after": [
+      13
+     ],
+     "max_level": 2,
+     "order": 5,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Squad HP +1.5%"
+    },
+    {
+     "id": 11,
+     "name": "All Squad Defense",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      7
+     ],
+     "after": [
+      13
+     ],
+     "max_level": 2,
+     "order": 6,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Squad DEF +1.5%"
+    },
+    {
+     "id": 12,
+     "name": "Total Destruction",
+     "icon": "talents/icon_talent_boss_1.png",
+     "icon_locked": "talents/icon_talent_boss_2.png",
+     "front": [
+      8,
+      9
+     ],
+     "after": [
+      14
+     ],
+     "max_level": 5,
+     "order": 13,
+     "depth": 4,
+     "kind": "skill",
+     "max_effect": "When a Rally Attack is launched by this Hero, increases all DMG dealt to Zombies by Rally Squad by 15%.",
+     "skill_id": 302017,
+     "skill_name": "Total Destruction"
+    },
+    {
+     "id": 13,
+     "name": "Spoils of Battle",
+     "icon": "talents/icon_talent_resource_1.png",
+     "icon_locked": "talents/icon_talent_resource_2.png",
+     "front": [
+      10,
+      11
+     ],
+     "after": [
+      14
+     ],
+     "max_level": 5,
+     "order": 7,
+     "depth": 4,
+     "kind": "stat",
+     "max_effect": "Zombie Kill Bonus +15"
+    },
+    {
+     "id": 14,
+     "name": "Post-War Aid",
+     "icon": "talents/icon_talent_zombie2_1.png",
+     "icon_locked": "talents/icon_talent_zombie2_2.png",
+     "front": [
+      12,
+      13
+     ],
+     "after": [],
+     "max_level": 6,
+     "order": 14,
+     "depth": 5,
+     "kind": "skill",
+     "max_effect": "Heals some Lightly Wounded units after killing Zombies (Heal Factor: 1800).",
+     "skill_id": 302020,
+     "skill_name": "Post-War Aid"
+    }
+   ]
+  },
+  "303": {
+   "tag": 303,
+   "name": "Defense",
+   "root": 1,
+   "icon": "tags/icon_hero_tagname303.png",
+   "nodes": [
+    {
+     "id": 1,
+     "name": "All Squad Defense",
+     "icon": null,
+     "icon_locked": null,
+     "front": [],
+     "after": [
+      2,
+      3
+     ],
+     "max_level": 2,
+     "order": 1,
+     "depth": 0,
+     "kind": "stat",
+     "max_effect": "Squad DEF +1.5%"
+    },
+    {
+     "id": 2,
+     "name": "All Squad Speed",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      4
+     ],
+     "max_level": 3,
+     "order": 8,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Squad TRVL SPD +9%"
+    },
+    {
+     "id": 3,
+     "name": "All Squad HP",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      5
+     ],
+     "max_level": 2,
+     "order": 2,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Squad HP +1.5%"
+    },
+    {
+     "id": 4,
+     "name": "Excellent Defense",
+     "icon": "talents/icon_talent_defese1_1.png",
+     "icon_locked": "talents/icon_talent_defese1_2.png",
+     "front": [
+      2
+     ],
+     "after": [
+      6
+     ],
+     "max_level": 4,
+     "order": 9,
+     "depth": 2,
+     "kind": "stat",
+     "max_effect": "Squad DEF +1.6%"
+    },
+    {
+     "id": 5,
+     "name": "Precautionary Measures",
+     "icon": "talents/icon_talent_lowskill_1.png",
+     "icon_locked": "talents/icon_talent_lowskill_2.png",
+     "front": [
+      3
+     ],
+     "after": [
+      7
+     ],
+     "max_level": 4,
+     "order": 3,
+     "depth": 2,
+     "kind": "stat",
+     "max_effect": "Skill DMG taken by Troop -10%"
+    },
+    {
+     "id": 6,
+     "name": "All Squad Attack",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      4
+     ],
+     "after": [
+      8
+     ],
+     "max_level": 2,
+     "order": 10,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Squad ATK +1.5%"
+    },
+    {
+     "id": 7,
+     "name": "All Squad Defense",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      5
+     ],
+     "after": [
+      13
+     ],
+     "max_level": 2,
+     "order": 4,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Squad DEF +1.5%"
+    },
+    {
+     "id": 8,
+     "name": "Balanced Strategy",
+     "icon": "talents/icon_talent_atkdef_1.png",
+     "icon_locked": "talents/icon_talent_atkdef_2.png",
+     "front": [
+      6
+     ],
+     "after": [
+      9,
+      14
+     ],
+     "max_level": 4,
+     "order": 11,
+     "depth": 4,
+     "kind": "stat",
+     "max_effect": "Squad DMG Reduction +6%, Squad DMG -4%"
+    },
+    {
+     "id": 9,
+     "name": "All Squad Attack",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      8
+     ],
+     "after": [
+      10
+     ],
+     "max_level": 2,
+     "order": 13,
+     "depth": 5,
+     "kind": "stat",
+     "max_effect": "Squad ATK +1.5%"
+    },
+    {
+     "id": 10,
+     "name": "Damage Control",
+     "icon": "talents/icon_talent_defese2_1.png",
+     "icon_locked": "talents/icon_talent_defese2_2.png",
+     "front": [
+      9
+     ],
+     "after": [],
+     "max_level": 5,
+     "order": 14,
+     "depth": 6,
+     "kind": "skill",
+     "max_effect": "Squads have 10% chance to reduce all DMG taken by 15% for the next 2s when using basic attacks.",
+     "skill_id": 303016,
+     "skill_name": "Damage Control"
+    },
+    {
+     "id": 11,
+     "name": "Medicine Supply",
+     "icon": "talents/icon_talent_cure_1.png",
+     "icon_locked": "talents/icon_talent_cure_2.png",
+     "front": [
+      12
+     ],
+     "after": [
+      14
+     ],
+     "max_level": 5,
+     "order": 7,
+     "depth": 6,
+     "kind": "skill",
+     "max_effect": "Heals some Lightly Wounded units after using skills (Heal Factor: 600).",
+     "skill_id": 303017,
+     "skill_name": "Medicine Supply"
+    },
+    {
+     "id": 12,
+     "name": "All Squad Defense",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      13
+     ],
+     "after": [
+      11
+     ],
+     "max_level": 2,
+     "order": 6,
+     "depth": 5,
+     "kind": "stat",
+     "max_effect": "Squad DEF +1.5%"
+    },
+    {
+     "id": 13,
+     "name": "Wild Rage",
+     "icon": "talents/icon_talent_rage1_1.png",
+     "icon_locked": "talents/icon_talent_rage1_2.png",
+     "front": [
+      7
+     ],
+     "after": [
+      12,
+      14
+     ],
+     "max_level": 4,
+     "order": 5,
+     "depth": 4,
+     "kind": "skill",
+     "max_effect": "Squads gain 8 Rage when attacked.",
+     "skill_id": 303005,
+     "skill_name": "Wild Rage"
+    },
+    {
+     "id": 14,
+     "name": "Hang Tough",
+     "icon": "talents/icon_talent_def_1.png",
+     "icon_locked": "talents/icon_talent_def_2.png",
+     "front": [
+      8,
+      11,
+      13
+     ],
+     "after": [],
+     "max_level": 6,
+     "order": 12,
+     "depth": 5,
+     "kind": "skill",
+     "max_effect": "Gains an additional 24 Rage from using basic attacks when your remaining Squad Size is reduced to 30%. .",
+     "skill_id": 303018,
+     "skill_name": "Hang Tough"
+    }
+   ]
+  },
+  "304": {
+   "tag": 304,
+   "name": "Support",
+   "root": 1,
+   "icon": "tags/icon_hero_tagname304.png",
+   "nodes": [
+    {
+     "id": 1,
+     "name": "All Squad Defense",
+     "icon": null,
+     "icon_locked": null,
+     "front": [],
+     "after": [
+      2,
+      3
+     ],
+     "max_level": 2,
+     "order": 1,
+     "depth": 0,
+     "kind": "stat",
+     "max_effect": "Squad DEF +1.5%"
+    },
+    {
+     "id": 2,
+     "name": "All Squad Speed",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      6
+     ],
+     "max_level": 3,
+     "order": 2,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Squad TRVL SPD +9%"
+    },
+    {
+     "id": 3,
+     "name": "All Squad Attack",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      7
+     ],
+     "max_level": 2,
+     "order": 8,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Squad ATK +1.5%"
+    },
+    {
+     "id": 4,
+     "name": "Special Defense",
+     "icon": "talents/icon_talent_lowskill_1.png",
+     "icon_locked": "talents/icon_talent_lowskill_2.png",
+     "front": [
+      5
+     ],
+     "after": [],
+     "max_level": 4,
+     "order": 7,
+     "depth": 4,
+     "kind": "stat",
+     "max_effect": "Skill DMG taken by Troop -10%"
+    },
+    {
+     "id": 5,
+     "name": "All Squad HP",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      6
+     ],
+     "after": [
+      4
+     ],
+     "max_level": 2,
+     "order": 6,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Squad HP +1.5%"
+    },
+    {
+     "id": 6,
+     "name": "Blazing Rage",
+     "icon": "talents/icon_talent_rage1_1.png",
+     "icon_locked": "talents/icon_talent_rage1_2.png",
+     "front": [
+      2
+     ],
+     "after": [
+      10,
+      5
+     ],
+     "max_level": 4,
+     "order": 3,
+     "depth": 2,
+     "kind": "skill",
+     "max_effect": "Squads gain an additional 8 Rage when using basic attacks.",
+     "skill_id": 304004,
+     "skill_name": "Blazing Rage"
+    },
+    {
+     "id": 7,
+     "name": "Recovery Pill",
+     "icon": "talents/icon_talent_cure_1.png",
+     "icon_locked": "talents/icon_talent_cure_2.png",
+     "front": [
+      3
+     ],
+     "after": [
+      8,
+      11
+     ],
+     "max_level": 4,
+     "order": 9,
+     "depth": 2,
+     "kind": "stat",
+     "max_effect": "Healing effect received +10%"
+    },
+    {
+     "id": 8,
+     "name": "All Squad Attack",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      7
+     ],
+     "after": [
+      9
+     ],
+     "max_level": 2,
+     "order": 10,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Squad ATK +1.5%"
+    },
+    {
+     "id": 9,
+     "name": "Planned Retreat",
+     "icon": "talents/icon_talent_speed3_1.png",
+     "icon_locked": "talents/icon_talent_speed3_2.png",
+     "front": [
+      8
+     ],
+     "after": [
+      13
+     ],
+     "max_level": 4,
+     "order": 11,
+     "depth": 4,
+     "kind": "skill",
+     "max_effect": "Squad Travel Speed increases by 60% for 10s after leaving a building.",
+     "skill_id": 304005,
+     "skill_name": "Planned Retreat"
+    },
+    {
+     "id": 10,
+     "name": "All Squad HP",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      6
+     ],
+     "after": [
+      12
+     ],
+     "max_level": 2,
+     "order": 4,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Squad HP +1.5%"
+    },
+    {
+     "id": 11,
+     "name": "All Squad Defense",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      7
+     ],
+     "after": [
+      13
+     ],
+     "max_level": 2,
+     "order": 12,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Squad DEF +1.5%"
+    },
+    {
+     "id": 12,
+     "name": "Surging Rage",
+     "icon": "talents/icon_talent_rage2_1.png",
+     "icon_locked": "talents/icon_talent_rage2_2.png",
+     "front": [
+      10
+     ],
+     "after": [
+      14
+     ],
+     "max_level": 5,
+     "order": 5,
+     "depth": 4,
+     "kind": "skill",
+     "max_effect": "Gain 90 Rage after using a skill.",
+     "skill_id": 304018,
+     "skill_name": "Surging Rage"
+    },
+    {
+     "id": 13,
+     "name": "Effective Resistance",
+     "icon": "talents/icon_talent_lowattack_1.png",
+     "icon_locked": "talents/icon_talent_lowattack_2.png",
+     "front": [
+      9,
+      11
+     ],
+     "after": [
+      14
+     ],
+     "max_level": 5,
+     "order": 13,
+     "depth": 4,
+     "kind": "skill",
+     "max_effect": "When Squads take Skill DMG, they have 50% chance to reduce Skill DMG taken by 15% for the next 3s.",
+     "skill_id": 304019,
+     "skill_name": "Effective Resistance"
+    },
+    {
+     "id": 14,
+     "name": "Speed Limit",
+     "icon": "talents/icon_talent_support_1.png",
+     "icon_locked": "talents/icon_talent_support_2.png",
+     "front": [
+      12,
+      13
+     ],
+     "after": [],
+     "max_level": 6,
+     "order": 14,
+     "depth": 5,
+     "kind": "skill",
+     "max_effect": "After using a skill, reduces the Travel Speed of enemies within a circular area by 24%. Lasts 3s and affects up to 5 targets.",
+     "skill_id": 304020,
+     "skill_name": "Speed Limit"
+    }
+   ]
+  },
+  "305": {
+   "tag": 305,
+   "name": "Attack",
+   "root": 1,
+   "icon": "tags/icon_hero_tagname305.png",
+   "nodes": [
+    {
+     "id": 1,
+     "name": "All Squad Attack",
+     "icon": null,
+     "icon_locked": null,
+     "front": [],
+     "after": [
+      2,
+      3
+     ],
+     "max_level": 2,
+     "order": 1,
+     "depth": 0,
+     "kind": "stat",
+     "max_effect": "Squad ATK +1.5%"
+    },
+    {
+     "id": 2,
+     "name": "All Squad Speed",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      4,
+      7
+     ],
+     "max_level": 3,
+     "order": 8,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Squad TRVL SPD +9%"
+    },
+    {
+     "id": 3,
+     "name": "All Squad Defense",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      1
+     ],
+     "after": [
+      5,
+      8
+     ],
+     "max_level": 2,
+     "order": 2,
+     "depth": 1,
+     "kind": "stat",
+     "max_effect": "Squad DEF +1.5%"
+    },
+    {
+     "id": 4,
+     "name": "All Squad HP",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      2
+     ],
+     "after": [
+      6
+     ],
+     "max_level": 2,
+     "order": 13,
+     "depth": 2,
+     "kind": "stat",
+     "max_effect": "Squad HP +1.5%"
+    },
+    {
+     "id": 5,
+     "name": "All Squad Attack",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      3
+     ],
+     "after": [
+      9
+     ],
+     "max_level": 2,
+     "order": 3,
+     "depth": 2,
+     "kind": "stat",
+     "max_effect": "Squad ATK +1.5%"
+    },
+    {
+     "id": 6,
+     "name": "King of War",
+     "icon": "talents/icon_talent_power1_1.png",
+     "icon_locked": "talents/icon_talent_power1_2.png",
+     "front": [
+      4
+     ],
+     "after": [],
+     "max_level": 4,
+     "order": 14,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Squad ATK +1.6%"
+    },
+    {
+     "id": 7,
+     "name": "Point Break",
+     "icon": "talents/icon_talent_attack_1.png",
+     "icon_locked": "talents/icon_talent_attack_2.png",
+     "front": [
+      2
+     ],
+     "after": [
+      10
+     ],
+     "max_level": 4,
+     "order": 9,
+     "depth": 2,
+     "kind": "stat",
+     "max_effect": "Squad's basic attack DMG +8%"
+    },
+    {
+     "id": 8,
+     "name": "Invincibility",
+     "icon": "talents/icon_talent_back_1.png",
+     "icon_locked": "talents/icon_talent_back_2.png",
+     "front": [
+      3
+     ],
+     "after": [
+      11
+     ],
+     "max_level": 4,
+     "order": 5,
+     "depth": 2,
+     "kind": "stat",
+     "max_effect": "Squad Counter DMG +2%"
+    },
+    {
+     "id": 9,
+     "name": "Hot-Blooded",
+     "icon": "talents/icon_talent_rage1_1.png",
+     "icon_locked": "talents/icon_talent_rage1_2.png",
+     "front": [
+      5
+     ],
+     "after": [
+      13
+     ],
+     "max_level": 4,
+     "order": 4,
+     "depth": 3,
+     "kind": "skill",
+     "max_effect": "Squads gain 8 Rage when attacked.",
+     "skill_id": 305005,
+     "skill_name": "Hot-Blooded"
+    },
+    {
+     "id": 10,
+     "name": "All Squad HP",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      7
+     ],
+     "after": [
+      12
+     ],
+     "max_level": 2,
+     "order": 10,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Squad HP +1.5%"
+    },
+    {
+     "id": 11,
+     "name": "All Squad Defense",
+     "icon": null,
+     "icon_locked": null,
+     "front": [
+      8
+     ],
+     "after": [
+      13
+     ],
+     "max_level": 2,
+     "order": 6,
+     "depth": 3,
+     "kind": "stat",
+     "max_effect": "Squad DEF +1.5%"
+    },
+    {
+     "id": 12,
+     "name": "Continuous Strike",
+     "icon": "talents/icon_talent_power2_1.png",
+     "icon_locked": "talents/icon_talent_power2_2.png",
+     "front": [
+      10
+     ],
+     "after": [
+      14
+     ],
+     "max_level": 5,
+     "order": 11,
+     "depth": 4,
+     "kind": "skill",
+     "max_effect": "Squads have 10% chance to increase basic attack DMG by 5% when using basic attacks. Increases up to 15%.",
+     "skill_id": 305016,
+     "skill_name": "Continuous Strike"
+    },
+    {
+     "id": 13,
+     "name": "Victory Pursuit",
+     "icon": "talents/icon_talent_lastdmg_1.png",
+     "icon_locked": "talents/icon_talent_lastdmg_2.png",
+     "front": [
+      9,
+      11
+     ],
+     "after": [
+      14
+     ],
+     "max_level": 5,
+     "order": 7,
+     "depth": 4,
+     "kind": "skill",
+     "max_effect": "Increases self's Rage Recovery Speed by 15% and Squad DMG by 3% for 3s after using a Skill.",
+     "skill_id": 305017,
+     "skill_name": "Victory Pursuit"
+    },
+    {
+     "id": 14,
+     "name": "Death Fight",
+     "icon": "talents/icon_talent_jjjj_1.png",
+     "icon_locked": "talents/icon_talent_jjjj_2.png",
+     "front": [
+      12,
+      13
+     ],
+     "after": [],
+     "max_level": 6,
+     "order": 12,
+     "depth": 5,
+     "kind": "skill",
+     "max_effect": "Squads have 10% chance to enter Berserk state when using basic attacks. DMG increases by 12% for 3 seconds.",
+     "skill_id": 305018,
+     "skill_name": "Death Fight"
+    }
+   ]
+  }
+ }
+}

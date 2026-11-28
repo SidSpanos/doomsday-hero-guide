@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Squad Rules — Troop Specialization</title>
+<!-- [RULES] First tab: troop specialization fundamentals (Sid's notes, 2026-11-22) -->
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0a0a12; --surface: #111118; --surface-2: #161624; --surface-3: #1e1e30;
+    --text: #e8e0f0; --muted: #a098b0; --line: #302840; --line-2: #5a5068;
+    --rider: #ff2d78; --infantry: #00ffcc; --ranged: #b388ff; --warn: #ffe04a; --bad: #ff6b4a;
+    --mono: ui-monospace, "Space Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 system-ui, "Inter", sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 24px; display: grid; gap: 36px; }
+  h1 { margin: 0; font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem); letter-spacing: -0.02em; line-height: 1.1; }
+  h2 { margin: 0; font-size: 1.3rem; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; }
+  h3 { margin: 0; font-size: 1.05rem; }
+  p { margin: 0; max-width: 72ch; }
+  .muted { color: var(--muted); }
+  .num { font: 700 0.75rem/1 var(--mono); padding: 5px 7px; border-radius: 3px; border: 1px solid var(--line-2); color: var(--muted); }
+  section { display: grid; gap: 14px; }
+  section > header { border-bottom: 1px solid var(--line); padding-bottom: 10px; display: grid; gap: 6px; }
+
+  .rule {
+    border: 1px solid var(--warn); background: color-mix(in srgb, var(--warn) 7%, var(--surface));
+    border-radius: 6px; padding: 16px 18px; display: grid; gap: 6px;
+  }
+  .rule .k { font: 700 0.72rem/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--warn); }
+  .rule .big { font-size: 1.25rem; font-weight: 700; }
+
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+  .three { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 16px; display: grid; gap: 10px; align-content: start; }
+  .panel ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 6px; }
+  .role { border-top: 3px solid var(--line-2); }
+  .role.rider { border-top-color: var(--rider); } .role.ranged { border-top-color: var(--ranged); } .role.infantry { border-top-color: var(--infantry); }
+  .role .kind { font: 700 0.7rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+  .rider .kind { color: var(--rider); } .ranged .kind { color: var(--ranged); } .infantry .kind { color: var(--infantry); }
+
+  .duo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .duo .plus { color: var(--muted); font-weight: 700; }
+  .hero { display: inline-flex; align-items: center; gap: 6px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 4px; padding: 4px 8px 4px 4px; font-size: 0.85rem; font-weight: 600; }
+  .pic { position: relative; width: 44px; height: 44px; border-radius: 3px; overflow: hidden; background: var(--surface-3); display: grid; place-items: center; font: 700 0.65rem/1 var(--mono); color: var(--line-2); flex: none; }
+  .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  /* [RULES CHANGE 2] game tag icons (troop type, Zombie Hunter, Leader) */
+  .troop-ic { width: 18px; height: 18px; object-fit: contain; vertical-align: middle; margin: -3px 6px 0 0; }
+  .ytag .troop-ic { width: 13px; height: 13px; margin: -2px 4px 0 0; }
+  .crown .troop-ic { width: 30px; height: 30px; margin: 0; }
+  .why { font: 0.72rem/1.3 var(--mono); color: var(--muted); }
+
+  /* march dilution demo */
+  .demo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: center; }
+  .march { display: flex; height: 34px; border-radius: 4px; overflow: hidden; border: 1px solid var(--line-2); }
+  .march .r { background: color-mix(in srgb, var(--rider) 55%, var(--surface)); }
+  .march .o { background: repeating-linear-gradient(45deg, var(--surface-3) 0 6px, var(--surface-2) 6px 12px); }
+  .readout { font: 700 2rem/1 var(--mono); font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: var(--rider); }
+  label.k { font: 0.75rem/1 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+  ol.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: s; }
+  ol.steps li { counter-increment: s; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px 14px 56px; position: relative; }
+  ol.steps li::before { content: counter(s); position: absolute; left: 16px; top: 14px; width: 26px; height: 26px; border-radius: 3px; display: grid; place-items: center; font: 700 0.85rem/1 var(--mono); background: var(--infantry); color: var(--bg); }
+  .trap { border-left: 3px solid var(--bad); }
+  @media (max-width: 720px) { .demo { grid-template-columns: 1fr; } }
+
+  /* [RULES CHANGE 1] Leader vs assistant + zombie farm */
+  .slots2 { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: 12px; align-items: stretch; }
+  .vs { display: grid; place-items: center; font: 800 1.6rem/1 system-ui; color: var(--muted); }
+  .slotcard { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: grid; gap: 12px; align-content: start; }
+  .slotcard.lead { border: 2px solid var(--warn); box-shadow: inset 0 0 18px color-mix(in srgb, var(--warn) 10%, transparent); }
+  .slotcard.asst { border-style: dashed; }
+  .slot-h { display: flex; align-items: center; gap: 12px; }
+  .crown { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-size: 1.5rem; background: var(--surface-3); }
+  .slot-h .kind { font: 700 .66rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .slot-h h3 { margin: 2px 0 0; font-size: 1.25rem; }
+  .lead .slot-h h3 { color: var(--warn); }
+  ul.ticks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  ul.ticks li { display: grid; grid-template-columns: 26px 1fr; column-gap: 8px; align-items: start; background: var(--surface-2); border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px; }
+  ul.ticks li::before { grid-row: span 2; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 800 .8rem/1 system-ui; color: var(--bg); }
+  ul.ticks li.y::before { content: "✓"; background: var(--infantry); }
+  ul.ticks li.n::before { content: "✕"; background: var(--bad); }
+  ul.ticks li.w::before { content: "!"; background: var(--warn); }
+  ul.ticks b { font-size: .92rem; } ul.ticks span { color: var(--muted); font-size: .84rem; }
+  .ytag { display: inline-block; font: 700 .7rem/1 var(--mono); text-transform: uppercase; color: var(--warn); border: 1px solid var(--warn); padding: 3px 5px; border-radius: 3px; }
+  .farm { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.1fr); gap: 14px; align-items: start; }
+  .k2 { display: block; font: 700 .68rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .choices { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opt { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 12px 4px 4px; border-radius: 4px; cursor: pointer; background: var(--surface-2); border: 1px solid var(--line); color: var(--text); font: 700 .88rem/1.1 system-ui; text-align: left; }
+  .opt small { display: block; font: .66rem/1.2 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-top: 3px; }
+  .opt:hover { border-color: var(--line-2); }
+  .opt[aria-pressed="true"] { border-color: var(--warn); box-shadow: 0 0 0 1px var(--warn); }
+  .opt .pic { width: 44px; height: 44px; }
+  .res h3 { margin: 0 0 10px; font-size: 1.05rem; }
+  .res .duo { margin-bottom: 12px; }
+  .res ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 6px; font-size: .9rem; }
+  .res .tip { margin-top: 12px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
+  .badge2 { display: inline-block; font: 700 .62rem/1 var(--mono); padding: 4px 6px; border-radius: 3px; text-transform: uppercase; letter-spacing: .05em; background: var(--warn); color: var(--bg); margin-left: 6px; vertical-align: middle; }
+  @media (max-width: 760px) { .slots2, .farm { grid-template-columns: 1fr; } .vs { display: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header style="display:grid; gap:8px;">
+    <h1>Squad Rules · Troop Specialization</h1>
+    <p class="muted">Every lineup in the other tabs assumes these rules. Hero buffs are class-locked, so a march only gets full value when its troops match its commander.</p>
+  </header>
+
+  <div class="rule">
+    <span class="k">Golden rule</span>
+    <span class="big">One troop type per march: 100% Rider, 100% Infantry, or 100% Ranged.</span>
+    <p class="muted">Mixing types inside a march dilutes the class-specific bonuses your heroes are built around.</p>
+  </div>
+
+  <!-- 01 -->
+  <section>
+    <header>
+      <h2><span class="num">01</span>Class-Specific Skill &amp; Talent Multipliers</h2>
+    </header>
+    <div class="two">
+      <div class="panel">
+        <h3>Dedicated buffs</h3>
+        <p>Hero passive skills and <strong>Red Talent Trees</strong> explicitly target a single squad type, e.g. up to <strong>+60–90% Rider Squad Attack</strong> or <strong>+30% Ranged Squad Defense</strong>.</p>
+      </div>
+      <div class="panel">
+        <h3>Maximizing synergy</h3>
+        <p>Mix different troop types under a specialized commander and you lose those percentage multipliers. They only apply to troops that match the hero's specialization.</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>What mixing costs you <span class="muted" style="font-weight:400; font-size:0.85rem;">(simplified illustration)</span></h3>
+      <div class="demo">
+        <div style="display:grid; gap:10px;">
+          <label class="k" for="mix">Rider share of the march: <span id="mix-val">100</span>%</label>
+          <input type="range" id="mix" min="0" max="100" step="10" value="100">
+          <div class="march" aria-hidden="true"><div class="r" id="bar-r" style="width:100%"></div><div class="o" id="bar-o" style="width:0%"></div></div>
+          <span class="why">Pink = Rider troops (buffed) · striped = other types (no Rider buff)</span>
+        </div>
+        <div style="display:grid; gap:6px;">
+          <span class="k">Rider attack buff (Mai + Bella, +90%) reaching the march</span>
+          <span class="readout" id="eff">+90%</span>
+          <span class="why" id="eff-note">Full value: every unit in the march gets the buff.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section>
+    <header>
+      <h2><span class="num">02</span>Tactical Roles &amp; Squad Mechanics</h2>
+    </header>
+    <div class="three">
+      <article class="panel role rider">
+        <span class="kind"><span data-troopic="Rider">🐎</span> Rider · Hit &amp; Run / High Mobility</span>
+        <ul>
+          <li>Built for extreme map movement speed and basic attack damage.</li>
+          <li>Squads move across the map like a <strong>"Ferrari"</strong> to engage or disengage rapidly while minimizing incoming counter-damage.</li>
+        </ul>
+        <div class="duo" data-heroes="Mai Shiranui|mai-shiranui;Bella|bella"></div>
+        <div class="duo" data-heroes="Felix|felix;Elena|elena"></div>
+      </article>
+      <article class="panel role ranged">
+        <span class="kind"><span data-troopic="Ranged">🎯</span> Ranged · Kiting &amp; Single-Target Burst</span>
+        <ul>
+          <li>Pairs fast map travel speed with a balance of AoE and high single-target damage.</li>
+          <li>Fast movement and circular AoE skill damage plus heavy sniper damage to strike from a distance.</li>
+        </ul>
+        <div class="duo" data-heroes="Chun|chun;Julia|julia"></div>
+        <div class="duo" data-heroes="Bard|bard;Julia|julia"></div>
+      </article>
+      <article class="panel role infantry">
+        <span class="kind"><span data-troopic="Infantry">🛡️</span> Infantry · Tanking &amp; Swarm Control</span>
+        <ul>
+          <li>Survivability, shield generation, and healing to hold the frontline.</li>
+          <li>Crowd-control debuffs such as reducing enemy rage or slashing enemy HP.</li>
+        </ul>
+        <div class="duo" data-heroes="Marco & Eri|marco-eri;Bianca Drake|bianca-drake"></div>
+        <div class="duo" data-heroes="Raigoro|raigoro;Riven|riven"></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section>
+    <header>
+      <h2><span class="num">03</span>Pairing Complementary Abilities</h2>
+      <p class="muted">Within each role, the best pairs cover each other's weaknesses.</p>
+    </header>
+    <div class="two">
+      <div class="panel">
+        <h3>AoE damage dealer + single-target executioner</h3>
+        <div class="duo" data-heroes="Chun|chun;Julia|julia"></div>
+        <span class="why">Chun brings circular AoE and speed; Julia finishes single targets.</span>
+      </div>
+      <div class="panel">
+        <h3>High-attack buffer + defense / counter-damage reducer</h3>
+        <div class="duo" data-heroes="Felix|felix;Elena|elena"></div>
+        <div class="duo" data-heroes="Felix|felix;Sven Schaefer|sven-schaefer"></div>
+        <span class="why">Felix stacks attack; Elena or Sven cut incoming counter-damage.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section>
+    <header>
+      <h2><span class="num">04</span>The Early-Game Trap: Spreading Resources Too Thin</h2>
+    </header>
+    <div class="panel trap">
+      <h3>Research &amp; gear split</h3>
+      <p>Training, equipping, and researching all three troop types at once early on drains your resources and leaves <strong>every</strong> squad underpowered.</p>
+    </div>
+    <h3 style="margin-top:4px;">Best F2P / starter strategy</h3>
+    <ol class="steps">
+      <li><strong>Pick ONE main class first.</strong> Focus Shelter research, military upgrades, and hero gear on one primary troop type. <strong>Infantry</strong> is often the easiest for beginners: high tankiness and accessible heroes like Raigoro.
+        <div class="duo" style="margin-top:8px;" data-heroes="Raigoro|raigoro"></div>
+      </li>
+      <li><strong>Build one main march.</strong> Max out your primary squad before spending heavy resources on fielding multiple specialized marches.</li>
+    </ol>
+  </section>
+
+  <!-- [RULES CHANGE 1] 05 Leader vs Assistant -->
+  <section>
+    <header>
+      <h2><span class="num">05</span>Leader vs Assistant · Why the front slot matters</h2>
+      <p class="muted">On the region map, the hero in front decides how the whole march plays. The assistant only brings its skills.</p>
+    </header>
+    <div class="slots2">
+      <div class="slotcard lead">
+        <div class="slot-h"><span class="crown" data-troopic="Leader">👑</span><div><span class="kind">Front slot</span><h3>Leader</h3></div></div>
+        <ul class="ticks">
+          <li class="y"><b>Talent tree</b><span>The leader's tree applies to the whole march</span></li>
+          <li class="y"><b>Full skill damage</b><span>Every hero performs at full strength here</span></li>
+          <li class="y"><b>Travel speed</b><span>Leader's base speed and travel talents set march speed</span></li>
+        </ul>
+      </div>
+      <div class="vs" aria-hidden="true">+</div>
+      <div class="slotcard asst">
+        <div class="slot-h"><span class="crown">🤝</span><div><span class="kind">Second slot</span><h3>Assistant</h3></div></div>
+        <ul class="ticks">
+          <li class="n"><b>Talent tree</b><span>Not applied</span></li>
+          <li class="w"><b>Skills</b><span>Fire as normal, except some heroes take a penalty: <strong>Chun</strong> loses much of her skill damage</span></li>
+          <li class="n"><b>Travel speed</b><span>Doesn't set the march's speed</span></li>
+        </ul>
+      </div>
+    </div>
+    <p class="muted" style="font-size:.88rem;">Rule of thumb: put the hero whose <strong>talent tree fits the job</strong> in front, and the hero whose <strong>skills</strong> help most behind.</p>
+  </section>
+
+  <!-- [RULES CHANGE 1] 06 Zombie farming builder -->
+  <section>
+    <header>
+      <h2><span class="num">06</span>F2P Zombie-Farming March</h2>
+      <p class="muted">For zombie farming the leader needs the <span class="ytag">Zombie Hunter</span> tree (Yellow branch): energy cost discounts, bonus damage vs zombies, faster travel. Pick a leader and an assistant.</p>
+    </header>
+    <div class="farm">
+      <div class="panel">
+        <span class="k2">Leader · has the Zombie Hunter tree</span>
+        <div class="choices" id="farm-lead"></div>
+        <span class="k2" style="margin-top:12px;">Assistant · brings skills</span>
+        <div class="choices" id="farm-asst"></div>
+      </div>
+      <div class="panel" id="farm-out"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+  function initials(n) {
+    const p = n.replace(/&/g, ` `).split(/\s+/).filter(Boolean);
+    return ((p[0] || `?`)[0] + (p[1] ? p[1][0] : ``)).toUpperCase();
+  }
+  // Render hero chips with portraits from icons/<file>.png
+  document.querySelectorAll(`.duo[data-heroes]`).forEach(el => {
+    const heroes = el.dataset.heroes.split(`;`).map(s => s.split(`|`));
+    // [RULES CHANGE 2] game art first (heroes.json), icons/ fallback; click opens the hero's sheet
+    el.innerHTML = heroes.map(([name, file]) => { const sl = window.dlsSlug ? dlsSlug(name) : file;
+      return `<span class="hero" data-hero="${sl}" title="Open ${name}'s character sheet"><span class="pic"><span aria-hidden="true">${initials(name)}</span>` +
+      (window.dlsImg ? dlsImg(sl, ``) : `<img src="icons/${file}.png" alt="" onerror="this.remove()">`) + `</span>${name}</span>`; }
+    ).join(`<span class="plus" aria-hidden="true">+</span>`);
+  });
+
+  // [RULES CHANGE 2] swap emoji for the game's tag icons when the tags/ folder is present
+  const tagIc = n => window.dlsTroop ? dlsTroop(n) : ``;
+  document.querySelectorAll(`[data-troopic]`).forEach(el => { const ic = tagIc(el.dataset.troopic); if (ic) { const em = el.textContent; el.innerHTML = ic; const im = el.querySelector(`img`); im.onerror = () => { el.textContent = em; }; } });
+  const zhTag = () => document.querySelectorAll(`.ytag`).forEach(el => { if (!el.querySelector(`img`)) el.insertAdjacentHTML(`afterbegin`, tagIc(`Zombie Hunter`)); });
+  zhTag();
+
+  // Mixed-march illustration: buff only reaches the matching share of the march
+  const mix = document.getElementById(`mix`);
+  function updateMix() {
+    const share = Number(mix.value);
+    const eff = Math.round(90 * share / 100);
+    document.getElementById(`mix-val`).textContent = share;
+    document.getElementById(`bar-r`).style.width = share + `%`;
+    document.getElementById(`bar-o`).style.width = (100 - share) + `%`;
+    document.getElementById(`eff`).textContent = `+${eff}%`;
+    document.getElementById(`eff`).style.color = share === 100 ? `var(--infantry)` : share >= 50 ? `var(--warn)` : `var(--bad)`;
+    document.getElementById(`eff-note`).textContent = share === 100
+      ? `Full value: every unit in the march gets the buff.`
+      : `${100 - share}% of the march gets nothing from the Rider buff — averaged across the march, that's +${eff}%.`;
+  }
+  mix.addEventListener(`input`, updateMix);
+  updateMix();
+
+  // [RULES CHANGE 1] Zombie-farming builder (Sid's notes, 2026-11-22)
+  const LEADS = {
+    'liam-mcfadden': { name: `Liam McFadden`, sub: `Elite · top pick`, top: true },
+    'charlie': { name: `Charlie`, sub: `Elite · alternative` },
+    'freya-herman': { name: `Freya Herman`, sub: `Elite · alternative` }
+  };
+  const ASSTS = {
+    'bella': { name: `Bella`, sub: `Extra map speed`, gives: `<b>+30% out-of-battle travel speed</b>: more zombie targets per trip`, note: `Bella is a Rider hero: her Rider Squad ATK buff only helps Rider troops. Here she's for the speed.` },
+    'raigoro': { name: `Raigoro`, sub: `Heavy shields`, gives: `<b>9,600 shield</b> + counter damage: clear high-level zombies without heavy squad losses`, note: `Raigoro's shield is the reason here; he's also the leader of the top F2P Infantry pair, and a hero can only be in one march at a time.` }
+  };
+  let farmL = `liam-mcfadden`, farmA = `raigoro`;
+  const fini = n => { const p = n.split(/\s+/); return ((p[0]||`?`)[0] + (p[1] ? p[1][0] : ``)).toUpperCase(); };
+  const fpic = (f, n) => `<span class="pic"><span aria-hidden="true">${fini(n)}</span>${window.dlsImg ? dlsImg(f, ``) : `<img src="icons/${f}.png" alt="" onerror="this.remove()">`}</span>`;
+  function farmRender() {
+    document.getElementById(`farm-lead`).innerHTML = Object.entries(LEADS).map(([f, h]) =>
+      `<button type="button" class="opt" data-l="${f}" aria-pressed="${f === farmL}">${fpic(f, h.name)}<span>${h.name}${h.top ? `<span class="badge2">Best</span>` : ``}<small>${h.sub}</small></span></button>`).join(``);
+    document.getElementById(`farm-asst`).innerHTML = Object.entries(ASSTS).map(([f, h]) =>
+      `<button type="button" class="opt" data-a="${f}" aria-pressed="${f === farmA}">${fpic(f, h.name)}<span>${h.name}<small>${h.sub}</small></span></button>`).join(``);
+    const L = LEADS[farmL], A = ASSTS[farmA];
+    document.getElementById(`farm-out`).innerHTML = `<div class="res">
+      <h3>Your zombie-farming march</h3>
+      <div class="duo"><span class="hero" data-hero="${farmL}">${fpic(farmL, L.name)}${L.name}</span><span class="plus">+</span><span class="hero" data-hero="${farmA}">${fpic(farmA, A.name)}${A.name}</span></div>
+      <ul>
+        <li><b>Leader ${L.name}</b> → <span class="ytag">Zombie Hunter</span> tree: energy cost discounts, bonus damage vs zombies, faster travel</li>
+        <li><b>F2P-friendly:</b> Elite hero, levelled with Battle Manuals and Elite Badges every 10 levels; star up and awaken from daily Police Station searches. No Universal Legendary Shards.</li>
+        <li><b>Assistant ${A.name}</b> → ${A.gives}</li>
+      </ul>
+      <p class="tip">${A.note}</p>
+    </div>`;
+    zhTag();
+  }
+  document.addEventListener(`click`, e => {
+    const l = e.target.closest(`[data-l]`), a = e.target.closest(`[data-a]`);
+    if (l) { farmL = l.dataset.l; farmRender(); }
+    if (a) { farmA = a.dataset.a; farmRender(); }
+  });
+  farmRender();
+</script>
+</body>
+</html>

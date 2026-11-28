@@ -1,0 +1,275 @@
+import html, os
+# [REPO] page sources live in src/, data + assets in the repo root; output = index.html in the root
+SRC = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(SRC)
+os.chdir(ROOT)
+srcf = lambda fn: os.path.join(SRC, fn)
+# [COMBINED] Tab order — first entry opens by default
+TABS = [
+    ('gear',    'gear.html',    'Gear Focus',          'Gear focus',       '#00ffcc'),
+    ('f2p',     'f2p.html',     'F2P Lineups',         'F2P guide',        '#f2b705'),
+    ('p2plin',  'p2p.html',     'P2P Lineups',         'P2P lineups',      '#ff2d78'),
+    ('rules',   'rules.html',   'Squad Rules',         'Squad rules',      '#ff6b4a'),
+    ('combat',  'combat.html',  'Combat',              'Combat',           '#3ddc84'),
+    ('zombies', 'zombies.html', 'Zombies',             'Zombie hunting',   '#ff4d4d'),
+    ('farming', 'farming.html', 'Farming',             'Farming',          '#ffe04a'),
+    ('rank',    'rankings.html','Rankings',            'Lineup rankings',  '#f2b705'),
+    ('p2w',     'p2w.html',     'P2W Planner', 'P2W guide',     '#ff2d78'),
+    ('legends', 'legends.html', 'Legendaries',         'Legendary notes',  '#ffe04a'),
+    ('meta',    'meta.html',    'Arena Meta',          'Arena meta',       '#b388ff'),
+    ('roster',  'roster.html',  'Roster',              'Hero roster',      '#00ffcc'),
+]
+import re, json
+# [COMBINED] Hero-name -> sheet link, injected into every page
+_ros = open(srcf('roster.html'), encoding='utf-8').read()
+NAME_MAP = {n.lower(): f for n, f in re.findall(r"name: `([^`]+)`,\s*file: `([^`]+)`", _ros)}
+NAME_MAP.update({h['name'].lower(): re.sub(r'^-+|-+$', '', re.sub(r'[^a-z0-9]+', '-', h['name'].lower().replace('&', ' '))) for h in json.load(open('heroes.json', encoding='utf-8')) if h.get('hero_type') == 1 and len(h.get('tags', [])) == 3})
+NAME_MAP.update({'shiranui mai': 'mai-shiranui', 'bianca': 'bianca-drake', 'seven': 'sven-schaefer', 'lee': 'lee-seung-won', 'liam': 'liam-mcfadden', 'akemi': 'akemi', 'kashima': 'akemi', 'kashima akemi': 'akemi', 'capt. russell': 'capt-russell', 'russell': 'capt-russell'})
+LINKER = '''<script>/* [COMBINED] click any hero name -> character sheet */
+(function () {
+  const MAP = %s;
+  const norm = s => s.replace(/\\(.*?\\)/g, '').replace(/^(leader|assistant|lead|assist)\\b[^a-z]*/i, '').replace(/\\s+/g, ' ').trim().toLowerCase();
+  const SKIP = '[aria-hidden="true"], .pic, .mini, .mini2, .ph, .who, .lbl, .l, .role, small';
+  const txt = el => { let s = ''; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    while (w.nextNode()) { const p = w.currentNode.parentElement; if (!p.closest(SKIP) || p === el) s += w.currentNode.textContent + ' '; } return s; };
+  const find = t => { if (t.closest('button, label, input, select, textarea, a, [contenteditable], #sheet')) return null;
+    let el = t; for (let i = 0; i < 3 && el && el !== document.body; i++, el = el.parentElement) {
+      const s = norm(txt(el)); if (s.length && s.length < 40 && MAP[s]) return [el, MAP[s]]; }
+    return null; };
+  document.addEventListener('click', e => { const d = e.target.closest('[data-hero]'); if (d && d.dataset.hero) { e.preventDefault(); e.stopPropagation(); (window.parent || window).postMessage({ dlsOpenSheet: d.dataset.hero }, '*'); } }, true);
+  const st = document.createElement('style'); st.textContent = '[data-hero]{cursor:pointer}'; document.head.appendChild(st);
+  document.addEventListener('mouseover', e => { const h = find(e.target); if (h && !h[0].dataset.sheetlink) { h[0].dataset.sheetlink = 1; h[0].style.cursor = 'pointer'; h[0].title = 'Open character sheet'; } });
+  document.addEventListener('click', e => { const h = find(e.target); if (h) { e.preventDefault(); (window.parent || window).postMessage({ dlsOpenSheet: h[1] }, '*'); } });
+})();</script>''' % json.dumps(NAME_MAP)
+# [BUILD CHANGE 3] Shared hero art for every page: slug -> [round, portrait] from heroes.json (game assets first, icons/ fallback)
+def _art():
+    by = {}
+    for h in json.load(open('heroes.json', encoding='utf-8')):
+        if h.get('hero_type') != 1 or h['id'] == 9999 or len(h.get('tags', [])) != 3: continue
+        sl = SLUG_ALIAS.get(_slug(h['name']), _slug(h['name']))
+        if sl in by and by[sl][0] >= h['quality']: continue
+        by[sl] = (h['quality'], [p for p in (h.get('round'), h.get('portrait')) if p])
+    art = {k: v[1] for k, v in by.items()}
+    for a, t in {'shiranui-mai': 'mai-shiranui', 'bianca': 'bianca-drake', 'kashima-akemi': 'akemi'}.items():
+        if t in art: art[a] = art[t]
+    return art
+def _ids():  # [BUILD CHANGE 7] game hero id -> sheet slug (incl. lower forms like Peggy 1064, Norah 1016)
+    out = {}
+    for g in GAME:
+        out[str(g['id'])] = g['slug']
+        for f in g.get('forms', []): out[str(f['id'])] = g['slug']
+    return out
+def _arena():  # [BUILD CHANGE 10] arena usage + pairs by sheet slug, all capture days merged (latest per player)
+    days = _meta_days(); latest = {}
+    for d in sorted(days):
+        for p in days[d]['players']:
+            if p.get('lineup'): latest[p['name']] = p
+    ids = _ids(); use = {}; pairs = {}
+    for p in latest.values():
+        for sl in sorted({ids.get(str(x)) for x in p["lineup"]} - {None}): use[sl] = use.get(sl, 0) + 1
+        for sq in p.get('squads') or []:
+            if len(sq) == 2 and all(str(x) in ids for x in sq):
+                k = ids[str(sq[0])] + '|' + ids[str(sq[1])]; pairs[k] = pairs.get(k, 0) + 1
+    return {'N': len(latest), 'days': len(days), 'use': use, 'pairs': pairs}
+def _gamepairs():
+    ids = _ids(); out = {}
+    for l in json.load(open('strategy.json', encoding='utf-8'))['lineups']:
+        a, b = ids.get(str(l['leader'])), ids.get(str(l['assistant']))
+        if a and b: out.setdefault(a + '|' + b, []).append(l['name'])
+    return out
+def _pools():
+    out = {}
+    for g in GAME: out[g['slug']] = g['tags']
+    return out
+def _tags():
+    out = {}
+    for h in json.load(open('heroes.json', encoding='utf-8')):
+        for t in h.get('tags', []): out.setdefault(t['name'], t['icon'])
+    out.setdefault('Engine Squad', 'tags/icon_hero_tagname104.png')  # [BUILD CHANGE 6] Engine is no hero tag; Sid confirmed the file
+    return out
+HEAD_JS = None
+def head_js():
+    global HEAD_JS
+    if HEAD_JS is None:
+        HEAD_JS = ('<script>/* [COMBINED] hero art + name map from heroes.json */\n'
+                   'window.DLS_ART = ' + json.dumps(_art()) + ';\n'
+                   'window.DLS_SLUG = ' + json.dumps(NAME_MAP) + ';\n'
+                   'window.DLS_TAG = ' + json.dumps(_tags()) + ';\n'
+                   'window.DLS_POOLS = ' + json.dumps(_pools()) + ';\n'
+                   'window.DLS_ID = ' + json.dumps(_ids()) + ';\n'
+                   'window.DLS_HERO = ' + json.dumps({g['slug']: [g['name'], g['q']] for g in GAME}, ensure_ascii=False) + ';\n'  # [BUILD CHANGE 11] slug -> [name, quality]
+                   'window.DLS_ARENA = ' + json.dumps(_arena()) + ';\n'
+                   'window.DLS_GAMEPAIRS = ' + json.dumps(_gamepairs(), ensure_ascii=False) + ';\n'
+                   'window.dlsUse = (name) => { const A = window.DLS_ARENA; if (!A || !A.N) return ""; const sl = dlsSlug(String(name).trim()), n = A.use[sl] || 0, v = n / A.N, t = v >= .4 ? 4 : v >= .2 ? 3 : v >= .1 ? 2 : 1; return `<span class="dls-use u${t}" title="Seen in ${n} of ${A.N} captured top Arena lineups (${Math.round(v * 100)}%)">⚔ ${Math.round(v * 100)}%</span>`; };\n'  # [BUILD CHANGE 12] arena use pill
+                   'document.head.insertAdjacentHTML("beforeend", "<style>.dls-use{display:inline-flex;align-items:center;gap:3px;margin-left:6px;vertical-align:middle;font:700 .64rem/1 ui-monospace,monospace;letter-spacing:.03em;padding:3px 6px;border-radius:4px;white-space:nowrap;border:1px dashed #3d5c45;color:#9fc7a6;background:transparent}.dls-use.u4{border:1px solid #39ff6a;background:#39ff6a33;color:#39ff6a}.dls-use.u3{border:1px solid #1f9e45;background:#1f9e4526;color:#4fd17a}.dls-use.u2{border:1px solid #9fc7a6;color:#9fc7a6}</style>");\n'
+                   'window.dlsPairBadges = (a, b) => { const sp = x => String(x).split("/").map(n => dlsSlug(n.trim())).filter(Boolean); const A = sp(a), B = sp(b); let g = [], ar = 0;\n'
+                   '  A.forEach(x => B.forEach(y => { (DLS_GAMEPAIRS[x + "|" + y] || []).forEach(n => g.push(n)); (DLS_GAMEPAIRS[y + "|" + x] || []).forEach(n => g.push(n + " (roles swapped)")); ar += (DLS_ARENA.pairs[x + "|" + y] || 0) + (DLS_ARENA.pairs[y + "|" + x] || 0); }));\n'
+                   '  g = [...new Set(g)]; return (g.length ? `<span class="dls-b g" title="In the game\'s Strategy screen: ${g.join(", ")}">★ Game lineup${g.every(n => n.endsWith("(roles swapped)")) ? " ⇄" : ""}</span>` : "") + (ar ? `<span class="dls-b a" title="Leader + assistant pair seen ${ar}× in ${DLS_ARENA.N} captured top-player lineups">⚔ Arena ×${ar}</span>` : ""); };\n'
+                   'document.head.insertAdjacentHTML("beforeend", "<style>.dls-b{display:inline-flex;align-items:center;gap:4px;font:700 .62rem/1 ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;padding:4px 6px;border-radius:3px;margin:2px 4px 2px 0;white-space:nowrap}.dls-b.g{background:#ffe04a22;color:#ffe04a;border:1px solid #ffe04a66}.dls-b.a{background:#b388ff22;color:#c9a8ff;border:1px solid #b388ff66}.dls-bs{display:flex;flex-wrap:wrap;gap:0}</style>");\n'
+                   'window.dlsTroop = (t, cls) => { const n = { Infantry: "Infantry Squad", Rider: "Rider Squad", Ranged: "Ranged Squad", Engine: "Engine Squad" }[t] || t; return DLS_TAG[n] ? `<img class="${cls || "troop-ic"}" src="${DLS_TAG[n]}" alt="" onerror="this.remove()">` : ""; };\n'
+                   'window.dlsSlug = n => { const k = String(n).replace(/\\(.*?\\)/g, "").replace(/\\s+/g, " ").trim().toLowerCase(); return DLS_SLUG[k] || k.replace(/&/g, " ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); };\n'
+                   'window.dlsArt = slug => [...(DLS_ART[slug] || []), "icons/" + slug + ".png"];\n'
+                   'window.dlsImg = (slug, alt) => { const t = dlsArt(slug); return `<img src="${t[0]}" alt="${alt || ""}" data-alt="${t.slice(1).join("|")}" onerror="const a=(this.dataset.alt||\'\').split(\'|\').filter(Boolean);if(a.length){this.dataset.alt=a.slice(1).join(\'|\');this.src=a[0]}else{this.remove()}">`; };\n'
+                   '</script>')
+    return HEAD_JS
+def with_linker(html):
+    i = html.find('<head>')
+    if i >= 0: html = html[:i + 6] + head_js() + html[i + 6:]
+    i = html.rfind('</body>')
+    return html[:i] + LINKER + html[i:] if i >= 0 else html + LINKER
+
+# [COMBINED] Game data from heroes.json (playable heroes only: 3 tags) -> embedded in roster
+def _slug(n): return re.sub(r'^-+|-+$', '', re.sub(r'[^a-z0-9]+', '-', n.lower().replace('&', ' ')))
+_raw = json.load(open('heroes.json', encoding='utf-8'))
+_src = json.load(open('sources.json', encoding='utf-8'))
+# [BUILD CHANGE 2] all playable heroes (hero_type 1, 3 tags): Common 1 / Uncommon 2 / Elite 3 / Legendary 4.
+# Zombies/bosses (hero_type 2) and the 9999 placeholder are skipped.
+# Same hero in two rarities (Peggy Uncommon+Elite, Norah Elite+Legendary) -> one entry, top rarity wins, lower kept in 'forms'.
+SLUG_ALIAS = {}  # Akemi now uses the game name/slug (was kashima-akemi)
+_by = {}
+for h in _raw:
+    if h.get('hero_type') != 1 or h['id'] == 9999 or len(h.get('tags', [])) != 3: continue
+    sl = _slug(h['name']); sl = SLUG_ALIAS.get(sl, sl)
+    _by.setdefault(sl, []).append(h)
+GAME = []
+for sl, hs in _by.items():
+    hs.sort(key=lambda h: (-h['quality'], -h['id']))
+    h = hs[0]
+    GAME.append({'id': h['id'], 'name': h['name'], 'slug': sl, 'title': h.get('title', ''), 'q': h['quality'],
+                 'tags': [[t['name'], t['icon']] for t in h['tags']], 'portrait': h.get('portrait', ''), 'round': h.get('round', ''),
+                 'skins': h.get('skins', []),
+                 'strategy': h.get('strategy'),  # [BUILD CHANGE 8] game Strategy screen data
+                 'anims': h.get('anims', []),  # [BUILD CHANGE 5] Spine 3.8 animation entries (paths, bounds, stages)
+                 'skills': [[s['kind'], s['name'], s['description'], s['file']] for s in h['skills']],
+                 'forms': [{'id': x['id'], 'q': x['quality'], 'title': x.get('title', ''), 'round': x.get('round', ''), 'portrait': x.get('portrait', ''), 'strategy': x.get('strategy')} for x in hs[1:]]})
+# [/BUILD CHANGE 2]
+GAME_JS = 'const GAME = ' + json.dumps(GAME, ensure_ascii=False) + ';\n  const GAME_SOURCES = ' + json.dumps(_src) + ';'
+# [BUILD CHANGE 8] strategy.json (lineups, talent plans, talent trees) + obtain names for the sheets
+_strat = json.load(open('strategy.json', encoding='utf-8'))
+_obt = json.load(open('obtain_names.json', encoding='utf-8'))
+STRAT_JS = ('const STRAT = ' + json.dumps(_strat, ensure_ascii=False) + ';\n  const OBTAIN = ' +
+            json.dumps({'names': _obt.get('names', {}), 'heroes': _obt.get('heroes', {})}, ensure_ascii=False) + ';')
+# [BUILD CHANGE 9] Arena meta days, built in as the fallback (the page reads meta/*.json live over http)
+import glob, os
+def _meta_days():
+    out = {}
+    for p in ['meta/meta.json'] + sorted(glob.glob('meta/days/*/meta.json')):
+        if os.path.exists(p):
+            m = json.load(open(p, encoding='utf-8')); out[m['day']] = m
+    return out
+META_JS = 'const META_BUILTIN = ' + json.dumps(_meta_days(), ensure_ascii=False) + ';'
+def roster_src():
+    src = open(srcf('roster.html'), encoding='utf-8').read()
+    assert '/*GAME_DATA*/' in src
+    return src.replace('/*GAME_DATA*/', GAME_JS + '\n  ' + STRAT_JS + '\n  ' + META_JS)
+def page_src(fn):
+    if fn == 'roster.html': return roster_src()
+    src = open(srcf(fn), encoding='utf-8').read()
+    if fn == 'meta.html': src = src.replace('/*META_DATA*/', META_JS)
+    return src
+
+PROFILE_HTML = '\n<!-- [COMBINED CHANGE 13] Profiles: several accounts in one browser. The active profile\'s data sits in the normal dls-* keys,\n     the others are parked in dls-prof:<id>. Switching = park current, load target, reload every tab. -->\n<style>\n  .bar .prof { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; padding: 0 12px; border: 0; border-left: 1px solid #302840; background: #17172a; color: #ffd23f; cursor: pointer; font: 800 .72rem/1 ui-monospace, Consolas, monospace; letter-spacing: .04em; text-transform: none; max-width: 180px; }\n  .bar .prof span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n  #profmenu { position: fixed; top: 50px; right: 52px; z-index: 60; width: 280px; background: #111118; border: 1px solid #5a5068; border-radius: 8px; box-shadow: 0 12px 40px #000c; padding: 8px; display: none; font: 14px/1.4 system-ui, sans-serif; color: #e8e0f0; }\n  #profmenu.open { display: grid; gap: 4px; }\n  #profmenu .t { font: 700 .66rem/1 ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; color: #a098b0; padding: 6px 8px; }\n  #profmenu .row { display: flex; align-items: center; gap: 4px; border-radius: 5px; }\n  #profmenu .row:hover { background: #1e1e30; }\n  #profmenu .row .go { flex: 1; text-align: left; background: transparent; border: 0; color: #e8e0f0; padding: 9px 8px; cursor: pointer; font: 600 .9rem/1.2 system-ui, sans-serif; }\n  #profmenu .row.on .go { color: #ffd23f; } #profmenu .row.on .go::before { content: \'● \'; }\n  #profmenu .row .ic { background: transparent; border: 0; color: #a098b0; cursor: pointer; padding: 6px; font-size: .85rem; } #profmenu .row .ic:hover { color: #fff; }\n  #profmenu .add { margin-top: 4px; background: #ffd23f; color: #0a0a12; border: 0; border-radius: 5px; padding: 10px; font: 800 .78rem/1 ui-monospace, monospace; letter-spacing: .04em; cursor: pointer; }\n  #profmenu .hint { font-size: .75rem; color: #a098b0; padding: 4px 8px 2px; }\n</style>\n<div id="profmenu" role="menu" aria-label="Profiles"></div>\n<script>\n  const PKEYS = [\'dls-owned\', \'dls-focus\', \'dls-mylineup\', \'dls-talents\', \'dls-mytree\', \'dls-skins\', \'dls-gear-focus\', \'dls-unlocks\', \'dls-march\', \'dls-farm-checks\', \'dls-farm-boosts\', \'dls-zombie-lvl\'];\n  function profGet() { let P = null; try { P = JSON.parse(localStorage.getItem(\'dls-profiles\') || \'null\'); } catch (e) {}\n    if (!P || !Array.isArray(P.list) || !P.list.length) P = { active: \'p1\', list: [{ id: \'p1\', name: \'Main account\' }] };\n    if (!P.list.some(x => x.id === P.active)) P.active = P.list[0].id; return P; }\n  function profSave(P) { try { localStorage.setItem(\'dls-profiles\', JSON.stringify(P)); } catch (e) {} }\n  function profPark(id) { const snap = {}; PKEYS.forEach(k => { const v = localStorage.getItem(k); if (v != null) snap[k] = v; }); localStorage.setItem(\'dls-prof:\' + id, JSON.stringify(snap)); }\n  function profLoad(id) { let nx = {}; try { nx = JSON.parse(localStorage.getItem(\'dls-prof:\' + id) || \'{}\'); } catch (e) {}\n    PKEYS.forEach(k => localStorage.removeItem(k)); Object.entries(nx).forEach(([k, v]) => localStorage.setItem(k, v)); localStorage.removeItem(\'dls-prof:\' + id); }\n  function profSwitch(id) { const P = profGet(); if (id === P.active) { profMenu(false); return; } profPark(P.active); profLoad(id); P.active = id; profSave(P); location.reload(); }\n  function profNew() { const n = (prompt(\'Name for the new profile (e.g. the account or player name):\', \'\') || \'\').trim(); if (!n) return;\n    const P = profGet(), id = \'p\' + Date.now().toString(36); P.list.push({ id, name: n.slice(0, 40) }); profSave(P);\n    if (confirm(\'Profile "\' + n + \'" created, starting empty. Switch to it now?\')) profSwitch(id); else profRender(); }\n  function profRename(id) { const P = profGet(), p = P.list.find(x => x.id === id); const n = (prompt(\'Rename profile:\', p.name) || \'\').trim(); if (!n) return; p.name = n.slice(0, 40); profSave(P); profRender(); profBtn(); }\n  function profDelete(id) { const P = profGet(), p = P.list.find(x => x.id === id); if (id === P.active) { alert(\'Switch to another profile before deleting this one.\'); return; }\n    if (!confirm(\'Delete profile "\' + p.name + \'" and everything saved in it (owned heroes, lineup, focus…)? Export it first from ⚙ if you want a backup.\')) return;\n    P.list = P.list.filter(x => x.id !== id); localStorage.removeItem(\'dls-prof:\' + id); profSave(P); profRender(); }\n  const esc = t => String(t).replace(/[&<>"]/g, c => ({ \'&\': \'&amp;\', \'<\': \'&lt;\', \'>\': \'&gt;\', \'"\': \'&quot;\' }[c]));\n  function profRender() { const P = profGet(), m = document.getElementById(\'profmenu\');\n    m.innerHTML = \'<div class="t">Profiles · accounts</div>\' + P.list.map(p => \'<div class="row\' + (p.id === P.active ? \' on\' : \'\') + \'"><button type="button" class="go" onclick="profSwitch(\\\'\' + p.id + \'\\\')">\' + esc(p.name) + \'</button>\' +\n      \'<button type="button" class="ic" title="Rename" onclick="profRename(\\\'\' + p.id + \'\\\')">✎</button>\' + (p.id === P.active ? \'\' : \'<button type="button" class="ic" title="Delete" onclick="profDelete(\\\'\' + p.id + \'\\\')">🗑</button>\') + \'</div>\').join(\'\') +\n      \'<button type="button" class="add" onclick="profNew()">+ New profile</button><div class="hint">Each profile keeps its own owned heroes, lineup, Arena focus, talents, main troop and checklists. Every tab recalculates for the active one.</div>\'; }\n  function profBtn() { const P = profGet(), p = P.list.find(x => x.id === P.active); const b = document.getElementById(\'profbtn\'); if (b) b.innerHTML = \'👤 <span>\' + esc(p.name) + \'</span> ▾\'; b.title = \'Profile: \' + p.name + \' · click to switch or add\'; }\n  function profMenu(on) { const m = document.getElementById(\'profmenu\'); if (on === undefined) on = !m.classList.contains(\'open\'); if (on) profRender(); m.classList.toggle(\'open\', on); }\n  document.addEventListener(\'click\', e => { if (!e.target.closest(\'#profmenu\') && !e.target.closest(\'#profbtn\')) profMenu(false); });\n  document.addEventListener(\'keydown\', e => { if (e.key === \'Escape\') profMenu(false); });\n  profSave(profGet()); profBtn();\n</script>\n'
+SETTINGS_HTML = '\n<!-- [COMBINED CHANGE 11] Settings: export / import / reset everything the guide saves in this browser (localStorage dls-*) -->\n<style>\n  .bar .gear { flex: 0 0 auto; width: 48px; font-size: 1.15rem; text-transform: none; }\n  #settings { position: fixed; inset: 0; background: #000a; display: none; place-items: center; z-index: 50; }\n  #settings.open { display: grid; }\n  #settings .box { width: min(640px, 94vw); max-height: 88vh; overflow: auto; background: #111118; color: #e8e0f0; border: 1px solid #5a5068; border-radius: 10px; padding: 20px 22px; display: grid; gap: 14px; font: 14px/1.5 system-ui, sans-serif; }\n  #settings h2 { margin: 0; font-size: 1.2rem; display: flex; align-items: center; } #settings h2 button { margin-left: auto; }\n  #settings .row { display: flex; flex-wrap: wrap; gap: 8px; }\n  #settings button { font: 700 .75rem/1 ui-monospace, Consolas, monospace; letter-spacing: .04em; text-transform: uppercase; padding: 10px 12px; border-radius: 5px; border: 1px solid #5a5068; background: #1e1e30; color: #e8e0f0; cursor: pointer; }\n  #settings button.pri { background: #00ffcc; color: #0a0a12; border-color: transparent; } #settings button.bad { border-color: #ff6b4a; color: #ff6b4a; }\n  #settings table { width: 100%; border-collapse: collapse; font-size: .82rem; } #settings td { padding: 5px 4px; border-bottom: 1px solid #302840; } #settings td:last-child { text-align: right; color: #a098b0; font-family: ui-monospace, monospace; }\n  #settings .msg { min-height: 1.2em; font-weight: 700; color: #3ddc84; } #settings .msg.err { color: #ff6b4a; }\n  #settings .muted { color: #a098b0; font-size: .85rem; margin: 0; } #settings label.m { display: flex; gap: 8px; align-items: center; font-size: .85rem; color: #a098b0; }\n</style>\n<div id="settings" role="dialog" aria-modal="true" aria-labelledby="set-h">\n  <div class="box">\n    <h2 id="set-h">Settings · your saved data<button type="button" onclick="setOpen(false)" aria-label="Close">✕</button></h2>\n    <p class="muted">Everything you set in the guide (owned heroes, sheet edits, talent builds, main class, checklists…) lives in this browser, per address. Export it to move it between <b>localhost</b> and the file opened from disk, another browser or another PC, or to keep a backup.</p>\n    <div class="row">\n      <button type="button" class="pri" onclick="setExport(\'csv\')">⬇ Export CSV</button>\n      <button type="button" class="pri" onclick="setExport(\'json\')">⬇ Export JSON</button>\n      <button type="button" onclick="setCopy()">Copy to clipboard</button>\n      <button type="button" onclick="document.getElementById(\'set-file\').click()">⬆ Import file (CSV or JSON)</button>\n      <button type="button" onclick="setPaste()">Paste from clipboard</button>\n      <input type="file" id="set-file" accept=".json,.csv,application/json,text/csv" hidden onchange="setImportFile(this)">\n    </div>\n    <label class="m"><input type="checkbox" id="set-merge" checked> Merge on import (keep data the file doesn\'t contain). Untick to replace everything.</label>\n    <div class="msg" id="set-msg" role="status"></div>\n    <table id="set-list"></table>\n    <div class="row"><button type="button" class="bad" onclick="setReset()">Reset all saved data</button></div>\n  </div>\n</div>\n<script>\n  const SET_LABEL = { \'dls-owned\': \'Owned heroes\', \'dls-sheet-edits\': \'Character sheet edits (skills, order, pools, troop)\', \'dls-talents\': \'My talent builds\', \'dls-mytree\': \'Old screenshot-tree builds\',\n    \'dls-skins\': \'Chosen skins\', \'dls-anim\': \'Animation choices\', \'dls-anim-still\': \'Still image instead of animation\', \'dls-anim-fit\': \'Animation framing cache\', \'dls-gear-focus\': \'Main troop class\',\n    \'dls-unlocks\': \'Unlocked (Bard / Chasey / Calamity skins)\', \'dls-march\': \'P2W planner march\', \'dls-farm-checks\': \'Farming checklist\', \'dls-farm-boosts\': \'Farming boosts\',\n    \'dls-zombie-lvl\': \'Zombie calculator level\', \'dls-rank-mode\': \'Rankings mode\', \'dls-guide-tab\': \'Last open tab\', \'dls-mylineup\': \'My arena lineup (builder)\', \'dls-roster-view\': \'Roster view (roster / builder)\', \'dls-focus\': \'Focus tracking (Arena …)\', \'dls-profiles\': \'Profiles list\' };\n  const setKeys = () => { const k = []; for (let i = 0; i < localStorage.length; i++) { const x = localStorage.key(i); if (x && x.startsWith(\'dls-\')) k.push(x); } return k.sort(); };\n  const setMsg = (t, err) => { const m = document.getElementById(\'set-msg\'); m.textContent = t; m.className = \'msg\' + (err ? \' err\' : \'\'); };\n  function setList() { const k = setKeys(); document.getElementById(\'set-list\').innerHTML = k.length ? k.map(x => `<tr><td>${SET_LABEL[x] || (x.startsWith(\'dls-prof:\') ? \'Parked profile: \' + ((profGet().list.find(p => \'dls-prof:\' + p.id === x) || {}).name || x) : x)}</td><td>${(localStorage.getItem(x) || \'\').length.toLocaleString()} chars</td></tr>`).join(\'\') : \'<tr><td>Nothing saved yet.</td><td></td></tr>\'; }\n  function setOpen(on) { document.getElementById(\'settings\').classList.toggle(\'open\', on); if (on) { setList(); setMsg(\'\'); } }\n  function setDump() { const data = {}; setKeys().forEach(k => data[k] = localStorage.getItem(k)); return JSON.stringify({ app: \'doomsday-hero-guide\', version: 1, exported: new Date().toISOString(), from: location.href.split(\'#\')[0], data }, null, 1); }\n  const csvQ = v => /[",\\r\\n]/.test(v) ? \'"\' + String(v).replace(/"/g, \'""\') + \'"\' : String(v);\n  function setCsv() { return \'\\ufeff\' + [\'key,value\', \'#app,doomsday-hero-guide\', \'#exported,\' + new Date().toISOString()].concat(setKeys().map(k => csvQ(k) + \',\' + csvQ(localStorage.getItem(k) || \'\'))).join(\'\\r\\n\'); }\n  function csvParse(t) { const rows = []; let row = [], f = \'\', q = false; t = t.replace(/^\\ufeff/, \'\');\n    for (let i = 0; i < t.length; i++) { const c = t[i];\n      if (q) { if (c === \'"\') { if (t[i + 1] === \'"\') { f += \'"\'; i++; } else q = false; } else f += c; }\n      else if (c === \'"\') q = true; else if (c === \',\') { row.push(f); f = \'\'; } else if (c === \'\\n\' || c === \'\\r\') { if (c === \'\\r\' && t[i + 1] === \'\\n\') i++; row.push(f); rows.push(row); row = []; f = \'\'; } else f += c; }\n    if (f || row.length) { row.push(f); rows.push(row); } return rows; }\n  function setExport(fmt) { const csv = fmt === \'csv\'; const b = new Blob([csv ? setCsv() : setDump()], { type: csv ? \'text/csv\' : \'application/json\' }), a = document.createElement(\'a\'); a.href = URL.createObjectURL(b); a.download = \'doomsday-guide-settings-\' + new Date().toISOString().slice(0, 10) + (csv ? \'.csv\' : \'.json\'); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); setMsg(\'Exported \' + setKeys().length + \' items.\'); }\n  function setCopy() { navigator.clipboard.writeText(setDump()).then(() => setMsg(\'Copied to clipboard.\'), () => setMsg(\'Clipboard blocked here: use Export to file.\', true)); }\n  function setApply(text) {\n    let j; try { j = JSON.parse(text); } catch (e) {\n      const rows = csvParse(text); if (rows.length && rows[0][0] === \'key\' && rows.some(r => r[0] === \'#app\' && r[1] === \'doomsday-hero-guide\')) {\n        j = { app: \'doomsday-hero-guide\', exported: (rows.find(r => r[0] === \'#exported\') || [])[1], data: {} }; rows.forEach(r => { if (r[0] && r[0].startsWith(\'dls-\')) j.data[r[0]] = r[1] || \'\'; });\n      } else { setMsg(\'That is not a settings export from this guide (CSV or JSON).\', true); return; } }\n    if (!j || j.app !== \'doomsday-hero-guide\' || typeof j.data !== \'object\') { setMsg(\'That JSON is not an export from this guide.\', true); return; }\n    const keys = Object.keys(j.data).filter(k => k.startsWith(\'dls-\'));\n    if (!confirm((document.getElementById(\'set-merge\').checked ? \'Merge \' : \'Replace everything with \') + keys.length + \' saved items from \' + (j.exported || \'the file\').slice(0, 10) + \'? The page reloads after.\')) return;\n    if (!document.getElementById(\'set-merge\').checked) setKeys().forEach(k => localStorage.removeItem(k));\n    keys.forEach(k => localStorage.setItem(k, j.data[k]));\n    setMsg(\'Imported \' + keys.length + \' items. Reloading…\'); setTimeout(() => location.reload(), 600);\n  }\n  function setImportFile(inp) { const f = inp.files && inp.files[0]; if (!f) return; f.text().then(setApply); inp.value = \'\'; }\n  function setPaste() { navigator.clipboard.readText().then(setApply, () => setMsg(\'Clipboard blocked here: use Import file.\', true)); }\n  function setReset() { if (!confirm(\'Delete ALL saved guide data in this browser for this address? Export first if you want a backup.\')) return; setKeys().forEach(k => localStorage.removeItem(k)); setMsg(\'All saved data removed. Reloading…\'); setTimeout(() => location.reload(), 600); }\n  document.addEventListener(\'keydown\', e => { if (e.key === \'Escape\') setOpen(false); });\n  document.getElementById(\'settings\').addEventListener(\'click\', e => { if (e.target.id === \'settings\') setOpen(false); });\n</script>\n'
+buttons, frames, colors = [], [], []
+# [COMBINED CHANGE 12] Deep Dive: Squad Rules, Combat, Zombies, Farming grouped under one tab with a sub-bar
+DEEP = ['rules', 'combat', 'zombies', 'farming']
+subbtns = []
+for i,(k,fn,label,title,col) in enumerate(TABS):
+    first = i == 0
+    b = f'<button type="button" role="tab" id="tab-{k}" aria-selected="{"true" if first else "false"}" aria-controls="frame-{k}" onclick="show(\'{k}\')">{label}</button>'
+    if k in DEEP:
+        subbtns.append(b)
+        if k == DEEP[0]: buttons.append('<button type="button" role="tab" id="tab-deep" aria-selected="false" onclick="showDeep()">Deep Dive ▾</button>')
+    else:
+        buttons.append(b)
+    doc = html.escape(with_linker(page_src(fn)), quote=True)
+    frames.append(f'<iframe id="frame-{k}" title="{title}" srcdoc="{doc}"{"" if first else " hidden"}></iframe>')
+    colors.append(f'  .bar button#tab-{k}[aria-selected="true"], .subbar button#tab-{k}[aria-selected="true"] {{ border-bottom-color: {col}; }}')
+keys = [t[0] for t in TABS]
+page = f'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Doomsday: Last Survivors — Hero Guides</title>
+<!-- [COMBINED] Wrapper: tab bar + isolated pages. Portraits load from icons/<slug>.png next to THIS file. -->
+<style>
+  html, body {{ margin: 0; height: 100%; background: #0a0a12; font-family: system-ui, sans-serif; }}
+  .bar {{ display: flex; height: 48px; border-bottom: 1px solid #302840; background: #111118; }}
+  .bar button {{
+    flex: 1; border: 0; background: transparent; color: #a098b0; cursor: pointer;
+    font: 600 0.74rem/1.15 system-ui, sans-serif; letter-spacing: 0.02em; padding: 0 3px; text-transform: uppercase;
+    border-bottom: 3px solid transparent;
+  }}
+  .bar button:hover {{ color: #e8e0f0; }}
+  .bar button[aria-selected="true"] {{ color: #fff; background: #1e1e30; }}
+{chr(10).join(colors)}
+  .bar button:focus-visible {{ outline: 2px solid #00ffcc; outline-offset: -2px; }}
+  .bar .mainpill {{ flex: 0 0 auto; display: grid; place-items: center; padding: 0 14px; font: 800 0.72rem/1.15 ui-monospace, Consolas, monospace;
+    letter-spacing: 0.06em; text-transform: uppercase; color: #0a0a12; background: #5a5068; text-align: center; border: 0; cursor: pointer; }}
+  .bar .mainpill .mic img {{ width: 14px; height: 14px; object-fit: contain; vertical-align: -2px; }}
+  .bar .mainpill[data-m="infantry"] {{ background: #00ffcc; }} .bar .mainpill[data-m="rider"] {{ background: #ff2d78; }} .bar .mainpill[data-m="ranged"] {{ background: #b388ff; }}
+  iframe {{ display: block; width: 100%; height: calc(100vh - 49px); border: 0; }}
+  body.deep iframe {{ height: calc(100vh - 49px - 37px); }}
+  .subbar {{ display: flex; height: 36px; border-bottom: 1px solid #302840; background: #0d0d16; padding-left: 12px; gap: 2px; align-items: stretch; }}
+  .subbar[hidden] {{ display: none; }}
+  .subbar .sublab {{ display: grid; place-items: center; padding: 0 12px 0 4px; font: 800 .66rem/1 ui-monospace, Consolas, monospace; letter-spacing: .1em; text-transform: uppercase; color: #5a5068; }}
+  .subbar button {{ flex: 0 0 auto; padding: 0 16px; border: 0; background: transparent; color: #a098b0; cursor: pointer; font: 600 .72rem/1 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .03em; border-bottom: 3px solid transparent; }}
+  .subbar button:hover {{ color: #e8e0f0; }} .subbar button[aria-selected="true"] {{ color: #fff; background: #1e1e30; }}
+  .bar button#tab-deep[aria-selected="true"] {{ border-bottom-color: #3ddc84; }}
+  iframe[hidden] {{ display: none; }}
+</style>
+</head>
+<body>
+  <div class="bar" role="tablist" aria-label="Guide">
+    <button type="button" class="mainpill" id="mainpill" title="Your main troop type: set it in Roster or Gear Focus" onclick="show('roster')">Main<br>not set</button>
+    {chr(10).join("    "+b for b in buttons).strip()}
+    <button type="button" class="prof" id="profbtn" onclick="profMenu()" aria-haspopup="menu">👤 Profile</button>
+    <button type="button" class="gear" id="gearbtn" title="Settings: export / import your saved data" aria-label="Settings" onclick="setOpen(true)">⚙</button>
+  </div>
+  <div class="subbar" id="subbar" role="tablist" aria-label="Deep Dive" hidden>
+    <span class="sublab">Deep Dive</span>
+    {chr(10).join("    "+b for b in subbtns).strip()}
+  </div>{SETTINGS_HTML}{PROFILE_HTML}
+  {chr(10).join("  "+f for f in frames).strip()}
+<script>
+  const TABS = {keys!r};
+  function show(which) {{
+    TABS.forEach(k => {{
+      document.getElementById('tab-' + k).setAttribute('aria-selected', k === which ? 'true' : 'false');
+      document.getElementById('frame-' + k).hidden = k !== which;
+    }});
+    try {{ localStorage.setItem('dls-guide-tab', which); }} catch (e) {{}}
+    const deep = DEEP.includes(which);
+    document.getElementById('tab-deep').setAttribute('aria-selected', deep ? 'true' : 'false');
+    document.getElementById('subbar').hidden = !deep; document.body.classList.toggle('deep', deep);
+    if (deep) try {{ localStorage.setItem('dls-deep-tab', which); }} catch (e) {{}}
+  }}
+  const DEEP = {DEEP!r};
+  function showDeep() {{ let t = 'rules'; try {{ const x = localStorage.getItem('dls-deep-tab'); if (DEEP.includes(x)) t = x; }} catch (e) {{}} show(t); }}
+  try {{ const t = localStorage.getItem('dls-guide-tab'); if (TABS.includes(t)) show(t); }} catch (e) {{}}
+  // Hero name clicked on any tab -> Roster tab, open that hero's sheet
+  window.addEventListener('message', e => {{
+    const f = e.data && e.data.dlsOpenSheet; if (!f) return;
+    show('roster');
+    const fr = document.getElementById('frame-roster');
+    if (fr && fr.contentWindow) fr.contentWindow.postMessage({{ dlsOpenSheet: f }}, '*');
+  }});
+  // Main troop type badge (shared with Gear Focus + Roster via localStorage)
+  const ICON = {{ infantry: '🛡️', rider: '🐎', ranged: '🎯' }};
+  const TAGP = {json.dumps({k: _tags().get(v, '') for k, v in {'infantry': 'Infantry Squad', 'rider': 'Rider Squad', 'ranged': 'Ranged Squad'}.items()})};
+  function paintMain() {{
+    let m = null; try {{ m = localStorage.getItem('dls-gear-focus'); }} catch (e) {{}}
+    const el = document.getElementById('mainpill');
+    el.dataset.m = m || '';
+    const k = m || ''; if (el.dataset.k === k) return; el.dataset.k = k; // [BUILD CHANGE 4] game tag icon, emoji fallback
+    el.innerHTML = m ? `<span><span class="mic">${{TAGP[m] ? `<img src="${{TAGP[m]}}" alt="" onerror="this.parentNode.textContent='${{ICON[m]}}'">` : ICON[m]}}</span> ${{m}}<br>main</span>` : 'Main<br>not set';
+  }}
+  paintMain();
+  window.addEventListener('storage', e => {{ if (e.key === 'dls-gear-focus' || e.key === null) paintMain(); }});
+  setInterval(paintMain, 1500);
+</script>
+</body>
+</html>'''
+open('index.html', 'w', encoding='utf-8').write(page)
+print('built index.html', len(page) // 1024, 'KB')

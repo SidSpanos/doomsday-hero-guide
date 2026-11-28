@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Legendary Notes — Updated Combos</title>
+<!-- [LEGENDS] Fourth tab: Sid's updated combo notes. Portraits from icons/<file>.png -->
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0a0a12; --surface: #111118; --surface-2: #161624; --surface-3: #1e1e30;
+    --text: #e8e0f0; --muted: #a098b0; --line: #302840; --line-2: #5a5068;
+    --c1: #ffe04a; --c2: #ff2d78; --c3: #00ffcc;
+    --rider: #ff2d78; --infantry: #00ffcc; --ranged: #b388ff; --unknown: #a098b0;
+    --mono: ui-monospace, "Space Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 system-ui, "Inter", sans-serif; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 24px; display: grid; gap: 32px; }
+  h1 { margin: 0; font-size: clamp(1.5rem, 1.2rem + 1vw, 2.1rem); letter-spacing: -0.02em; }
+  h2 { margin: 0; font-size: 1.3rem; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; }
+  .sub { margin: 4px 0 0; color: var(--muted); max-width: 70ch; }
+  .num { font: 700 0.75rem/1 var(--mono); padding: 5px 7px; border-radius: 3px; border: 1px solid currentColor; }
+  section { display: grid; gap: 14px; }
+  section > header { border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+  .s1 .num { color: var(--c1); } .s2 .num { color: var(--c2); } .s3 .num { color: var(--c3); }
+  .s1 .card { border-left-color: var(--c1); } .s2 .card { border-left-color: var(--c2); } .s3 .card { border-left-color: var(--c3); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--line-2);
+    border-radius: 6px; padding: 14px; display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start;
+  }
+  .pics { display: flex; gap: 6px; }
+  .pic {
+    position: relative; width: 72px; height: 72px; border-radius: 4px; overflow: hidden; flex: none;
+    background: var(--surface-3); border: 1px solid var(--line); display: grid; place-items: center;
+    font: 700 1.1rem/1 var(--mono); color: var(--line-2);
+  }
+  .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .tag .troop-ic { width: 12px; height: 12px; object-fit: contain; vertical-align: middle; margin: -2px 4px 0 0; }
+  .card.duo .pic { width: 56px; height: 56px; font-size: 0.9rem; }
+  .body { display: grid; gap: 6px; min-width: 0; }
+  .name { font-weight: 700; font-size: 1.02rem; line-height: 1.25; }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .tag { font: 700 0.64rem/1 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; padding: 4px 6px; border-radius: 3px; border: 1px solid currentColor; color: var(--muted); }
+  .t-rider { color: var(--rider); } .t-infantry { color: var(--infantry); } .t-ranged { color: var(--ranged); }
+  .t-hi { color: var(--c1); }
+  .note { margin: 0; color: var(--text); font-size: 0.92rem; }
+  .note strong { color: #fff; }
+  .pairs { margin: 0; padding-left: 1.1rem; color: var(--muted); font-size: 0.85rem; }
+  .pairs li::marker { color: var(--line-2); }
+  @media (max-width: 420px) { .card { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Legendary Notes · Updated Combos</h1>
+    <p class="sub">Transcended heroes, crossover Legendaries, and other combat options worth knowing. Portraits come from the game files (<code>heroes/&lt;id&gt;/</code>), with <code>icons/</code> as fallback.</p>
+  </header>
+  <div id="sections"></div>
+</div>
+
+<script>
+  // [LEGENDS] Content from Sid's notes, 2026-11-22. "Seven" treated as Sven Schaefer (same 64% Felix stat).
+  const SECTIONS = [
+    {
+      cls: `s1`, num: `01`, title: `Transcended & High-Value Field Legendaries`,
+      cards: [
+        { heroes: [[`Bard`, `bard`]], troop: `Ranged`, tags: [`Transcended`],
+          note: `Originally used mainly for <strong>Siege</strong>; his transcended skills make him a top-tier field combatant. Circular AoE on up to <strong>4 targets</strong>, reduces enemy rage, and boosts Ranged Squad Defense by <strong>30%</strong>.`,
+          pairs: [`Julia — silence debuff synergy`] },
+        { heroes: [[`Chasey`, `chasey`]], troop: `Rider`, tags: [`Transcended`],
+          note: `With her transcended skills she becomes a strong open-field partner. <strong>Without</strong> them, assign her to <strong>Garrison</strong> defense.`,
+          pairs: [`Felix`, `Bianca Drake`] },
+        { heroes: [[`Norah`, `norah`]], troop: ``, tags: [`Elite → Legendary`],
+          note: `Unique: transitions from an <strong>Elite</strong> hero into a <strong>Legendary</strong> hero through transcendence.`,
+          pairs: [] }
+      ]
+    },
+    {
+      cls: `s2`, num: `02`, title: `Crossover & Special Event Legendaries`,
+      cards: [
+        { heroes: [[`Mai Shiranui`, `mai-shiranui`]], troop: `Rider`, tags: [`SNK crossover`, `Leader`],
+          note: `High-speed Rider leader. Boosts squad attack up to <strong>60%</strong> and disengages rapidly from battle.`,
+          pairs: [`Bella (Mai must lead)`, `Cynthia Calamity — slow synergy`] },
+        { heroes: [[`Marco & Eri`, `marco-eri`]], troop: `Infantry`, tags: [`Metal Slug crossover`],
+          note: `Premium Infantry commander: AoE <strong>rage reduction</strong>, enemy <strong>HP slashing</strong>, shields, and team healing.`,
+          pairs: [`Bianca Drake`, `Eddie (fallback)`] },
+        { heroes: [[`Eren Yeager`, `eren-yeager`], [`Daryl`, `daryl`]], troop: ``, tags: [`Crossover`],
+          note: `<strong>Eren Yeager</strong> (Attack on Titan) and <strong>Daryl</strong> (The Walking Dead) — featured in the special crossover Legendary roster on the Wiki.`,
+          pairs: [] }
+      ]
+    },
+    {
+      cls: `s3`, num: `03`, title: `Other Noteworthy Legendary Combat Options`,
+      cards: [
+        { heroes: [[`Miyamoto Doichi`, `miyamoto-doichi`]], troop: `Infantry`, tags: [`AoE`],
+          note: `High-impact Infantry option for <strong>AoE damage</strong>.`,
+          pairs: [`Eddie`] },
+        { heroes: [[`Sven Schaefer`, `sven-schaefer`]], troop: `Rider`, tags: [`Support`],
+          note: `Rider support who stacks counter-damage reduction — up to <strong>64% total</strong> when paired with Felix — while boosting squad defense.`,
+          pairs: [`Felix`] },
+        { heroes: [[`Catherine Calamity`, `catherine-calamity`], [`Cynthia Calamity`, `cynthia-calamity`]], troop: `Rider`, tags: [`Calamity Sisters`, `Skins required`],
+          note: `The <strong>Calamity Sisters</strong>: massive stat buffs and survivability once equipped with their hero <strong>skins</strong>.`,
+          pairs: [`each other`] },
+        { heroes: [[`Thunder Peterson`, `thunder-peterson`], [`Tom`, `tom`]], troop: `Infantry`, tags: [`Healing`, `Defensive`],
+          note: `Defensive / healing Infantry options built to prolong squad survival in heavy field battles.`,
+          pairs: [`Ammara — 3rd Infantry march`] }
+      ]
+    }
+  ];
+
+  function initials(n) {
+    const p = n.replace(/&/g, ` `).split(/\s+/).filter(Boolean);
+    return ((p[0] || `?`)[0] + (p[1] ? p[1][0] : ``)).toUpperCase();
+  }
+  // [LEGENDS CHANGE 2] game art first (heroes.json round → portrait → icons/), click opens the sheet; sizes unchanged
+  const slugOf = (name, file) => window.dlsSlug ? dlsSlug(name) : file;
+  function pic([name, file]) {
+    const sl = slugOf(name, file);
+    return `<div class="pic" title="Open ${name}'s character sheet" data-hero="${sl}"><span aria-hidden="true">${initials(name)}</span>` +
+           (window.dlsImg ? dlsImg(sl, name) : `<img src="icons/${file}.png" alt="${name}" onerror="this.remove()">`) + `</div>`;
+  }
+  const RED = { 'Infantry Squad': `Infantry`, 'Rider Squad': `Rider`, 'Ranged Squad': `Ranged` };
+  const troopOf = c => c.troop || (((window.DLS_POOLS || {})[slugOf(...c.heroes[0])] || [])[0] ? RED[DLS_POOLS[slugOf(...c.heroes[0])][0][0]] || `` : ``);
+  const tagIc = t => window.dlsTroop ? dlsTroop(t) : ``;
+  // "Bella (Mai must lead)" / "Julia — silence…" / "each other": link the hero name part
+  const pairLink = p => { const m = p.match(/^([^(—]+?)(\s*[(—].*)?$/); const n = m ? m[1].trim() : p, sl = window.dlsSlug ? dlsSlug(n) : ``;
+    return sl && window.DLS_ART && DLS_ART[sl] ? `<span data-hero="${sl}">${n}</span>${m[2] || ``}` : p; };
+
+  document.getElementById(`sections`).outerHTML = SECTIONS.map(s => `
+    <section class="${s.cls}">
+      <header><h2><span class="num">${s.num}</span>${s.title}</h2></header>
+      <div class="grid">
+        ${s.cards.map(c => `
+          <article class="card ${c.heroes.length > 1 ? `duo` : ``}">
+            <div class="pics">${c.heroes.map(pic).join(``)}</div>
+            <div class="body">
+              <div class="name">${c.heroes.map(h => `<span data-hero="${slugOf(...h)}">${h[0]}</span>`).join(` & `)}</div>
+              <div class="tags">
+                ${(t => t ? `<span class="tag t-${t.toLowerCase()}">${tagIc(t)}${t}</span>` : ``)(troopOf(c))}
+                ${c.tags.map(t => `<span class="tag t-hi">${t}</span>`).join(``)}
+              </div>
+              <p class="note">${c.note}</p>
+              ${c.pairs.length ? `<ul class="pairs">${c.pairs.map(p => `<li>Pairs with ${pairLink(p)}</li>`).join(``)}</ul>` : ``}
+            </div>
+          </article>`).join(``)}
+      </div>
+    </section>`).join(``);
+</script>
+</body>
+</html>

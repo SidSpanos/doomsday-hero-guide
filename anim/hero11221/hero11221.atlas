@@ -1,0 +1,636 @@
+
+hero11221.png
+size: 2048,2048
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+74
+  rotate: false
+  xy: 1524, 501
+  size: 522, 131
+  orig: 556, 134
+  offset: 27, 0
+  index: -1
+jsxl_1
+  rotate: false
+  xy: 52, 2005
+  size: 42, 42
+  orig: 42, 42
+  offset: 0, 0
+  index: -1
+jsxl_10
+  rotate: false
+  xy: 1619, 663
+  size: 71, 127
+  orig: 71, 128
+  offset: 0, 0
+  index: -1
+jsxl_11
+  rotate: false
+  xy: 899, 1943
+  size: 75, 104
+  orig: 75, 107
+  offset: 0, 0
+  index: -1
+jsxl_12
+  rotate: false
+  xy: 1910, 1166
+  size: 62, 77
+  orig: 62, 77
+  offset: 0, 0
+  index: -1
+jsxl_13
+  rotate: false
+  xy: 2, 1119
+  size: 199, 593
+  orig: 199, 593
+  offset: 0, 0
+  index: -1
+jsxl_14
+  rotate: false
+  xy: 1338, 1338
+  size: 101, 138
+  orig: 101, 138
+  offset: 0, 0
+  index: -1
+jsxl_15
+  rotate: false
+  xy: 274, 1793
+  size: 79, 58
+  orig: 79, 58
+  offset: 0, 0
+  index: -1
+jsxl_16
+  rotate: false
+  xy: 1613, 909
+  size: 115, 77
+  orig: 128, 77
+  offset: 13, 0
+  index: -1
+jsxl_17
+  rotate: false
+  xy: 510, 1107
+  size: 114, 80
+  orig: 114, 80
+  offset: 0, 0
+  index: -1
+jsxl_18
+  rotate: false
+  xy: 1424, 1076
+  size: 116, 57
+  orig: 116, 57
+  offset: 0, 0
+  index: -1
+jsxl_19
+  rotate: false
+  xy: 1306, 1080
+  size: 119, 68
+  orig: 119, 68
+  offset: 0, 0
+  index: -1
+jsxl_2
+  rotate: false
+  xy: 730, 2014
+  size: 28, 32
+  orig: 28, 32
+  offset: 0, 0
+  index: -1
+jsxl_20
+  rotate: false
+  xy: 700, 235
+  size: 107, 266
+  orig: 107, 266
+  offset: 0, 0
+  index: -1
+jsxl_21
+  rotate: false
+  xy: 207, 179
+  size: 367, 675
+  orig: 367, 675
+  offset: 0, 0
+  index: -1
+jsxl_22
+  rotate: false
+  xy: 1002, 881
+  size: 119, 95
+  orig: 119, 95
+  offset: 0, 0
+  index: -1
+jsxl_23
+  rotate: false
+  xy: 1871, 647
+  size: 175, 153
+  orig: 185, 153
+  offset: 10, 0
+  index: -1
+jsxl_24
+  rotate: false
+  xy: 376, 1458
+  size: 154, 175
+  orig: 154, 175
+  offset: 0, 0
+  index: -1
+jsxl_25
+  rotate: false
+  xy: 684, 1120
+  size: 77, 104
+  orig: 77, 104
+  offset: 0, 0
+  index: -1
+jsxl_26
+  rotate: false
+  xy: 1273, 645
+  size: 83, 203
+  orig: 83, 203
+  offset: 0, 0
+  index: -1
+jsxl_27
+  rotate: false
+  xy: 508, 1294
+  size: 50, 168
+  orig: 50, 168
+  offset: 0, 0
+  index: -1
+jsxl_28
+  rotate: false
+  xy: 1897, 1993
+  size: 23, 55
+  orig: 23, 55
+  offset: 0, 0
+  index: -1
+jsxl_29
+  rotate: false
+  xy: 1687, 650
+  size: 224, 166
+  orig: 225, 166
+  offset: 0, 0
+  index: -1
+jsxl_3
+  rotate: false
+  xy: 1009, 2011
+  size: 30, 35
+  orig: 30, 35
+  offset: 0, 0
+  index: -1
+jsxl_30
+  rotate: false
+  xy: 509, 1126
+  size: 187, 232
+  orig: 187, 232
+  offset: 0, 0
+  index: -1
+jsxl_31
+  rotate: false
+  xy: 161, 2023
+  size: 36, 24
+  orig: 36, 24
+  offset: 0, 0
+  index: -1
+jsxl_32
+  rotate: false
+  xy: 199, 2025
+  size: 31, 23
+  orig: 31, 23
+  offset: 0, 0
+  index: -1
+jsxl_33
+  rotate: false
+  xy: 394, 661
+  size: 65, 196
+  orig: 65, 196
+  offset: 0, 0
+  index: -1
+jsxl_34
+  rotate: false
+  xy: 909, 863
+  size: 91, 155
+  orig: 91, 155
+  offset: 0, 0
+  index: -1
+jsxl_35
+  rotate: false
+  xy: 242, 1119
+  size: 149, 157
+  orig: 149, 157
+  offset: 0, 0
+  index: -1
+jsxl_36
+  rotate: false
+  xy: 1985, 1679
+  size: 61, 83
+  orig: 61, 83
+  offset: 0, 0
+  index: -1
+jsxl_37
+  rotate: false
+  xy: 183, 1096
+  size: 94, 79
+  orig: 94, 79
+  offset: 0, 0
+  index: -1
+jsxl_38
+  rotate: false
+  xy: 129, 2016
+  size: 31, 31
+  orig: 31, 31
+  offset: 0, 0
+  index: -1
+jsxl_39
+  rotate: false
+  xy: 2, 1730
+  size: 55, 60
+  orig: 55, 60
+  offset: 0, 0
+  index: -1
+jsxl_4
+  rotate: false
+  xy: 96, 2010
+  size: 31, 37
+  orig: 31, 37
+  offset: 0, 0
+  index: -1
+jsxl_40
+  rotate: false
+  xy: 976, 2011
+  size: 31, 36
+  orig: 31, 36
+  offset: 0, 0
+  index: -1
+jsxl_41
+  rotate: false
+  xy: 397, 1605
+  size: 74, 86
+  orig: 74, 86
+  offset: 0, 0
+  index: -1
+jsxl_42
+  rotate: false
+  xy: 1446, 1962
+  size: 70, 84
+  orig: 70, 84
+  offset: 0, 0
+  index: -1
+jsxl_43
+  rotate: false
+  xy: 1707, 974
+  size: 64, 111
+  orig: 64, 111
+  offset: 0, 0
+  index: -1
+jsxl_44
+  rotate: false
+  xy: 1176, 364
+  size: 307, 288
+  orig: 307, 288
+  offset: 0, 0
+  index: -1
+jsxl_45
+  rotate: false
+  xy: 2005, 1881
+  size: 24, 107
+  orig: 24, 107
+  offset: 0, 0
+  index: -1
+jsxl_46
+  rotate: false
+  xy: 2004, 1940
+  size: 37, 107
+  orig: 39, 107
+  offset: 2, 0
+  index: -1
+jsxl_47
+  rotate: false
+  xy: 1805, 1651
+  size: 47, 110
+  orig: 47, 110
+  offset: 0, 0
+  index: -1
+jsxl_48
+  rotate: false
+  xy: 1652, 1977
+  size: 31, 69
+  orig: 31, 69
+  offset: 0, 0
+  index: -1
+jsxl_49
+  rotate: false
+  xy: 199, 1752
+  size: 54, 110
+  orig: 54, 110
+  offset: 0, 0
+  index: -1
+jsxl_5
+  rotate: false
+  xy: 898, 1788
+  size: 48, 69
+  orig: 48, 69
+  offset: 0, 0
+  index: -1
+jsxl_50
+  rotate: false
+  xy: 177, 218
+  size: 274, 249
+  orig: 274, 249
+  offset: 0, 0
+  index: -1
+jsxl_51
+  rotate: false
+  xy: 2014, 1837
+  size: 31, 88
+  orig: 31, 88
+  offset: 0, 0
+  index: -1
+jsxl_52
+  rotate: false
+  xy: 2009, 1788
+  size: 37, 75
+  orig: 37, 75
+  offset: 0, 0
+  index: -1
+jsxl_53
+  rotate: false
+  xy: 803, 231
+  size: 131, 250
+  orig: 131, 250
+  offset: 0, 0
+  index: -1
+jsxl_54
+  rotate: false
+  xy: 1709, 761
+  size: 337, 398
+  orig: 337, 398
+  offset: 0, 0
+  index: -1
+jsxl_55
+  rotate: false
+  xy: 1357, 622
+  size: 355, 309
+  orig: 355, 309
+  offset: 0, 0
+  index: -1
+jsxl_56
+  rotate: false
+  xy: 1770, 297
+  size: 161, 202
+  orig: 161, 202
+  offset: 0, 0
+  index: -1
+jsxl_57
+  rotate: false
+  xy: 139, 1176
+  size: 101, 215
+  orig: 101, 215
+  offset: 0, 0
+  index: -1
+jsxl_58
+  rotate: false
+  xy: 241, 1636
+  size: 155, 216
+  orig: 155, 239
+  offset: 0, 23
+  index: -1
+jsxl_59
+  rotate: false
+  xy: 761, 1982
+  size: 32, 64
+  orig: 32, 64
+  offset: 0, 0
+  index: -1
+jsxl_6
+  rotate: false
+  xy: 2, 1990
+  size: 48, 56
+  orig: 48, 56
+  offset: 0, 0
+  index: -1
+jsxl_60
+  rotate: false
+  xy: 1917, 1746
+  size: 88, 299
+  orig: 88, 299
+  offset: 0, 0
+  index: -1
+jsxl_61
+  rotate: false
+  xy: 2, 440
+  size: 391, 533
+  orig: 391, 533
+  offset: 0, 0
+  index: -1
+jsxl_62
+  rotate: false
+  xy: 2, 1078
+  size: 516, 813
+  orig: 516, 813
+  offset: 0, 0
+  index: -1
+jsxl_63
+  rotate: false
+  xy: 2, 1014
+  size: 1007, 1033
+  orig: 1007, 1033
+  offset: 0, 0
+  index: -1
+jsxl_64
+  rotate: false
+  xy: 460, 263
+  size: 213, 596
+  orig: 213, 596
+  offset: 0, 0
+  index: -1
+jsxl_65
+  rotate: false
+  xy: 1544, 1089
+  size: 76, 139
+  orig: 76, 139
+  offset: 0, 0
+  index: -1
+jsxl_66
+  rotate: false
+  xy: 870, 1597
+  size: 94, 168
+  orig: 94, 168
+  offset: 0, 0
+  index: -1
+jsxl_67
+  rotate: false
+  xy: 1675, 128
+  size: 104, 372
+  orig: 104, 372
+  offset: 0, 0
+  index: -1
+jsxl_68
+  rotate: false
+  xy: 948, 190
+  size: 182, 353
+  orig: 182, 353
+  offset: 0, 0
+  index: -1
+jsxl_69
+  rotate: false
+  xy: 778, 303
+  size: 245, 534
+  orig: 245, 534
+  offset: 0, 0
+  index: -1
+jsxl_7
+  rotate: false
+  xy: 1292, 1128
+  size: 256, 238
+  orig: 256, 242
+  offset: 0, 0
+  index: -1
+jsxl_70
+  rotate: false
+  xy: 1245, 1052
+  size: 72, 148
+  orig: 72, 148
+  offset: 0, 0
+  index: -1
+jsxl_71
+  rotate: false
+  xy: 935, 353
+  size: 277, 601
+  orig: 277, 620
+  offset: 0, 19
+  index: -1
+jsxl_72
+  rotate: false
+  xy: 933, 938
+  size: 514, 1108
+  orig: 514, 1108
+  offset: 0, 0
+  index: -1
+jsxl_73
+  rotate: false
+  xy: 1552, 101
+  size: 169, 399
+  orig: 169, 399
+  offset: 0, 0
+  index: -1
+jsxl_74
+  rotate: false
+  xy: 1094, 314
+  size: 589, 769
+  orig: 589, 769
+  offset: 0, 0
+  index: -1
+jsxl_75
+  rotate: false
+  xy: 799, 1726
+  size: 102, 320
+  orig: 102, 320
+  offset: 0, 0
+  index: -1
+jsxl_76
+  rotate: false
+  xy: 1437, 142
+  size: 213, 358
+  orig: 213, 358
+  offset: 0, 0
+  index: -1
+jsxl_77
+  rotate: false
+  xy: 2, 299
+  size: 183, 253
+  orig: 183, 253
+  offset: 0, 0
+  index: -1
+jsxl_78
+  rotate: false
+  xy: 102, 856
+  size: 741, 261
+  orig: 741, 261
+  offset: 0, 0
+  index: -1
+jsxl_79
+  rotate: false
+  xy: 1974, 1161
+  size: 72, 175
+  orig: 72, 175
+  offset: 0, 0
+  index: -1
+jsxl_8
+  rotate: false
+  xy: 895, 1851
+  size: 42, 97
+  orig: 42, 97
+  offset: 0, 0
+  index: -1
+jsxl_80
+  rotate: false
+  xy: 1874, 1415
+  size: 66, 139
+  orig: 70, 139
+  offset: 4, 0
+  index: -1
+jsxl_81
+  rotate: false
+  xy: 11, 956
+  size: 81, 166
+  orig: 81, 166
+  offset: 0, 0
+  index: -1
+jsxl_82
+  rotate: false
+  xy: 1393, 1043
+  size: 488, 1002
+  orig: 488, 1002
+  offset: 0, 0
+  index: -1
+jsxl_83
+  rotate: false
+  xy: 1687, 1474
+  size: 339, 572
+  orig: 339, 572
+  offset: 0, 0
+  index: -1
+jsxl_84
+  rotate: false
+  xy: 640, 622
+  size: 99, 283
+  orig: 99, 283
+  offset: 0, 0
+  index: -1
+jsxl_85
+  rotate: false
+  xy: 1863, 199
+  size: 104, 299
+  orig: 104, 299
+  offset: 0, 0
+  index: -1
+jsxl_87
+  rotate: false
+  xy: 1867, 1162
+  size: 178, 326
+  orig: 178, 326
+  offset: 0, 0
+  index: -1
+jsxl_88
+  rotate: false
+  xy: 658, 438
+  size: 281, 612
+  orig: 281, 631
+  offset: 0, 0
+  index: -1
+jsxl_9
+  rotate: false
+  xy: 2, 1206
+  size: 58, 125
+  orig: 58, 125
+  offset: 0, 0
+  index: -1
+yj
+  rotate: false
+  xy: 694, 2029
+  size: 19, 18
+  orig: 19, 18
+  offset: 0, 0
+  index: -1
+yj2
+  rotate: false
+  xy: 232, 2033
+  size: 16, 14
+  orig: 18, 15
+  offset: 1, 0
+  index: -1

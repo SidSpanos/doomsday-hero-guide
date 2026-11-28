@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gear Focus — Which slots to upgrade per troop type</title>
+<!-- [GEAR] Gear focus tab: pick a troop type, see the 2 slots that carry its stats + the all-squad Pouch -->
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0a0a12; --surface: #111118; --surface-2: #161624; --surface-3: #1e1e30;
+    --text: #e8e0f0; --muted: #a098b0; --line: #302840; --line-2: #5a5068;
+    --infantry: #00ffcc; --rider: #ff2d78; --ranged: #b388ff; --all: #ffe04a;
+    --accent: var(--infantry);
+    --mono: ui-monospace, "Space Mono", Consolas, monospace;
+  }
+  body[data-troop="rider"] { --accent: var(--rider); }
+  body[data-troop="ranged"] { --accent: var(--ranged); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 system-ui, "Inter", sans-serif; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 24px; display: grid; gap: 24px; }
+  h1 { margin: 0; font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.3rem); letter-spacing: -0.02em; line-height: 1.1; }
+  .sub { margin: 6px 0 0; color: var(--muted); max-width: 70ch; }
+
+  .picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .pick {
+    min-height: 64px; border-radius: 6px; cursor: pointer; background: var(--surface); color: var(--muted);
+    border: 1px solid var(--line); font: 700 1rem/1.2 system-ui, sans-serif; letter-spacing: 0.02em;
+    display: grid; gap: 2px; place-content: center; text-align: center;
+  }
+  .pick small { font: 0.72rem/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.8; }
+  .pick:hover { color: var(--text); border-color: var(--line-2); }
+  .pick[data-t="infantry"][aria-pressed="true"] { color: var(--bg); background: var(--infantry); border-color: var(--infantry); }
+  .pick[data-t="rider"][aria-pressed="true"] { color: var(--bg); background: var(--rider); border-color: var(--rider); }
+  .pick[data-t="ranged"][aria-pressed="true"] { color: var(--bg); background: var(--ranged); border-color: var(--ranged); }
+  :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; align-items: start; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px; }
+
+  /* Slot layout mirrors the in-game equipment screen */
+  .slots { display: grid; grid-template-columns: repeat(6, 1fr); row-gap: 18px; justify-items: center; padding: 8px 0; }
+  .slot { grid-column: span 2; display: grid; justify-items: center; gap: 6px; transition: opacity 220ms; }
+  .r1a { grid-column: 2 / span 2; } .r1b { grid-column: 4 / span 2; }
+  .r3a { grid-column: 2 / span 2; } .r3b { grid-column: 4 / span 2; }
+  .ring {
+    width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center;
+    background: radial-gradient(circle at 50% 40%, var(--surface-3), var(--surface-2));
+    border: 2px solid var(--line-2); position: relative; transition: border-color 220ms, box-shadow 220ms;
+  }
+  .ring svg { width: 46px; height: 46px; stroke: var(--muted); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: stroke 220ms; }
+  .slot .lbl { font-weight: 700; font-size: 0.85rem; }
+  .slot .role { font: 700 0.62rem/1 var(--mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
+  .slot.dim { opacity: 0.28; }
+  .slot.focus .ring { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent), 0 0 22px color-mix(in srgb, var(--accent) 45%, transparent); }
+  .slot.focus .ring svg { stroke: var(--accent); }
+  .slot.focus .role { color: var(--accent); }
+  .slot.all .ring { border-color: var(--all); border-style: dashed; }
+  .slot.all .ring svg { stroke: var(--all); }
+  .slot.all .role { color: var(--all); }
+  .badge {
+    position: absolute; top: -6px; right: -6px; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px;
+    display: none; place-items: center; font: 700 0.75rem/1 var(--mono); color: var(--bg); background: var(--accent);
+  }
+  .slot.focus .badge { display: grid; }
+  .slot.all .badge { display: grid; background: var(--all); }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; font: 0.75rem/1.2 var(--mono); color: var(--muted); }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -2px; margin-right: 6px; border: 2px solid; }
+
+  .focus-list { display: grid; gap: 12px; }
+  .fcard { border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px; padding: 14px 16px; background: var(--surface-2); display: grid; gap: 4px; }
+  .fcard.all { border-left-color: var(--all); }
+  .fcard .k { font: 700 0.7rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+  .fcard.all .k { color: var(--all); }
+  .fcard h3 { margin: 0; font-size: 1.15rem; }
+  .fcard p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+  .fcard .stat { font: 700 0.85rem/1.3 var(--mono); color: var(--text); }
+  .skip { margin-top: 4px; font-size: 0.88rem; color: var(--muted); }
+  .skip strong { color: var(--text); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th { text-align: left; font: 700 0.7rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--line-2); }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  tr.on td { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+  tr.on td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+  .t-inf { color: var(--infantry); font-weight: 700; } .t-rid { color: var(--rider); font-weight: 700; } .t-rng { color: var(--ranged); font-weight: 700; } .t-all { color: var(--all); font-weight: 700; }
+  .note { font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; }
+  @media (max-width: 820px) { .stage { grid-template-columns: 1fr; } .picker { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body data-troop="infantry">
+<div class="wrap">
+  <header>
+    <h1>Gear Focus · Pick your troop type</h1>
+    <p class="sub">Each troop type's attack and defence bonuses live on two equipment slots. Pick your main class to see which two pieces to upgrade first. The Pouch in the middle carries all-squad stats, so it's always worth upgrading.</p>
+  </header>
+
+  <div class="picker" role="group" aria-label="Main troop type">
+    <button type="button" class="pick" data-t="infantry" aria-pressed="true">🛡️ Infantry<small>Knife + Shirt</small></button>
+    <button type="button" class="pick" data-t="rider" aria-pressed="false">🐎 Rider<small>Sneakers + Jeans</small></button>
+    <button type="button" class="pick" data-t="ranged" aria-pressed="false">🎯 Ranged<small>Pistol + Helmet</small></button>
+  </div>
+
+  <div class="stage">
+    <div class="panel">
+      <div class="slots" id="slots">
+        <!-- Row 1: Ranged -->
+        <div class="slot r1a" data-slot="helmet"><div class="ring"><span class="badge">DEF</span>
+          <svg viewBox="0 0 48 48"><path d="M8 30c0-10 7-18 16-18s16 8 16 18"/><path d="M5 31h38"/><path d="M14 31v4h20v-4"/></svg></div>
+          <span class="lbl">Helmet</span><span class="role">Ranged DEF</span></div>
+        <div class="slot r1b" data-slot="pistol"><div class="ring"><span class="badge">ATK</span>
+          <svg viewBox="0 0 48 48"><path d="M8 16h30v8H22l-3 12h-7l2-12H8z"/><path d="M38 18h4"/><path d="M22 24c1 3 3 4 6 4"/></svg></div>
+          <span class="lbl">Pistol</span><span class="role">Ranged ATK</span></div>
+        <!-- Row 2: Infantry + Pouch -->
+        <div class="slot" data-slot="shirt"><div class="ring"><span class="badge">DEF</span>
+          <svg viewBox="0 0 48 48"><path d="M17 8l-9 6 4 8 4-2v20h16V20l4 2 4-8-9-6c-1 3-4 5-7 5s-6-2-7-5z"/></svg></div>
+          <span class="lbl">Shirt</span><span class="role">Infantry DEF</span></div>
+        <div class="slot" data-slot="pouch"><div class="ring"><span class="badge">ALL</span>
+          <svg viewBox="0 0 48 48"><path d="M8 20c0-3 2-5 5-5h22c3 0 5 2 5 5v10c0 4-3 7-7 7H15c-4 0-7-3-7-7z"/><path d="M8 22h32"/><path d="M22 26h4"/></svg></div>
+          <span class="lbl">Pouch</span><span class="role">All squads</span></div>
+        <div class="slot" data-slot="knife"><div class="ring"><span class="badge">ATK</span>
+          <svg viewBox="0 0 48 48"><path d="M10 38L30 14c3-3 7-4 9-3-1 4-4 8-8 11L14 40z"/><path d="M12 36l4 4"/><path d="M8 40l2-2"/></svg></div>
+          <span class="lbl">Knife</span><span class="role">Infantry ATK</span></div>
+        <!-- Row 3: Rider -->
+        <div class="slot r3a" data-slot="jeans"><div class="ring"><span class="badge">DEF</span>
+          <svg viewBox="0 0 48 48"><path d="M14 8h20l2 32h-8l-4-20-4 20h-8z"/><path d="M14 13h20"/></svg></div>
+          <span class="lbl">Jeans</span><span class="role">Rider DEF</span></div>
+        <div class="slot r3b" data-slot="sneakers"><div class="ring"><span class="badge">ATK</span>
+          <svg viewBox="0 0 48 48"><path d="M6 30l2-12h10l4 6 12 2c4 1 8 3 8 7v3H6z"/><path d="M6 33h36"/><path d="M14 22l2 2M18 22l2 2"/></svg></div>
+          <span class="lbl">Sneakers</span><span class="role">Rider ATK</span></div>
+      </div>
+      <div class="legend">
+        <span><i style="border-color: var(--accent);"></i>Your focus</span>
+        <span><i style="border-color: var(--all); border-style: dashed;"></i>Always useful</span>
+        <span><i style="border-color: var(--line-2); opacity: .4;"></i>Other troop types</span>
+      </div>
+    </div>
+
+    <div class="focus-list" id="focus"></div>
+  </div>
+
+  <section class="panel">
+    <table aria-label="Slot to troop map">
+      <thead><tr><th>Troop type</th><th>Attack slot</th><th>Defence slot</th><th>Row on screen</th></tr></thead>
+      <tbody>
+        <tr data-row="infantry"><td class="t-inf">🛡️ Infantry</td><td>Knife</td><td>Shirt</td><td>Middle, either side of the Pouch</td></tr>
+        <tr data-row="rider"><td class="t-rid">🐎 Rider</td><td>Sneakers</td><td>Jeans</td><td>Bottom</td></tr>
+        <tr data-row="ranged"><td class="t-rng">🎯 Ranged</td><td>Pistol</td><td>Helmet</td><td>Top</td></tr>
+        <tr><td class="t-all">All squads</td><td colspan="2">Pouch: Squad Counter DMG + Squad basic attack DMG</td><td>Middle (centre)</td></tr>
+      </tbody>
+    </table>
+    <p class="note" style="margin: 12px 0 0;">Based on the Survivor-tier set. Every piece also has a shelter/economy stat and an Adventure stat that don't depend on troop type. If a higher-tier piece shows a different troop line for its slot, update this map.</p>
+  </section>
+</div>
+
+<script>
+  const PLAN = {
+    infantry: {
+      name: `Infantry`, atk: `knife`, def: `shirt`,
+      atkLabel: `Knife`, defLabel: `Shirt`,
+      atkStat: `Infantry Squad ATK`, defStat: `Infantry Squad DEF`,
+      skip: `Sneakers, Jeans (Rider) · Pistol, Helmet (Ranged)`
+    },
+    rider: {
+      name: `Rider`, atk: `sneakers`, def: `jeans`,
+      atkLabel: `Sneakers`, defLabel: `Jeans`,
+      atkStat: `Rider Squad ATK`, defStat: `Rider Squad DEF`,
+      skip: `Knife, Shirt (Infantry) · Pistol, Helmet (Ranged)`
+    },
+    ranged: {
+      name: `Ranged`, atk: `pistol`, def: `helmet`,
+      atkLabel: `Pistol`, defLabel: `Helmet`,
+      atkStat: `Ranged Squad ATK`, defStat: `Ranged Squad DEF`,
+      skip: `Knife, Shirt (Infantry) · Sneakers, Jeans (Rider)`
+    }
+  };
+
+  function setTroop(t) {
+    const p = PLAN[t];
+    document.body.dataset.troop = t;
+    document.querySelectorAll(`.pick`).forEach(b => b.setAttribute(`aria-pressed`, b.dataset.t === t ? `true` : `false`));
+    document.querySelectorAll(`.slot`).forEach(s => {
+      const k = s.dataset.slot;
+      s.classList.remove(`focus`, `all`, `dim`);
+      if (k === p.atk || k === p.def) s.classList.add(`focus`);
+      else if (k === `pouch`) s.classList.add(`all`);
+      else s.classList.add(`dim`);
+    });
+    document.querySelectorAll(`tr[data-row]`).forEach(r => r.classList.toggle(`on`, r.dataset.row === t));
+    document.getElementById(`focus`).innerHTML = `
+      <div class="fcard"><span class="k">Focus 1 · Attack</span><h3>${p.atkLabel}</h3><span class="stat">${p.atkStat}</span><p>Upgrade first: it raises the damage of every ${p.name} march.</p></div>
+      <div class="fcard"><span class="k">Focus 2 · Defence</span><h3>${p.defLabel}</h3><span class="stat">${p.defStat}</span><p>Keeps your ${p.name} squads alive longer in field fights.</p></div>
+      <div class="fcard all"><span class="k">Always · All squads</span><h3>Pouch</h3><span class="stat">Squad Counter DMG · Squad basic attack DMG</span><p>Not tied to a troop type, so it pays off whichever class you pick.</p></div>
+      <p class="skip"><strong>Low priority for ${p.name}:</strong> ${p.skip}. Their troop lines boost other troop types; level them only for their shelter stat.</p>`;
+  }
+
+  document.querySelectorAll(`.pick`).forEach(b => b.addEventListener(`click`, () => { setTroop(b.dataset.t); try { localStorage.setItem(`dls-gear-focus`, b.dataset.t); } catch (e) {} }));
+  let start = `infantry`;
+  try { const s = localStorage.getItem(`dls-gear-focus`); if (PLAN[s]) start = s; } catch (e) {}
+  setTroop(start);
+  window.addEventListener(`storage`, e => { if (e.key === `dls-gear-focus` && PLAN[e.newValue]) setTroop(e.newValue); });
+</script>
+</body>
+</html>

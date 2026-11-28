@@ -1,0 +1,195 @@
+
+hero11241.png
+size: 2048,2048
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+arms_L_shadow
+  rotate: false
+  xy: 1321, 1561
+  size: 149, 230
+  orig: 149, 230
+  offset: 0, 0
+  index: -1
+arms_L_thumb
+  rotate: false
+  xy: 44, 1638
+  size: 54, 101
+  orig: 54, 101
+  offset: 0, 0
+  index: -1
+arms_R
+  rotate: false
+  xy: 133, 1410
+  size: 204, 110
+  orig: 204, 110
+  offset: 0, 0
+  index: -1
+arms_R_bicep
+  rotate: false
+  xy: 2, 1429
+  size: 156, 330
+  orig: 156, 330
+  offset: 0, 0
+  index: -1
+arms_R_hands
+  rotate: false
+  xy: 144, 1509
+  size: 137, 96
+  orig: 137, 96
+  offset: 0, 0
+  index: -1
+dao2
+  rotate: false
+  xy: 1404, 1566
+  size: 209, 219
+  orig: 306, 312
+  offset: 97, 0
+  index: -1
+dao3
+  rotate: false
+  xy: 2, 1346
+  size: 153, 131
+  orig: 153, 134
+  offset: 0, 3
+  index: -1
+dao4
+  rotate: false
+  xy: 298, 457
+  size: 164, 181
+  orig: 168, 186
+  offset: 4, 0
+  index: -1
+head_shadow
+  rotate: false
+  xy: 869, 569
+  size: 196, 318
+  orig: 196, 318
+  offset: 0, 0
+  index: -1
+hood_back
+  rotate: false
+  xy: 2, 420
+  size: 297, 324
+  orig: 297, 324
+  offset: 0, 0
+  index: -1
+hood_front
+  rotate: false
+  xy: 1580, 1232
+  size: 331, 319
+  orig: 331, 319
+  offset: 0, 0
+  index: -1
+knife
+  rotate: false
+  xy: 1167, 1080
+  size: 306, 312
+  orig: 306, 312
+  offset: 0, 0
+  index: -1
+legs_shadow
+  rotate: false
+  xy: 614, 79
+  size: 734, 1053
+  orig: 734, 1053
+  offset: 0, 0
+  index: -1
+robe_L_shadow
+  rotate: false
+  xy: 2, 137
+  size: 695, 1298
+  orig: 695, 1298
+  offset: 0, 0
+  index: -1
+robe_R_shadow
+  rotate: false
+  xy: 1351, 80
+  size: 364, 1194
+  orig: 364, 1194
+  offset: 0, 0
+  index: -1
+robe_back
+  rotate: false
+  xy: 2, 1134
+  size: 928, 909
+  orig: 928, 909
+  offset: 0, 0
+  index: -1
+scarf_L
+  rotate: false
+  xy: 1170, 81
+  size: 345, 1080
+  orig: 345, 1080
+  offset: 0, 0
+  index: -1
+scarf_R
+  rotate: false
+  xy: 1421, 1106
+  size: 482, 937
+  orig: 482, 937
+  offset: 0, 0
+  index: -1
+scarf_back
+  rotate: false
+  xy: 2, 1935
+  size: 191, 109
+  orig: 191, 109
+  offset: 0, 0
+  index: -1
+scarf_front
+  rotate: false
+  xy: 1637, 1508
+  size: 219, 164
+  orig: 219, 164
+  offset: 0, 0
+  index: -1
+shadow
+  rotate: false
+  xy: 931, 1793
+  size: 680, 251
+  orig: 680, 251
+  offset: 0, 0
+  index: -1
+sleeve_L
+  rotate: false
+  xy: 959, 1273
+  size: 483, 518
+  orig: 485, 518
+  offset: 0, 0
+  index: -1
+sleeve_L_back
+  rotate: false
+  xy: 2, 606
+  size: 482, 372
+  orig: 482, 372
+  offset: 0, 0
+  index: -1
+sleeve_R
+  rotate: false
+  xy: 147, 3
+  size: 298, 361
+  orig: 298, 361
+  offset: 0, 0
+  index: -1
+sleeve_R_back
+  rotate: false
+  xy: 102, 85
+  size: 321, 373
+  orig: 321, 373
+  offset: 0, 0
+  index: -1
+upper_body_shadow
+  rotate: false
+  xy: 786, 887
+  size: 370, 759
+  orig: 370, 759
+  offset: 0, 0
+  index: -1
+wei
+  rotate: false
+  xy: 2, 1905
+  size: 24, 29
+  orig: 24, 37
+  offset: 0, 4
+  index: -1

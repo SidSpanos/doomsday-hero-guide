@@ -1,0 +1,915 @@
+{
+ "note": "Read from the game screen by .tools/arena_capture.py; edit freely (names, ranks).",
+ "started": "2026-11-26T00:50:36",
+ "name_fixes": {
+  "*opal 985": "юра1985"
+ },
+ "ranking": [],
+ "lineups": [
+  {
+   "player": "Sergey74ru",
+   "alliance": "XC3X",
+   "rank": 1,
+   "power": null,
+   "squads": [
+    [
+     1108,
+     1023
+    ],
+    [
+     1032,
+     1024
+    ],
+    [
+     1034,
+     1062
+    ],
+    [
+     1013,
+     1061
+    ],
+    [
+     1107,
+     1031
+    ]
+   ],
+   "heroes": [
+    {
+     "id": 1108,
+     "name": "Norah"
+    },
+    {
+     "id": 1023,
+     "name": "Nakano Maaya"
+    },
+    {
+     "id": 1032,
+     "name": "Tom"
+    },
+    {
+     "id": 1024,
+     "name": "Liam McFadden"
+    },
+    {
+     "id": 1034,
+     "name": "Cynthia Calamity"
+    },
+    {
+     "id": 1062,
+     "name": "Maxine Wincott"
+    },
+    {
+     "id": 1013,
+     "name": "Peter Karelin"
+    },
+    {
+     "id": 1061,
+     "name": "Jaden"
+    },
+    {
+     "id": 1107,
+     "name": "Eileen Volt"
+    },
+    {
+     "id": 1031,
+     "name": "Raigoro"
+    }
+   ],
+   "screenshots": [
+    "meta/days/2026-11-26/captures/key-p-20261126-011638-683.png",
+    "meta/days/2026-11-26/captures/key-p-20261126-011643-553.png",
+    "meta/days/2026-11-26/captures/key-p-20261126-011646-536.png"
+   ],
+   "captured_at": "2026-11-26T01:16:38",
+   "slots": {
+    "1": [
+     1108,
+     1023
+    ],
+    "2": [
+     1032,
+     1024
+    ],
+    "3": [
+     1034,
+     1062
+    ],
+    "4": [
+     1013,
+     1061
+    ],
+    "5": [
+     1107,
+     1031
+    ]
+   },
+   "unnumbered": [],
+   "confirmed": true,
+   "squad_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "player": "Woe4_Oil",
+   "alliance": "TruG",
+   "rank": 2,
+   "power": 12920706,
+   "squads": [
+    [
+     1103,
+     1015
+    ],
+    [
+     1095,
+     1203
+    ],
+    [
+     1108,
+     1043
+    ],
+    [
+     1089,
+     1069
+    ],
+    [
+     1063,
+     1110
+    ]
+   ],
+   "heroes": [
+    {
+     "id": 1103,
+     "name": "Sophie"
+    },
+    {
+     "id": 1015,
+     "name": "Xia"
+    },
+    {
+     "id": 1095,
+     "name": "Miyamoto Doichi"
+    },
+    {
+     "id": 1203,
+     "name": "Jack Bronte"
+    },
+    {
+     "id": 1108,
+     "name": "Norah"
+    },
+    {
+     "id": 1043,
+     "name": "Akemi"
+    },
+    {
+     "id": 1089,
+     "name": "Julia"
+    },
+    {
+     "id": 1069,
+     "name": "Jeremy"
+    },
+    {
+     "id": 1063,
+     "name": "Ammara"
+    },
+    {
+     "id": 1110,
+     "name": "Cedric"
+    }
+   ],
+   "screenshots": [
+    "meta/days/2026-11-26/captures/key-o-20261126-011658-897.png",
+    "meta/days/2026-11-26/captures/key-o-20261126-011702-882.png",
+    "meta/days/2026-11-26/captures/key-o-20261126-011712-981.png"
+   ],
+   "captured_at": "2026-11-26T01:16:59",
+   "slots": {
+    "1": [
+     1103,
+     1015
+    ],
+    "2": [
+     1095,
+     1203
+    ],
+    "3": [
+     1108,
+     1043
+    ],
+    "4": [
+     1089,
+     1069
+    ],
+    "5": [
+     1063,
+     1110
+    ]
+   },
+   "unnumbered": [],
+   "confirmed": true,
+   "squad_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "player": "Vanesity",
+   "alliance": "BF2",
+   "rank": 3,
+   "power": null,
+   "squads": [
+    [
+     1105,
+     1024
+    ],
+    [
+     1108,
+     1039
+    ],
+    [
+     1031,
+     1033
+    ],
+    [
+     1095,
+     1109
+    ],
+    [
+     1107,
+     1103
+    ]
+   ],
+   "heroes": [
+    {
+     "id": 1105,
+     "name": "Daryl"
+    },
+    {
+     "id": 1024,
+     "name": "Liam McFadden"
+    },
+    {
+     "id": 1108,
+     "name": "Norah"
+    },
+    {
+     "id": 1039,
+     "name": "Louis"
+    },
+    {
+     "id": 1031,
+     "name": "Raigoro"
+    },
+    {
+     "id": 1033,
+     "name": "Hank Jannowitz"
+    },
+    {
+     "id": 1095,
+     "name": "Miyamoto Doichi"
+    },
+    {
+     "id": 1109,
+     "name": "Boyd Warden"
+    },
+    {
+     "id": 1107,
+     "name": "Eileen Volt"
+    },
+    {
+     "id": 1103,
+     "name": "Sophie"
+    }
+   ],
+   "screenshots": [
+    "meta/days/2026-11-26/captures/key-p-20261126-011724-422.png",
+    "meta/days/2026-11-26/captures/key-p-20261126-011732-806.png",
+    "meta/days/2026-11-26/captures/key-p-20261126-011738-585.png"
+   ],
+   "captured_at": "2026-11-26T01:17:24",
+   "slots": {
+    "1": [
+     1105,
+     1024
+    ],
+    "2": [
+     1108,
+     1039
+    ],
+    "3": [
+     1031,
+     1033
+    ],
+    "4": [
+     1095,
+     1109
+    ],
+    "5": [
+     1107,
+     1103
+    ]
+   },
+   "unnumbered": [],
+   "confirmed": true,
+   "squad_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "player": "RogerW22",
+   "alliance": "URih",
+   "rank": 4,
+   "power": null,
+   "squads": [
+    [
+     1106,
+     1031
+    ],
+    [
+     1034,
+     1014
+    ],
+    [
+     1095,
+     1107
+    ],
+    [
+     1099,
+     1098
+    ],
+    [
+     1117,
+     1102
+    ]
+   ],
+   "heroes": [
+    {
+     "id": 1106,
+     "name": "Claude Le Blanc"
+    },
+    {
+     "id": 1031,
+     "name": "Raigoro"
+    },
+    {
+     "id": 1034,
+     "name": "Cynthia Calamity"
+    },
+    {
+     "id": 1014,
+     "name": "Capt. Russell"
+    },
+    {
+     "id": 1095,
+     "name": "Miyamoto Doichi"
+    },
+    {
+     "id": 1107,
+     "name": "Eileen Volt"
+    },
+    {
+     "id": 1099,
+     "name": "Chasey"
+    },
+    {
+     "id": 1098,
+     "name": "Felix"
+    },
+    {
+     "id": 1117,
+     "name": "Charon"
+    },
+    {
+     "id": 1102,
+     "name": "Ethan"
+    }
+   ],
+   "screenshots": [
+    "meta/days/2026-11-26/captures/key-o-20261126-011748-986.png",
+    "meta/days/2026-11-26/captures/key-o-20261126-011753-294.png",
+    "meta/days/2026-11-26/captures/key-o-20261126-011758-213.png"
+   ],
+   "captured_at": "2026-11-26T01:17:49",
+   "slots": {
+    "1": [
+     1106,
+     1031
+    ],
+    "2": [
+     1034,
+     1014
+    ],
+    "3": [
+     1095,
+     1107
+    ],
+    "4": [
+     1099,
+     1098
+    ],
+    "5": [
+     1117,
+     1102
+    ]
+   },
+   "unnumbered": [],
+   "confirmed": true,
+   "squad_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "player": "Exhumeddd",
+   "alliance": "RYJN",
+   "rank": 5,
+   "power": null,
+   "squads": [
+    [
+     1011,
+     1025
+    ],
+    [
+     1108,
+     1061
+    ],
+    [
+     1002,
+     1018
+    ],
+    [
+     1034,
+     1062
+    ],
+    [
+     1039,
+     1024
+    ]
+   ],
+   "heroes": [
+    {
+     "id": 1011,
+     "name": "Catherine Calamity"
+    },
+    {
+     "id": 1025,
+     "name": "Alexander Sokolov"
+    },
+    {
+     "id": 1108,
+     "name": "Norah"
+    },
+    {
+     "id": 1061,
+     "name": "Jaden"
+    },
+    {
+     "id": 1002,
+     "name": "Charlie"
+    },
+    {
+     "id": 1018,
+     "name": "Gwon Hana"
+    },
+    {
+     "id": 1034,
+     "name": "Cynthia Calamity"
+    },
+    {
+     "id": 1062,
+     "name": "Maxine Wincott"
+    },
+    {
+     "id": 1039,
+     "name": "Louis"
+    },
+    {
+     "id": 1024,
+     "name": "Liam McFadden"
+    }
+   ],
+   "screenshots": [
+    "meta/days/2026-11-26/captures/key-p-20261126-011805-762.png",
+    "meta/days/2026-11-26/captures/key-p-20261126-011809-621.png",
+    "meta/days/2026-11-26/captures/key-p-20261126-011813-591.png"
+   ],
+   "captured_at": "2026-11-26T01:18:05",
+   "slots": {
+    "1": [
+     1011,
+     1025
+    ],
+    "2": [
+     1108,
+     1061
+    ],
+    "3": [
+     1002,
+     1018
+    ],
+    "4": [
+     1034,
+     1062
+    ],
+    "5": [
+     1039,
+     1024
+    ]
+   },
+   "unnumbered": [],
+   "confirmed": true,
+   "squad_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "player": "nn.q4Ka",
+   "alliance": "noor",
+   "rank": 6,
+   "power": null,
+   "squads": [
+    [
+     1114,
+     1033
+    ],
+    [
+     1034,
+     1011
+    ],
+    [
+     1108,
+     1107
+    ],
+    [
+     1063,
+     1081
+    ],
+    [
+     1061,
+     1062
+    ]
+   ],
+   "heroes": [
+    {
+     "id": 1114,
+     "name": "Isabella Vincens"
+    },
+    {
+     "id": 1033,
+     "name": "Hank Jannowitz"
+    },
+    {
+     "id": 1034,
+     "name": "Cynthia Calamity"
+    },
+    {
+     "id": 1011,
+     "name": "Catherine Calamity"
+    },
+    {
+     "id": 1108,
+     "name": "Norah"
+    },
+    {
+     "id": 1107,
+     "name": "Eileen Volt"
+    },
+    {
+     "id": 1063,
+     "name": "Ammara"
+    },
+    {
+     "id": 1081,
+     "name": "Thunder Peterson"
+    },
+    {
+     "id": 1061,
+     "name": "Jaden"
+    },
+    {
+     "id": 1062,
+     "name": "Maxine Wincott"
+    }
+   ],
+   "screenshots": [
+    "meta/days/2026-11-26/captures/key-o-20261126-011820-119.png",
+    "meta/days/2026-11-26/captures/key-o-20261126-011823-923.png",
+    "meta/days/2026-11-26/captures/key-o-20261126-011827-850.png"
+   ],
+   "captured_at": "2026-11-26T01:18:20",
+   "slots": {
+    "1": [
+     1114,
+     1033
+    ],
+    "2": [
+     1034,
+     1011
+    ],
+    "3": [
+     1108,
+     1107
+    ],
+    "4": [
+     1063,
+     1081
+    ],
+    "5": [
+     1061,
+     1062
+    ]
+   },
+   "unnumbered": [],
+   "confirmed": true,
+   "squad_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "player": "sbdf3r5",
+   "alliance": "FaLS",
+   "rank": 7,
+   "power": null,
+   "squads": [
+    [
+     1061,
+     1089
+    ],
+    [
+     1101,
+     1020
+    ],
+    [
+     1024,
+     1116
+    ],
+    [
+     1034,
+     1105
+    ],
+    [
+     1062,
+     1098
+    ]
+   ],
+   "heroes": [
+    {
+     "id": 1061,
+     "name": "Jaden"
+    },
+    {
+     "id": 1089,
+     "name": "Julia"
+    },
+    {
+     "id": 1101,
+     "name": "Bodala"
+    },
+    {
+     "id": 1020,
+     "name": "Park Dong-wook"
+    },
+    {
+     "id": 1024,
+     "name": "Liam McFadden"
+    },
+    {
+     "id": 1116,
+     "name": "Sakura"
+    },
+    {
+     "id": 1034,
+     "name": "Cynthia Calamity"
+    },
+    {
+     "id": 1105,
+     "name": "Daryl"
+    },
+    {
+     "id": 1062,
+     "name": "Maxine Wincott"
+    },
+    {
+     "id": 1098,
+     "name": "Felix"
+    }
+   ],
+   "screenshots": [
+    "meta/days/2026-11-26/captures/key-p-20261126-011836-326.png",
+    "meta/days/2026-11-26/captures/key-p-20261126-011839-744.png",
+    "meta/days/2026-11-26/captures/key-p-20261126-011842-381.png"
+   ],
+   "captured_at": "2026-11-26T01:18:36",
+   "slots": {
+    "1": [
+     1061,
+     1089
+    ],
+    "2": [
+     1101,
+     1020
+    ],
+    "3": [
+     1024,
+     1116
+    ],
+    "4": [
+     1034,
+     1105
+    ],
+    "5": [
+     1062,
+     1098
+    ]
+   },
+   "unnumbered": [],
+   "confirmed": true,
+   "squad_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "player": "2000npH3paK",
+   "alliance": "MIPH",
+   "rank": 9,
+   "power": 5774224,
+   "squads": [
+    [
+     1025,
+     1034
+    ],
+    [
+     1070,
+     1062
+    ],
+    [
+     1024,
+     1061
+    ],
+    [
+     1204,
+     1039
+    ],
+    [
+     1002,
+     1082
+    ]
+   ],
+   "heroes": [
+    {
+     "id": 1025,
+     "name": "Alexander Sokolov"
+    },
+    {
+     "id": 1034,
+     "name": "Cynthia Calamity"
+    },
+    {
+     "id": 1070,
+     "name": "Martin"
+    },
+    {
+     "id": 1062,
+     "name": "Maxine Wincott"
+    },
+    {
+     "id": 1024,
+     "name": "Liam McFadden"
+    },
+    {
+     "id": 1061,
+     "name": "Jaden"
+    },
+    {
+     "id": 1204,
+     "name": "Eren Yeager"
+    },
+    {
+     "id": 1039,
+     "name": "Louis"
+    },
+    {
+     "id": 1002,
+     "name": "Charlie"
+    },
+    {
+     "id": 1082,
+     "name": "Johnny Kerry"
+    }
+   ],
+   "screenshots": [
+    "meta/days/2026-11-26/captures/key-p-20261126-011901-370.png",
+    "meta/days/2026-11-26/captures/key-p-20261126-011904-742.png",
+    "meta/days/2026-11-26/captures/key-p-20261126-011907-654.png"
+   ],
+   "captured_at": "2026-11-26T01:19:01",
+   "slots": {
+    "1": [
+     1025,
+     1034
+    ],
+    "2": [
+     1070,
+     1062
+    ],
+    "3": [
+     1024,
+     1061
+    ],
+    "4": [
+     1204,
+     1039
+    ],
+    "5": [
+     1002,
+     1082
+    ]
+   },
+   "unnumbered": [],
+   "confirmed": true,
+   "squad_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  }
+ ],
+ "screens_read": [
+  "key-p-20261126-005711-598.png",
+  "key-p-20261126-005717-496.png",
+  "key-p-20261126-005721-768.png",
+  "key-o-20261126-005742-557.png",
+  "key-o-20261126-005747-636.png",
+  "key-o-20261126-005751-525.png",
+  "key-p-20261126-005800-873.png",
+  "key-p-20261126-005806-153.png",
+  "key-p-20261126-005812-106.png",
+  "key-o-20261126-005825-656.png",
+  "key-o-20261126-005830-583.png",
+  "key-o-20261126-005835-093.png",
+  "key-p-20261126-005841-554.png",
+  "key-p-20261126-005844-913.png",
+  "key-p-20261126-005848-504.png",
+  "key-p-20261126-011638-683.png",
+  "key-p-20261126-011643-553.png",
+  "key-p-20261126-011646-536.png",
+  "key-o-20261126-011658-897.png",
+  "key-o-20261126-011702-882.png",
+  "key-o-20261126-011712-981.png",
+  "key-p-20261126-011724-422.png",
+  "key-p-20261126-011732-806.png",
+  "key-p-20261126-011738-585.png",
+  "key-o-20261126-011748-986.png",
+  "key-o-20261126-011753-294.png",
+  "key-o-20261126-011758-213.png",
+  "key-p-20261126-011805-762.png",
+  "key-p-20261126-011809-621.png",
+  "key-p-20261126-011813-591.png",
+  "key-o-20261126-011820-119.png",
+  "key-o-20261126-011823-923.png",
+  "key-o-20261126-011827-850.png",
+  "key-p-20261126-011836-326.png",
+  "key-p-20261126-011839-744.png",
+  "key-p-20261126-011842-381.png",
+  "key-o-20261126-011850-014.png",
+  "key-o-20261126-011853-099.png",
+  "key-o-20261126-011856-380.png",
+  "key-p-20261126-011901-370.png",
+  "key-p-20261126-011904-742.png",
+  "key-p-20261126-011907-654.png",
+  "key-o-20261126-011912-716.png",
+  "key-o-20261126-011915-730.png",
+  "key-o-20261126-011918-666.png"
+ ],
+ "day": "2026-11-26",
+ "saved": "2026-11-27T23:18:19"
+}

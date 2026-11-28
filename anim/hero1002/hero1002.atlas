@@ -1,0 +1,363 @@
+
+hero1002.png
+size: 1024,1024
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+pic accessories 1a
+  rotate: false
+  xy: 883, 505
+  size: 110, 145
+  orig: 110, 145
+  offset: 0, 0
+  index: -1
+pic accessories 1b
+  rotate: false
+  xy: 273, 651
+  size: 22, 67
+  orig: 22, 67
+  offset: 0, 0
+  index: -1
+pic accessories 1c
+  rotate: false
+  xy: 78, 847
+  size: 33, 52
+  orig: 33, 52
+  offset: 0, 0
+  index: -1
+pic accessories 1d
+  rotate: false
+  xy: 226, 923
+  size: 37, 48
+  orig: 37, 48
+  offset: 0, 0
+  index: -1
+pic accessories 2a
+  rotate: 270
+  xy: 441, 713
+  size: 144, 41
+  orig: 144, 59
+  offset: 0, 18
+  index: -1
+pic accessories 2b
+  rotate: false
+  xy: 885, 657
+  size: 75, 96
+  orig: 75, 96
+  offset: 0, 0
+  index: -1
+pic accessories 2c
+  rotate: true
+  xy: 725, 145
+  size: 316, 142
+  orig: 316, 142
+  offset: 0, 0
+  index: -1
+pic accessories 3
+  rotate: 270
+  xy: 866, 114
+  size: 305, 128
+  orig: 305, 128
+  offset: 0, 0
+  index: -1
+pic accessories 4
+  rotate: false
+  xy: 171, 37
+  size: 212, 73
+  orig: 212, 73
+  offset: 0, 0
+  index: -1
+pic accessories 5
+  rotate: true
+  xy: 710, 733
+  size: 265, 287
+  orig: 265, 287
+  offset: 0, 0
+  index: -1
+pic arm forearm left
+  rotate: true
+  xy: 885, 867
+  size: 131, 112
+  orig: 131, 142
+  offset: 0, 0
+  index: -1
+pic arm forearm right
+  rotate: false
+  xy: 485, 314
+  size: 231, 147
+  orig: 231, 147
+  offset: 0, 0
+  index: -1
+pic arm left finger 1a
+  rotate: false
+  xy: 219, 974
+  size: 41, 25
+  orig: 41, 25
+  offset: 0, 0
+  index: -1
+pic arm left finger 2a
+  rotate: false
+  xy: 281, 537
+  size: 30, 63
+  orig: 30, 63
+  offset: 0, 0
+  index: -1
+pic arm left finger 3a
+  rotate: false
+  xy: 272, 759
+  size: 41, 73
+  orig: 41, 73
+  offset: 0, 0
+  index: -1
+pic arm left finger 4a
+  rotate: false
+  xy: 385, 90
+  size: 47, 63
+  orig: 77, 66
+  offset: 0, 3
+  index: -1
+pic arm left finger 5a
+  rotate: false
+  xy: 72, 784
+  size: 30, 51
+  orig: 49, 51
+  offset: 0, 0
+  index: -1
+pic arm left wrist
+  rotate: false
+  xy: 2, 813
+  size: 82, 93
+  orig: 82, 93
+  offset: 0, 0
+  index: -1
+pic arm right finger 1a
+  rotate: false
+  xy: 716, 840
+  size: 73, 39
+  orig: 73, 39
+  offset: 0, 0
+  index: -1
+pic arm right finger 2a
+  rotate: false
+  xy: 483, 839
+  size: 75, 48
+  orig: 75, 48
+  offset: 0, 0
+  index: -1
+pic arm upper left
+  rotate: false
+  xy: 2, 241
+  size: 136, 250
+  orig: 136, 250
+  offset: 0, 0
+  index: -1
+pic arm upper right
+  rotate: true
+  xy: 471, 56
+  size: 179, 252
+  orig: 217, 266
+  offset: 0, 0
+  index: -1
+pic cloth left 1a
+  rotate: false
+  xy: 443, 653
+  size: 36, 63
+  orig: 44, 63
+  offset: 8, 0
+  index: -1
+pic hair 1
+  rotate: false
+  xy: 73, 265
+  size: 88, 136
+  orig: 88, 136
+  offset: 0, 0
+  index: -1
+pic hair 2
+  rotate: 180
+  xy: 869, 379
+  size: 99, 124
+  orig: 99, 124
+  offset: 0, 0
+  index: -1
+pic hair 3
+  rotate: true
+  xy: 636, 879
+  size: 119, 121
+  orig: 119, 121
+  offset: 0, 0
+  index: -1
+pic hair 4
+  rotate: false
+  xy: 119, 248
+  size: 53, 94
+  orig: 53, 94
+  offset: 0, 0
+  index: -1
+pic hair 5
+  rotate: false
+  xy: 2, 145
+  size: 53, 95
+  orig: 53, 95
+  offset: 0, 0
+  index: -1
+pic hair 6
+  rotate: true
+  xy: 385, 38
+  size: 54, 130
+  orig: 54, 130
+  offset: 0, 0
+  index: -1
+pic hair 7
+  rotate: false
+  xy: 256, 589
+  size: 29, 60
+  orig: 29, 60
+  offset: 0, 0
+  index: -1
+pic head
+  rotate: 270
+  xy: 2, 29
+  size: 126, 168
+  orig: 126, 168
+  offset: 0, 0
+  index: -1
+pic head ear right
+  rotate: false
+  xy: 2, 793
+  size: 16, 40
+  orig: 16, 40
+  offset: 0, 0
+  index: -1
+pic head eyeball left
+  rotate: false
+  xy: 283, 608
+  size: 29, 29
+  orig: 29, 29
+  offset: 0, 0
+  index: -1
+pic head eyeball right
+  rotate: false
+  xy: 366, 977
+  size: 29, 22
+  orig: 29, 29
+  offset: 0, 7
+  index: -1
+pic head moustache
+  rotate: false
+  xy: 477, 261
+  size: 134, 62
+  orig: 134, 62
+  offset: 0, 0
+  index: -1
+pic head nose
+  rotate: false
+  xy: 2, 452
+  size: 31, 39
+  orig: 31, 39
+  offset: 0, 0
+  index: -1
+pic pelvis
+  rotate: false
+  xy: 2, 243
+  size: 566, 755
+  orig: 566, 755
+  offset: 0, 0
+  index: -1
+pic shadow
+  rotate: false
+  xy: 694, 67
+  size: 213, 45
+  orig: 213, 45
+  offset: 0, 0
+  index: -1
+pic spine lower
+  rotate: 180
+  xy: 475, 463
+  size: 276, 445
+  orig: 276, 445
+  offset: 0, 0
+  index: -1
+pic spine lower 1b
+  rotate: false
+  xy: 569, 928
+  size: 40, 71
+  orig: 40, 71
+  offset: 0, 0
+  index: -1
+pic spine upper 1a
+  rotate: false
+  xy: 753, 459
+  size: 130, 333
+  orig: 130, 333
+  offset: 0, 0
+  index: -1
+pic spine upper 1b
+  rotate: 180
+  xy: 2, 492
+  size: 108, 318
+  orig: 108, 318
+  offset: 0, 0
+  index: -1
+pic spine upper 1c
+  rotate: false
+  xy: 296, 967
+  size: 67, 22
+  orig: 67, 22
+  offset: 0, 0
+  index: -1
+pic spine upper 1d
+  rotate: false
+  xy: 268, 822
+  size: 50, 177
+  orig: 50, 177
+  offset: 0, 0
+  index: -1
+pic spine upper 1e
+  rotate: true
+  xy: 514, 27
+  size: 47, 168
+  orig: 47, 168
+  offset: 0, 0
+  index: -1
+pic spine upper 1f
+  rotate: false
+  xy: 245, 649
+  size: 27, 94
+  orig: 27, 94
+  offset: 0, 0
+  index: -1
+pic weapon left 1
+  rotate: false
+  xy: 224, 758
+  size: 46, 162
+  orig: 46, 162
+  offset: 0, 0
+  index: -1
+pic weapon left 2
+  rotate: false
+  xy: 611, 905
+  size: 39, 94
+  orig: 39, 94
+  offset: 0, 0
+  index: -1
+pic weapon right 1
+  rotate: false
+  xy: 69, 111
+  size: 654, 189
+  orig: 654, 189
+  offset: 0, 0
+  index: -1
+pic weapon right 2
+  rotate: false
+  xy: 760, 793
+  size: 52, 76
+  orig: 52, 76
+  offset: 0, 0
+  index: -1
+pic weapon right 3
+  rotate: true
+  xy: 604, 409
+  size: 52, 103
+  orig: 52, 103
+  offset: 0, 0
+  index: -1

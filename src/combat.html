@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Combat — Troop Advantage</title>
+<!-- [COMBAT] Troop advantage chart, rebuilt from Sid's in-game screenshots (2026-11-22) -->
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0a0a12; --surface: #111118; --surface-2: #161624; --surface-3: #1e1e30;
+    --text: #e8e0f0; --muted: #a098b0; --line: #302840; --line-2: #5a5068;
+    --rider: #ff2d78; --ranged: #b388ff; --infantry: #00ffcc; --engine: #ffe04a;
+    --good: #3ddc84; --bad: #ff4d4d;
+    --mono: ui-monospace, "Space Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 system-ui, "Inter", sans-serif; }
+  .wrap { max-width: 1140px; margin: 0 auto; padding: 24px; display: grid; gap: 28px; }
+  h1 { margin: 0; font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.3rem); letter-spacing: -0.02em; line-height: 1.1; }
+  h2 { margin: 0; font-size: 1.25rem; display: flex; align-items: center; gap: 10px; }
+  .sub { margin: 6px 0 0; color: var(--muted); max-width: 72ch; }
+  .num { font: 700 0.75rem/1 var(--mono); padding: 5px 7px; border-radius: 3px; border: 1px solid var(--line-2); color: var(--muted); }
+  section { display: grid; gap: 14px; }
+  section > header { border-bottom: 1px solid var(--line); padding-bottom: 10px; display: grid; gap: 4px; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px; }
+  .quote { border-left: 3px solid var(--bad); background: color-mix(in srgb, var(--bad) 7%, var(--surface)); padding: 12px 16px; border-radius: 4px; }
+  .quote .k { font: 700 0.7rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--bad); }
+  .quote p { margin: 6px 0 0; }
+  :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+  .chart-wrap { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  svg.chart { width: 100%; height: auto; display: block; }
+  .arrow { stroke: var(--line-2); stroke-width: 5; fill: none; transition: stroke 200ms, opacity 200ms; }
+  .arrow.to-engine { stroke-width: 3.5; stroke-dasharray: 7 6; }
+  .arrow.good { stroke: var(--good); }
+  .arrow.bad { stroke: var(--bad); }
+  .arrow.dim { opacity: 0.25; }
+  .node { cursor: pointer; }
+  .node circle.ring { fill: var(--surface-3); stroke: var(--line-2); stroke-width: 3; transition: stroke 200ms, fill 200ms; }
+  .tic { display: inline-grid; place-items: center; width: 1.35em; height: 1.35em; vertical-align: -0.3em; margin-right: 2px; }
+  .tic img { width: 100%; height: 100%; object-fit: contain; }
+  .node text.glyph { font-size: 34px; text-anchor: middle; dominant-baseline: central; }
+  .node text.lbl { fill: var(--text); font: 700 15px system-ui, sans-serif; text-anchor: middle; }
+  .node:hover circle.ring { stroke: var(--text); }
+  .node:focus { outline: none; } .node:focus-visible circle.ring { stroke: var(--text); stroke-width: 5; }
+  .node.sel circle.ring { stroke-width: 5; }
+  .node[data-t="rider"].sel circle.ring { stroke: var(--rider); fill: color-mix(in srgb, var(--rider) 20%, var(--surface-3)); }
+  .node[data-t="ranged"].sel circle.ring { stroke: var(--ranged); fill: color-mix(in srgb, var(--ranged) 20%, var(--surface-3)); }
+  .node[data-t="infantry"].sel circle.ring { stroke: var(--infantry); fill: color-mix(in srgb, var(--infantry) 20%, var(--surface-3)); }
+  .node[data-t="engine"].sel circle.ring { stroke: var(--engine); fill: color-mix(in srgb, var(--engine) 20%, var(--surface-3)); }
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; font: 0.75rem/1.2 var(--mono); color: var(--muted); margin-top: 8px; }
+  .legend i { display: inline-block; width: 22px; height: 4px; vertical-align: middle; margin-right: 6px; border-radius: 2px; }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill { min-height: 40px; padding: 6px 14px; border-radius: 4px; cursor: pointer; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); font: 700 0.85rem/1 system-ui, sans-serif; }
+  .pill:hover { color: var(--text); border-color: var(--line-2); }
+  .pill[aria-pressed="true"] { color: var(--bg); background: var(--text); border-color: var(--text); }
+  .readout { display: grid; gap: 10px; margin-top: 14px; }
+  .rcard { border: 1px solid var(--line); border-left: 4px solid var(--line-2); border-radius: 6px; padding: 12px 14px; background: var(--surface-2); }
+  .rcard.good { border-left-color: var(--good); } .rcard.bad { border-left-color: var(--bad); }
+  .rcard .k { font: 700 0.68rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .rcard.good .k { color: var(--good); } .rcard.bad .k { color: var(--bad); }
+  .rcard .v { font-size: 1.1rem; font-weight: 700; margin-top: 4px; }
+
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .matchup { display: grid; gap: 12px; }
+  .answer { border-radius: 6px; padding: 14px 16px; border: 1px solid var(--good); background: color-mix(in srgb, var(--good) 8%, var(--surface)); }
+  .answer .k { font: 700 0.7rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--good); }
+  .answer .v { font-size: 1.3rem; font-weight: 800; margin-top: 4px; }
+  .answer .avoid { margin-top: 8px; color: var(--muted); font-size: 0.9rem; }
+  .answer .avoid strong { color: var(--bad); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: center; }
+  th { font: 700 0.7rem/1.2 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  th.rowh, td.rowh { text-align: left; font-weight: 700; }
+  td.adv { color: var(--good); font-weight: 700; background: color-mix(in srgb, var(--good) 8%, transparent); }
+  td.dis { color: var(--bad); font-weight: 700; background: color-mix(in srgb, var(--bad) 8%, transparent); }
+  td.neu { color: var(--muted); }
+  .c-rider { color: var(--rider); } .c-ranged { color: var(--ranged); } .c-infantry { color: var(--infantry); } .c-engine { color: var(--engine); }
+  ul.tips { margin: 0; padding-left: 1.1rem; display: grid; gap: 8px; }
+  /* [COMBAT CHANGE 1] Troop profile radar */
+  .radar-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  svg.radar { width: 100%; height: auto; display: block; }
+  .radar .grid { fill: none; stroke: var(--line); stroke-width: 1; }
+  .radar .spoke { stroke: var(--line); stroke-width: 1; }
+  .radar .axis { fill: var(--muted); font: 700 13px system-ui, sans-serif; text-anchor: middle; }
+  .radar .shape { stroke-width: 2.5; fill-opacity: 0.14; transition: opacity 200ms, fill-opacity 200ms; }
+  .radar .shape.dim { opacity: 0.15; }
+  .radar .shape.hi { fill-opacity: 0.32; stroke-width: 3.5; }
+  .radar .dot { transition: opacity 200ms; }
+  .radar .dot.dim { opacity: 0.15; }
+  .toggles { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tog { min-height: 40px; padding: 6px 12px; border-radius: 4px; cursor: pointer; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); font: 700 0.85rem/1 system-ui, sans-serif; display: inline-flex; align-items: center; gap: 8px; }
+  .tog i { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
+  .tog[aria-pressed="true"] { color: var(--text); border-color: var(--line-2); background: var(--surface-3); }
+  .prof { display: grid; gap: 10px; margin-top: 14px; }
+  .pcard { border: 1px solid var(--line); border-left: 4px solid var(--line-2); border-radius: 6px; padding: 12px 14px; background: var(--surface-2); display: grid; gap: 4px; }
+  .pcard .k { font: 700 0.68rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .pcard .v { font-weight: 700; }
+  .pcard p { margin: 0; color: var(--muted); font-size: 0.88rem; }
+  .best { color: var(--good); font-weight: 700; } .worst { color: var(--bad); font-weight: 700; }
+  td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  td.num small { color: var(--good); }
+  /* [/COMBAT CHANGE 1] */
+  /* [COMBAT CHANGE 2] Combat modes */
+  .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+  .mode { background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--line-2); border-radius: 8px; padding: 16px; display: grid; gap: 10px; align-content: start; }
+  .mode h3 { margin: 0; font-size: 1.05rem; }
+  .mode .kind { font: 700 0.68rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .mode ul { margin: 0; padding-left: 1.05rem; display: grid; gap: 6px; font-size: 0.9rem; }
+  .mode .uses { border-top: 1px solid var(--line); padding-top: 10px; font-size: 0.85rem; color: var(--muted); }
+  .mode .uses strong { color: var(--text); }
+  .m-adv { border-top-color: #3ddc84; } .m-field { border-top-color: #ff4d4d; } .m-siege { border-top-color: #ff9f43; } .m-zombie { border-top-color: #ffe04a; }
+  .tree { display: inline-block; font: 700 0.66rem/1 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; padding: 4px 6px; border-radius: 3px; border: 1px solid currentColor; margin: 2px 2px 0 0; }
+  .tree.red { color: #ff4d4d; } .tree.blue { color: #4da3ff; } .tree.yellow { color: #ffe04a; } .tree.gear { color: #3ddc84; }
+  td.l { text-align: left; }
+  /* [/COMBAT CHANGE 2] */
+  @media (max-width: 860px) { .chart-wrap, .radar-wrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Combat · Modes, Troops &amp; Matchups</h1>
+    <p class="sub">Which fight you're in, which troop beats which, what each troop is good at, and how to pick your matchups.</p>
+  </header>
+
+
+  <!-- [COMBAT CHANGE 2] 01 Combat modes -->
+  <section>
+    <header>
+      <h2><span class="num">01</span>Combat Modes · Know which fight you're in</h2>
+      <p class="sub" style="margin:0;">The game has four kinds of combat, and each one draws on different heroes, talent trees and stats. Build for the mode you're actually playing.</p>
+    </header>
+    <div class="modes">
+      <article class="mode m-adv">
+        <span class="kind">PvE · Campaign vs zombies</span>
+        <h3>1 · Adventure Mode</h3>
+        <ul>
+          <li><strong>3 heroes</strong> move through wasteland areas in real-time RPG-style battles.</li>
+          <li>Basic attacks are automatic; one <strong>shared, recharging energy pool</strong> fires the party's active skills.</li>
+          <li>Heroes sit <strong>frontline (melee)</strong> or <strong>backline (ranged)</strong>.</li>
+          <li>Met mostly early, before you reclaim your Shelter, then throughout Campaign mode.</li>
+        </ul>
+        <div class="uses"><strong>Uses:</strong> hero skills + gear <span class="tree gear">Adventure ATK / DEF / HP</span><br>No troop squads here, so troop advantage is a map-combat concern.</div>
+      </article>
+      <article class="mode m-field">
+        <span class="kind">PvP · Open region map</span>
+        <h3>2 · Field Battles</h3>
+        <ul>
+          <li><strong>Real-time strategy</strong> on the region map: heroes lead full military squads.</li>
+          <li>Open-field PvP leans on <strong>map movement speed</strong>, <strong>counter-damage reduction</strong> and <strong>rage debuffs</strong>.</li>
+        </ul>
+        <div class="uses"><strong>Talent trees:</strong><br>
+          <span class="tree blue">Field Battle</span><span class="tree blue">Attack</span><span class="tree blue">Defense</span><span class="tree blue">Skills</span><span class="tree blue">Support</span><br>
+          <span class="tree red">Infantry</span><span class="tree red">Rider</span><span class="tree red">Ranged</span><br>
+          <strong>Also:</strong> troop advantage (below) and gear troop lines (Gear Focus tab).</div>
+      </article>
+      <article class="mode m-siege">
+        <span class="kind">PvP · Bases</span>
+        <h3>3 · Siege &amp; Garrison</h3>
+        <ul>
+          <li><strong>Siege:</strong> raiding enemy Shelters and structures. Bard was built for Siege only until his transcended skills added field use.</li>
+          <li><strong>Garrison:</strong> heroes stationed to defend your Shelter. Non-transcended <strong>Chasey</strong> is a recommended Garrison pick.</li>
+        </ul>
+        <div class="uses"><strong>Talent trees:</strong><br><span class="tree yellow">Siege</span><span class="tree yellow">Garrison</span></div>
+      </article>
+      <article class="mode m-zombie">
+        <span class="kind">PvE · Map grinding</span>
+        <h3>4 · Zombie Hunter &amp; Gathering</h3>
+        <ul>
+          <li><strong>Zombie Hunter:</strong> fighting open-field zombies on the region map.</li>
+          <li><strong>Gathering:</strong> collecting resources, not fighting. Engine troops (big Load and a gathering perk, see Troop Profiles) are built for this.</li>
+        </ul>
+        <div class="uses"><strong>Talent trees:</strong><br><span class="tree yellow">Zombie Hunter</span><span class="tree yellow">Gather</span></div>
+      </article>
+    </div>
+    <div class="panel" style="overflow-x:auto;">
+      <table aria-label="Talent tree colour by mode">
+        <thead><tr><th class="rowh">Tree colour</th><th class="rowh">Branches</th><th class="rowh">Used for</th></tr></thead>
+        <tbody>
+          <tr><td class="rowh"><span class="tree red">Red</span></td><td class="l">Infantry · Rider · Ranged squad</td><td class="l">Field Battles: matches the troop type your hero leads</td></tr>
+          <tr><td class="rowh"><span class="tree blue">Blue</span></td><td class="l">Field Battle · Attack · Defense · Skills · Support</td><td class="l">Field Battles</td></tr>
+          <tr><td class="rowh"><span class="tree yellow">Yellow</span></td><td class="l">Siege · Garrison · Zombie Hunter · Gather</td><td class="l">Base attack/defence and map PvE / gathering</td></tr>
+        </tbody>
+      </table>
+      <p style="margin:10px 0 0; color: var(--muted); font-size: 0.85rem;">Only a squad's <strong>Leader</strong> applies their talent tree, so set each leader's tree for the job that march actually does.</p>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section>
+    <header>
+      <h2><span class="num">02</span>Troop Advantage Chart</h2>
+      <p class="sub" style="margin:0;">Click a troop type. Green = it beats that type. Red = that type beats it.</p>
+    </header>
+  <div class="quote">
+    <span class="k">In-game rule</span>
+    <p>When the enemy's troops have a <strong>type advantage</strong> over yours, the damage taken by your troops will increase.</p>
+  </div>
+    <div class="chart-wrap">
+      <div class="panel">
+        <svg class="chart" viewBox="0 0 600 440" role="img" aria-label="Troop advantage chart: Rider beats Ranged, Ranged beats Infantry, Infantry beats Rider; all three beat Engine">
+          <defs>
+            <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker>
+          </defs>
+          <g id="arrows"></g>
+          <g id="nodes"></g>
+        </svg>
+        <div class="legend">
+          <span><i style="background: var(--good);"></i>Selected type has the advantage</span>
+          <span><i style="background: var(--bad);"></i>Selected type is countered</span>
+          <span><i style="background: var(--line-2);"></i>Arrow points from stronger to weaker</span>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="pills" role="group" aria-label="Select troop type" id="pills"></div>
+        <div class="readout" id="readout"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- [COMBAT CHANGE 1] 03 Troop profiles -->
+  <section>
+    <header>
+      <h2><span class="num">03</span>Troop Profiles · What each type is good at</h2>
+      <p class="sub" style="margin:0;">From the Squad Training screens (base + current bonus). Each axis is scaled to the best of the four types, so the outer ring = best in class.</p>
+    </header>
+    <div class="radar-wrap">
+      <div class="panel">
+        <svg class="radar" id="radar" viewBox="0 0 520 470" role="img" aria-label="Radar chart of troop stats: ATK, DEF, HP, Travel Speed, Load"></svg>
+        <div class="toggles" id="toggles" role="group" aria-label="Show troop types"></div>
+      </div>
+      <div class="panel">
+        <span style="font: 700 0.72rem/1 var(--mono); letter-spacing:.08em; text-transform:uppercase; color: var(--muted);">Role in one line</span>
+        <div class="prof" id="prof"></div>
+      </div>
+    </div>
+    <div class="panel" style="overflow-x:auto;">
+      <table aria-label="Troop stat table">
+        <thead><tr><th class="rowh">Type · unit</th><th>ATK</th><th>DEF</th><th>HP</th><th>Travel Speed</th><th>Load</th><th>Might / troop</th></tr></thead>
+        <tbody id="stattable"></tbody>
+      </table>
+      <p style="margin:10px 0 0; color: var(--muted); font-size: 0.85rem;">Totals shown with the current bonus in small green text. <span class="best">Green</span> = best of the four, <span class="worst">red</span> = worst. Might per troop isn't a strength: higher Might means each troop counts more toward your power score.</p>
+    </div>
+    <div class="quote" style="border-left-color: var(--engine); background: color-mix(in srgb, var(--engine) 7%, var(--surface));">
+      <span class="k" style="color: var(--engine);" data-tic="engine">Engine perk · Supplies Container</span>
+      <p>+1% bonus resources after gathering, and 2.5% fewer resources needed to heal Engine squads at the Hospital. Combined with the biggest Load and being countered by everything, Engine is a <strong>gathering</strong> troop, not a fighting one.</p>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section>
+    <header>
+      <h2><span class="num">04</span>Counter Picker</h2>
+      <p class="sub" style="margin:0;">What is the enemy fielding? Send the type that beats it, and keep the type it beats away.</p>
+    </header>
+    <div class="two">
+      <div class="panel matchup">
+        <span style="font: 700 0.72rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted);">Enemy march is</span>
+        <div class="pills" role="group" aria-label="Enemy troop type" id="enemy"></div>
+        <div id="answer"></div>
+      </div>
+      <div class="panel">
+        <table aria-label="Full matchup table">
+          <thead>
+            <tr><th class="rowh">Your troops ↓ · Enemy →</th><th class="c-rider" data-tic="rider">Rider</th><th class="c-ranged" data-tic="ranged">Ranged</th><th class="c-infantry" data-tic="infantry">Infantry</th><th class="c-engine" data-tic="engine">Engine</th></tr>
+          </thead>
+          <tbody id="matrix"></tbody>
+        </table>
+        <p style="margin: 10px 0 0; color: var(--muted); font-size: 0.85rem;"><span style="color: var(--good); font-weight:700;">Advantage</span> = enemy takes more damage · <span style="color: var(--bad); font-weight:700;">Countered</span> = you take more damage · the game doesn't show the % on this screen.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section>
+    <header>
+      <h2><span class="num">05</span>What this means for your marches</h2>
+    </header>
+    <div class="panel">
+      <ul class="tips">
+        <li><strong>Each type has one counter and one victim.</strong> No type is safe against everything, so scout the enemy march before you commit.</li>
+        <li><strong>Infantry main (the beginner pick):</strong> great into Riders, but avoid Ranged-heavy enemies. That's the matchup where your tank takes extra damage.</li>
+        <li><strong>Rider main:</strong> hunt Ranged squads; avoid Infantry walls like Raigoro + Riven.</li>
+        <li><strong>Ranged main:</strong> farm Infantry; stay away from Riders, whose speed makes them hard to kite.</li>
+        <li><strong>Engine</strong> is weak to all three and has no advantage of its own, so any of your troop types can hit it with the advantage.</li>
+        <li>This is another reason to keep marches single-type (see <strong>Squad Rules</strong>): a pure march has one clear counter, while a mixed march is partly countered by almost everything.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script>
+  const T = {
+    rider:    { name: `Rider`,    glyph: `🏍️`, x: 130, y: 85,  color: `var(--rider)` },
+    ranged:   { name: `Ranged`,   glyph: `🎯`, x: 470, y: 85,  color: `var(--ranged)` },
+    engine:   { name: `Engine`,   glyph: `⚙️`, x: 300, y: 205, color: `var(--engine)` },
+    infantry: { name: `Infantry`, glyph: `🛡️`, x: 300, y: 350, color: `var(--infantry)` }
+  };
+  // [COMBAT CHANGE 2] game tag icons (tags/ next to the HTML) replace the emoji; emoji stays if the file is missing.
+  // Engine: tags/icon_hero_tagname104.png (not a hero tag in heroes.json; added to DLS_TAG at build time)
+  const TAGF = { rider: `Rider Squad`, ranged: `Ranged Squad`, infantry: `Infantry Squad`, engine: `Engine Squad` };
+  Object.entries(T).forEach(([k, n]) => { n.icon = (window.DLS_TAG && DLS_TAG[TAGF[k]]) || (k === `engine` ? `tags/icon_hero_tagname104.png` : ``); });
+  const G = k => T[k].icon ? `<span class="tic"><img src="${T[k].icon}" alt="" onerror="this.parentNode.textContent='${T[k].glyph}'"></span>` : T[k].glyph;
+  // [from, to] = "from" has the advantage over "to" (matches the in-game arrows)
+  const EDGES = [
+    [`rider`, `ranged`], [`ranged`, `infantry`], [`infantry`, `rider`],
+    [`rider`, `engine`], [`ranged`, `engine`], [`infantry`, `engine`]
+  ];
+  const R = 46;
+  const beats = (a, b) => EDGES.some(([f, t]) => f === a && t === b);
+
+  // Draw arrows, trimmed to circle edges
+  const ag = document.getElementById(`arrows`);
+  ag.innerHTML = EDGES.map(([f, t]) => {
+    const A = T[f], B = T[t];
+    const dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy), ux = dx / d, uy = dy / d;
+    const gap = t === `engine` ? R + 10 : R + 12;
+    const x1 = A.x + ux * gap, y1 = A.y + uy * gap, x2 = B.x - ux * (R + 14), y2 = B.y - uy * (R + 14);
+    return `<line class="arrow${t === `engine` ? ` to-engine` : ``}" data-f="${f}" data-t="${t}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" marker-end="url(#ah)"/>`;
+  }).join(``);
+
+  // Draw nodes
+  document.getElementById(`nodes`).innerHTML = Object.entries(T).map(([k, n]) => `
+    <g class="node" data-t="${k}" tabindex="0" role="button" aria-label="${n.name}">
+      <circle class="ring" cx="${n.x}" cy="${n.y}" r="${R}"/>
+      <text class="glyph" x="${n.x}" y="${n.y}">${n.glyph}</text>${n.icon ? `<image href="${n.icon}" x="${n.x - 26}" y="${n.y - 26}" width="52" height="52" style="pointer-events:none" onload="this.previousElementSibling.style.display='none'" onerror="this.remove()"/>` : ``}
+      <text class="lbl" x="${n.x}" y="${k === `engine` ? n.y - R - 12 : n.y + R + 24}">${n.name}</text>
+    </g>`).join(``);
+
+  document.getElementById(`pills`).innerHTML = Object.entries(T).map(([k, n]) =>
+    `<button type="button" class="pill" data-t="${k}" aria-pressed="false">${G(k)} ${n.name}</button>`).join(``);
+
+  function select(k) {
+    document.querySelectorAll(`.node`).forEach(n => n.classList.toggle(`sel`, n.dataset.t === k));
+    document.querySelectorAll(`#pills .pill`).forEach(p => p.setAttribute(`aria-pressed`, p.dataset.t === k ? `true` : `false`));
+    document.querySelectorAll(`.arrow`).forEach(a => {
+      a.classList.remove(`good`, `bad`, `dim`);
+      if (a.dataset.f === k) a.classList.add(`good`);
+      else if (a.dataset.t === k) a.classList.add(`bad`);
+      else a.classList.add(`dim`);
+    });
+    const strong = EDGES.filter(([f]) => f === k).map(([, t]) => T[t].name);
+    const weak = EDGES.filter(([, t]) => t === k).map(([f]) => T[f].name);
+    document.getElementById(`readout`).innerHTML = `
+      <div class="rcard good"><span class="k">${T[k].name} beats</span><div class="v">${strong.length ? strong.join(` · `) : `Nothing`}</div></div>
+      <div class="rcard bad"><span class="k">${T[k].name} is countered by</span><div class="v">${weak.length ? weak.join(` · `) : `Nothing`}</div></div>`;
+  }
+  document.querySelectorAll(`.node`).forEach(n => {
+    n.addEventListener(`click`, () => select(n.dataset.t));
+    n.addEventListener(`keydown`, e => { if (e.key === `Enter` || e.key === ` `) { e.preventDefault(); select(n.dataset.t); } });
+  });
+  document.querySelectorAll(`#pills .pill`).forEach(p => p.addEventListener(`click`, () => select(p.dataset.t)));
+
+  document.querySelectorAll(`[data-tic]`).forEach(th => th.insertAdjacentHTML(`afterbegin`, G(th.dataset.tic)));
+  // Counter picker
+  const ENEMY = [`rider`, `ranged`, `infantry`, `engine`];
+  document.getElementById(`enemy`).innerHTML = ENEMY.map(k =>
+    `<button type="button" class="pill" data-t="${k}" aria-pressed="false">${G(k)} ${T[k].name}</button>`).join(``);
+  function pickEnemy(k) {
+    document.querySelectorAll(`#enemy .pill`).forEach(p => p.setAttribute(`aria-pressed`, p.dataset.t === k ? `true` : `false`));
+    const send = [`rider`, `ranged`, `infantry`].filter(m => beats(m, k)).map(m => `${G(m)} ${T[m].name}`);
+    const avoid = [`rider`, `ranged`, `infantry`].filter(m => beats(k, m)).map(m => T[m].name);
+    document.getElementById(`answer`).innerHTML = `
+      <div class="answer">
+        <span class="k">Send</span>
+        <div class="v">${send.length === 3 ? `Any type: all three beat ${T[k].name}` : send.join(` or `)}</div>
+        <div class="avoid">${avoid.length ? `<strong>Avoid sending:</strong> ${avoid.join(`, `)}. ${T[k].name} has the advantage over it.` : `${T[k].name} has no advantage over any type.`}</div>
+      </div>`;
+  }
+  document.querySelectorAll(`#enemy .pill`).forEach(p => p.addEventListener(`click`, () => pickEnemy(p.dataset.t)));
+
+  // Matrix
+  document.getElementById(`matrix`).innerHTML = ENEMY.map(me => `
+    <tr><td class="rowh c-${me}">${G(me)} ${T[me].name}</td>${ENEMY.map(en => {
+      if (me === en) return `<td class="neu">Even</td>`;
+      if (beats(me, en)) return `<td class="adv">Advantage</td>`;
+      if (beats(en, me)) return `<td class="dis">Countered</td>`;
+      return `<td class="neu">Even</td>`;
+    }).join(``)}</tr>`).join(``);
+
+  // [COMBAT CHANGE 1] Troop profiles — base + bonus from Squad Training screens (2026-11-22)
+  const STATS = {
+    infantry: { unit: `Assaulter`,    atk: [131, 52], def: [171, 57], hp: [171, 47], spd: [885, 133],  load: 12, might: 3, color: `#00ffcc`,
+                role: `Frontline tank: best DEF and HP, second-best ATK.` },
+    ranged:   { unit: `Archer`,       atk: [158, 55], def: [150, 53], hp: [154, 45], spd: [800, 125],  load: 10, might: 3, color: `#b388ff`,
+                role: `Glass cannon: highest ATK, but the slowest on the map.` },
+    rider:    { unit: `Iron Cavalry`, atk: [86, 29],  def: [105, 34], hp: [102, 28], spd: [1075, 161], load: 6,  might: 1, color: `#ff2d78`,
+                role: `Speed: fastest march; lowest ATK, DEF, HP and Load. Relies on hero buffs.` },
+    engine:   { unit: `Crasher`,      atk: [105, 36], def: [143, 42], hp: [135, 24], spd: [1040, 156], load: 21, might: 2, color: `#ffe04a`,
+                role: `Gatherer: by far the biggest Load, fast, plus a gathering perk.` }
+  };
+  const AXES = [[`atk`, `ATK`], [`def`, `DEF`], [`hp`, `HP`], [`spd`, `Speed`], [`load`, `Load`]];
+  const total = (s, k) => Array.isArray(s[k]) ? s[k][0] + s[k][1] : s[k];
+  const MAX = Object.fromEntries(AXES.map(([k]) => [k, Math.max(...Object.values(STATS).map(s => total(s, k)))]));
+  const MIN = Object.fromEntries(AXES.map(([k]) => [k, Math.min(...Object.values(STATS).map(s => total(s, k)))]));
+  const CX = 260, CY = 235, RAD = 165;
+  const pt = (i, f) => { const a = -Math.PI / 2 + i * 2 * Math.PI / AXES.length; return [CX + Math.cos(a) * RAD * f, CY + Math.sin(a) * RAD * f]; };
+  const shown = new Set(Object.keys(STATS));
+  let focusT = null;
+
+  function drawRadar() {
+    let g = ``;
+    [0.25, 0.5, 0.75, 1].forEach(f => g += `<polygon class="grid" points="${AXES.map((_, i) => pt(i, f).join(`,`)).join(` `)}"/>`);
+    AXES.forEach(([, lbl], i) => {
+      const [x, y] = pt(i, 1); const [lx, ly] = pt(i, 1.17);
+      g += `<line class="spoke" x1="${CX}" y1="${CY}" x2="${x}" y2="${y}"/><text class="axis" x="${lx}" y="${ly + 5}">${lbl}</text>`;
+    });
+    Object.entries(STATS).forEach(([k, s]) => {
+      if (!shown.has(k)) return;
+      const pts = AXES.map(([a], i) => pt(i, total(s, a) / MAX[a]));
+      const cls = focusT && focusT !== k ? `dim` : focusT === k ? `hi` : ``;
+      g += `<polygon class="shape ${cls}" points="${pts.map(p => p.join(`,`)).join(` `)}" stroke="${s.color}" fill="${s.color}"/>`;
+      pts.forEach(p => g += `<circle class="dot ${cls === `dim` ? `dim` : ``}" cx="${p[0]}" cy="${p[1]}" r="4" fill="${s.color}"/>`);
+    });
+    document.getElementById(`radar`).innerHTML = g;
+  }
+
+  document.getElementById(`toggles`).innerHTML = Object.entries(STATS).map(([k, s]) =>
+    `<button type="button" class="tog" data-t="${k}" aria-pressed="true"><i style="background:${s.color}"></i>${G(k)}${T[k].name}</button>`).join(``);
+  document.querySelectorAll(`.tog`).forEach(b => {
+    b.addEventListener(`click`, () => {
+      const k = b.dataset.t;
+      if (shown.has(k) && shown.size > 1) shown.delete(k); else shown.add(k);
+      b.setAttribute(`aria-pressed`, shown.has(k) ? `true` : `false`);
+      drawRadar();
+    });
+    b.addEventListener(`mouseenter`, () => { focusT = b.dataset.t; drawRadar(); });
+    b.addEventListener(`mouseleave`, () => { focusT = null; drawRadar(); });
+  });
+
+  document.getElementById(`prof`).innerHTML = Object.entries(STATS).map(([k, s]) =>
+    `<div class="pcard" style="border-left-color:${s.color}" data-t="${k}"><span class="k" style="color:${s.color}">${G(k)} ${T[k].name} · ${s.unit}</span><p>${s.role}</p></div>`).join(``);
+  document.querySelectorAll(`.pcard`).forEach(c => {
+    c.addEventListener(`mouseenter`, () => { focusT = c.dataset.t; drawRadar(); });
+    c.addEventListener(`mouseleave`, () => { focusT = null; drawRadar(); });
+  });
+
+  const cell = (s, k) => {
+    const v = total(s, k), cls = v === MAX[k] ? `best` : v === MIN[k] ? `worst` : ``;
+    const bonus = Array.isArray(s[k]) ? ` <small>+${s[k][1]}</small>` : ``;
+    return `<td class="num"><span class="${cls}">${v.toLocaleString()}</span>${bonus}</td>`;
+  };
+  document.getElementById(`stattable`).innerHTML = [`infantry`, `ranged`, `rider`, `engine`].map(k => {
+    const s = STATS[k];
+    return `<tr><td class="rowh c-${k}">${G(k)} ${T[k].name} · ${s.unit}</td>${AXES.map(([a]) => cell(s, a)).join(``)}<td class="num">${s.might}</td></tr>`;
+  }).join(``);
+  drawRadar();
+  // [/COMBAT CHANGE 1]
+
+  select(`infantry`);
+  pickEnemy(`ranged`);
+</script>
+</body>
+</html>

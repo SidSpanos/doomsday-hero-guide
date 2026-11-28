@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zombie Hunting — Rewards vs Losses</title>
+<!-- [ZOMBIES] Built from Sid's own test fights, 2026-11-22. March: Lv40 Liam McFadden (lead) + Lv41 Raigoro, ~92k troops. -->
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0a0a12; --surface: #111118; --surface-2: #161624; --surface-3: #1e1e30;
+    --text: #e8e0f0; --muted: #a098b0; --line: #302840; --line-2: #5a5068;
+    --free: #4da3ff; --good: #3ddc84; --warn: #ffe04a; --bad: #ff4d4d; --exp: #b388ff; --res: #00ffcc;
+    --mono: ui-monospace, "Space Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 system-ui, "Inter", sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 24px; display: grid; gap: 26px; }
+  h1 { margin: 0; font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.3rem); letter-spacing: -0.02em; line-height: 1.1; }
+  h2 { margin: 0; font-size: 1.25rem; display: flex; align-items: center; gap: 10px; }
+  .sub { margin: 6px 0 0; color: var(--muted); max-width: 75ch; }
+  .num { font: 700 .75rem/1 var(--mono); padding: 5px 7px; border-radius: 3px; border: 1px solid var(--line-2); color: var(--muted); }
+  section { display: grid; gap: 14px; }
+  section > header { border-bottom: 1px solid var(--line); padding-bottom: 10px; display: grid; gap: 4px; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px; }
+  :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+  .formulas { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .f { background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--line-2); border-radius: 6px; padding: 14px 16px; display: grid; gap: 6px; }
+  .f .k { font: 700 .68rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .f code { font: 700 1.05rem/1.3 var(--mono); color: var(--text); }
+  .f p { margin: 0; color: var(--muted); font-size: .84rem; }
+  .f.exp { border-top-color: var(--exp); } .f.res { border-top-color: var(--res); } .f.wnd { border-top-color: var(--bad); } .f.dth { border-top-color: var(--good); }
+  .tag { display: inline-block; font: 700 .62rem/1 var(--mono); text-transform: uppercase; letter-spacing: .05em; padding: 4px 6px; border-radius: 3px; border: 1px solid currentColor; }
+  .t-ok { color: var(--good); } .t-rand { color: var(--warn); }
+
+  .calc { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+  .lvl { display: flex; align-items: baseline; gap: 12px; }
+  .lvl .big { font: 800 3rem/1 system-ui; font-variant-numeric: tabular-nums; }
+  .lvl .zone { font: 700 .75rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 6px 8px; border-radius: 3px; color: var(--bg); }
+  input[type=range] { width: 100%; accent-color: var(--warn); margin: 14px 0 4px; }
+  .ticks { display: flex; justify-content: space-between; font: .7rem/1 var(--mono); color: var(--muted); }
+  .marchrow { display: flex; align-items: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .marchrow label { font: 700 .7rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .marchrow input { min-height: 38px; width: 130px; padding: 4px 10px; border-radius: 4px; background: var(--surface-2); border: 1px solid var(--line-2); color: var(--text); font: 700 .95rem var(--mono); }
+  .out { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .o { background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; display: grid; gap: 4px; }
+  .o .k { font: 700 .64rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .o .v { font: 800 1.5rem/1.1 system-ui; font-variant-numeric: tabular-nums; }
+  .o small { color: var(--muted); font-size: .78rem; }
+  .o.wide { grid-column: 1 / -1; }
+  .verdict { grid-column: 1 / -1; border-radius: 6px; padding: 12px 14px; font-size: .92rem; border: 1px solid; }
+
+  svg.chart { width: 100%; height: auto; display: block; }
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; font: .74rem/1.2 var(--mono); color: var(--muted); margin-top: 8px; }
+  .legend i { display: inline-block; width: 14px; height: 10px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+
+  .zones { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .z { border-radius: 6px; padding: 12px 14px; border: 1px solid var(--line); background: var(--surface); border-top: 4px solid; display: grid; gap: 4px; }
+  .z .r { font: 800 1.1rem/1 system-ui; }
+  .z .k { font: 700 .66rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+  .z p { margin: 0; color: var(--muted); font-size: .84rem; }
+
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: right; font-variant-numeric: tabular-nums; }
+  th { font: 700 .66rem/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+  td.ok { color: var(--good); } td.off { color: var(--warn); }
+  tr.cur td { background: color-mix(in srgb, var(--warn) 9%, transparent); }
+  ul.lessons { margin: 0; padding-left: 1.1rem; display: grid; gap: 8px; }
+  .note { color: var(--muted); font-size: .85rem; }
+  @media (max-width: 860px) { .calc { grid-template-columns: 1fr; } .zones { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Zombie Hunting · Rewards vs Losses</h1>
+    <p class="sub">Built from your own test fights (zombie levels 1–24). Rewards grow in a straight line with zombie level; losses grow far faster and jump at level 23. Find the level that pays best for what it costs.</p>
+  </header>
+
+  <!-- 01 -->
+  <section>
+    <header><h2><span class="num">01</span>The formulas</h2></header>
+    <div class="formulas">
+      <div class="f exp"><span class="k">EXP per hero</span><code>136.5 × level</code><p>Exact at every level tested. Both heroes get it.</p><span class="tag t-ok">Fixed</span></div>
+      <div class="f res"><span class="k">Resource stack</span><code>≈ 2.7 × level</code><p>Plus 3–7 one-minute speed-ups and 1 EXP book (1,000). The amount is fixed; which resource or speed-up you get is random.</p><span class="tag t-rand">Type random</span></div>
+      <div class="f wnd"><span class="k">Wounded</span><code>0.0011 × level^5.22</code><p>Levels 1–22. From level 23 a stronger tier starts: about <b>×1.85</b> on top. Varies about ±6% between identical fights.</p><span class="tag t-rand">±6%</span></div>
+      <div class="f dth"><span class="k">Deaths</span><code>0</code><p>No deaths at any level 1–24, only wounded (Hospital). The real cost is healing time and resources.</p><span class="tag t-ok">Tested 1–24</span></div>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section>
+    <header><h2><span class="num">02</span>Level calculator</h2><p class="sub" style="margin:0;">Drag to a zombie level to see what you get and what it costs.</p></header>
+    <div class="calc">
+      <div class="panel">
+        <div class="lvl"><span class="big" id="lv">15</span><span>zombie level</span><span class="zone" id="zone">Sweet spot</span></div>
+        <input type="range" id="slider" min="1" max="26" value="15" aria-label="Zombie level">
+        <div class="ticks"><span>1</span><span>5</span><span>10</span><span>15</span><span>20</span><span>23</span><span>26</span></div>
+        <div class="marchrow">
+          <label for="march">Your march size</label>
+          <input type="number" id="march" value="92111" min="1000" step="1000">
+          <span class="note">Model tested on ~92k. A different size will shift the wounded.</span>
+        </div>
+        <svg class="chart" id="chart" viewBox="0 0 620 300" role="img" aria-label="Wounded and EXP by zombie level" style="margin-top:14px;"></svg>
+        <div class="legend">
+          <span><i style="background: var(--bad);"></i>Predicted wounded</span>
+          <span><i style="background: var(--text); border-radius:50%;"></i>Your actual fights</span>
+          <span><i style="background: var(--exp);"></i>EXP per hero (scaled)</span>
+        </div>
+      </div>
+      <div class="out" id="out"></div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section>
+    <header><h2><span class="num">03</span>Farming zones</h2></header>
+    <div class="zones">
+      <div class="z" style="border-top-color: var(--free);"><span class="k" style="color:var(--free)">Free</span><span class="r">Lv 1–5</span><p>Zero to a handful of wounded, but small rewards. Quick hero EXP with almost no healing.</p></div>
+      <div class="z" style="border-top-color: var(--good);"><span class="k" style="color:var(--good)">Sweet spot</span><span class="r">Lv 6–15</span><p>Best EXP and loot per wounded troop. Up to ~1.7k wounded at 15.</p></div>
+      <div class="z" style="border-top-color: var(--warn);"><span class="k" style="color:var(--warn)">Costly</span><span class="r">Lv 16–22</span><p>Bigger stacks, but wounded climb fast: ~12–13k at 22. Only with Hospital space to spare.</p></div>
+      <div class="z" style="border-top-color: var(--bad);"><span class="k" style="color:var(--bad)">Tier jump</span><span class="r">Lv 23+</span><p>Wounded roughly double for ~5% more EXP. Not worth it with this march.</p></div>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section>
+    <header><h2><span class="num">04</span>Your test fights</h2><p class="sub" style="margin:0;">Every fight: Lv40 Liam McFadden leading, Lv41 Raigoro assisting, ~92k troops. Green = matches the formula.</p></header>
+    <div class="panel" style="overflow-x:auto;">
+      <table aria-label="Test fight results">
+        <thead><tr><th>Lv</th><th>Zombie</th><th>EXP / hero</th><th>Resources</th><th>Speed-ups</th><th>Wounded (actual)</th><th>Wounded (model)</th><th>Healed in fight</th></tr></thead>
+        <tbody id="tbl"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section>
+    <header><h2><span class="num">05</span>What the tests showed</h2></header>
+    <div class="panel">
+      <ul class="lessons">
+        <li><b>Zombie type doesn't matter.</b> Devourer, Swollen and Corroder at similar levels landed on the same curve. The jump at 23 hit a Corroder and a Devourer alike.</li>
+        <li><b>The "Fail" stamp and "−100%" are about the zombie,</b> not you: it lost all its HP. Every fight here was your win.</li>
+        <li><b>Loot amount is set by level; luck decides the type.</b> Level 15 gave 41 / 5 / 1 every time, as fuel, food or boxes. Bonus drops (diamonds, hero puzzle pieces, silver star) appear on top at random.</li>
+        <li><b>The in-fight heal is a random proc.</b> It fired in most fights and recovered 1–3.4k wounded at high levels, about a quarter of the losses at level 22.</li>
+        <li><b>The leader changes EXP.</b> Peggy + Cynthia Calamity at level 15 earned 2,317 EXP per hero, 13% above Liam + Raigoro, and took more wounded. The cause is parked for a later bonus test.</li>
+        <li><b>Heal between fights</b> when testing or farming high levels. Going in short skews the result and stacks Hospital load.</li>
+      </ul>
+      <p class="note" style="margin:12px 0 0;">The model is specific to this march. Stronger heroes, more troops, Zombie Hunter talents or squad buffs will lower the wounded curve; re-test 2–3 levels after a big change.</p>
+    </div>
+  </section>
+</div>
+
+<script>
+  const A = 0.0011, B = 5.22, TIER = 23, JUMP = 1.85, BASE_MARCH = 92111;
+  const exp = L => Math.floor(136.5 * L);
+  const res = L => Math.round(2.7 * L);
+  const spd = L => 3 + Math.floor((L + 2) / 6);
+  const wnd = (L, march = BASE_MARCH) => Math.round(A * Math.pow(L, B) * (L >= TIER ? JUMP : 1) * (march / BASE_MARCH));
+  const zoneOf = L => L <= 5 ? [`Free`, `var(--free)`] : L <= 15 ? [`Sweet spot`, `var(--good)`] : L <= 22 ? [`Costly`, `var(--warn)`] : [`Tier jump`, `var(--bad)`];
+  const fmt = n => n.toLocaleString(`en-US`);
+
+  // Sid's fights: [level, type, exp, resources, speedups, wounded, healed]
+  const FIGHTS = [
+    [1, `Swollen`, 136, 3, 3, 0, 0], [2, `Corroder`, 273, 5, 3, 0, 0], [3, `Devourer`, 409, 8, 3, 0, 0],
+    [6, `Devourer`, 819, 16, 4, 13, 0], [9, `Devourer`, 1228, 24, 4, 95, 0], [12, `Devourer`, 1638, 32, 5, 507, 0],
+    [15, `Devourer ×4 (avg)`, 2047, 41, 5, 1660, 842], [20, `Corroder`, 2730, 54, 6, 5438, 2044],
+    [22, `Swollen ×2 (avg)`, 3003, 59, 7, 12786, 3054], [23, `Corroder`, 3139, 62, 7, 25647, 3183], [24, `Devourer`, 3276, 65, 7, 32921, 2656]
+  ];
+
+  const slider = document.getElementById(`slider`), marchIn = document.getElementById(`march`);
+
+  function drawChart(cur) {
+    const W = 620, H = 300, P = { l: 52, r: 44, t: 16, b: 34 }, maxL = 26;
+    const maxW = wnd(maxL), maxE = exp(maxL);
+    const X = L => P.l + (L - 1) / (maxL - 1) * (W - P.l - P.r);
+    const Y = v => H - P.b - v / maxW * (H - P.t - P.b);
+    const YE = v => H - P.b - v / maxE * (H - P.t - P.b);
+    let g = ``;
+    // zone bands
+    [[1, 5.5, `--free`], [5.5, 15.5, `--good`], [15.5, 22.5, `--warn`], [22.5, 26, `--bad`]].forEach(([a, b, c]) =>
+      g += `<rect x="${X(a)}" y="${P.t}" width="${X(b) - X(a)}" height="${H - P.t - P.b}" fill="var(${c})" opacity="0.06"/>`);
+    // grid + y labels (wounded)
+    for (let i = 0; i <= 4; i++) {
+      const v = maxW * i / 4, y = Y(v);
+      g += `<line x1="${P.l}" x2="${W - P.r}" y1="${y}" y2="${y}" stroke="var(--line)"/>`;
+      g += `<text x="${P.l - 6}" y="${y + 4}" text-anchor="end" fill="var(--muted)" font-size="10" font-family="monospace">${v >= 1000 ? Math.round(v / 1000) + `k` : 0}</text>`;
+      g += `<text x="${W - P.r + 6}" y="${y + 4}" fill="var(--exp)" font-size="10" font-family="monospace">${(maxE * i / 4 / 1000).toFixed(1)}k</text>`;
+    }
+    [1, 5, 10, 15, 20, 23, 26].forEach(L => g += `<text x="${X(L)}" y="${H - 12}" text-anchor="middle" fill="var(--muted)" font-size="10" font-family="monospace">${L}</text>`);
+    // tier line
+    g += `<line x1="${X(22.5)}" x2="${X(22.5)}" y1="${P.t}" y2="${H - P.b}" stroke="var(--bad)" stroke-dasharray="4 4"/>`;
+    g += `<text x="${X(22.5) + 4}" y="${P.t + 12}" fill="var(--bad)" font-size="10" font-family="monospace">tier jump</text>`;
+    // EXP line
+    g += `<polyline fill="none" stroke="var(--exp)" stroke-width="2" stroke-dasharray="5 4" points="${Array.from({ length: maxL }, (_, i) => `${X(i + 1)},${YE(exp(i + 1))}`).join(` `)}"/>`;
+    // wounded curve
+    g += `<polyline fill="none" stroke="var(--bad)" stroke-width="2.5" points="${Array.from({ length: maxL }, (_, i) => `${X(i + 1)},${Y(wnd(i + 1))}`).join(` `)}"/>`;
+    // actual points
+    FIGHTS.forEach(f => g += `<circle cx="${X(f[0])}" cy="${Y(f[5])}" r="4.5" fill="var(--text)" stroke="var(--bg)" stroke-width="1.5"><title>Lv ${f[0]} · ${fmt(f[5])} wounded</title></circle>`);
+    // cursor
+    g += `<line x1="${X(cur)}" x2="${X(cur)}" y1="${P.t}" y2="${H - P.b}" stroke="var(--warn)" stroke-width="2"/>`;
+    g += `<circle cx="${X(cur)}" cy="${Y(wnd(cur))}" r="6" fill="var(--warn)"/>`;
+    g += `<text x="${P.l}" y="${P.t - 4}" fill="var(--muted)" font-size="10" font-family="monospace">wounded</text>`;
+    document.getElementById(`chart`).innerHTML = g;
+  }
+
+  function update() {
+    const L = Number(slider.value), march = Math.max(1000, Number(marchIn.value) || BASE_MARCH);
+    const w = wnd(L, march), e = exp(L), [zn, zc] = zoneOf(L);
+    const pct = w / march * 100, per = w > 0 ? Math.round(e / w * 1000) : null;
+    document.getElementById(`lv`).textContent = L;
+    const z = document.getElementById(`zone`); z.textContent = zn; z.style.background = zc;
+    const verdict = L <= 5 ? `Almost no losses. Quick, near-free hero EXP, but small loot.`
+      : L <= 15 ? `Good value. Heal is cheap at this level; farm freely.`
+      : L <= 22 ? `Expensive. Make sure the Hospital has room for ~${fmt(Math.ceil(w * 1.25 / 500) * 500)} before attacking (model + safety margin).`
+      : `Past the tier jump: about ${JUMP}× the losses for a few % more EXP. Not worth it with this march.`;
+    const beyond = L > 24 ? `<div class="o wide"><small>Above level 24 is an extrapolation; you haven't tested it.</small></div>` : ``;
+    document.getElementById(`out`).innerHTML = `
+      <div class="o"><span class="k">EXP per hero</span><span class="v" style="color:var(--exp)">${fmt(e)}</span><small>${fmt(e * 2)} for both heroes</small></div>
+      <div class="o"><span class="k">Resource stack</span><span class="v" style="color:var(--res)">${res(L)}</span><small>+ ${spd(L)} × 1m speed-ups + 1 EXP book</small></div>
+      <div class="o"><span class="k">Expected wounded</span><span class="v" style="color:var(--bad)">${fmt(w)}</span><small>Model within ~25% of your fights · ${pct.toFixed(1)}% of your march · before in-fight heal</small></div>
+      <div class="o"><span class="k">EXP per 1,000 wounded</span><span class="v">${per === null ? `∞` : fmt(per)}</span><small>Higher = better value</small></div>
+      ${beyond}
+      <div class="verdict" style="border-color:${zc}; background: color-mix(in srgb, ${zc} 8%, transparent);"><b style="color:${zc}">${zn}.</b> ${verdict}</div>`;
+    drawChart(L);
+    document.querySelectorAll(`#tbl tr`).forEach(r => r.classList.toggle(`cur`, Number(r.dataset.l) === L));
+    try { localStorage.setItem(`dls-zombie-lvl`, L); localStorage.setItem(`dls-march`, march); } catch (er) {}
+  }
+
+  document.getElementById(`tbl`).innerHTML = FIGHTS.map(([L, t, e, r, s, w, h]) => {
+    const m = wnd(L), close = w === 0 ? m === 0 : Math.abs(w - m) / m <= 0.25;
+    return `<tr data-l="${L}"><td>${L}</td><td>${t}</td>
+      <td class="${e === exp(L) ? `ok` : `off`}">${fmt(e)}</td><td class="${r === res(L) ? `ok` : `off`}">${r}</td>
+      <td class="${s === spd(L) ? `ok` : `off`}">${s}</td><td>${fmt(w)}</td>
+      <td class="${close ? `ok` : `off`}">${fmt(m)}</td><td>${h ? fmt(h) : `–`}</td></tr>`;
+  }).join(``);
+
+  try {
+    const sl = localStorage.getItem(`dls-zombie-lvl`); if (sl) slider.value = sl;
+    const sm = localStorage.getItem(`dls-march`); if (sm) marchIn.value = sm;
+  } catch (e) {}
+  slider.addEventListener(`input`, update);
+  marchIn.addEventListener(`input`, update);
+  update();
+</script>
+</body>
+</html>

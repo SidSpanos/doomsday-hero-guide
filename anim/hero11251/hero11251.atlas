@@ -1,0 +1,181 @@
+
+hero11251.png
+size: 2048,2048
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+body
+  rotate: false
+  xy: 461, 686
+  size: 422, 850
+  orig: 422, 850
+  offset: 0, 0
+  index: -1
+dagger
+  rotate: false
+  xy: 2, 75
+  size: 668, 280
+  orig: 668, 280
+  offset: 0, 0
+  index: -1
+head_1
+  rotate: false
+  xy: 2, 1529
+  size: 367, 358
+  orig: 367, 358
+  offset: 0, 0
+  index: -1
+head_2
+  rotate: false
+  xy: 535, 1531
+  size: 247, 166
+  orig: 247, 166
+  offset: 0, 0
+  index: -1
+head_3
+  rotate: false
+  xy: 2, 1326
+  size: 218, 210
+  orig: 218, 210
+  offset: 0, 0
+  index: -1
+head_4
+  rotate: false
+  xy: 57, 1755
+  size: 40, 30
+  orig: 40, 30
+  offset: 0, 0
+  index: -1
+head_5
+  rotate: false
+  xy: 82, 1727
+  size: 42, 32
+  orig: 42, 32
+  offset: 0, 0
+  index: -1
+head_6
+  rotate: false
+  xy: 2, 1870
+  size: 362, 178
+  orig: 362, 179
+  offset: 0, 1
+  index: -1
+left_arm
+  rotate: false
+  xy: 1273, 503
+  size: 348, 524
+  orig: 348, 524
+  offset: 0, 0
+  index: -1
+left_arm_b
+  rotate: false
+  xy: 589, 1699
+  size: 146, 203
+  orig: 146, 203
+  offset: 0, 0
+  index: -1
+left_leg
+  rotate: false
+  xy: 2, 691
+  size: 599, 1355
+  orig: 599, 1355
+  offset: 0, 0
+  index: -1
+right_arm
+  rotate: false
+  xy: 469, 235
+  size: 453, 596
+  orig: 453, 596
+  offset: 0, 0
+  index: -1
+right_leg
+  rotate: false
+  xy: 710, 900
+  size: 375, 1146
+  orig: 375, 1146
+  offset: 0, 0
+  index: -1
+right_thumb
+  rotate: false
+  xy: 16, 1787
+  size: 90, 76
+  orig: 90, 76
+  offset: 0, 0
+  index: -1
+scarf_1a
+  rotate: false
+  xy: 1219, 489
+  size: 267, 1455
+  orig: 267, 1455
+  offset: 0, 0
+  index: -1
+scarf_1b
+  rotate: false
+  xy: 1007, 426
+  size: 242, 1396
+  orig: 242, 1396
+  offset: 0, 0
+  index: -1
+scarf_1c
+  rotate: false
+  xy: 1328, 586
+  size: 299, 627
+  orig: 299, 627
+  offset: 0, 0
+  index: -1
+scarf_2a
+  rotate: false
+  xy: 875, 3
+  size: 438, 439
+  orig: 438, 439
+  offset: 0, 0
+  index: -1
+scarf_2b
+  rotate: false
+  xy: 542, 119
+  size: 273, 539
+  orig: 273, 539
+  offset: 0, 0
+  index: -1
+scarf_2c
+  rotate: false
+  xy: 1538, 958
+  size: 438, 1088
+  orig: 438, 1088
+  offset: 0, 0
+  index: -1
+scarf_3
+  rotate: false
+  xy: 2, 1090
+  size: 105, 245
+  orig: 127, 245
+  offset: 21, 0
+  index: -1
+scarf_3a
+  rotate: false
+  xy: 946, 1764
+  size: 247, 193
+  orig: 247, 193
+  offset: 0, 0
+  index: -1
+scarf_4
+  rotate: false
+  xy: 1465, 1876
+  size: 369, 171
+  orig: 369, 171
+  offset: 0, 0
+  index: -1
+shadow
+  rotate: false
+  xy: 2, 357
+  size: 538, 333
+  orig: 538, 333
+  offset: 0, 0
+  index: -1
+strap_body
+  rotate: false
+  xy: 1165, 1598
+  size: 282, 411
+  orig: 282, 411
+  offset: 0, 0
+  index: -1

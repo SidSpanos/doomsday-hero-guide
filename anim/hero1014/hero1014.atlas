@@ -1,0 +1,300 @@
+
+hero1014.png
+size: 1024,1024
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+accessories1a
+  rotate: 270
+  xy: 229, 102
+  size: 114, 106
+  orig: 116, 107
+  offset: 0, 0
+  index: -1
+accessories1b
+  rotate: 180
+  xy: 2, 101
+  size: 116, 112
+  orig: 116, 112
+  offset: 0, 0
+  index: -1
+accessories1c
+  rotate: false
+  xy: 2, 525
+  size: 96, 86
+  orig: 104, 88
+  offset: 0, 2
+  index: -1
+accessories1d
+  rotate: false
+  xy: 729, 133
+  size: 293, 293
+  orig: 294, 354
+  offset: 1, 0
+  index: -1
+accessories2
+  rotate: false
+  xy: 2, 587
+  size: 377, 436
+  orig: 377, 436
+  offset: 0, 0
+  index: -1
+accessories3
+  rotate: false
+  xy: 500, 908
+  size: 80, 115
+  orig: 82, 115
+  offset: 2, 0
+  index: -1
+accessories3a
+  rotate: false
+  xy: 657, 691
+  size: 72, 110
+  orig: 82, 115
+  offset: 0, 5
+  index: -1
+accessories4
+  rotate: false
+  xy: 336, 506
+  size: 72, 83
+  orig: 72, 83
+  offset: 0, 0
+  index: -1
+accessories5a
+  rotate: false
+  xy: 472, 1002
+  size: 21, 21
+  orig: 21, 21
+  offset: 0, 0
+  index: -1
+accessories5b
+  rotate: false
+  xy: 353, 897
+  size: 42, 65
+  orig: 42, 65
+  offset: 0, 0
+  index: -1
+accessories6a
+  rotate: false
+  xy: 368, 782
+  size: 39, 113
+  orig: 39, 113
+  offset: 0, 0
+  index: -1
+accessories6b
+  rotate: false
+  xy: 127, 506
+  size: 124, 134
+  orig: 124, 235
+  offset: 0, 48
+  index: -1
+accessories7
+  rotate: false
+  xy: 861, 984
+  size: 79, 39
+  orig: 79, 39
+  offset: 0, 0
+  index: -1
+arm forearm right
+  rotate: 270
+  xy: 500, 292
+  size: 178, 380
+  orig: 178, 380
+  offset: 0, 0
+  index: -1
+arm right finger 1a
+  rotate: false
+  xy: 882, 851
+  size: 33, 51
+  orig: 33, 51
+  offset: 0, 0
+  index: -1
+arm right finger 1b
+  rotate: false
+  xy: 935, 743
+  size: 86, 62
+  orig: 86, 79
+  offset: 0, 17
+  index: -1
+arm right finger 1c
+  rotate: false
+  xy: 875, 908
+  size: 35, 75
+  orig: 35, 75
+  offset: 0, 0
+  index: -1
+arm upper left
+  rotate: false
+  xy: 613, 424
+  size: 270, 598
+  orig: 270, 598
+  offset: 0, 0
+  index: -1
+arm upper right
+  rotate: true
+  xy: 74, 185
+  size: 213, 308
+  orig: 213, 312
+  offset: 0, 0
+  index: -1
+leg left armor
+  rotate: false
+  xy: 884, 790
+  size: 127, 233
+  orig: 127, 248
+  offset: 0, 15
+  index: -1
+leg left armor1a
+  rotate: false
+  xy: 682, 940
+  size: 20, 42
+  orig: 22, 42
+  offset: 2, 0
+  index: -1
+leg left armor1b
+  rotate: false
+  xy: 703, 972
+  size: 12, 51
+  orig: 14, 51
+  offset: 2, 0
+  index: -1
+leg left armor1c
+  rotate: false
+  xy: 912, 942
+  size: 17, 41
+  orig: 17, 42
+  offset: 0, 1
+  index: -1
+leg left armor1d
+  rotate: false
+  xy: 2, 964
+  size: 14, 58
+  orig: 14, 58
+  offset: 0, 0
+  index: -1
+pelvis
+  rotate: false
+  xy: 348, 470
+  size: 355, 553
+  orig: 355, 553
+  offset: 0, 0
+  index: -1
+pic accessories
+  rotate: true
+  xy: 686, 788
+  size: 166, 53
+  orig: 166, 53
+  offset: 0, 0
+  index: -1
+pic hair
+  rotate: false
+  xy: 982, 850
+  size: 39, 68
+  orig: 43, 72
+  offset: 0, 3
+  index: -1
+pic head
+  rotate: false
+  xy: 849, 553
+  size: 173, 171
+  orig: 176, 224
+  offset: 0, 1
+  index: -1
+pic headearleft
+  rotate: false
+  xy: 583, 956
+  size: 22, 66
+  orig: 22, 66
+  offset: 0, 0
+  index: -1
+pic headeyeballright1
+  rotate: false
+  xy: 17, 1009
+  size: 14, 13
+  orig: 17, 13
+  offset: 3, 0
+  index: -1
+pic headleftmoustache
+  rotate: false
+  xy: 122, 340
+  size: 88, 60
+  orig: 88, 60
+  offset: 0, 0
+  index: -1
+pic headmiddlebeard
+  rotate: 270
+  xy: 636, 113
+  size: 146, 132
+  orig: 146, 132
+  offset: 0, 0
+  index: -1
+pic helmet
+  rotate: true
+  xy: 880, 116
+  size: 202, 142
+  orig: 202, 142
+  offset: 0, 0
+  index: -1
+pic helmet3
+  rotate: false
+  xy: 510, 842
+  size: 41, 61
+  orig: 41, 61
+  offset: 0, 0
+  index: -1
+pic spinelower1c
+  rotate: 180
+  xy: 807, 394
+  size: 198, 157
+  orig: 198, 157
+  offset: 0, 0
+  index: -1
+shadow
+  rotate: false
+  xy: 488, 111
+  size: 167, 34
+  orig: 167, 34
+  offset: 0, 0
+  index: -1
+spine lower1a
+  rotate: 180
+  xy: 2, 219
+  size: 440, 306
+  orig: 537, 430
+  offset: 57, 124
+  index: -1
+spine upper
+  rotate: false
+  xy: 656, 261
+  size: 94, 28
+  orig: 94, 28
+  offset: 0, 0
+  index: -1
+waist armor front
+  rotate: false
+  xy: 468, 311
+  size: 63, 158
+  orig: 63, 158
+  offset: 0, 0
+  index: -1
+waist armor front1a
+  rotate: true
+  xy: 515, 721
+  size: 187, 79
+  orig: 187, 79
+  offset: 0, 0
+  index: -1
+weapon left
+  rotate: true
+  xy: 407, 141
+  size: 89, 224
+  orig: 91, 224
+  offset: 2, 0
+  index: -1
+weapon right
+  rotate: 270
+  xy: 335, 159
+  size: 158, 319
+  orig: 158, 319
+  offset: 0, 0
+  index: -1
