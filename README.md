@@ -3,7 +3,7 @@
 A single-page hero guide for *Doomsday: Last Survivors*: lineups, character sheets with Spine animations,
 an Arena meta tracker fed by screenshot captures, a lineup builder with value scores, and per-account profiles.
 
-**Live site:** `https://<your-user>.github.io/<repo>/` (after Pages is enabled, see below)
+**Live site:** https://doomsday-hero-guide.sidspanos.me
 
 ## Folder layout
 
@@ -29,13 +29,20 @@ Open it through `http://`, not as a file: the Arena meta loads live from `meta/`
 ## Update the Arena meta
 
 1. Run the capture tool, then copy `meta/meta.json` and the new `meta/days/<date>/` folder here.
-2. Commit and push. The GitHub Action rebuilds `index.html` and redeploys; the site also reads `meta/` live.
+2. Commit and push. Cloudflare Pages rebuilds `index.html` and redeploys; the site also reads `meta/` live.
 
 ## Your saved data
 
 Owned heroes, lineups, focus lists, talents and profiles live in the browser (localStorage), per address.
 The live site, `localhost` and a file opened from disk each keep their own copy: move it with **⚙ → Export / Import**.
 
-## Deploy (GitHub Pages)
+## Deploy (Cloudflare Pages)
 
-Repo **Settings → Pages → Build and deployment → Source: GitHub Actions**. Every push to `main` builds and deploys.
+Cloudflare Pages is connected to this GitHub repo: every push to `main` rebuilds and redeploys
+**https://doomsday-hero-guide.sidspanos.me**.
+
+| Setting | Value |
+|---|---|
+| Framework preset | None |
+| Build command | `bash src/cf-build.sh` |
+| Build output directory | `dist` |
