@@ -20,10 +20,26 @@ TABS = [
     ('roster',  'roster.html',  'Roster',              'Hero roster',      '#00ffcc'),
 ]
 import re, json
+# [FIX 2026-12-01] Heroes that are in the game files but not in the game (unreleased). Left out
+# everywhere: roster, sheets, name links, strategy lineups and obtain lists. heroes.json stays as extracted.
+HIDDEN_HEROES = {1123: 'Amir Suleiman'}
+def _heroes():
+    return [h for h in json.load(open('heroes.json', encoding='utf-8')) if h.get('id') not in HIDDEN_HEROES]
+def _strategy():
+    st = json.load(open('strategy.json', encoding='utf-8'))
+    st['lineups'] = [l for l in st.get('lineups', []) if l.get('leader') not in HIDDEN_HEROES and l.get('assistant') not in HIDDEN_HEROES]
+    return st
+def _obtain():
+    ob = json.load(open('obtain_names.json', encoding='utf-8'))
+    gone = set(HIDDEN_HEROES.values())
+    for k in ('names', 'heroes'):
+        if isinstance(ob.get(k), dict):
+            ob[k] = {kk: ([n for n in v if n not in gone] if isinstance(v, list) else v) for kk, v in ob[k].items()}
+    return ob
 # [COMBINED] Hero-name -> sheet link, injected into every page
 _ros = open(srcf('roster.html'), encoding='utf-8').read()
 NAME_MAP = {n.lower(): f for n, f in re.findall(r"name: `([^`]+)`,\s*file: `([^`]+)`", _ros)}
-NAME_MAP.update({h['name'].lower(): re.sub(r'^-+|-+$', '', re.sub(r'[^a-z0-9]+', '-', h['name'].lower().replace('&', ' '))) for h in json.load(open('heroes.json', encoding='utf-8')) if h.get('hero_type') == 1 and len(h.get('tags', [])) == 3})
+NAME_MAP.update({h['name'].lower(): re.sub(r'^-+|-+$', '', re.sub(r'[^a-z0-9]+', '-', h['name'].lower().replace('&', ' '))) for h in _heroes() if h.get('hero_type') == 1 and len(h.get('tags', [])) == 3})
 NAME_MAP.update({'shiranui mai': 'mai-shiranui', 'bianca': 'bianca-drake', 'seven': 'sven-schaefer', 'lee': 'lee-seung-won', 'liam': 'liam-mcfadden', 'akemi': 'akemi', 'kashima': 'akemi', 'kashima akemi': 'akemi', 'capt. russell': 'capt-russell', 'russell': 'capt-russell'})
 LINKER = '''<script>/* [COMBINED] click any hero name -> character sheet */
 (function () {
@@ -44,7 +60,7 @@ LINKER = '''<script>/* [COMBINED] click any hero name -> character sheet */
 # [BUILD CHANGE 3] Shared hero art for every page: slug -> [round, portrait] from heroes.json (game assets first, icons/ fallback)
 def _art():
     by = {}
-    for h in json.load(open('heroes.json', encoding='utf-8')):
+    for h in _heroes():
         if h.get('hero_type') != 1 or h['id'] == 9999 or len(h.get('tags', [])) != 3: continue
         sl = SLUG_ALIAS.get(_slug(h['name']), _slug(h['name']))
         if sl in by and by[sl][0] >= h['quality']: continue
@@ -73,7 +89,7 @@ def _arena():  # [BUILD CHANGE 10] arena usage + pairs by sheet slug, all captur
     return {'N': len(latest), 'days': len(days), 'use': use, 'pairs': pairs}
 def _gamepairs():
     ids = _ids(); out = {}
-    for l in json.load(open('strategy.json', encoding='utf-8'))['lineups']:
+    for l in _strategy()['lineups']:
         a, b = ids.get(str(l['leader'])), ids.get(str(l['assistant']))
         if a and b: out.setdefault(a + '|' + b, []).append(l['name'])
     return out
@@ -83,7 +99,7 @@ def _pools():
     return out
 def _tags():
     out = {}
-    for h in json.load(open('heroes.json', encoding='utf-8')):
+    for h in _heroes():
         for t in h.get('tags', []): out.setdefault(t['name'], t['icon'])
     out.setdefault('Engine Squad', 'tags/icon_hero_tagname104.png')  # [BUILD CHANGE 6] Engine is no hero tag; Sid confirmed the file
     return out
@@ -120,7 +136,7 @@ def with_linker(html):
 
 # [COMBINED] Game data from heroes.json (playable heroes only: 3 tags) -> embedded in roster
 def _slug(n): return re.sub(r'^-+|-+$', '', re.sub(r'[^a-z0-9]+', '-', n.lower().replace('&', ' ')))
-_raw = json.load(open('heroes.json', encoding='utf-8'))
+_raw = _heroes()
 _src = json.load(open('sources.json', encoding='utf-8'))
 # [BUILD CHANGE 2] all playable heroes (hero_type 1, 3 tags): Common 1 / Uncommon 2 / Elite 3 / Legendary 4.
 # Zombies/bosses (hero_type 2) and the 9999 placeholder are skipped.
@@ -145,8 +161,8 @@ for sl, hs in _by.items():
 # [/BUILD CHANGE 2]
 GAME_JS = 'const GAME = ' + json.dumps(GAME, ensure_ascii=False) + ';\n  const GAME_SOURCES = ' + json.dumps(_src) + ';'
 # [BUILD CHANGE 8] strategy.json (lineups, talent plans, talent trees) + obtain names for the sheets
-_strat = json.load(open('strategy.json', encoding='utf-8'))
-_obt = json.load(open('obtain_names.json', encoding='utf-8'))
+_strat = _strategy()
+_obt = _obtain()
 STRAT_JS = ('const STRAT = ' + json.dumps(_strat, ensure_ascii=False) + ';\n  const OBTAIN = ' +
             json.dumps({'names': _obt.get('names', {}), 'heroes': _obt.get('heroes', {})}, ensure_ascii=False) + ';')
 # [BUILD CHANGE 9] Arena meta days, built in as the fallback (the page reads meta/*.json live over http)
