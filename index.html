@@ -2873,7 +2873,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   const ini = n =&gt; { const p = n.replace(/\(.*?\)/g, ``).replace(/&amp;/g, ` `).split(/\s+/).filter(Boolean); return ((p[0] || `?`)[0] + (p[1] ? p[1][0] : ``)).toUpperCase(); };
   // [P2P CHANGE 2] game art (heroes.json) first, icons/ fallback; click opens the hero&#x27;s character sheet
   const slugOf = n =&gt; window.dlsSlug ? dlsSlug(n) : FILE[n];
-  const hero = n =&gt; { const sl = slugOf(n); return `&lt;span class=&quot;hero&quot; data-hero=&quot;${sl}&quot; title=&quot;Open ${n.replace(/\s*\(.*?\)/, ``)}&#x27;s character sheet&quot;&gt;&lt;span class=&quot;pic&quot;&gt;&lt;span aria-hidden=&quot;true&quot;&gt;${ini(n)}&lt;/span&gt;${window.dlsImg ? dlsImg(sl, ``) : `&lt;img src=&quot;icons/${FILE[n]}.png&quot; alt=&quot;&quot; onerror=&quot;this.remove()&quot;&gt;`}&lt;/span&gt;${n}&lt;/span&gt;`; };
+  const hero = n =&gt; { const sl = slugOf(n); return `&lt;span class=&quot;hero&quot; data-hero=&quot;${sl}&quot; title=&quot;Open ${n.replace(/\s*\(.*?\)/, ``)}&#x27;s character sheet&quot;&gt;&lt;span class=&quot;pic&quot;&gt;&lt;span aria-hidden=&quot;true&quot;&gt;${ini(n)}&lt;/span&gt;${window.dlsImg ? dlsImg(sl, ``) : `&lt;img src=&quot;icons/${FILE[n]}.png&quot; alt=&quot;&quot; onerror=&quot;this.remove()&quot;&gt;`}&lt;/span&gt;${n}${window.dlsUse ? dlsUse(n) : ``}&lt;/span&gt;`; };
   const troopIc = t =&gt; window.dlsTroop ? dlsTroop(t) : ``;
   const slot = (l, names) =&gt; `&lt;span class=&quot;slot&quot;&gt;&lt;span class=&quot;l&quot;&gt;${l}&lt;/span&gt;&lt;span class=&quot;duo&quot;&gt;${names.map(hero).join(`&lt;span class=&quot;note&quot;&gt;or&lt;/span&gt;`)}&lt;/span&gt;&lt;/span&gt;`;
 
@@ -2923,7 +2923,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   // Leader-lock cards + shard priority list: add portraits and sheet links
   document.querySelectorAll(`[data-lead]`).forEach(el =&gt; { el.innerHTML = hero(el.dataset.lead); });
   document.querySelectorAll(`ol.prio li[data-name]`).forEach(li =&gt; { const sl = slugOf(li.dataset.name);
-    const bn = li.querySelector(`[data-hero-n]`); if (bn) bn.dataset.hero = sl;
+    const bn = li.querySelector(`[data-hero-n]`); if (bn) { bn.dataset.hero = sl; if (window.dlsUse) bn.insertAdjacentHTML(`afterend`, dlsUse(li.dataset.name)); }   // [P2P CHANGE 4] Arena meta %
     li.insertAdjacentHTML(`afterbegin`, `&lt;span class=&quot;pic&quot; data-hero=&quot;${sl}&quot;&gt;&lt;span aria-hidden=&quot;true&quot;&gt;${ini(li.dataset.name)}&lt;/span&gt;${window.dlsImg ? dlsImg(sl, ``) : ``}&lt;/span&gt;`); });
   function filter(t) {
     document.querySelectorAll(`.chip`).forEach(c =&gt; c.setAttribute(`aria-pressed`, c.dataset.f === t ? `true` : `false`));

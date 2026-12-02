@@ -218,7 +218,7 @@
   const ini = n => { const p = n.replace(/\(.*?\)/g, ``).replace(/&/g, ` `).split(/\s+/).filter(Boolean); return ((p[0] || `?`)[0] + (p[1] ? p[1][0] : ``)).toUpperCase(); };
   // [P2P CHANGE 2] game art (heroes.json) first, icons/ fallback; click opens the hero's character sheet
   const slugOf = n => window.dlsSlug ? dlsSlug(n) : FILE[n];
-  const hero = n => { const sl = slugOf(n); return `<span class="hero" data-hero="${sl}" title="Open ${n.replace(/\s*\(.*?\)/, ``)}'s character sheet"><span class="pic"><span aria-hidden="true">${ini(n)}</span>${window.dlsImg ? dlsImg(sl, ``) : `<img src="icons/${FILE[n]}.png" alt="" onerror="this.remove()">`}</span>${n}</span>`; };
+  const hero = n => { const sl = slugOf(n); return `<span class="hero" data-hero="${sl}" title="Open ${n.replace(/\s*\(.*?\)/, ``)}'s character sheet"><span class="pic"><span aria-hidden="true">${ini(n)}</span>${window.dlsImg ? dlsImg(sl, ``) : `<img src="icons/${FILE[n]}.png" alt="" onerror="this.remove()">`}</span>${n}${window.dlsUse ? dlsUse(n) : ``}</span>`; };
   const troopIc = t => window.dlsTroop ? dlsTroop(t) : ``;
   const slot = (l, names) => `<span class="slot"><span class="l">${l}</span><span class="duo">${names.map(hero).join(`<span class="note">or</span>`)}</span></span>`;
 
@@ -268,7 +268,7 @@
   // Leader-lock cards + shard priority list: add portraits and sheet links
   document.querySelectorAll(`[data-lead]`).forEach(el => { el.innerHTML = hero(el.dataset.lead); });
   document.querySelectorAll(`ol.prio li[data-name]`).forEach(li => { const sl = slugOf(li.dataset.name);
-    const bn = li.querySelector(`[data-hero-n]`); if (bn) bn.dataset.hero = sl;
+    const bn = li.querySelector(`[data-hero-n]`); if (bn) { bn.dataset.hero = sl; if (window.dlsUse) bn.insertAdjacentHTML(`afterend`, dlsUse(li.dataset.name)); }   // [P2P CHANGE 4] Arena meta %
     li.insertAdjacentHTML(`afterbegin`, `<span class="pic" data-hero="${sl}"><span aria-hidden="true">${ini(li.dataset.name)}</span>${window.dlsImg ? dlsImg(sl, ``) : ``}</span>`); });
   function filter(t) {
     document.querySelectorAll(`.chip`).forEach(c => c.setAttribute(`aria-pressed`, c.dataset.f === t ? `true` : `false`));
