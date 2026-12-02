@@ -1198,12 +1198,13 @@
     if (typeof STRAT === `undefined`) return ``;
     const g = GBY[file], st = (g && (g.strategy || ((g.forms || []).find(f => f.strategy) || {}).strategy)) || {};
     const planIds = [...new Set([...(st.talent_plans || []), ...STRAT.lineups.filter(l => g && l.leader === g.id).map(l => l.talent_plan)])].filter(id => STRAT.talent_plans[String(id)]);
+    if (STRAT.talent_plans[`pve-${file}`]) planIds.push(`pve-${file}`);   // [ROSTER CHANGE 31] guide-made Rally Lead · PvE plan (build.py)
     if (TPLAN[file] === undefined) TPLAN[file] = planIds[0] != null ? String(planIds[0]) : `mine`;
     const cur = TPLAN[file], planObj = cur && cur !== `mine` ? STRAT.talent_plans[cur] : null;
     const trees = [[S.sectors[0], `y`], [S.sectors[1], `r`], [S.sectors[2], `b`]].map(([n, c]) => [treeIdByName(n), c, n]);
     const extra = planObj ? (planObj.trees || []).filter(tid => !trees.some(x => String(x[0]) === String(tid))) : [];
     return `<h2><span class="n">03</span>Talent trees</h2>
-      <div class="tt-bar">${planIds.map(id => `<button type="button" class="chip" data-tplan="${id}" aria-pressed="${String(id) === cur}">Game plan: ${esc(STRAT.talent_plans[String(id)].name)}</button>`).join(``)}
+      <div class="tt-bar">${planIds.map(id => `<button type="button" class="chip" data-tplan="${id}" aria-pressed="${String(id) === cur}">${STRAT.talent_plans[String(id)].guide ? `Guide plan` : `Game plan`}: ${esc(STRAT.talent_plans[String(id)].name)}</button>`).join(``)}
         <button type="button" class="chip" data-tplan="mine" aria-pressed="${cur === `mine`}">My build</button>
         <button type="button" class="chip" data-tplan="" aria-pressed="${!cur}">Plain tree</button>
         ${cur === `mine` ? `<button type="button" class="chip" data-tclear>Reset my build</button>` : ``}</div>
@@ -1357,7 +1358,7 @@
   });
 
   // Open a sheet when another tab asks (hero name clicked anywhere in the guide)
-  window.addEventListener(`message`, e => { const f = e.data && e.data.dlsOpenSheet; if (f && (BY_FILE[f] || SHEETS[f])) { sheetBuild = 0; sheetSkill = 0; openSheet(f); } });
+  window.addEventListener(`message`, e => { const f = e.data && e.data.dlsOpenSheet; if (f && (BY_FILE[f] || SHEETS[f])) { sheetBuild = 0; sheetSkill = 0; if (e.data.dlsPlan && STRAT.talent_plans[String(e.data.dlsPlan)]) TPLAN[f] = String(e.data.dlsPlan); openSheet(f); } });
   // [/ROSTER CHANGE 8]
 
   // [ROSTER CHANGE 5] Suggested lineups — every pair from the guide's tabs.

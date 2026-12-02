@@ -166,6 +166,65 @@ for sl, hs in _by.items():
 GAME_JS = 'const GAME = ' + json.dumps(GAME, ensure_ascii=False) + ';\n  const GAME_SOURCES = ' + json.dumps(_src) + ';'
 # [BUILD CHANGE 8] strategy.json (lineups, talent plans, talent trees) + obtain names for the sheets
 _strat = _strategy()
+# [BUILD CHANGE 18] Guide-made "Rally Lead · PvE" talent plan per rally-capable hero (the game has none).
+# Same shape as the game's plans (trees / targets / path), so the Roster sheet and PvE Rally tab draw it on the real trees.
+# Rally nodes first, then zombie value, then what the 74 points still reach. A node opens when ANY front node is maxed.
+PVE_PRIORITY = [('Zombie Hunter', 'Total Destruction'), ('Leader', 'Charisma'), ('Leader', 'Inspirit'), ('Zombie Hunter', 'Fatal Attack'),
+    ('Zombie Hunter', 'Weakness Detection'), ('Siege', 'Quick Rally'), ('Siege', 'Defensive Attack'), ('Zombie Hunter', 'Practical Experience'),
+    ('Zombie Hunter', 'Perfect Policy'), ('Siege', 'Brave Fight'), ('Leader', 'Joint Attack'), ('Zombie Hunter', 'Spoils of Battle'), ('Zombie Hunter', 'Post-War Aid')]
+RALLY_TREES = ('Zombie Hunter', 'Leader', 'Siege')
+def _pve_plans(st):
+    tal = json.load(open(srcf('data/talents.json'), encoding='utf-8'))['heroTrees']
+    cd = json.load(open(srcf('data/compare-data.json'), encoding='utf-8'))
+    ids = _ids(); byname = {t['name']: (int(tid), t) for tid, t in st['talent_trees'].items()}
+    out = {}
+    for h in cd['heroes']:
+        slug = ids.get(str(h.get('icons', {}).get('iconId')), h['id'])
+        names = tal.get(h['id'], {}).get('trees', [])
+        T = {n: byname[n] for n in names if n in byname and n in RALLY_TREES}
+        if not T: continue
+        got, order, left = {}, [], 74
+        nd = lambda tn, i: next(n for n in T[tn][1]['nodes'] if n['id'] == i)
+        def path_to(tn, i, seen):
+            if i in seen: return None
+            n = nd(tn, i); here = [] if (tn, i) in got else [n]
+            if not n['front']: return here
+            best = None
+            for f in n['front']:
+                p = path_to(tn, f, seen | {i})
+                if p is not None and (best is None or sum(x['max_level'] for x in p) < sum(x['max_level'] for x in best)): best = p
+            return None if best is None else best + here
+        def buy(tn, n, pts):
+            nonlocal left
+            got[(tn, n['id'])] = pts; left -= pts; order.append((tn, n, pts))
+        for tn, nm in PVE_PRIORITY:
+            if tn not in T: continue
+            tgt = next((n for n in T[tn][1]['nodes'] if n['name'] == nm), None)
+            if not tgt or (tn, tgt['id']) in got: continue
+            p = path_to(tn, tgt['id'], frozenset())
+            if p is not None and sum(x['max_level'] for x in p) <= left:
+                for n in p:
+                    if (tn, n['id']) not in got: buy(tn, n, n['max_level'])
+        for _ in range(60):
+            if left <= 0: break
+            opn = [(tn, n) for tn in T for n in T[tn][1]['nodes'] if (tn, n['id']) not in got
+                   and (not n['front'] or any(got.get((tn, f)) == nd(tn, f)['max_level'] for f in n['front']))]
+            if not opn: break
+            tn, n = min(opn, key=lambda x: x[1]['max_level'])
+            buy(tn, n, min(n['max_level'], left))
+        used = 74 - left
+        trees_used = [T[tn][0] for tn in T if any(o[0] == tn for o in order)]
+        split = ' · '.join(f"{tn} {sum(o[2] for o in order if o[0] == tn)}" for tn in T if any(o[0] == tn for o in order))
+        rest = [n for n in names if n not in T]
+        out['pve-' + slug] = {'id': 'pve-' + slug, 'guide': True, 'name': 'Rally Lead · PvE',
+            'text': f"Built by this guide for starting PvE rallies (zombies, Hivemind, bosses): rally nodes first, then zombie damage, EXP and stamina. {used} of 74 points ({split})."
+                    + (f" The other {74 - used} go into {', '.join(rest)}, which has no rally nodes." if used < 74 and rest else ''),
+            'trees': trees_used,
+            'targets': [{'tree': T[tn][0], 'talent': n['id'], 'points': pts} for tn, n, pts in order if n.get('kind') == 'skill' or pts < n['max_level']],
+            'path': {str(T[tn][0]): [n['id'] for t2, n, _ in order if t2 == tn] for tn in T if any(o[0] == tn for o in order)},
+            'order': [[T[tn][0], n['id'], pts] for tn, n, pts in order], 'points': used}
+    return out
+_strat['talent_plans'].update(_pve_plans(_strat))
 _obt = _obtain()
 STRAT_JS = ('const STRAT = ' + json.dumps(_strat, ensure_ascii=False) + ';\n  const OBTAIN = ' +
             json.dumps({'names': _obt.get('names', {}), 'heroes': _obt.get('heroes', {})}, ensure_ascii=False) + ';')
@@ -201,7 +260,7 @@ def page_src(fn):
         src = src.replace('/*__ROLES__*/', 'const TREES = ' + json.dumps(tal, ensure_ascii=False, separators=(',', ':')) + ';\nconst WEAPONS = ' + json.dumps(wep, ensure_ascii=False, separators=(',', ':')) + ';')
     if '/*__PVE__*/' in src:  # [BUILD CHANGE 17] PvE Rally: talent trees, hero trees, the game's talent plans
         tal = json.load(open(srcf('data/talents.json'), encoding='utf-8'))
-        st = _strategy()
+        st = _strat  # includes the guide's Rally Lead · PvE plans
         src = src.replace('/*__PVE__*/', 'const TREES = ' + json.dumps(tal['heroTrees'], ensure_ascii=False, separators=(',', ':')) + ';\nconst TAL = ' + json.dumps(tal['trees'], ensure_ascii=False, separators=(',', ':'))
                           + ';\nconst PLANS = ' + json.dumps({'plans': st['talent_plans'], 'trees': st['talent_trees']}, ensure_ascii=False, separators=(',', ':')) + ';')
     if fn in DISCLAIMER_PAGES:
@@ -299,7 +358,7 @@ page = f'''<!DOCTYPE html>
     const f = e.data && e.data.dlsOpenSheet; if (!f) return;
     show('roster');
     const fr = document.getElementById('frame-roster');
-    if (fr && fr.contentWindow) fr.contentWindow.postMessage({{ dlsOpenSheet: f }}, '*');
+    if (fr && fr.contentWindow) fr.contentWindow.postMessage({{ dlsOpenSheet: f, dlsPlan: e.data.dlsPlan }}, '*');  // [BUILD CHANGE 18] optional talent plan to show
   }});
   // Main troop type badge (shared with Gear Focus + Roster via localStorage)
   const ICON = {{ infantry: '🛡️', rider: '🐎', ranged: '🎯' }};
