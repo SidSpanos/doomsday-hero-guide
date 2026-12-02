@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hero Compare — when to switch</title>
+<!-- [COMPARE] Hero Compare, ported from doomsday-quest (export/hero-compare). Logic = compare.js (embedded by build.py),
+     data = compare-data.json. Your levels: localStorage dls-hero-levels {sheetSlug: {level, stars, skills}} (per profile). -->
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0a0a12; --surface: #111118; --surface-2: #161624; --surface-3: #1e1e30;
+    --text: #e8e0f0; --muted: #a098b0; --line: #302840; --line-2: #5a5068;
+    --a: #ffb020; --b: #00e5ff; --good: #3ddc84; --bad: #ff5a4a; --warn: #ffe04a;
+    --mono: ui-monospace, "Space Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 system-ui, "Inter", sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 22px; display: grid; gap: 16px; }
+  h1 { margin: 0; font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.1rem); letter-spacing: -0.02em; }
+  h2 { margin: 0; font-size: 1.05rem; }
+  p { margin: 0; }
+  .muted { color: var(--muted); }
+  .a { color: var(--a); } .b { color: var(--b); } .good { color: var(--good); }
+  button { font: 700 .8rem/1 system-ui, sans-serif; color: var(--text); background: var(--surface-3); border: 1px solid var(--line-2); border-radius: 8px; padding: 9px 14px; cursor: pointer; }
+  button:hover { border-color: var(--text); }
+  .top { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; justify-content: space-between; }
+  .pick { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 10px; }
+  .card.ha { border-color: color-mix(in srgb, var(--a) 60%, var(--line)); }
+  .card.hb { border-color: color-mix(in srgb, var(--b) 60%, var(--line)); }
+  .hrow { display: flex; gap: 12px; align-items: center; }
+  .pic { position: relative; width: 56px; height: 56px; border-radius: 10px; overflow: hidden; background: var(--surface-3); flex: 0 0 auto; display: grid; place-items: center; font: 800 1rem var(--mono); color: var(--muted); }
+  .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .pic.sm { width: 40px; height: 40px; border-radius: 8px; }
+  .hname { font-size: 1.35rem; font-weight: 800; cursor: pointer; }
+  .ha .hname { color: var(--a); } .hb .hname { color: var(--b); }
+  .pills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+  .pill { font: 700 .72rem/1 system-ui; padding: 5px 9px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--muted); }
+  .tier { font: 800 .78rem/1 var(--mono); padding: 5px 8px; border-radius: 6px; background: var(--surface-3); }
+  .yours b { color: var(--text); }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .swap { width: 52px; height: 52px; font-size: 1.2rem; padding: 0; }
+  .pair { background: color-mix(in srgb, var(--b) 6%, var(--surface)); border: 1px solid color-mix(in srgb, var(--b) 35%, var(--line)); border-radius: 12px; padding: 12px 16px; }
+  .verdict { border: 1px solid var(--line-2); border-radius: 14px; padding: 18px; display: grid; gap: 14px; background: var(--surface); }
+  .verdict.stop { border-color: color-mix(in srgb, var(--bad) 70%, var(--line)); }
+  .verdict.keep { border-color: color-mix(in srgb, var(--good) 70%, var(--line)); }
+  .kicker { font: 800 .74rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+  .big { font-size: 1.3rem; font-weight: 700; }
+  .stopw { color: var(--bad); } .keepw { color: var(--good); }
+  .plan { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; background: var(--surface-2); }
+  .plan ul { margin: 8px 0; padding-left: 1.2rem; }
+  .charts { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
+  .chart { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--surface-2); display: grid; gap: 6px; align-content: start; }
+  .chart .ct { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; font-size: .92rem; }
+  .chart .call { font-size: .8rem; font-weight: 600; }
+  .call.stop { color: var(--bad); } .call.keep { color: var(--good); } .call.mixed { color: var(--warn); }
+  .chart svg { width: 100%; height: auto; display: block; }
+  .legend { display: flex; gap: 14px; font-size: .82rem; }
+  .legend i { display: inline-block; width: 16px; height: 3px; vertical-align: middle; margin-right: 6px; }
+  .slots { display: grid; gap: 8px; }
+  .slot { display: grid; grid-template-columns: 70px 1fr 1fr; gap: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--surface-2); align-items: start; }
+  .slot .sn { font: 800 .72rem/1.3 var(--mono); color: var(--muted); text-transform: uppercase; }
+  .slot .sk { font-size: .86rem; display: grid; gap: 2px; }
+  .slot .sk b { font-size: .92rem; }
+  .slot .pass { grid-column: 2 / -1; font-size: .82rem; color: var(--muted); }
+  .lvl { font: 700 .72rem/1 var(--mono); padding: 3px 6px; border-radius: 4px; background: var(--surface-3); color: var(--muted); }
+  .lvl.lock { color: var(--bad); }
+  dialog { background: var(--surface); color: var(--text); border: 1px solid var(--line-2); border-radius: 14px; padding: 18px; width: min(760px, 94vw); max-height: 86vh; }
+  dialog::backdrop { background: #000b; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 12px; max-height: 60vh; overflow: auto; }
+  .opt { display: flex; gap: 8px; align-items: center; text-align: left; padding: 6px; font-weight: 600; }
+  .opt.own { border-color: var(--good); }
+  .opt small { display: block; color: var(--muted); font-weight: 500; }
+  input[type=search], input[type=number], select { background: var(--surface-3); color: var(--text); border: 1px solid var(--line-2); border-radius: 8px; padding: 8px 10px; font: 600 .9rem system-ui; }
+  input[type=search] { width: 100%; }
+  .ed { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; margin: 14px 0; }
+  .ed label { display: grid; gap: 4px; font-size: .78rem; color: var(--muted); }
+  .note { font-size: .82rem; color: var(--muted); }
+  @media (max-width: 760px) { .pick { grid-template-columns: 1fr; } .swap { justify-self: center; } .slot { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Hero Compare</h1>
+      <p class="muted">Pick the hero you train now (left) and the one you might switch to (right). Every shared skill effect is compared level for level, using your levels where you've set them.</p>
+    </div>
+    <div class="btns">
+      <button type="button" onclick="document.getElementById('imp').click()" title="survivor-hero-guide backup JSON (the Hero Guide app)">⬆ Import levels (backup JSON)</button>
+      <input type="file" id="imp" accept=".json,application/json" hidden onchange="importFile(this)">
+    </div>
+  </div>
+  <div class="pick">
+    <div id="cardA"></div>
+    <button type="button" class="swap" title="Swap" onclick="swap()">⇄</button>
+    <div id="cardB"></div>
+  </div>
+  <div id="pair"></div>
+  <div id="verdict"></div>
+  <section class="verdict" style="border-color: var(--line)">
+    <h2>Skill by skill</h2>
+    <p class="note">Same skill slot side by side. ▲ marks where the trailing hero passes the leader's value today, and what it costs in fragments.</p>
+    <div class="slots" id="slots"></div>
+  </section>
+  <p class="note">Values come from the in-game skill screens (source: doomsday-quest Hero Compare). Fragment costs per skill step: Legendary S1 10/10/15/15 · S2 25/30/35/40 · S3 40/45/50/55 · S4 70/75/80/85; others S1 10/10/10/20 · S2 20/20/20/30 · S3 30/30/30/40 · S4 40/40/40/50. Skill 2/3/4 open at 2★/3★/4★.</p>
+</div>
+
+<dialog id="picker">
+  <div style="display:flex;gap:10px;align-items:center"><input type="search" id="pq" placeholder="Search heroes…" oninput="renderPicker()"><button type="button" onclick="picker.close()">✕</button></div>
+  <div class="grid" id="pgrid"></div>
+</dialog>
+
+<dialog id="editor">
+  <h2 id="edh">Your levels</h2>
+  <p class="note">Saved in this browser for the active profile. Skills above your star count are locked (0).</p>
+  <div class="ed" id="edf"></div>
+  <div class="btns"><button type="button" onclick="saveEdit()" style="background:var(--good);color:#0a0a12;border:0">Save</button><button type="button" onclick="clearEdit()">Use example levels</button><button type="button" onclick="editor.close()">Cancel</button></div>
+</dialog>
+
+<script>
+/*__COMPARE__*/
+
+const cmp = createCompare(DATA);
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// compare id (e.g. "thunder") -> guide sheet slug ("thunder-peterson") through the game hero id
+const gslug = h => (window.DLS_ID && DLS_ID[String(h.icons && h.icons.iconId)]) || h.id;
+const hname = h => (window.DLS_HERO && DLS_HERO[gslug(h)] ? DLS_HERO[gslug(h)][0] : h.name);
+const pic = (h, cls) => `<span class="pic ${cls || ''}">${esc(hname(h).slice(0, 1))}${window.dlsImg ? dlsImg(gslug(h), '') : ''}</span>`;
+const fmt = (v, pct) => (pct ? (Math.round(v * 10) / 10) + '%' : Math.round(v).toLocaleString('en-US'));
+
+const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch (e) { return d; } };
+let LV = read('dls-hero-levels', {});
+let OWN = new Set(read('dls-owned', []));
+let [A, B] = read('dls-compare-pair', ['raigoro', 'bodala']);
+if (!cmp.byId.has(A)) A = 'raigoro'; if (!cmp.byId.has(B)) B = 'bodala';
+
+function roster() {
+  const m = new Map();
+  for (const h of cmp.heroes) { const s = LV[gslug(h)]; if (s) m.set(h.id, s); }
+  return m;
+}
+const isOwned = h => OWN.has(gslug(h)) || Boolean(LV[gslug(h)]);
+
+function card(u, side) {
+  const h = u.hero, s = u.state, sk = s.skills;
+  const yours = u.owned
+    ? `Yours: <b>Lv ${s.level} · ${s.stars}★ · skills ${sk.skill1}/${sk.skill2}/${sk.skill3}/${sk.skill4}</b>`
+    : `<span class="muted">Example levels (Lv ${s.level} · ${s.stars}★ · ${sk.skill1}/${sk.skill2}/${sk.skill3}/${sk.skill4}): set yours with Levels</span>`;
+  return `<div class="card h${side}"><div class="hrow">${pic(h)}<div><div class="hname" data-hero="${gslug(h)}" title="Open the character sheet">${esc(hname(h))}</div>
+    <div class="pills"><span class="tier">${esc(h.tier || '?')}</span><span class="pill">${window.dlsTroop ? dlsTroop(h.squadType) : ''}${esc(h.squadType || '')}</span><span class="pill">${esc(h.rarity || '')}</span>${window.dlsUse ? dlsUse(hname(h)) : ''}</div></div></div>
+    <div class="yours">${yours}</div>
+    <div class="btns"><button type="button" onclick="openPicker('${side}')">Change</button><button type="button" onclick="openEdit('${side}')">Levels</button></div></div>`;
+}
+
+function chart(v, aName, bName) {
+  const W = 320, H = 130, L = 34, R = 10, T = 10, Bm = 22;
+  const all = [...v.seriesA, ...v.seriesB, v.aNow, v.bNow];
+  const max = Math.max(...all, 1) * 1.08, min = 0;
+  const x = l => L + (l - 1) * (W - L - R) / 4, y = val => T + (H - T - Bm) * (1 - (val - min) / (max - min));
+  const line = (s, c) => `<polyline fill="none" stroke="${c}" stroke-width="2" points="${s.map((val, i) => `${x(i + 1)},${y(val)}`).join(' ')}"/>` + s.map((val, i) => `<circle cx="${x(i + 1)}" cy="${y(val)}" r="2.6" fill="${c}"/>`).join('');
+  const dash = (val, c) => `<line x1="${L}" x2="${W - R}" y1="${y(val)}" y2="${y(val)}" stroke="${c}" stroke-dasharray="4 4" stroke-width="1.2" opacity=".85"/>`;
+  const mark = v.matchLevel ? `<line x1="${x(v.matchLevel)}" x2="${x(v.matchLevel)}" y1="${T}" y2="${H - Bm}" stroke="var(--good)" stroke-dasharray="2 3"/><text x="${x(v.matchLevel) + 4}" y="${H - Bm - 4}" fill="var(--good)" font-size="9">passes Lv ${v.matchLevel}</text>` : '';
+  const ax = `<text x="${L - 4}" y="${y(max / 1.08) + 3}" fill="#a098b0" font-size="9" text-anchor="end">${fmt(max / 1.08, v.pct)}</text><text x="${L - 4}" y="${H - Bm + 3}" fill="#a098b0" font-size="9" text-anchor="end">0</text>` +
+    [1, 2, 3, 4, 5].map(l => `<text x="${x(l)}" y="${H - 6}" fill="#a098b0" font-size="9" text-anchor="middle">${l}</text>`).join('');
+  const callTxt = { stop: `${esc(bName)} stronger`, keep: `${esc(aName)} stronger`, mixed: `Swap at Lv ${v.flipLevel || '?'}` }[v.call];
+  let today = `Today: <span class="a">${esc(aName)} ${fmt(v.aNow, v.pct)}</span> · <span class="b">${esc(bName)} ${fmt(v.bNow, v.pct)}</span>.`;
+  if (v.matchLevel) today += ` ${esc(bName)} passes ${esc(aName)}'s ${fmt(v.aNow, v.pct)} at <b class="good">Lv ${v.matchLevel}</b>${v.needsStars ? ` (after ${v.needsStars}★)` : ''}.`;
+  else today += ` ${esc(bName)} never passes it, even at Lv 5.`;
+  return `<div class="chart"><div class="ct"><span>${esc(v.label)}</span><span class="call ${v.call}">${callTxt}</span></div>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(v.label)} by skill level">${ax}${dash(v.aNow, 'var(--a)')}${dash(v.bNow, 'var(--b)')}${line(v.seriesA, 'var(--a)')}${line(v.seriesB, 'var(--b)')}${mark}</svg>
+    <div class="legend"><span><i style="background:var(--a)"></i>${esc(aName)}</span><span><i style="background:var(--b)"></i>${esc(bName)}</span></div>
+    <p style="font-size:.86rem">${today}</p></div>`;
+}
+
+function render() {
+  const r = cmp.compare(A, B, roster());
+  const an = hname(r.a.hero), bn = hname(r.b.hero);
+  $('cardA').innerHTML = card(r.a, 'a');
+  $('cardB').innerHTML = card(r.b, 'b');
+  const p = r.pair;
+  if (p) {
+    const lead = cmp.byId.get(p.primaryHero), dep = cmp.byId.get(p.deputyHero);
+    const est = p.confidence === 'estimated' ? 'estimate' : (p.rating ? p.rating + ' fit' : 'guide pick');
+    $('pair').innerHTML = `<div class="pair">Known pair: <b>${esc(hname(lead))}</b> leads, <b>${esc(hname(dep))}</b> deputizes (${esc(p.mode || '')}${p.mode ? ', ' : ''}${esc(est)}).${window.dlsPairBadges ? ' ' + dlsPairBadges(hname(lead), hname(dep)) : ''}</div>`;
+  } else $('pair').innerHTML = '';
+
+  const v = r.verdict, plan = r.switchPlan;
+  const stop = v.list.filter(x => x.call === 'stop'), keep = v.list.filter(x => x.call === 'keep'), mixed = v.list.filter(x => x.call === 'mixed');
+  let head, cls = '';
+  if (!v.list.length) head = `<span class="big">These two share no skill effects, so there's nothing to compare level for level.</span>`;
+  else if (v.allStop) { cls = 'stop'; head = `<span class="big"><span class="stopw">Stop training ${esc(an)}.</span> Level for level, ${esc(bn)}'s skills are stronger on every effect they share.</span>`; }
+  else if (keep.length === v.list.length) { cls = 'keep'; head = `<span class="big"><span class="keepw">Keep ${esc(an)}.</span> Level for level, ${esc(an)} is stronger on every effect they share.</span>`; }
+  else head = `<span class="big">Mixed.</span> <span>${stop.length ? `${esc(bn)} is stronger on ${stop.map(x => esc(x.label)).join(', ')}. ` : ''}${keep.length ? `${esc(an)} is stronger on ${keep.map(x => esc(x.label)).join(', ')}. ` : ''}${mixed.length ? `They swap on ${mixed.map(x => `${esc(x.label)} (Lv ${x.flipLevel})`).join(', ')}.` : ''}</span>`;
+  let planHtml = '';
+  if (plan) {
+    const now = r.b.state;
+    if (plan.reached) planHtml = `<div class="plan"><b class="good">${esc(bn)} is already there: switch now.</b> ${esc(bn)} beats ${esc(an)} as ${esc(an)} is today on every effect where ${esc(bn)} is stronger.</div>`;
+    else {
+      const li = [];
+      if (plan.starUp) li.push(`<li><b>${plan.stars}★</b> (now ${now.stars}★), to unlock Skill ${plan.stars}</li>`);
+      plan.targets.filter(t => t.to > t.from).forEach(t => li.push(`<li><b>Skill ${t.slot} at Lv ${t.to}</b> <span class="muted">(${t.from ? `now Lv ${t.from}` : 'locked now'}${t.cost ? `, ${t.cost} fragments` : ''})</span></li>`));
+      planHtml = `<div class="plan"><b>Switch to ${esc(bn)} once ${esc(bn)} has:</b><ul>${li.join('')}</ul><span class="muted">${plan.fragments} ${esc(bn)} fragments in total${plan.starUp ? ', plus the star-ups' : ''}. From then on, put everything into ${esc(bn)}.</span></div>`;
+    }
+  }
+  const bench = (v.onlyA.length || v.onlyB.length) ? `<div><b>Before you bench ${esc(an)}:</b>${v.onlyA.length ? `<p>Only <span class="a">${esc(an)}</span> has: ${v.onlyA.map(k => esc(skillLabel(k))).join(', ')}.</p>` : ''}${v.onlyB.length ? `<p>Only <span class="b">${esc(bn)}</span> has: ${v.onlyB.map(k => esc(skillLabel(k))).join(', ')}.</p>` : ''}</div>` : '';
+  $('verdict').innerHTML = `<section class="verdict ${cls}"><div class="kicker">When to switch from ${esc(an)} to ${esc(bn)}</div>${head}${planHtml}
+    ${v.list.length ? `<div><h2>Level journey</h2><p class="note">Each effect from skill Lv 1 to 5 with both heroes at the same level. Dashed lines: where each hero is today. Green marker: the level where ${esc(bn)} passes ${esc(an)}'s value today.</p></div><div class="charts">${v.list.map(x => chart(x, an, bn)).join('')}</div>` : ''}${bench}</section>`;
+
+  $('slots').innerHTML = r.slots.map(s => {
+    const side = (sk, lvl, u) => {
+      if (!sk) return `<div class="sk muted">—</div>`;
+      const open = s.slot === 'awakened' ? true : Number(s.slot) <= openSkills(u.state.stars);
+      return `<div class="sk"><b>${esc(sk.name)}</b><span class="muted">${esc(sk.type || '')} <span class="lvl ${open && lvl ? '' : 'lock'}">${open ? (lvl ? 'Lv ' + lvl : 'not learned') : 'locked'}</span></span></div>`;
+    };
+    const passes = (s.passes || []).map(p => {
+      const lead = p.leader === 'a' ? an : bn, behind = p.leader === 'a' ? bn : an;
+      return p.passLevel ? `▲ <b>${esc(behind)}</b> beats ${esc(lead)}'s ${fmt(p.leaderValue, p.pct)} ${esc(p.label)} at <b class="good">Lv ${p.passLevel}</b> (${fmt(p.passValue, p.pct)}${p.cost ? `, ${p.cost} fragments` : ''})`
+        : `${esc(lead)} leads ${esc(p.label)} (${fmt(p.leaderValue, p.pct)}); ${esc(behind)} can't pass it in this slot`;
+    });
+    return `<div class="slot"><span class="sn">${s.slot === 'awakened' ? 'Awak&shy;ened' : 'Skill ' + s.slot}</span>${side(s.a, s.aLevel, r.a)}${side(s.b, s.bLevel, r.b)}${passes.length ? `<div class="pass">${passes.join('<br>')}</div>` : ''}</div>`;
+  }).join('');
+  try { localStorage.setItem('dls-compare-pair', JSON.stringify([A, B])); } catch (e) {}
+}
+
+function swap() { [A, B] = [B, A]; render(); }
+
+let pickSide = 'a';
+function openPicker(side) { pickSide = side; $('pq').value = ''; renderPicker(); $('picker').showModal(); $('pq').focus(); }
+function renderPicker() {
+  const q = $('pq').value.trim().toLowerCase();
+  const list = cmp.heroes.filter(h => !q || hname(h).toLowerCase().includes(q) || h.id.includes(q) || (h.squadType || '').toLowerCase().includes(q))
+    .sort((x, y) => (isOwned(y) - isOwned(x)) || hname(x).localeCompare(hname(y)));
+  $('pgrid').innerHTML = list.map(h => `<button type="button" class="opt ${isOwned(h) ? 'own' : ''}" onclick="choose('${h.id}')">${pic(h, 'sm')}<span>${esc(hname(h))}<small>${esc(h.tier || '')} · ${esc(h.squadType || '')}${isOwned(h) ? ' · owned' : ''}</small></span></button>`).join('');
+}
+function choose(id) { if (pickSide === 'a') A = id; else B = id; $('picker').close(); render(); }
+
+let editId = null;
+function openEdit(side) {
+  editId = side === 'a' ? A : B;
+  const u = cmp.unit(editId, roster()), s = u.state;
+  $('edh').textContent = 'Your levels: ' + hname(u.hero);
+  const sel = (id, n, v, max) => `<select id="${id}">${Array.from({ length: max + 1 }, (_, i) => `<option${i === v ? ' selected' : ''}>${i}</option>`).join('')}</select>`;
+  $('edf').innerHTML = `<label>Hero level<input type="number" id="e-level" min="1" max="200" value="${s.level}"></label>
+    <label>Stars${sel('e-stars', 'stars', s.stars, 6)}</label>
+    ${[1, 2, 3, 4].map(i => `<label>Skill ${i}${sel('e-s' + i, '', s.skills['skill' + i], 5)}</label>`).join('')}
+    <label>Awakened${sel('e-aw', '', s.skills.awakened, 5)}</label>`;
+  $('editor').showModal();
+}
+function saveEdit() {
+  const h = cmp.byId.get(editId), stars = Math.max(1, Number($('e-stars').value) || 1);
+  LV[gslug(h)] = { level: Number($('e-level').value) || 1, stars,
+    skills: cleanSkills(stars, { skill1: +$('e-s1').value, skill2: +$('e-s2').value, skill3: +$('e-s3').value, skill4: +$('e-s4').value, awakened: +$('e-aw').value }) };
+  try { localStorage.setItem('dls-hero-levels', JSON.stringify(LV)); } catch (e) {}
+  $('editor').close(); render();
+}
+function clearEdit() { const h = cmp.byId.get(editId); delete LV[gslug(h)]; try { localStorage.setItem('dls-hero-levels', JSON.stringify(LV)); } catch (e) {} $('editor').close(); render(); }
+
+function importFile(inp) {
+  const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+  f.text().then(t => {
+    let m; try { m = rosterFromBackup(t); } catch (e) { alert('That file is not a Hero Guide backup (JSON).'); return; }
+    let n = 0;
+    for (const [id, s] of m) { const h = cmp.byId.get(id); if (h) { LV[gslug(h)] = s; n++; } }
+    if (!n) { alert('No heroes found in that backup.'); return; }
+    if (!confirm(`Import levels for ${n} heroes into the active profile? Heroes you already set are overwritten.`)) { LV = read('dls-hero-levels', {}); return; }
+    try { localStorage.setItem('dls-hero-levels', JSON.stringify(LV)); } catch (e) {}
+    render();
+  });
+}
+
+window.addEventListener('storage', e => {
+  if (e.key === 'dls-hero-levels' || e.key === 'dls-owned' || e.key === null) { LV = read('dls-hero-levels', {}); OWN = new Set(read('dls-owned', [])); render(); }
+});
+render();
+</script>
+</body>
+</html>
