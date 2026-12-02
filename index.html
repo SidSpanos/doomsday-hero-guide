@@ -7206,6 +7206,10 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   .note strong { color: #fff; }
   .pairs { margin: 0; padding-left: 1.1rem; color: var(--muted); font-size: 0.85rem; }
   .pairs li::marker { color: var(--line-2); }
+  /* [LEGENDS CHANGE 3] disclaimer */
+  .disc { border: 1px dashed var(--c1); border-radius: 8px; padding: 14px 16px; display: grid; gap: 8px; background: color-mix(in srgb, var(--c1) 5%, var(--surface)); }
+  .disc .k { font: 800 .7rem/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--c1); }
+  .disc p { margin: 0; color: var(--muted); font-size: .92rem; max-width: 90ch; } .disc p strong { color: var(--text); }
   @media (max-width: 420px) { .card { grid-template-columns: 1fr; } }
 &lt;/style&gt;
 &lt;/head&gt;
@@ -7215,6 +7219,13 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     &lt;h1&gt;Legendary Notes · Updated Combos&lt;/h1&gt;
     &lt;p class=&quot;sub&quot;&gt;Transcended heroes, crossover Legendaries, and other combat options worth knowing. Portraits come from the game files (&lt;code&gt;heroes/&amp;lt;id&amp;gt;/&lt;/code&gt;), with &lt;code&gt;icons/&lt;/code&gt; as fallback.&lt;/p&gt;
   &lt;/header&gt;
+  &lt;!-- [LEGENDS CHANGE 3] Sid&#x27;s disclaimer, 2026-12-02 --&gt;
+  &lt;div class=&quot;disc&quot; role=&quot;note&quot;&gt;
+    &lt;span class=&quot;k&quot;&gt;Read this first · not a follow-me guide&lt;/span&gt;
+    &lt;p&gt;This guide is &lt;strong&gt;a set of tools and guides to help you carve your own path&lt;/strong&gt;, not a script to copy. Some combos here may be outdated, and some may no longer be viable. They stay for reference: &lt;strong&gt;a skeleton waiting for the meat&lt;/strong&gt;.&lt;/p&gt;
+    &lt;p&gt;The meat is &lt;strong&gt;your own roster&lt;/strong&gt; and &lt;strong&gt;how often these makeups actually show up&lt;/strong&gt;. Right now that&#x27;s tracked from &lt;strong&gt;Arena&lt;/strong&gt; lineups (the &lt;span class=&quot;dls-use u2&quot; style=&quot;margin:0&quot;&gt;⚔ %&lt;/span&gt; next to each hero: the share of captured top players running them). Battle makeups come next, all based on frequency of use.&lt;/p&gt;
+    &lt;p&gt;Nobody is telling you to boil your pasta with a teaspoon of oil. Take everything with a grain of salt: &lt;strong&gt;there is no be-all and end-all pairing or hero.&lt;/strong&gt;&lt;/p&gt;
+  &lt;/div&gt;
   &lt;div id=&quot;sections&quot;&gt;&lt;/div&gt;
 &lt;/div&gt;
 
@@ -7284,7 +7295,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   const tagIc = t =&gt; window.dlsTroop ? dlsTroop(t) : ``;
   // &quot;Bella (Mai must lead)&quot; / &quot;Julia — silence…&quot; / &quot;each other&quot;: link the hero name part
   const pairLink = p =&gt; { const m = p.match(/^([^(—]+?)(\s*[(—].*)?$/); const n = m ? m[1].trim() : p, sl = window.dlsSlug ? dlsSlug(n) : ``;
-    return sl &amp;&amp; window.DLS_ART &amp;&amp; DLS_ART[sl] ? `&lt;span data-hero=&quot;${sl}&quot;&gt;${n}&lt;/span&gt;${m[2] || ``}` : p; };
+    return sl &amp;&amp; window.DLS_ART &amp;&amp; DLS_ART[sl] ? `&lt;span data-hero=&quot;${sl}&quot;&gt;${n}&lt;/span&gt;${window.dlsUse ? dlsUse(n) : ``}${m[2] || ``}` : p; };   // [LEGENDS CHANGE 3] Arena meta %
 
   document.getElementById(`sections`).outerHTML = SECTIONS.map(s =&gt; `
     &lt;section class=&quot;${s.cls}&quot;&gt;
@@ -7294,7 +7305,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
           &lt;article class=&quot;card ${c.heroes.length &gt; 1 ? `duo` : ``}&quot;&gt;
             &lt;div class=&quot;pics&quot;&gt;${c.heroes.map(pic).join(``)}&lt;/div&gt;
             &lt;div class=&quot;body&quot;&gt;
-              &lt;div class=&quot;name&quot;&gt;${c.heroes.map(h =&gt; `&lt;span data-hero=&quot;${slugOf(...h)}&quot;&gt;${h[0]}&lt;/span&gt;`).join(` &amp; `)}&lt;/div&gt;
+              &lt;div class=&quot;name&quot;&gt;${c.heroes.map(h =&gt; `&lt;span data-hero=&quot;${slugOf(...h)}&quot;&gt;${h[0]}&lt;/span&gt;${window.dlsUse ? dlsUse(h[0]) : ``}`).join(` &amp; `)}&lt;/div&gt;
               &lt;div class=&quot;tags&quot;&gt;
                 ${(t =&gt; t ? `&lt;span class=&quot;tag t-${t.toLowerCase()}&quot;&gt;${tagIc(t)}${t}&lt;/span&gt;` : ``)(troopOf(c))}
                 ${c.tags.map(t =&gt; `&lt;span class=&quot;tag t-hi&quot;&gt;${t}&lt;/span&gt;`).join(``)}
