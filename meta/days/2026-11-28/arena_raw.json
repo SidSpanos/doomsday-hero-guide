@@ -1,0 +1,237 @@
+{
+ "note": "Read from the game screen by .tools/arena_capture.py; edit freely (names, ranks).",
+ "started": "2026-11-28T14:16:54",
+ "name_fixes": {
+  "*opal 985": "юра1985"
+ },
+ "ranking": [],
+ "lineups": [
+  {
+   "player": "iamMemo",
+   "alliance": "AVR8",
+   "rank": 3,
+   "power": 56492825,
+   "squads": [
+    [
+     1095,
+     1081
+    ],
+    [
+     1089,
+     1108
+    ],
+    [
+     1034,
+     1083
+    ],
+    [
+     1107,
+     1032
+    ],
+    [
+     1101,
+     1106
+    ]
+   ],
+   "heroes": [
+    {
+     "id": 1095,
+     "name": "Miyamoto Doichi"
+    },
+    {
+     "id": 1081,
+     "name": "Thunder Peterson"
+    },
+    {
+     "id": 1089,
+     "name": "Julia"
+    },
+    {
+     "id": 1108,
+     "name": "Norah"
+    },
+    {
+     "id": 1034,
+     "name": "Cynthia Calamity"
+    },
+    {
+     "id": 1083,
+     "name": "Bella"
+    },
+    {
+     "id": 1107,
+     "name": "Eileen Volt"
+    },
+    {
+     "id": 1032,
+     "name": "Tom"
+    },
+    {
+     "id": 1101,
+     "name": "Bodala"
+    },
+    {
+     "id": 1106,
+     "name": "Claude Le Blanc"
+    }
+   ],
+   "screenshots": [
+    "meta/days/2026-11-28/captures/key-p-20261128-141704-924.png",
+    "meta/days/2026-11-28/captures/key-p-20261128-141710-653.png",
+    "meta/days/2026-11-28/captures/key-p-20261128-141716-024.png"
+   ],
+   "captured_at": "2026-11-28T14:17:05",
+   "slots": {
+    "1": [
+     1095,
+     1081
+    ],
+    "2": [
+     1089,
+     1108
+    ],
+    "3": [
+     1034,
+     1083
+    ],
+    "4": [
+     1107,
+     1032
+    ],
+    "5": [
+     1101,
+     1106
+    ]
+   },
+   "unnumbered": [],
+   "confirmed": true,
+   "squad_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "player": "Woe4_OiI",
+   "alliance": "TruG",
+   "rank": 5,
+   "power": 12928656,
+   "squads": [
+    [
+     1103,
+     1015
+    ],
+    [
+     1095,
+     1203
+    ],
+    [
+     1108,
+     1043
+    ],
+    [
+     1089,
+     1069
+    ],
+    [
+     1063,
+     1110
+    ]
+   ],
+   "heroes": [
+    {
+     "id": 1103,
+     "name": "Sophie"
+    },
+    {
+     "id": 1015,
+     "name": "Xia"
+    },
+    {
+     "id": 1095,
+     "name": "Miyamoto Doichi"
+    },
+    {
+     "id": 1203,
+     "name": "Jack Bronte"
+    },
+    {
+     "id": 1108,
+     "name": "Norah"
+    },
+    {
+     "id": 1043,
+     "name": "Akemi"
+    },
+    {
+     "id": 1089,
+     "name": "Julia"
+    },
+    {
+     "id": 1069,
+     "name": "Jeremy"
+    },
+    {
+     "id": 1063,
+     "name": "Ammara"
+    },
+    {
+     "id": 1110,
+     "name": "Cedric"
+    }
+   ],
+   "screenshots": [
+    "meta/days/2026-11-28/captures/key-p-20261128-141800-759.png",
+    "meta/days/2026-11-28/captures/key-p-20261128-141805-900.png",
+    "meta/days/2026-11-28/captures/key-p-20261128-141811-150.png"
+   ],
+   "captured_at": "2026-11-28T14:18:00",
+   "slots": {
+    "1": [
+     1103,
+     1015
+    ],
+    "2": [
+     1095,
+     1203
+    ],
+    "3": [
+     1108,
+     1043
+    ],
+    "4": [
+     1089,
+     1069
+    ],
+    "5": [
+     1063,
+     1110
+    ]
+   },
+   "unnumbered": [],
+   "confirmed": true,
+   "squad_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  }
+ ],
+ "screens_read": [
+  "key-p-20261128-141704-924.png",
+  "key-p-20261128-141710-653.png",
+  "key-p-20261128-141716-024.png",
+  "key-o-20261128-141731-880.png",
+  "key-o-20261128-141740-620.png",
+  "key-o-20261128-141746-517.png",
+  "key-p-20261128-141800-759.png",
+  "key-p-20261128-141805-900.png",
+  "key-p-20261128-141811-150.png"
+ ],
+ "day": "2026-11-28",
+ "saved": "2026-12-02T08:18:19"
+}

@@ -3,11 +3,12 @@
  "day": "2026-11-24",
  "current": false,
  "saved_days": [
+  "2026-11-28",
   "2026-11-27",
   "2026-11-26",
   "2026-11-24"
  ],
- "generated": "2026-11-28T14:16:55",
+ "generated": "2026-12-02T08:18:19",
  "source": "read from the game screen by .tools/arena_capture.py (heroes recognised from their portraits)",
  "players_listed": 50,
  "players_with_lineup": 31,
