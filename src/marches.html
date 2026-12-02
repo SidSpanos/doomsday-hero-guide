@@ -25,7 +25,7 @@
   .caps { font: 800 .72rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
   .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .marches { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
+  .marches { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(520px, 100%), 1fr)); gap: 12px; }
   button { font: 700 .8rem/1 system-ui, sans-serif; color: var(--text); background: var(--surface-3); border: 1px solid var(--line-2); border-radius: 8px; padding: 9px 14px; cursor: pointer; }
   button:hover { border-color: var(--text); }
   button.pri { background: var(--cyan); color: #04121a; border: 0; }
@@ -47,6 +47,21 @@
   .plist .grow { flex: 1; }
   input[type=search] { width: 100%; background: var(--surface-3); color: var(--text); border: 1px solid var(--line-2); border-radius: 8px; padding: 8px 10px; font: 600 .9rem system-ui; }
   @media (max-width: 700px) { .grid2 { grid-template-columns: 1fr; } }
+  .marches .card { align-content: start; }
+  /* [MARCHES CHANGE 2] march sheet */
+  .msheet { border-top: 1px solid var(--line); padding-top: 8px; display: grid; gap: 8px; font-size: .84rem; }
+  .msheet summary { cursor: pointer; font: 800 .72rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--cyan); }
+  .msheet[open] summary { margin-bottom: 6px; }
+  .mrow { display: grid; grid-template-columns: 72px 1fr; gap: 8px; align-items: start; }
+  .ml { font: 800 .64rem/1.6 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .tpill { display: inline-block; font: 700 .64rem/1 var(--mono); padding: 3px 6px; border: 1px solid; border-radius: 4px; margin: 0 3px 3px 0; text-transform: uppercase; }
+  .sk2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } @media (max-width: 560px) { .sk2 { grid-template-columns: 1fr; } }
+  .skl { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 3px; } .skl li.off { opacity: .45; } .skl .sn { font: 700 .62rem/1 var(--mono); color: var(--muted); margin-right: 5px; }
+  .sbadge { display: inline-block; vertical-align: middle; width: 16px; height: 16px; border-radius: 4px; font: 800 .6rem/16px var(--mono); text-align: center; margin-right: 5px; color: #0a0a12; }
+  .sbadge.l { background: var(--amber); } .sbadge.d { background: var(--cyan); }
+  .tl { font: 700 .6rem/1 var(--mono); padding: 2px 4px; border-radius: 3px; border: 1px solid var(--line-2); color: var(--muted); } .tl.bad { border-color: var(--warn); color: var(--warn); }
+  .effs { display: flex; flex-wrap: wrap; gap: 5px; } .eff { background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 7px; } .eff small { display: block; color: var(--muted); font-size: .7rem; }
+  .tipline { color: var(--muted); } .tipline b { color: var(--text); }
 </style>
 </head>
 <body>
@@ -91,6 +106,7 @@
 
 <script>
 /*__COMPARE__*/
+/*__ROLES__*/
 
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -115,7 +131,8 @@ function loadHeroes() {
   HEROES = DATA.heroes.map(c => {
     const g = gslug(c), s = LV[g] || c.example || {};
     return { id: c.id, gslug: g, name: nameOf(c), tier: c.tier || '', squadType: c.squadType || '', role: c.role || '', icons: c.icons,
-      level: s.level || 1, stars: s.stars || 1, might: s.might ?? null, mine: OWN.has(g) || Boolean(LV[g]), set: Boolean(LV[g]) };
+      level: s.level || 1, stars: s.stars || 1, might: s.might ?? null, mine: OWN.has(g) || Boolean(LV[g]), set: Boolean(LV[g]),
+      skills: cleanSkills(s.stars || 1, s.skills), raw: c };
   });
   BY = new Map(HEROES.map(h => [h.id, h]));
   MINE = HEROES.filter(h => h.mine);
@@ -228,8 +245,56 @@ function render() {
     return `<div class="card"><div class="row"><span class="num">0${m.march}</span><span><span class="caps">March ${m.march}</span><br><span class="muted small">${p ? esc(p.name) + (d ? ' + ' + esc(d.name) : '') : 'Choose a primary and deputy'}</span></span></div>
       <div class="grid2">${seatBtn('primaryHeroId', 'PRIMARY', 'var(--amber)', p)}${seatBtn('deputyHeroId', 'DEPUTY', 'var(--cyan)', d)}</div>${pairLine}
       <span class="caps">Troop tier</span><div class="row">${TROOP_TIERS.map(t => `<button type="button" class="chip ${m.troopTier === t ? 'on' : ''}" onclick="setTier(${m.march}, '${t}')">${t}</button>`).join('')}</div>
-      <span class="small muted">⚡ Heroes' recorded Might <b style="color:var(--text)">${shortMight(marchMight(m))}</b></span></div>`;
+      <span class="small muted">⚡ Heroes' recorded Might <b style="color:var(--text)">${shortMight(marchMight(m))}</b></span>${marchSheet(m)}</div>`;
   }).join('');
+}
+/* ---------- [MARCHES CHANGE 2] March sheet: what Squad Rules says each seat brings, applied to this pair ----------
+   Leader: its talent trees apply, it sets the troop type and the travel speed, full skill damage, gets EXP first.
+   Deputy: skills only (talents don't apply), doesn't set speed, doesn't need max level, some heroes lose skill damage (Chun).
+   Troop-locked skill buffs only reach troops of that type; one troop type per march keeps them all. */
+const CMP = createCompare(DATA);
+const POOLC = ['#ff4d4d', '#ffb84d', '#4da6ff'];   // talent trees come red, yellow, blue
+const DEPUTY_PENALTY = { chun: 'loses much of her skill damage in the deputy seat (Squad Rules 05)' };
+const troopLock = sk => { const m = (sk && sk.effect || '').match(/\b(Infantry|Rider|Ranged) Squad/); return m ? m[1] : ''; };
+function marchSheet(m) {
+  const p = m.primaryHeroId && BY.get(m.primaryHeroId), d = m.deputyHeroId && BY.get(m.deputyHeroId);
+  if (!p) return '';
+  const troop = COMBAT.has(p.squadType) ? p.squadType : (d && COMBAT.has(d.squadType) ? d.squadType : '');
+  const trees = h => (TREES[h.id] && TREES[h.id].trees) || [];
+  const pills = (h, off) => trees(h).map((t, i) => `<span class="tpill" style="border-color:${off ? 'var(--line-2)' : POOLC[i]};color:${off ? 'var(--line-2)' : POOLC[i]}${off ? ';text-decoration:line-through' : ''}">${esc(t)}</span>`).join('');
+  const warn = [], tips = [];
+  if (!COMBAT.has(p.squadType)) tips.push(`${esc(p.name)} is a <b>${esc(p.squadType === 'Universal' ? 'Overall' : p.squadType)}</b>-type leader: no troop-locked bonus to lose, so any troop works${troop ? `; ${esc(d.name)} points this march at <b>${troop}</b>` : ''}.`);
+  if (d && COMBAT.has(p.squadType) && COMBAT.has(d.squadType) && p.squadType !== d.squadType) warn.push(`Mixed seats: ${esc(p.name)} is ${p.squadType}, ${esc(d.name)} is ${d.squadType}. The leader decides the troop type (${p.squadType}), so ${esc(d.name)}'s ${d.squadType} buffs miss.`);
+  // skills that come along, with troop locks checked against the march's troop
+  const cols = [], lv = h => skillLevels({ skills: h.skills }), open = h => openSkills(h.stars);
+  for (const [h, seat] of [[p, 'Leader'], [d, 'Deputy']]) {
+    if (!h) continue;
+    const S = h.raw.skills || {}, li = [];
+    ['1', '2', '3', '4', 'awakened'].forEach(slot => { const sk = S[slot]; if (!sk) return;
+      const L = slot === 'awakened' ? h.skills.awakened : (Number(slot) > open(h) ? -1 : lv(h)[Number(slot) - 1]);
+      const lock = troopLock(sk), miss = lock && troop && lock !== troop;
+      if (miss) warn.push(`${esc(h.name)} · ${esc(sk.name)}: ${lock}-only buff, this march runs <b>${troop}</b>.`);
+      li.push(`<li class="${L <= 0 ? 'off' : ''}"><span class="sn">${slot === 'awakened' ? 'AW' : 'S' + slot}</span><b>${esc(sk.name)}</b>${lock ? ` <span class="tl${miss ? ' bad' : ''}">${lock}</span>` : ''} <span class="muted">${L < 0 ? 'locked' : L === 0 ? '—' : 'Lv ' + L}</span></li>`); });
+    cols.push(`<div><span class="sbadge ${seat === 'Leader' ? 'l' : 'd'}">${seat === 'Leader' ? 'L' : 'D'}</span><b>${esc(h.name)}</b><ul class="skl">${li.join('')}</ul></div>`);
+  }
+  // combined skill effects at the levels set in Compare (or example levels)
+  const units = [p, d].filter(Boolean).map(h => ({ h, g: CMP.kindGroups(h.raw) }));
+  const keys = [...new Set(units.flatMap(u => [...u.g.keys()]))];
+  const eff = keys.map(k => { const parts = units.map(u => { const g = u.g.get(k); return g ? [u.h.name, CMP.kindValue(g, skillLevels({ skills: u.h.skills }), openSkills(u.h.stars))] : null; }).filter(x => x && x[1] > 0);
+      const tot = parts.reduce((a, x) => a + x[1], 0), pct = / %$/.test(k);
+      return tot ? `<span class="eff"><b>${esc(skillLabel(k))}</b> ${pct ? Math.round(tot * 10) / 10 + '%' : Math.round(tot).toLocaleString('en-US')}<small>${parts.length > 1 ? parts.map(x => `${esc(x[0])} ${pct ? Math.round(x[1] * 10) / 10 + '%' : Math.round(x[1]).toLocaleString('en-US')}`).join(' + ') : esc(parts[0][0])}</small></span>` : ''; }).filter(Boolean);
+  if (d && DEPUTY_PENALTY[d.id]) warn.push(`${esc(d.name)} ${DEPUTY_PENALTY[d.id]}. Put ${esc(d.name)} in front or pick another deputy.`);
+  if (d) tips.push(`EXP and talent points go to <b>${esc(p.name)}</b>. ${esc(d.name)} only needs the skills you use, not max level.`);
+  const hits = h => CMP.kindGroups(h.raw).has('Damage factor');   // a damage-dealing rage skill
+  if (d && hits(p) !== hits(d)) tips.push(`One sets up (buffs / debuffs) and one deals damage: <b>try both orders</b> in game and keep the better one (golden rule 1).`);
+  if (d && !troop) tips.push(`No troop type set by either hero: still field <b>one troop type</b> so every class bonus lands.`);
+  return `<details class="msheet"><summary>March sheet · what this pair brings</summary>
+    <div class="mrow"><span class="ml">Talents</span><span>${pills(p)} <small class="muted">leader's trees apply to the march</small>${d ? `<br>${pills(d, true)} <small class="muted">${esc(d.name)}'s trees don't apply</small>` : ''}</span></div>
+    <div class="mrow"><span class="ml">Troops</span><span>${troop ? `<b>100% ${troop}</b>` : '<b>Any one type</b>'} <small class="muted">(set by the leader) · travel speed from ${esc(p.name)}'s base speed and travel talents</small></span></div>
+    <div class="mrow"><span class="ml">Skills</span><div class="sk2">${cols.join('')}</div></div>
+    ${eff.length ? `<div class="mrow"><span class="ml">Together</span><span class="effs">${eff.join('')}</span></div>` : ''}
+    ${warn.map(w => `<div class="warn-box">⚠ ${w}</div>`).join('')}${tips.map(t => `<div class="tipline">› ${t}</div>`).join('')}
+    <small class="muted">Skill levels from your Compare levels (example levels where unset). * Pending testing, research &amp; player input.</small></details>`;
 }
 const update = (n, patch) => { M = M.map(m => m.march === n ? { ...m, ...patch } : m); save(); render(); };
 const setTier = (n, t) => update(n, { troopTier: t });
