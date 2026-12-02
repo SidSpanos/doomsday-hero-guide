@@ -68,6 +68,7 @@
   .ttree svg { width: 100%; height: auto; display: block; max-height: 620px; }
   .ttree .nd text { font: 700 9px system-ui, sans-serif; fill: #a098b0; } .ttree .nd .lv { font: 700 9px ui-monospace, monospace; fill: #e8e0f0; }
   .ttree .nd.on .ring { stroke: #ffe04a; } .ttree .nd.key .ring { stroke-width: 3.5; } .ttree .nd:not(.on) { opacity: .45; }
+  .ttgame { background: radial-gradient(ellipse at 50% 85%, #2a1a14 0%, #0d0b0a 70%); border: 1px solid var(--line); border-radius: 10px; padding: 6px; } .ttgame svg { width: 100%; height: auto; display: block; }
   .open { font: 700 .76rem/1 system-ui; color: #1a1205; background: var(--zh); border: 0; border-radius: 6px; padding: 8px 12px; cursor: pointer; }
   .keyrow { display: flex; flex-wrap: wrap; gap: 8px; }
   .kt { display: flex; gap: 8px; align-items: center; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: .82rem; }
@@ -263,14 +264,25 @@ function treeView(tag, plan) {
   return `<div class="ttree ${col}"><div class="th">${t.icon ? `<img src="${t.icon}" alt="" onerror="this.remove()">` : ''}${esc(t.name)}<span class="pts">${spent} pts</span></div>
     <svg viewBox="0 0 ${L.W} ${L.H}" role="img" aria-label="${esc(t.name)} talent tree">${lines}${nodes}</svg></div>`;
 }
+// [PVE CHANGE 2] Same drawing as the game (and the Roster sheet): hero at the bottom, red up, yellow left, blue right
+function gameTrees(h, P) {
+  const names = treesOf(h), POOL = ['red', 'yellow', 'blue'], byName = {};
+  Object.values(PLANS.trees).forEach(t => byName[t.name] = t);
+  const pts = {}, step = {}, sum = {};
+  P.order.forEach(([tr, id, p], i) => { pts[tr + ':' + id] = p; step[tr + ':' + id] = i + 1; const t = PLANS.trees[String(tr)]; sum[t.name] = (sum[t.name] || 0) + p; });
+  const list = names.map((n, i) => [byName[n], POOL[i]]).filter(x => x[0]);
+  return window.dlsTalentTree ? dlsTalentTree({ trees: list, hero: { img: window.dlsArt ? dlsArt(gslug(h))[0] : '' }, dimOff: true,
+    sum: Object.fromEntries(Object.entries(sum).map(([k, v]) => [k, v + ' pts'])),
+    info: (t, n) => { const k = t.tag + ':' + n.id, on = pts[k] != null; return { on, badge: on ? `#${step[k]} · ${pts[k]}/${n.max_level}` : '' }; } }) : '';
+}
 function rallyLeadBox(h) {
   const P = PLANS.plans['pve-' + gslug(h)]; if (!P) return '';
   const key = P.order.filter(([tr, id]) => { const n = PLANS.trees[String(tr)].nodes.find(x => x.id === id); return n && !/^All Squad/.test(n.name); });   // every named talent, in buy order
   return `<div class="box" style="grid-column: 1 / -1; border-color: var(--zh);">
     <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap"><span class="k" style="color:var(--zh)">Rally Lead · PvE · ${P.points} of 74 points</span>
       <button type="button" class="open" onclick="(window.parent||window).postMessage({ dlsOpenSheet: '${gslug(h)}', dlsPlan: '${P.id}' }, '*')">Open on ${esc(nameOf(h))}'s sheet ↗</button></div>
-    <p class="small muted">${esc(P.text)} Gold nodes are the build; the number on each is the order to buy it and its points. Hover a node for its effect.</p>
-    <div class="tt3">${P.trees.map(tag => treeView(tag, P)).join('')}</div>
+    <p class="small muted">${esc(P.text)} Laid out like the game: hero at the bottom, red tree up, yellow left, blue right. Lit nodes are the build; the label on each is the order to buy it and its points. Hover a node for its effect.</p>
+    <div class="ttgame">${gameTrees(h, P)}</div>
     <div class="keyrow">${key.map(([tr, id, p]) => { const n = PLANS.trees[String(tr)].nodes.find(x => x.id === id); return `<span class="kt">${n.icon ? `<img src="${n.icon}" alt="" onerror="this.remove()">` : ''}<span><b>${P.order.findIndex(o => o[0] === tr && o[1] === id) + 1}. ${esc(n.name)}</b> · ${p}/${n.max_level}<br><small>${esc(n.max_effect || '')}</small></span></span>`; }).join('')}</div>
   </div>`;
 }

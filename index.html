@@ -5190,7 +5190,49 @@ window.dlsTroop = (t, cls) =&gt; { const n = { Infantry: &quot;Infantry Squad&qu
 window.dlsSlug = n =&gt; { const k = String(n).replace(/\(.*?\)/g, &quot;&quot;).replace(/\s+/g, &quot; &quot;).trim().toLowerCase(); return DLS_SLUG[k] || k.replace(/&amp;/g, &quot; &quot;).replace(/[^a-z0-9]+/g, &quot;-&quot;).replace(/^-+|-+$/g, &quot;&quot;); };
 window.dlsArt = slug =&gt; [...(DLS_ART[slug] || []), &quot;icons/&quot; + slug + &quot;.png&quot;];
 window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=&quot;${t[0]}&quot; alt=&quot;${alt || &quot;&quot;}&quot; data-alt=&quot;${t.slice(1).join(&quot;|&quot;)}&quot; onerror=&quot;const a=(this.dataset.alt||&#x27;&#x27;).split(&#x27;|&#x27;).filter(Boolean);if(a.length){this.dataset.alt=a.slice(1).join(&#x27;|&#x27;);this.src=a[0]}else{this.remove()}&quot;&gt;`; };
+&lt;/script&gt;&lt;script&gt;/* [BUILD CHANGE 19] Talent trees drawn like the game: hero at the bottom centre, RED tree grows up, YELLOW grows left,
+   BLUE grows right. Same node graph as strategy.json; within each tree the first branch (lowest node ids) sits on the
+   left of the red tree and on top of the yellow and blue trees, as in game.
+   dlsTalentTree({ trees: [[treeObj, &#x27;red&#x27;|&#x27;yellow&#x27;|&#x27;blue&#x27;], ...], info: (tree, node) =&gt; ({ on, badge, attrs }), hero: { img, name } }) -&gt; SVG html */
+window.dlsTalentTree = function (cfg) {
+  const COL = { red: &#x27;#ff4d4d&#x27;, yellow: &#x27;#ffb84d&#x27;, blue: &#x27;#4da6ff&#x27; }, STEP = 74, R0 = 112, W = 1180, H = 840, cy = 650, cx = W / 2;
+  const esc = t =&gt; String(t).replace(/[&amp;&lt;&gt;&quot;]/g, c =&gt; ({ &#x27;&amp;&#x27;: &#x27;&amp;amp;&#x27;, &#x27;&lt;&#x27;: &#x27;&amp;lt;&#x27;, &#x27;&gt;&#x27;: &#x27;&amp;gt;&#x27;, &#x27;&quot;&#x27;: &#x27;&amp;quot;&#x27; }[c]));
+  const lay = t =&gt; { const byD = {}; t.nodes.forEach(n =&gt; (byD[n.depth] = byD[n.depth] || []).push(n)); const X = {};
+    Object.keys(byD).map(Number).sort((a, b) =&gt; a - b).forEach(d =&gt; { const row = byD[d];
+      row.sort((a, b) =&gt; { const m = n =&gt; n.front.length ? n.front.reduce((s, f) =&gt; s + (X[f] ?? 0), 0) / n.front.length : 0; return m(a) - m(b) || a.id - b.id; });
+      row.forEach((n, i) =&gt; { X[n.id] = (i - (row.length - 1) / 2) * (row.length &gt; 3 ? 62 : 84); }); });
+    return X; };
+  const pos = (pool, lat, d) =&gt; pool === &#x27;red&#x27; ? [cx + lat, cy - R0 - d * STEP] : pool === &#x27;yellow&#x27; ? [cx - R0 - d * STEP, cy - 30 + lat * 1.35] : [cx + R0 + d * STEP, cy - 30 + lat * 1.35];
+  let lines = &#x27;&#x27;, nodes = &#x27;&#x27;, heads = &#x27;&#x27;;
+  for (const [t, pool] of cfg.trees) {
+    if (!t) continue;
+    const X = lay(t), P = {}, c = COL[pool], I = {};
+    t.nodes.forEach(n =&gt; { P[n.id] = pos(pool, X[n.id], n.depth); I[n.id] = cfg.info ? cfg.info(t, n) || {} : {}; });
+    t.nodes.forEach(n =&gt; n.front.forEach(f =&gt; { const on = I[f].on &amp;&amp; I[n.id].on;
+      lines += `&lt;line x1=&quot;${P[f][0]}&quot; y1=&quot;${P[f][1]}&quot; x2=&quot;${P[n.id][0]}&quot; y2=&quot;${P[n.id][1]}&quot; stroke=&quot;${on ? c : &#x27;#3a3248&#x27;}&quot; stroke-opacity=&quot;${on ? .85 : 1}&quot; stroke-width=&quot;${on ? 3 : 2}&quot;/&gt;`; }));
+    const root = t.nodes.find(n =&gt; !n.front.length);
+    if (root) lines += `&lt;line x1=&quot;${cx + (pool === &#x27;red&#x27; ? 0 : pool === &#x27;yellow&#x27; ? -44 : 44)}&quot; y1=&quot;${cy + (pool === &#x27;red&#x27; ? -14 : 24)}&quot; x2=&quot;${P[root.id][0]}&quot; y2=&quot;${P[root.id][1]}&quot; stroke=&quot;${c}&quot; stroke-opacity=&quot;.5&quot; stroke-width=&quot;2&quot;/&gt;`;
+    t.nodes.forEach(n =&gt; { const [x, y] = P[n.id], i = I[n.id], sk = n.kind === &#x27;skill&#x27;, r = sk ? 23 : n.icon ? 19 : 12;
+      const pct = n.max_effect &amp;&amp; /%/.test(n.max_effect) ? (n.max_effect.match(/[+-]?[\d.]+%/) || [&#x27;&#x27;])[0] : &#x27;&#x27;;
+      const img = n.icon ? `&lt;image href=&quot;${(cfg.asset || &#x27;&#x27;) + (i.on ? n.icon : (n.icon_locked || n.icon))}&quot; x=&quot;${x - r + 3}&quot; y=&quot;${y - r + 3}&quot; width=&quot;${2 * r - 6}&quot; height=&quot;${2 * r - 6}&quot; onerror=&quot;this.remove()&quot;/&gt;` : `&lt;text x=&quot;${x}&quot; y=&quot;${y + 3}&quot; text-anchor=&quot;middle&quot; class=&quot;tpc&quot;&gt;${esc(pct)}&lt;/text&gt;`;
+      const lab = sk || n.icon ? `&lt;text x=&quot;${x}&quot; y=&quot;${y + r + 11}&quot; text-anchor=&quot;middle&quot; class=&quot;tnm&quot;&gt;${esc(n.name.length &gt; 16 ? n.name.slice(0, 15) + &#x27;…&#x27; : n.name)}&lt;/text&gt;` : &#x27;&#x27;;
+      nodes += `&lt;g class=&quot;tnd${i.on ? &#x27; on&#x27; : &#x27;&#x27;}&quot; ${i.attrs || &#x27;&#x27;}&gt;&lt;title&gt;${esc(n.name)} · max level ${n.max_level}\n${esc(n.max_effect || &#x27;&#x27;)}&lt;/title&gt;
+        &lt;circle cx=&quot;${x}&quot; cy=&quot;${y}&quot; r=&quot;${r}&quot; fill=&quot;${sk ? &#x27;#2a2038&#x27; : &#x27;#1a1626&#x27;}&quot; stroke=&quot;${i.on ? c : &#x27;#5a5068&#x27;}&quot; stroke-width=&quot;${i.on ? 3 : 2}&quot;/&gt;${img}${lab}
+        ${i.badge ? `&lt;text x=&quot;${x}&quot; y=&quot;${y - r - 5}&quot; text-anchor=&quot;middle&quot; class=&quot;tbg&quot; fill=&quot;${i.on ? c : &#x27;#a098b0&#x27;}&quot;&gt;${esc(i.badge)}&lt;/text&gt;` : &#x27;&#x27;}&lt;/g&gt;`; });
+    const hp = pool === &#x27;red&#x27; ? [cx, cy - 22] : pool === &#x27;yellow&#x27; ? [cx - 92, cy + 44] : [cx + 92, cy + 44];
+    heads += `&lt;g&gt;&lt;title&gt;${esc(t.name)} (${pool} tree)&lt;/title&gt;${t.icon ? `&lt;image href=&quot;${(cfg.asset || &#x27;&#x27;) + t.icon}&quot; x=&quot;${hp[0] - 13}&quot; y=&quot;${hp[1] - 30}&quot; width=&quot;26&quot; height=&quot;26&quot; onerror=&quot;this.remove()&quot;/&gt;` : &#x27;&#x27;}&lt;text x=&quot;${hp[0]}&quot; y=&quot;${hp[1] + 8}&quot; text-anchor=&quot;middle&quot; class=&quot;thd&quot; fill=&quot;${c}&quot;&gt;${esc(t.name)}${cfg.sum &amp;&amp; cfg.sum[t.name] ? &#x27; · &#x27; + cfg.sum[t.name] : &#x27;&#x27;}&lt;/text&gt;&lt;/g&gt;`;
+  }
+  const hero = cfg.hero || {};
+  const hub = `&lt;circle cx=&quot;${cx}&quot; cy=&quot;${cy + 30}&quot; r=&quot;44&quot; fill=&quot;#1a1626&quot; stroke=&quot;#5a5068&quot; stroke-width=&quot;2&quot;/&gt;
+    &lt;clipPath id=&quot;hubclip&quot;&gt;&lt;circle cx=&quot;${cx}&quot; cy=&quot;${cy + 30}&quot; r=&quot;41&quot;/&gt;&lt;/clipPath&gt;${hero.img ? `&lt;image href=&quot;${hero.img}&quot; x=&quot;${cx - 41}&quot; y=&quot;${cy - 11}&quot; width=&quot;82&quot; height=&quot;82&quot; clip-path=&quot;url(#hubclip)&quot; preserveAspectRatio=&quot;xMidYMid slice&quot; onerror=&quot;this.remove()&quot;/&gt;` : &#x27;&#x27;}`;
+  return `&lt;svg class=&quot;dls-ttree&quot; viewBox=&quot;0 0 ${W} ${H}&quot; role=&quot;img&quot; aria-label=&quot;Talent trees&quot;&gt;
+    &lt;style&gt;.dls-ttree text{font-family:system-ui,sans-serif}.dls-ttree .tnm{font-size:9px;font-weight:700;fill:#a098b0}.dls-ttree .tnd.on .tnm{fill:#e8e0f0}
+    .dls-ttree .tpc{font:700 8px ui-monospace,monospace;fill:#a098b0}.dls-ttree .tbg{font:800 9px ui-monospace,monospace}.dls-ttree .thd{font:800 11px ui-monospace,monospace;letter-spacing:.04em}
+    .dls-ttree .tnd{cursor:${cfg.clickable ? &#x27;pointer&#x27; : &#x27;default&#x27;}}.dls-ttree .tnd:not(.on){opacity:${cfg.dimOff ? .5 : 1}}&lt;/style&gt;
+    ${lines}${nodes}${hub}${heads}&lt;/svg&gt;`;
+};
 &lt;/script&gt;
+
 &lt;meta charset=&quot;UTF-8&quot;&gt;
 &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
 &lt;title&gt;PvE Rally Starters&lt;/title&gt;
@@ -5258,6 +5300,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   .ttree svg { width: 100%; height: auto; display: block; max-height: 620px; }
   .ttree .nd text { font: 700 9px system-ui, sans-serif; fill: #a098b0; } .ttree .nd .lv { font: 700 9px ui-monospace, monospace; fill: #e8e0f0; }
   .ttree .nd.on .ring { stroke: #ffe04a; } .ttree .nd.key .ring { stroke-width: 3.5; } .ttree .nd:not(.on) { opacity: .45; }
+  .ttgame { background: radial-gradient(ellipse at 50% 85%, #2a1a14 0%, #0d0b0a 70%); border: 1px solid var(--line); border-radius: 10px; padding: 6px; } .ttgame svg { width: 100%; height: auto; display: block; }
   .open { font: 700 .76rem/1 system-ui; color: #1a1205; background: var(--zh); border: 0; border-radius: 6px; padding: 8px 12px; cursor: pointer; }
   .keyrow { display: flex; flex-wrap: wrap; gap: 8px; }
   .kt { display: flex; gap: 8px; align-items: center; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: .82rem; }
@@ -5739,14 +5782,25 @@ function treeView(tag, plan) {
   return `&lt;div class=&quot;ttree ${col}&quot;&gt;&lt;div class=&quot;th&quot;&gt;${t.icon ? `&lt;img src=&quot;${t.icon}&quot; alt=&quot;&quot; onerror=&quot;this.remove()&quot;&gt;` : &#x27;&#x27;}${esc(t.name)}&lt;span class=&quot;pts&quot;&gt;${spent} pts&lt;/span&gt;&lt;/div&gt;
     &lt;svg viewBox=&quot;0 0 ${L.W} ${L.H}&quot; role=&quot;img&quot; aria-label=&quot;${esc(t.name)} talent tree&quot;&gt;${lines}${nodes}&lt;/svg&gt;&lt;/div&gt;`;
 }
+// [PVE CHANGE 2] Same drawing as the game (and the Roster sheet): hero at the bottom, red up, yellow left, blue right
+function gameTrees(h, P) {
+  const names = treesOf(h), POOL = [&#x27;red&#x27;, &#x27;yellow&#x27;, &#x27;blue&#x27;], byName = {};
+  Object.values(PLANS.trees).forEach(t =&gt; byName[t.name] = t);
+  const pts = {}, step = {}, sum = {};
+  P.order.forEach(([tr, id, p], i) =&gt; { pts[tr + &#x27;:&#x27; + id] = p; step[tr + &#x27;:&#x27; + id] = i + 1; const t = PLANS.trees[String(tr)]; sum[t.name] = (sum[t.name] || 0) + p; });
+  const list = names.map((n, i) =&gt; [byName[n], POOL[i]]).filter(x =&gt; x[0]);
+  return window.dlsTalentTree ? dlsTalentTree({ trees: list, hero: { img: window.dlsArt ? dlsArt(gslug(h))[0] : &#x27;&#x27; }, dimOff: true,
+    sum: Object.fromEntries(Object.entries(sum).map(([k, v]) =&gt; [k, v + &#x27; pts&#x27;])),
+    info: (t, n) =&gt; { const k = t.tag + &#x27;:&#x27; + n.id, on = pts[k] != null; return { on, badge: on ? `#${step[k]} · ${pts[k]}/${n.max_level}` : &#x27;&#x27; }; } }) : &#x27;&#x27;;
+}
 function rallyLeadBox(h) {
   const P = PLANS.plans[&#x27;pve-&#x27; + gslug(h)]; if (!P) return &#x27;&#x27;;
   const key = P.order.filter(([tr, id]) =&gt; { const n = PLANS.trees[String(tr)].nodes.find(x =&gt; x.id === id); return n &amp;&amp; !/^All Squad/.test(n.name); });   // every named talent, in buy order
   return `&lt;div class=&quot;box&quot; style=&quot;grid-column: 1 / -1; border-color: var(--zh);&quot;&gt;
     &lt;div style=&quot;display:flex; gap:10px; align-items:center; flex-wrap:wrap&quot;&gt;&lt;span class=&quot;k&quot; style=&quot;color:var(--zh)&quot;&gt;Rally Lead · PvE · ${P.points} of 74 points&lt;/span&gt;
       &lt;button type=&quot;button&quot; class=&quot;open&quot; onclick=&quot;(window.parent||window).postMessage({ dlsOpenSheet: &#x27;${gslug(h)}&#x27;, dlsPlan: &#x27;${P.id}&#x27; }, &#x27;*&#x27;)&quot;&gt;Open on ${esc(nameOf(h))}&#x27;s sheet ↗&lt;/button&gt;&lt;/div&gt;
-    &lt;p class=&quot;small muted&quot;&gt;${esc(P.text)} Gold nodes are the build; the number on each is the order to buy it and its points. Hover a node for its effect.&lt;/p&gt;
-    &lt;div class=&quot;tt3&quot;&gt;${P.trees.map(tag =&gt; treeView(tag, P)).join(&#x27;&#x27;)}&lt;/div&gt;
+    &lt;p class=&quot;small muted&quot;&gt;${esc(P.text)} Laid out like the game: hero at the bottom, red tree up, yellow left, blue right. Lit nodes are the build; the label on each is the order to buy it and its points. Hover a node for its effect.&lt;/p&gt;
+    &lt;div class=&quot;ttgame&quot;&gt;${gameTrees(h, P)}&lt;/div&gt;
     &lt;div class=&quot;keyrow&quot;&gt;${key.map(([tr, id, p]) =&gt; { const n = PLANS.trees[String(tr)].nodes.find(x =&gt; x.id === id); return `&lt;span class=&quot;kt&quot;&gt;${n.icon ? `&lt;img src=&quot;${n.icon}&quot; alt=&quot;&quot; onerror=&quot;this.remove()&quot;&gt;` : &#x27;&#x27;}&lt;span&gt;&lt;b&gt;${P.order.findIndex(o =&gt; o[0] === tr &amp;&amp; o[1] === id) + 1}. ${esc(n.name)}&lt;/b&gt; · ${p}/${n.max_level}&lt;br&gt;&lt;small&gt;${esc(n.max_effect || &#x27;&#x27;)}&lt;/small&gt;&lt;/span&gt;&lt;/span&gt;`; }).join(&#x27;&#x27;)}&lt;/div&gt;
   &lt;/div&gt;`;
 }
@@ -9948,7 +10002,49 @@ window.dlsTroop = (t, cls) =&gt; { const n = { Infantry: &quot;Infantry Squad&qu
 window.dlsSlug = n =&gt; { const k = String(n).replace(/\(.*?\)/g, &quot;&quot;).replace(/\s+/g, &quot; &quot;).trim().toLowerCase(); return DLS_SLUG[k] || k.replace(/&amp;/g, &quot; &quot;).replace(/[^a-z0-9]+/g, &quot;-&quot;).replace(/^-+|-+$/g, &quot;&quot;); };
 window.dlsArt = slug =&gt; [...(DLS_ART[slug] || []), &quot;icons/&quot; + slug + &quot;.png&quot;];
 window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=&quot;${t[0]}&quot; alt=&quot;${alt || &quot;&quot;}&quot; data-alt=&quot;${t.slice(1).join(&quot;|&quot;)}&quot; onerror=&quot;const a=(this.dataset.alt||&#x27;&#x27;).split(&#x27;|&#x27;).filter(Boolean);if(a.length){this.dataset.alt=a.slice(1).join(&#x27;|&#x27;);this.src=a[0]}else{this.remove()}&quot;&gt;`; };
+&lt;/script&gt;&lt;script&gt;/* [BUILD CHANGE 19] Talent trees drawn like the game: hero at the bottom centre, RED tree grows up, YELLOW grows left,
+   BLUE grows right. Same node graph as strategy.json; within each tree the first branch (lowest node ids) sits on the
+   left of the red tree and on top of the yellow and blue trees, as in game.
+   dlsTalentTree({ trees: [[treeObj, &#x27;red&#x27;|&#x27;yellow&#x27;|&#x27;blue&#x27;], ...], info: (tree, node) =&gt; ({ on, badge, attrs }), hero: { img, name } }) -&gt; SVG html */
+window.dlsTalentTree = function (cfg) {
+  const COL = { red: &#x27;#ff4d4d&#x27;, yellow: &#x27;#ffb84d&#x27;, blue: &#x27;#4da6ff&#x27; }, STEP = 74, R0 = 112, W = 1180, H = 840, cy = 650, cx = W / 2;
+  const esc = t =&gt; String(t).replace(/[&amp;&lt;&gt;&quot;]/g, c =&gt; ({ &#x27;&amp;&#x27;: &#x27;&amp;amp;&#x27;, &#x27;&lt;&#x27;: &#x27;&amp;lt;&#x27;, &#x27;&gt;&#x27;: &#x27;&amp;gt;&#x27;, &#x27;&quot;&#x27;: &#x27;&amp;quot;&#x27; }[c]));
+  const lay = t =&gt; { const byD = {}; t.nodes.forEach(n =&gt; (byD[n.depth] = byD[n.depth] || []).push(n)); const X = {};
+    Object.keys(byD).map(Number).sort((a, b) =&gt; a - b).forEach(d =&gt; { const row = byD[d];
+      row.sort((a, b) =&gt; { const m = n =&gt; n.front.length ? n.front.reduce((s, f) =&gt; s + (X[f] ?? 0), 0) / n.front.length : 0; return m(a) - m(b) || a.id - b.id; });
+      row.forEach((n, i) =&gt; { X[n.id] = (i - (row.length - 1) / 2) * (row.length &gt; 3 ? 62 : 84); }); });
+    return X; };
+  const pos = (pool, lat, d) =&gt; pool === &#x27;red&#x27; ? [cx + lat, cy - R0 - d * STEP] : pool === &#x27;yellow&#x27; ? [cx - R0 - d * STEP, cy - 30 + lat * 1.35] : [cx + R0 + d * STEP, cy - 30 + lat * 1.35];
+  let lines = &#x27;&#x27;, nodes = &#x27;&#x27;, heads = &#x27;&#x27;;
+  for (const [t, pool] of cfg.trees) {
+    if (!t) continue;
+    const X = lay(t), P = {}, c = COL[pool], I = {};
+    t.nodes.forEach(n =&gt; { P[n.id] = pos(pool, X[n.id], n.depth); I[n.id] = cfg.info ? cfg.info(t, n) || {} : {}; });
+    t.nodes.forEach(n =&gt; n.front.forEach(f =&gt; { const on = I[f].on &amp;&amp; I[n.id].on;
+      lines += `&lt;line x1=&quot;${P[f][0]}&quot; y1=&quot;${P[f][1]}&quot; x2=&quot;${P[n.id][0]}&quot; y2=&quot;${P[n.id][1]}&quot; stroke=&quot;${on ? c : &#x27;#3a3248&#x27;}&quot; stroke-opacity=&quot;${on ? .85 : 1}&quot; stroke-width=&quot;${on ? 3 : 2}&quot;/&gt;`; }));
+    const root = t.nodes.find(n =&gt; !n.front.length);
+    if (root) lines += `&lt;line x1=&quot;${cx + (pool === &#x27;red&#x27; ? 0 : pool === &#x27;yellow&#x27; ? -44 : 44)}&quot; y1=&quot;${cy + (pool === &#x27;red&#x27; ? -14 : 24)}&quot; x2=&quot;${P[root.id][0]}&quot; y2=&quot;${P[root.id][1]}&quot; stroke=&quot;${c}&quot; stroke-opacity=&quot;.5&quot; stroke-width=&quot;2&quot;/&gt;`;
+    t.nodes.forEach(n =&gt; { const [x, y] = P[n.id], i = I[n.id], sk = n.kind === &#x27;skill&#x27;, r = sk ? 23 : n.icon ? 19 : 12;
+      const pct = n.max_effect &amp;&amp; /%/.test(n.max_effect) ? (n.max_effect.match(/[+-]?[\d.]+%/) || [&#x27;&#x27;])[0] : &#x27;&#x27;;
+      const img = n.icon ? `&lt;image href=&quot;${(cfg.asset || &#x27;&#x27;) + (i.on ? n.icon : (n.icon_locked || n.icon))}&quot; x=&quot;${x - r + 3}&quot; y=&quot;${y - r + 3}&quot; width=&quot;${2 * r - 6}&quot; height=&quot;${2 * r - 6}&quot; onerror=&quot;this.remove()&quot;/&gt;` : `&lt;text x=&quot;${x}&quot; y=&quot;${y + 3}&quot; text-anchor=&quot;middle&quot; class=&quot;tpc&quot;&gt;${esc(pct)}&lt;/text&gt;`;
+      const lab = sk || n.icon ? `&lt;text x=&quot;${x}&quot; y=&quot;${y + r + 11}&quot; text-anchor=&quot;middle&quot; class=&quot;tnm&quot;&gt;${esc(n.name.length &gt; 16 ? n.name.slice(0, 15) + &#x27;…&#x27; : n.name)}&lt;/text&gt;` : &#x27;&#x27;;
+      nodes += `&lt;g class=&quot;tnd${i.on ? &#x27; on&#x27; : &#x27;&#x27;}&quot; ${i.attrs || &#x27;&#x27;}&gt;&lt;title&gt;${esc(n.name)} · max level ${n.max_level}\n${esc(n.max_effect || &#x27;&#x27;)}&lt;/title&gt;
+        &lt;circle cx=&quot;${x}&quot; cy=&quot;${y}&quot; r=&quot;${r}&quot; fill=&quot;${sk ? &#x27;#2a2038&#x27; : &#x27;#1a1626&#x27;}&quot; stroke=&quot;${i.on ? c : &#x27;#5a5068&#x27;}&quot; stroke-width=&quot;${i.on ? 3 : 2}&quot;/&gt;${img}${lab}
+        ${i.badge ? `&lt;text x=&quot;${x}&quot; y=&quot;${y - r - 5}&quot; text-anchor=&quot;middle&quot; class=&quot;tbg&quot; fill=&quot;${i.on ? c : &#x27;#a098b0&#x27;}&quot;&gt;${esc(i.badge)}&lt;/text&gt;` : &#x27;&#x27;}&lt;/g&gt;`; });
+    const hp = pool === &#x27;red&#x27; ? [cx, cy - 22] : pool === &#x27;yellow&#x27; ? [cx - 92, cy + 44] : [cx + 92, cy + 44];
+    heads += `&lt;g&gt;&lt;title&gt;${esc(t.name)} (${pool} tree)&lt;/title&gt;${t.icon ? `&lt;image href=&quot;${(cfg.asset || &#x27;&#x27;) + t.icon}&quot; x=&quot;${hp[0] - 13}&quot; y=&quot;${hp[1] - 30}&quot; width=&quot;26&quot; height=&quot;26&quot; onerror=&quot;this.remove()&quot;/&gt;` : &#x27;&#x27;}&lt;text x=&quot;${hp[0]}&quot; y=&quot;${hp[1] + 8}&quot; text-anchor=&quot;middle&quot; class=&quot;thd&quot; fill=&quot;${c}&quot;&gt;${esc(t.name)}${cfg.sum &amp;&amp; cfg.sum[t.name] ? &#x27; · &#x27; + cfg.sum[t.name] : &#x27;&#x27;}&lt;/text&gt;&lt;/g&gt;`;
+  }
+  const hero = cfg.hero || {};
+  const hub = `&lt;circle cx=&quot;${cx}&quot; cy=&quot;${cy + 30}&quot; r=&quot;44&quot; fill=&quot;#1a1626&quot; stroke=&quot;#5a5068&quot; stroke-width=&quot;2&quot;/&gt;
+    &lt;clipPath id=&quot;hubclip&quot;&gt;&lt;circle cx=&quot;${cx}&quot; cy=&quot;${cy + 30}&quot; r=&quot;41&quot;/&gt;&lt;/clipPath&gt;${hero.img ? `&lt;image href=&quot;${hero.img}&quot; x=&quot;${cx - 41}&quot; y=&quot;${cy - 11}&quot; width=&quot;82&quot; height=&quot;82&quot; clip-path=&quot;url(#hubclip)&quot; preserveAspectRatio=&quot;xMidYMid slice&quot; onerror=&quot;this.remove()&quot;/&gt;` : &#x27;&#x27;}`;
+  return `&lt;svg class=&quot;dls-ttree&quot; viewBox=&quot;0 0 ${W} ${H}&quot; role=&quot;img&quot; aria-label=&quot;Talent trees&quot;&gt;
+    &lt;style&gt;.dls-ttree text{font-family:system-ui,sans-serif}.dls-ttree .tnm{font-size:9px;font-weight:700;fill:#a098b0}.dls-ttree .tnd.on .tnm{fill:#e8e0f0}
+    .dls-ttree .tpc{font:700 8px ui-monospace,monospace;fill:#a098b0}.dls-ttree .tbg{font:800 9px ui-monospace,monospace}.dls-ttree .thd{font:800 11px ui-monospace,monospace;letter-spacing:.04em}
+    .dls-ttree .tnd{cursor:${cfg.clickable ? &#x27;pointer&#x27; : &#x27;default&#x27;}}.dls-ttree .tnd:not(.on){opacity:${cfg.dimOff ? .5 : 1}}&lt;/style&gt;
+    ${lines}${nodes}${hub}${heads}&lt;/svg&gt;`;
+};
 &lt;/script&gt;
+
 &lt;meta charset=&quot;UTF-8&quot;&gt;
 &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
 &lt;title&gt;Hero Roster — Owned &amp;amp; Portraits&lt;/title&gt;
@@ -10274,6 +10370,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   /* [ROSTER CHANGE 20] real talent trees */
   .tt-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .tt3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .ttgame { background: radial-gradient(ellipse at 50% 85%, #2a1a14 0%, #0d0b0a 70%); border: 1px solid var(--line); border-radius: 10px; padding: 6px; } .ttgame svg { width: 100%; height: auto; display: block; }
   @media (max-width: 860px) { .tt3 { grid-template-columns: 1fr; } }
   .ttree { background: #0d0b0a; border: 1px solid var(--line); border-radius: 8px; padding: 8px; display: grid; gap: 6px; }
   .ttree .th { display: flex; align-items: center; gap: 6px; font: 700 .72rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
@@ -11146,6 +11243,21 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     return `&lt;div class=&quot;ttree ${col}&quot;&gt;&lt;div class=&quot;th&quot;&gt;${t.icon ? `&lt;img src=&quot;${ASSET}${t.icon}&quot; alt=&quot;&quot; onerror=&quot;this.remove()&quot;&gt;` : ``}${esc(t.name)}&lt;span class=&quot;pts&quot;&gt;${spent ? `${spent} pts` : ``}&lt;/span&gt;&lt;/div&gt;
       &lt;svg viewBox=&quot;0 0 ${L.W} ${L.H}&quot; role=&quot;img&quot; aria-label=&quot;${esc(t.name)} talent tree&quot;&gt;${lines}${nodes}&lt;/svg&gt;&lt;/div&gt;`;
   }
+  // [ROSTER CHANGE 32] One drawing laid out like the game: hero at the bottom, red tree up, yellow left, blue right (dlsTalentTree)
+  function talentArt(file, trees, planObj, cur) {
+    const POOL = { y: `yellow`, r: `red`, b: `blue` }, isMine = cur === `mine`, sum = {}, counted = new Set();
+    const info = (t, n) =&gt; { const tag = String(t.tag), mineT = ((MYTAL[file] || {})[tag]) || {};
+      const path = planObj &amp;&amp; planObj.path ? (planObj.path[tag] || []) : [], tgt = {};
+      (planObj &amp;&amp; planObj.targets || []).filter(x =&gt; String(x.tree) === tag).forEach(x =&gt; tgt[x.talent] = x.points);
+      const lv = isMine ? (mineT[n.id] || 0) : 0, step = path.indexOf(n.id), on = isMine ? lv &gt; 0 : step &gt;= 0;
+      const pts = isMine ? lv : on ? (tgt[n.id] ?? n.max_level) : 0; if (pts &amp;&amp; !counted.has(tag + `:` + n.id)) { counted.add(tag + `:` + n.id); sum[t.name] = (sum[t.name] || 0) + pts; }
+      return { on, badge: isMine ? `${lv}/${n.max_level}` : on ? `#${step + 1} · ${pts}/${n.max_level}` : `max ${n.max_level}`, attrs: `data-tnode=&quot;${tag}:${n.id}&quot;` }; };
+    const list = trees.filter(([tid]) =&gt; tid &amp;&amp; STRAT.talent_trees[String(tid)]).map(([tid, c]) =&gt; [STRAT.talent_trees[String(tid)], POOL[c]]);
+    if (!list.length || !window.dlsTalentTree) return ``;
+    list.forEach(([t]) =&gt; t.nodes.forEach(n =&gt; info(t, n)));   // point totals per tree for the labels
+    const svg = dlsTalentTree({ trees: list, info, sum: Object.fromEntries(Object.entries(sum).map(([k, v]) =&gt; [k, v + ` pts`])), hero: { img: window.dlsArt ? dlsArt(file)[0] : `` }, clickable: true, dimOff: !!(planObj || isMine) });
+    return `&lt;div class=&quot;ttgame&quot;&gt;${svg}&lt;/div&gt;`;
+  }
   function talentBlock(file, S) {
     if (typeof STRAT === `undefined`) return ``;
     const g = GBY[file], st = (g &amp;&amp; (g.strategy || ((g.forms || []).find(f =&gt; f.strategy) || {}).strategy)) || {};
@@ -11160,7 +11272,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
         &lt;button type=&quot;button&quot; class=&quot;chip&quot; data-tplan=&quot;mine&quot; aria-pressed=&quot;${cur === `mine`}&quot;&gt;My build&lt;/button&gt;
         &lt;button type=&quot;button&quot; class=&quot;chip&quot; data-tplan=&quot;&quot; aria-pressed=&quot;${!cur}&quot;&gt;Plain tree&lt;/button&gt;
         ${cur === `mine` ? `&lt;button type=&quot;button&quot; class=&quot;chip&quot; data-tclear&gt;Reset my build&lt;/button&gt;` : ``}&lt;/div&gt;
-      &lt;div class=&quot;tt3&quot;&gt;${trees.map(([tid, c, n]) =&gt; tid ? treeView(file, tid, c, planObj) : `&lt;div class=&quot;ttree ${c}&quot;&gt;&lt;div class=&quot;th&quot;&gt;${esc(n || `–`)}: no tree data&lt;/div&gt;&lt;/div&gt;`).join(``)}&lt;/div&gt;
+      ${talentArt(file, trees, planObj, cur)}
       ${planObj ? `&lt;div class=&quot;tt-side&quot;&gt;&lt;b&gt;${esc(planObj.name)}&lt;/b&gt;&lt;span&gt;${esc(planObj.text || ``)}&lt;/span&gt;
         &lt;span class=&quot;lab&quot;&gt;Key talents to reach:&lt;/span&gt;&lt;ol&gt;${(planObj.targets || []).map(x =&gt; { const t = STRAT.talent_trees[String(x.tree)] || { nodes: [] }, nd = t.nodes.find(n =&gt; n.id === x.talent) || {};
           return `&lt;li&gt;&lt;b&gt;${esc(nd.name || `#` + x.talent)}&lt;/b&gt; · ${x.points} pts &lt;span class=&quot;lab&quot;&gt;(${esc(t.name || x.tree)}) ${esc(nd.max_effect || ``)}&lt;/span&gt;&lt;/li&gt;`; }).join(``)}&lt;/ol&gt;

@@ -132,9 +132,10 @@ def head_js():
                    'window.dlsImg = (slug, alt) => { const t = dlsArt(slug); return `<img src="${t[0]}" alt="${alt || ""}" data-alt="${t.slice(1).join("|")}" onerror="const a=(this.dataset.alt||\'\').split(\'|\').filter(Boolean);if(a.length){this.dataset.alt=a.slice(1).join(\'|\');this.src=a[0]}else{this.remove()}">`; };\n'
                    '</script>')
     return HEAD_JS
+TREE_JS = open(srcf('talent_tree.js'), encoding='utf-8').read()  # [BUILD CHANGE 19] game-style talent tree drawing
 def with_linker(html):
     i = html.find('<head>')
-    if i >= 0: html = html[:i + 6] + head_js() + html[i + 6:]
+    if i >= 0: html = html[:i + 6] + head_js() + (TREE_JS if 'dlsTalentTree' in html else '') + html[i + 6:]
     i = html.rfind('</body>')
     return html[:i] + LINKER + html[i:] if i >= 0 else html + LINKER
 

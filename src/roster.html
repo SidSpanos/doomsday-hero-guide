@@ -326,6 +326,7 @@
   /* [ROSTER CHANGE 20] real talent trees */
   .tt-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .tt3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .ttgame { background: radial-gradient(ellipse at 50% 85%, #2a1a14 0%, #0d0b0a 70%); border: 1px solid var(--line); border-radius: 10px; padding: 6px; } .ttgame svg { width: 100%; height: auto; display: block; }
   @media (max-width: 860px) { .tt3 { grid-template-columns: 1fr; } }
   .ttree { background: #0d0b0a; border: 1px solid var(--line); border-radius: 8px; padding: 8px; display: grid; gap: 6px; }
   .ttree .th { display: flex; align-items: center; gap: 6px; font: 700 .72rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
@@ -1194,6 +1195,21 @@
     return `<div class="ttree ${col}"><div class="th">${t.icon ? `<img src="${ASSET}${t.icon}" alt="" onerror="this.remove()">` : ``}${esc(t.name)}<span class="pts">${spent ? `${spent} pts` : ``}</span></div>
       <svg viewBox="0 0 ${L.W} ${L.H}" role="img" aria-label="${esc(t.name)} talent tree">${lines}${nodes}</svg></div>`;
   }
+  // [ROSTER CHANGE 32] One drawing laid out like the game: hero at the bottom, red tree up, yellow left, blue right (dlsTalentTree)
+  function talentArt(file, trees, planObj, cur) {
+    const POOL = { y: `yellow`, r: `red`, b: `blue` }, isMine = cur === `mine`, sum = {}, counted = new Set();
+    const info = (t, n) => { const tag = String(t.tag), mineT = ((MYTAL[file] || {})[tag]) || {};
+      const path = planObj && planObj.path ? (planObj.path[tag] || []) : [], tgt = {};
+      (planObj && planObj.targets || []).filter(x => String(x.tree) === tag).forEach(x => tgt[x.talent] = x.points);
+      const lv = isMine ? (mineT[n.id] || 0) : 0, step = path.indexOf(n.id), on = isMine ? lv > 0 : step >= 0;
+      const pts = isMine ? lv : on ? (tgt[n.id] ?? n.max_level) : 0; if (pts && !counted.has(tag + `:` + n.id)) { counted.add(tag + `:` + n.id); sum[t.name] = (sum[t.name] || 0) + pts; }
+      return { on, badge: isMine ? `${lv}/${n.max_level}` : on ? `#${step + 1} · ${pts}/${n.max_level}` : `max ${n.max_level}`, attrs: `data-tnode="${tag}:${n.id}"` }; };
+    const list = trees.filter(([tid]) => tid && STRAT.talent_trees[String(tid)]).map(([tid, c]) => [STRAT.talent_trees[String(tid)], POOL[c]]);
+    if (!list.length || !window.dlsTalentTree) return ``;
+    list.forEach(([t]) => t.nodes.forEach(n => info(t, n)));   // point totals per tree for the labels
+    const svg = dlsTalentTree({ trees: list, info, sum: Object.fromEntries(Object.entries(sum).map(([k, v]) => [k, v + ` pts`])), hero: { img: window.dlsArt ? dlsArt(file)[0] : `` }, clickable: true, dimOff: !!(planObj || isMine) });
+    return `<div class="ttgame">${svg}</div>`;
+  }
   function talentBlock(file, S) {
     if (typeof STRAT === `undefined`) return ``;
     const g = GBY[file], st = (g && (g.strategy || ((g.forms || []).find(f => f.strategy) || {}).strategy)) || {};
@@ -1208,7 +1224,7 @@
         <button type="button" class="chip" data-tplan="mine" aria-pressed="${cur === `mine`}">My build</button>
         <button type="button" class="chip" data-tplan="" aria-pressed="${!cur}">Plain tree</button>
         ${cur === `mine` ? `<button type="button" class="chip" data-tclear>Reset my build</button>` : ``}</div>
-      <div class="tt3">${trees.map(([tid, c, n]) => tid ? treeView(file, tid, c, planObj) : `<div class="ttree ${c}"><div class="th">${esc(n || `–`)}: no tree data</div></div>`).join(``)}</div>
+      ${talentArt(file, trees, planObj, cur)}
       ${planObj ? `<div class="tt-side"><b>${esc(planObj.name)}</b><span>${esc(planObj.text || ``)}</span>
         <span class="lab">Key talents to reach:</span><ol>${(planObj.targets || []).map(x => { const t = STRAT.talent_trees[String(x.tree)] || { nodes: [] }, nd = t.nodes.find(n => n.id === x.talent) || {};
           return `<li><b>${esc(nd.name || `#` + x.talent)}</b> · ${x.points} pts <span class="lab">(${esc(t.name || x.tree)}) ${esc(nd.max_effect || ``)}</span></li>`; }).join(``)}</ol>
