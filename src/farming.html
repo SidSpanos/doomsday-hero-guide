@@ -273,7 +273,7 @@
     { f: `capt-russell`, n: `Capt.Russell`, tags: [[`t-zh`, `Zombie Hunter`]], txt: `Innate <b>Squad Experience Gain</b>.` },
     { f: `jaden`, n: `Jaden`, tags: [[`t-zh`, `Zombie Hunter`], [`t-ban`, `Ban list`]], txt: `Tree starts with the <b>+18% Squad XP</b> node. It's a <b>talent</b>, so Jaden must <b>lead</b>.` },
     { f: `lee-seung-won`, n: `Lee Seung-won`, tags: [[`t-zh`, `Zombie Hunter`], [`t-ban`, `Ban list`]], txt: `Named as a Zombie Hunter leader for the 3-squad method.` },
-    { f: `liam-mcfadden`, n: `Liam McFadden`, tags: [[`t-zh`, `Zombie Hunter`], [`t-ok`, `Tested`]], txt: `Your current leader. <b>Every zombie test</b> used him. Elite, cheap to level.` }
+    { f: `liam-mcfadden`, n: `Liam McFadden`, tags: [[`t-ok`, `Tested`]], txt: `Your current leader. <b>Every zombie test</b> used him. Elite, cheap to level. No Zombie Hunter tag in the game data.` }
   ];
   document.getElementById(`leaders`).innerHTML = LEADERS.map(l => `
     <article class="ld"><div class="h">${pic(l.f, l.n)}<h3 data-hero="${l.f}">${l.n}</h3></div>

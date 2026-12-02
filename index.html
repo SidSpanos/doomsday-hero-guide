@@ -3210,6 +3210,8 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
           &lt;li class=&quot;y&quot;&gt;&lt;b&gt;Talent tree&lt;/b&gt;&lt;span&gt;The leader&#x27;s tree applies to the whole march&lt;/span&gt;&lt;/li&gt;
           &lt;li class=&quot;y&quot;&gt;&lt;b&gt;Full skill damage&lt;/b&gt;&lt;span&gt;Every hero performs at full strength here&lt;/span&gt;&lt;/li&gt;
           &lt;li class=&quot;y&quot;&gt;&lt;b&gt;Travel speed&lt;/b&gt;&lt;span&gt;Leader&#x27;s base speed and travel talents set march speed&lt;/span&gt;&lt;/li&gt;
+          &lt;li class=&quot;y&quot;&gt;&lt;b&gt;Troop type&lt;/b&gt;&lt;span&gt;Sets the march&#x27;s troop type and represents the squad on the world map&lt;/span&gt;&lt;/li&gt;&lt;!-- [RULES CHANGE 3] matched to the Primary vs Deputy guide --&gt;
+          &lt;li class=&quot;y&quot;&gt;&lt;b&gt;Build first&lt;/b&gt;&lt;span&gt;Level the leader first and spend its talent points: scarce EXP and talent points go here&lt;/span&gt;&lt;/li&gt;
         &lt;/ul&gt;
       &lt;/div&gt;
       &lt;div class=&quot;vs&quot; aria-hidden=&quot;true&quot;&gt;+&lt;/div&gt;
@@ -3219,10 +3221,18 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
           &lt;li class=&quot;n&quot;&gt;&lt;b&gt;Talent tree&lt;/b&gt;&lt;span&gt;Not applied&lt;/span&gt;&lt;/li&gt;
           &lt;li class=&quot;w&quot;&gt;&lt;b&gt;Skills&lt;/b&gt;&lt;span&gt;Fire as normal, except some heroes take a penalty: &lt;strong&gt;Chun&lt;/strong&gt; loses much of her skill damage&lt;/span&gt;&lt;/li&gt;
           &lt;li class=&quot;n&quot;&gt;&lt;b&gt;Travel speed&lt;/b&gt;&lt;span&gt;Doesn&#x27;t set the march&#x27;s speed&lt;/span&gt;&lt;/li&gt;
+          &lt;li class=&quot;w&quot;&gt;&lt;b&gt;Levels&lt;/b&gt;&lt;span&gt;Doesn&#x27;t need max level once its key skills are up: upgrade the skills you use, save the rest&lt;/span&gt;&lt;/li&gt;&lt;!-- [RULES CHANGE 3] --&gt;
         &lt;/ul&gt;
       &lt;/div&gt;
     &lt;/div&gt;
     &lt;p class=&quot;muted&quot; style=&quot;font-size:.88rem;&quot;&gt;Rule of thumb: put the hero whose &lt;strong&gt;talent tree fits the job&lt;/strong&gt; in front, and the hero whose &lt;strong&gt;skills&lt;/strong&gt; help most behind.&lt;/p&gt;
+    &lt;!-- [RULES CHANGE 3] the 3 golden rules from the Primary vs Deputy guide --&gt;
+    &lt;div class=&quot;three&quot;&gt;
+      &lt;div class=&quot;panel&quot;&gt;&lt;h3&gt;1 · Buff or debuff first&lt;/h3&gt;&lt;p class=&quot;muted&quot; style=&quot;font-size:.88rem;&quot;&gt;When one hero sets things up (a buff or debuff) and the other deals the damage, try both orders in game and keep the better one.&lt;/p&gt;&lt;/div&gt;
+      &lt;div class=&quot;panel&quot;&gt;&lt;h3&gt;2 · Best level and talents in front&lt;/h3&gt;&lt;p class=&quot;muted&quot; style=&quot;font-size:.88rem;&quot;&gt;Only the leader&#x27;s talents apply to the march, and the leader sets its troop type.&lt;/p&gt;&lt;/div&gt;
+      &lt;div class=&quot;panel&quot;&gt;&lt;h3&gt;3 · Match troop types&lt;/h3&gt;&lt;p class=&quot;muted&quot; style=&quot;font-size:.88rem;&quot;&gt;Infantry with Infantry, Ranged with Ranged, Riders with Riders, for the troop bonuses.&lt;/p&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;p class=&quot;muted&quot; style=&quot;font-size:.88rem;&quot;&gt;Test any two heroes skill by skill on the &lt;strong&gt;Compare&lt;/strong&gt; tab; plan all five marches on &lt;strong&gt;5 Marches&lt;/strong&gt;.&lt;/p&gt;
   &lt;/section&gt;
 
   &lt;!-- [RULES CHANGE 1] 06 Zombie farming builder --&gt;
@@ -3254,7 +3264,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     // [RULES CHANGE 2] game art first (heroes.json), icons/ fallback; click opens the hero&#x27;s sheet
     el.innerHTML = heroes.map(([name, file]) =&gt; { const sl = window.dlsSlug ? dlsSlug(name) : file;
       return `&lt;span class=&quot;hero&quot; data-hero=&quot;${sl}&quot; title=&quot;Open ${name}&#x27;s character sheet&quot;&gt;&lt;span class=&quot;pic&quot;&gt;&lt;span aria-hidden=&quot;true&quot;&gt;${initials(name)}&lt;/span&gt;` +
-      (window.dlsImg ? dlsImg(sl, ``) : `&lt;img src=&quot;icons/${file}.png&quot; alt=&quot;&quot; onerror=&quot;this.remove()&quot;&gt;`) + `&lt;/span&gt;${name}&lt;/span&gt;`; }
+      (window.dlsImg ? dlsImg(sl, ``) : `&lt;img src=&quot;icons/${file}.png&quot; alt=&quot;&quot; onerror=&quot;this.remove()&quot;&gt;`) + `&lt;/span&gt;${name}${window.dlsUse ? dlsUse(name) : ``}&lt;/span&gt;`; }   // [RULES CHANGE 4] Arena meta %
     ).join(`&lt;span class=&quot;plus&quot; aria-hidden=&quot;true&quot;&gt;+&lt;/span&gt;`);
   });
 
@@ -3282,30 +3292,39 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   updateMix();
 
   // [RULES CHANGE 1] Zombie-farming builder (Sid&#x27;s notes, 2026-11-22)
+  // [RULES CHANGE 4] Leaders now match Deep Dive → Farming: heroes with the game&#x27;s Zombie Hunter tag
+  // (Charlie and Freya Herman have no Zombie Hunter tree in the game data, so they&#x27;re out). Liam stays as the tested Elite.
   const LEADS = {
-    &#x27;liam-mcfadden&#x27;: { name: `Liam McFadden`, sub: `Elite · top pick`, top: true },
-    &#x27;charlie&#x27;: { name: `Charlie`, sub: `Elite · alternative` },
-    &#x27;freya-herman&#x27;: { name: `Freya Herman`, sub: `Elite · alternative` }
+    &#x27;martin&#x27;: { name: `Martin`, sub: `EXP skill · top pick`, top: true, zh: true, perk: `its skill raises EXP for &lt;b&gt;both&lt;/b&gt; leader and assistant, up to &lt;b&gt;+50%&lt;/b&gt; at skill level 5`,
+      f2p: `&lt;b&gt;No Universal Shards:&lt;/b&gt; Police Station shards only (he&#x27;s on the never-spend list). Only his skill and tree matter here.` },
+    &#x27;jaden&#x27;: { name: `Jaden`, sub: `+18% Squad XP node`, zh: true, perk: `tree starts with the &lt;b&gt;+18% Squad XP&lt;/b&gt; node (a talent, so Jaden must lead)`,
+      f2p: `&lt;b&gt;No Universal Shards:&lt;/b&gt; Police Station shards only (never-spend list).` },
+    &#x27;capt-russell&#x27;: { name: `Capt. Russell`, sub: `Elite · Squad EXP`, zh: true, perk: `innate &lt;b&gt;Squad Experience Gain&lt;/b&gt;`,
+      f2p: `&lt;b&gt;F2P-friendly:&lt;/b&gt; Elite hero, levelled with Battle Manuals and Elite Badges; star up from daily Police Station searches.` },
+    &#x27;lee-seung-won&#x27;: { name: `Lee Seung-won`, sub: `Zombie Hunter tree`, zh: true, perk: `Zombie Hunter tree for the 3-squad method`,
+      f2p: `&lt;b&gt;No Universal Shards:&lt;/b&gt; Police Station shards only (never-spend list).` },
+    &#x27;liam-mcfadden&#x27;: { name: `Liam McFadden`, sub: `Elite · tested`, zh: false, perk: `every zombie test used him; no Zombie Hunter tag in the game data, so the tree bonuses may not apply`,
+      f2p: `&lt;b&gt;F2P-friendly:&lt;/b&gt; Elite hero, levelled with Battle Manuals and Elite Badges every 10 levels.` }
   };
   const ASSTS = {
     &#x27;bella&#x27;: { name: `Bella`, sub: `Extra map speed`, gives: `&lt;b&gt;+30% out-of-battle travel speed&lt;/b&gt;: more zombie targets per trip`, note: `Bella is a Rider hero: her Rider Squad ATK buff only helps Rider troops. Here she&#x27;s for the speed.` },
     &#x27;raigoro&#x27;: { name: `Raigoro`, sub: `Heavy shields`, gives: `&lt;b&gt;9,600 shield&lt;/b&gt; + counter damage: clear high-level zombies without heavy squad losses`, note: `Raigoro&#x27;s shield is the reason here; he&#x27;s also the leader of the top F2P Infantry pair, and a hero can only be in one march at a time.` }
   };
-  let farmL = `liam-mcfadden`, farmA = `raigoro`;
+  let farmL = `martin`, farmA = `raigoro`;
   const fini = n =&gt; { const p = n.split(/\s+/); return ((p[0]||`?`)[0] + (p[1] ? p[1][0] : ``)).toUpperCase(); };
   const fpic = (f, n) =&gt; `&lt;span class=&quot;pic&quot;&gt;&lt;span aria-hidden=&quot;true&quot;&gt;${fini(n)}&lt;/span&gt;${window.dlsImg ? dlsImg(f, ``) : `&lt;img src=&quot;icons/${f}.png&quot; alt=&quot;&quot; onerror=&quot;this.remove()&quot;&gt;`}&lt;/span&gt;`;
   function farmRender() {
     document.getElementById(`farm-lead`).innerHTML = Object.entries(LEADS).map(([f, h]) =&gt;
-      `&lt;button type=&quot;button&quot; class=&quot;opt&quot; data-l=&quot;${f}&quot; aria-pressed=&quot;${f === farmL}&quot;&gt;${fpic(f, h.name)}&lt;span&gt;${h.name}${h.top ? `&lt;span class=&quot;badge2&quot;&gt;Best&lt;/span&gt;` : ``}&lt;small&gt;${h.sub}&lt;/small&gt;&lt;/span&gt;&lt;/button&gt;`).join(``);
+      `&lt;button type=&quot;button&quot; class=&quot;opt&quot; data-l=&quot;${f}&quot; aria-pressed=&quot;${f === farmL}&quot;&gt;${fpic(f, h.name)}&lt;span&gt;${h.name}${h.top ? `&lt;span class=&quot;badge2&quot;&gt;Best&lt;/span&gt;` : ``}${window.dlsUse ? dlsUse(h.name) : ``}&lt;small&gt;${h.sub}&lt;/small&gt;&lt;/span&gt;&lt;/button&gt;`).join(``);
     document.getElementById(`farm-asst`).innerHTML = Object.entries(ASSTS).map(([f, h]) =&gt;
-      `&lt;button type=&quot;button&quot; class=&quot;opt&quot; data-a=&quot;${f}&quot; aria-pressed=&quot;${f === farmA}&quot;&gt;${fpic(f, h.name)}&lt;span&gt;${h.name}&lt;small&gt;${h.sub}&lt;/small&gt;&lt;/span&gt;&lt;/button&gt;`).join(``);
+      `&lt;button type=&quot;button&quot; class=&quot;opt&quot; data-a=&quot;${f}&quot; aria-pressed=&quot;${f === farmA}&quot;&gt;${fpic(f, h.name)}&lt;span&gt;${h.name}${window.dlsUse ? dlsUse(h.name) : ``}&lt;small&gt;${h.sub}&lt;/small&gt;&lt;/span&gt;&lt;/button&gt;`).join(``);
     const L = LEADS[farmL], A = ASSTS[farmA];
     document.getElementById(`farm-out`).innerHTML = `&lt;div class=&quot;res&quot;&gt;
       &lt;h3&gt;Your zombie-farming march&lt;/h3&gt;
-      &lt;div class=&quot;duo&quot;&gt;&lt;span class=&quot;hero&quot; data-hero=&quot;${farmL}&quot;&gt;${fpic(farmL, L.name)}${L.name}&lt;/span&gt;&lt;span class=&quot;plus&quot;&gt;+&lt;/span&gt;&lt;span class=&quot;hero&quot; data-hero=&quot;${farmA}&quot;&gt;${fpic(farmA, A.name)}${A.name}&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;duo&quot;&gt;&lt;span class=&quot;hero&quot; data-hero=&quot;${farmL}&quot;&gt;${fpic(farmL, L.name)}${L.name}${window.dlsUse ? dlsUse(L.name) : ``}&lt;/span&gt;&lt;span class=&quot;plus&quot;&gt;+&lt;/span&gt;&lt;span class=&quot;hero&quot; data-hero=&quot;${farmA}&quot;&gt;${fpic(farmA, A.name)}${A.name}${window.dlsUse ? dlsUse(A.name) : ``}&lt;/span&gt;&lt;/div&gt;
       &lt;ul&gt;
-        &lt;li&gt;&lt;b&gt;Leader ${L.name}&lt;/b&gt; → &lt;span class=&quot;ytag&quot;&gt;Zombie Hunter&lt;/span&gt; tree: energy cost discounts, bonus damage vs zombies, faster travel&lt;/li&gt;
-        &lt;li&gt;&lt;b&gt;F2P-friendly:&lt;/b&gt; Elite hero, levelled with Battle Manuals and Elite Badges every 10 levels; star up and awaken from daily Police Station searches. No Universal Legendary Shards.&lt;/li&gt;
+        &lt;li&gt;&lt;b&gt;Leader ${L.name}&lt;/b&gt; → ${L.zh ? `&lt;span class=&quot;ytag&quot;&gt;Zombie Hunter&lt;/span&gt; tree: energy cost discounts, bonus damage vs zombies, faster travel; ` : ``}${L.perk}&lt;/li&gt;
+        &lt;li&gt;${L.f2p}&lt;/li&gt;
         &lt;li&gt;&lt;b&gt;Assistant ${A.name}&lt;/b&gt; → ${A.gives}&lt;/li&gt;
       &lt;/ul&gt;
       &lt;p class=&quot;tip&quot;&gt;${A.note}&lt;/p&gt;
@@ -4408,7 +4427,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     { f: `capt-russell`, n: `Capt.Russell`, tags: [[`t-zh`, `Zombie Hunter`]], txt: `Innate &lt;b&gt;Squad Experience Gain&lt;/b&gt;.` },
     { f: `jaden`, n: `Jaden`, tags: [[`t-zh`, `Zombie Hunter`], [`t-ban`, `Ban list`]], txt: `Tree starts with the &lt;b&gt;+18% Squad XP&lt;/b&gt; node. It&#x27;s a &lt;b&gt;talent&lt;/b&gt;, so Jaden must &lt;b&gt;lead&lt;/b&gt;.` },
     { f: `lee-seung-won`, n: `Lee Seung-won`, tags: [[`t-zh`, `Zombie Hunter`], [`t-ban`, `Ban list`]], txt: `Named as a Zombie Hunter leader for the 3-squad method.` },
-    { f: `liam-mcfadden`, n: `Liam McFadden`, tags: [[`t-zh`, `Zombie Hunter`], [`t-ok`, `Tested`]], txt: `Your current leader. &lt;b&gt;Every zombie test&lt;/b&gt; used him. Elite, cheap to level.` }
+    { f: `liam-mcfadden`, n: `Liam McFadden`, tags: [[`t-ok`, `Tested`]], txt: `Your current leader. &lt;b&gt;Every zombie test&lt;/b&gt; used him. Elite, cheap to level. No Zombie Hunter tag in the game data.` }
   ];
   document.getElementById(`leaders`).innerHTML = LEADERS.map(l =&gt; `
     &lt;article class=&quot;ld&quot;&gt;&lt;div class=&quot;h&quot;&gt;${pic(l.f, l.n)}&lt;h3 data-hero=&quot;${l.f}&quot;&gt;${l.n}&lt;/h3&gt;&lt;/div&gt;

@@ -237,6 +237,8 @@
           <li class="y"><b>Talent tree</b><span>The leader's tree applies to the whole march</span></li>
           <li class="y"><b>Full skill damage</b><span>Every hero performs at full strength here</span></li>
           <li class="y"><b>Travel speed</b><span>Leader's base speed and travel talents set march speed</span></li>
+          <li class="y"><b>Troop type</b><span>Sets the march's troop type and represents the squad on the world map</span></li><!-- [RULES CHANGE 3] matched to the Primary vs Deputy guide -->
+          <li class="y"><b>Build first</b><span>Level the leader first and spend its talent points: scarce EXP and talent points go here</span></li>
         </ul>
       </div>
       <div class="vs" aria-hidden="true">+</div>
@@ -246,10 +248,18 @@
           <li class="n"><b>Talent tree</b><span>Not applied</span></li>
           <li class="w"><b>Skills</b><span>Fire as normal, except some heroes take a penalty: <strong>Chun</strong> loses much of her skill damage</span></li>
           <li class="n"><b>Travel speed</b><span>Doesn't set the march's speed</span></li>
+          <li class="w"><b>Levels</b><span>Doesn't need max level once its key skills are up: upgrade the skills you use, save the rest</span></li><!-- [RULES CHANGE 3] -->
         </ul>
       </div>
     </div>
     <p class="muted" style="font-size:.88rem;">Rule of thumb: put the hero whose <strong>talent tree fits the job</strong> in front, and the hero whose <strong>skills</strong> help most behind.</p>
+    <!-- [RULES CHANGE 3] the 3 golden rules from the Primary vs Deputy guide -->
+    <div class="three">
+      <div class="panel"><h3>1 · Buff or debuff first</h3><p class="muted" style="font-size:.88rem;">When one hero sets things up (a buff or debuff) and the other deals the damage, try both orders in game and keep the better one.</p></div>
+      <div class="panel"><h3>2 · Best level and talents in front</h3><p class="muted" style="font-size:.88rem;">Only the leader's talents apply to the march, and the leader sets its troop type.</p></div>
+      <div class="panel"><h3>3 · Match troop types</h3><p class="muted" style="font-size:.88rem;">Infantry with Infantry, Ranged with Ranged, Riders with Riders, for the troop bonuses.</p></div>
+    </div>
+    <p class="muted" style="font-size:.88rem;">Test any two heroes skill by skill on the <strong>Compare</strong> tab; plan all five marches on <strong>5 Marches</strong>.</p>
   </section>
 
   <!-- [RULES CHANGE 1] 06 Zombie farming builder -->
@@ -281,7 +291,7 @@
     // [RULES CHANGE 2] game art first (heroes.json), icons/ fallback; click opens the hero's sheet
     el.innerHTML = heroes.map(([name, file]) => { const sl = window.dlsSlug ? dlsSlug(name) : file;
       return `<span class="hero" data-hero="${sl}" title="Open ${name}'s character sheet"><span class="pic"><span aria-hidden="true">${initials(name)}</span>` +
-      (window.dlsImg ? dlsImg(sl, ``) : `<img src="icons/${file}.png" alt="" onerror="this.remove()">`) + `</span>${name}</span>`; }
+      (window.dlsImg ? dlsImg(sl, ``) : `<img src="icons/${file}.png" alt="" onerror="this.remove()">`) + `</span>${name}${window.dlsUse ? dlsUse(name) : ``}</span>`; }   // [RULES CHANGE 4] Arena meta %
     ).join(`<span class="plus" aria-hidden="true">+</span>`);
   });
 
@@ -309,30 +319,39 @@
   updateMix();
 
   // [RULES CHANGE 1] Zombie-farming builder (Sid's notes, 2026-11-22)
+  // [RULES CHANGE 4] Leaders now match Deep Dive → Farming: heroes with the game's Zombie Hunter tag
+  // (Charlie and Freya Herman have no Zombie Hunter tree in the game data, so they're out). Liam stays as the tested Elite.
   const LEADS = {
-    'liam-mcfadden': { name: `Liam McFadden`, sub: `Elite · top pick`, top: true },
-    'charlie': { name: `Charlie`, sub: `Elite · alternative` },
-    'freya-herman': { name: `Freya Herman`, sub: `Elite · alternative` }
+    'martin': { name: `Martin`, sub: `EXP skill · top pick`, top: true, zh: true, perk: `its skill raises EXP for <b>both</b> leader and assistant, up to <b>+50%</b> at skill level 5`,
+      f2p: `<b>No Universal Shards:</b> Police Station shards only (he's on the never-spend list). Only his skill and tree matter here.` },
+    'jaden': { name: `Jaden`, sub: `+18% Squad XP node`, zh: true, perk: `tree starts with the <b>+18% Squad XP</b> node (a talent, so Jaden must lead)`,
+      f2p: `<b>No Universal Shards:</b> Police Station shards only (never-spend list).` },
+    'capt-russell': { name: `Capt. Russell`, sub: `Elite · Squad EXP`, zh: true, perk: `innate <b>Squad Experience Gain</b>`,
+      f2p: `<b>F2P-friendly:</b> Elite hero, levelled with Battle Manuals and Elite Badges; star up from daily Police Station searches.` },
+    'lee-seung-won': { name: `Lee Seung-won`, sub: `Zombie Hunter tree`, zh: true, perk: `Zombie Hunter tree for the 3-squad method`,
+      f2p: `<b>No Universal Shards:</b> Police Station shards only (never-spend list).` },
+    'liam-mcfadden': { name: `Liam McFadden`, sub: `Elite · tested`, zh: false, perk: `every zombie test used him; no Zombie Hunter tag in the game data, so the tree bonuses may not apply`,
+      f2p: `<b>F2P-friendly:</b> Elite hero, levelled with Battle Manuals and Elite Badges every 10 levels.` }
   };
   const ASSTS = {
     'bella': { name: `Bella`, sub: `Extra map speed`, gives: `<b>+30% out-of-battle travel speed</b>: more zombie targets per trip`, note: `Bella is a Rider hero: her Rider Squad ATK buff only helps Rider troops. Here she's for the speed.` },
     'raigoro': { name: `Raigoro`, sub: `Heavy shields`, gives: `<b>9,600 shield</b> + counter damage: clear high-level zombies without heavy squad losses`, note: `Raigoro's shield is the reason here; he's also the leader of the top F2P Infantry pair, and a hero can only be in one march at a time.` }
   };
-  let farmL = `liam-mcfadden`, farmA = `raigoro`;
+  let farmL = `martin`, farmA = `raigoro`;
   const fini = n => { const p = n.split(/\s+/); return ((p[0]||`?`)[0] + (p[1] ? p[1][0] : ``)).toUpperCase(); };
   const fpic = (f, n) => `<span class="pic"><span aria-hidden="true">${fini(n)}</span>${window.dlsImg ? dlsImg(f, ``) : `<img src="icons/${f}.png" alt="" onerror="this.remove()">`}</span>`;
   function farmRender() {
     document.getElementById(`farm-lead`).innerHTML = Object.entries(LEADS).map(([f, h]) =>
-      `<button type="button" class="opt" data-l="${f}" aria-pressed="${f === farmL}">${fpic(f, h.name)}<span>${h.name}${h.top ? `<span class="badge2">Best</span>` : ``}<small>${h.sub}</small></span></button>`).join(``);
+      `<button type="button" class="opt" data-l="${f}" aria-pressed="${f === farmL}">${fpic(f, h.name)}<span>${h.name}${h.top ? `<span class="badge2">Best</span>` : ``}${window.dlsUse ? dlsUse(h.name) : ``}<small>${h.sub}</small></span></button>`).join(``);
     document.getElementById(`farm-asst`).innerHTML = Object.entries(ASSTS).map(([f, h]) =>
-      `<button type="button" class="opt" data-a="${f}" aria-pressed="${f === farmA}">${fpic(f, h.name)}<span>${h.name}<small>${h.sub}</small></span></button>`).join(``);
+      `<button type="button" class="opt" data-a="${f}" aria-pressed="${f === farmA}">${fpic(f, h.name)}<span>${h.name}${window.dlsUse ? dlsUse(h.name) : ``}<small>${h.sub}</small></span></button>`).join(``);
     const L = LEADS[farmL], A = ASSTS[farmA];
     document.getElementById(`farm-out`).innerHTML = `<div class="res">
       <h3>Your zombie-farming march</h3>
-      <div class="duo"><span class="hero" data-hero="${farmL}">${fpic(farmL, L.name)}${L.name}</span><span class="plus">+</span><span class="hero" data-hero="${farmA}">${fpic(farmA, A.name)}${A.name}</span></div>
+      <div class="duo"><span class="hero" data-hero="${farmL}">${fpic(farmL, L.name)}${L.name}${window.dlsUse ? dlsUse(L.name) : ``}</span><span class="plus">+</span><span class="hero" data-hero="${farmA}">${fpic(farmA, A.name)}${A.name}${window.dlsUse ? dlsUse(A.name) : ``}</span></div>
       <ul>
-        <li><b>Leader ${L.name}</b> → <span class="ytag">Zombie Hunter</span> tree: energy cost discounts, bonus damage vs zombies, faster travel</li>
-        <li><b>F2P-friendly:</b> Elite hero, levelled with Battle Manuals and Elite Badges every 10 levels; star up and awaken from daily Police Station searches. No Universal Legendary Shards.</li>
+        <li><b>Leader ${L.name}</b> → ${L.zh ? `<span class="ytag">Zombie Hunter</span> tree: energy cost discounts, bonus damage vs zombies, faster travel; ` : ``}${L.perk}</li>
+        <li>${L.f2p}</li>
         <li><b>Assistant ${A.name}</b> → ${A.gives}</li>
       </ul>
       <p class="tip">${A.note}</p>
