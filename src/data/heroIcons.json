@@ -1,0 +1,990 @@
+{
+ "catherine-calamity": {
+  "iconId": 1011,
+  "portrait": "/heroes_icons/1011/portrait.png",
+  "round": "/heroes_icons/1011/round.png",
+  "skills": {
+   "1": "/heroes_icons/1011/skill_1_active.png",
+   "2": "/heroes_icons/1011/skill_2_passive.png",
+   "3": "/heroes_icons/1011/skill_3_passive.png",
+   "4": "/heroes_icons/1011/skill_4_passive.png",
+   "awakened": "/heroes_icons/1011/skill_5_awakening.png"
+  }
+ },
+ "raigoro": {
+  "iconId": 1031,
+  "portrait": "/heroes_icons/1031/portrait.png",
+  "round": "/heroes_icons/1031/round.png",
+  "skills": {
+   "1": "/heroes_icons/1031/skill_1_active.png",
+   "2": "/heroes_icons/1031/skill_2_passive.png",
+   "3": "/heroes_icons/1031/skill_3_passive.png",
+   "4": "/heroes_icons/1031/skill_4_passive.png",
+   "awakened": "/heroes_icons/1031/skill_5_awakening.png"
+  }
+ },
+ "miyamoto-daichi": {
+  "iconId": 1095,
+  "portrait": "/heroes_icons/1095/portrait.png",
+  "round": "/heroes_icons/1095/round.png",
+  "skills": {
+   "1": "/heroes_icons/1095/skill_1_active.png",
+   "2": "/heroes_icons/1095/skill_2_passive.png",
+   "3": "/heroes_icons/1095/skill_4_passive.png",
+   "4": "/heroes_icons/1095/skill_3_passive.png",
+   "awakened": "/heroes_icons/1095/skill_5_awakening.png"
+  }
+ },
+ "isabella-vincens": {
+  "iconId": 1114,
+  "portrait": "/heroes_icons/1114/portrait.png",
+  "round": "/heroes_icons/1114/round.png",
+  "skills": {
+   "1": "/heroes_icons/1114/skill_1_active.png",
+   "2": "/heroes_icons/1114/skill_2_passive.png",
+   "3": "/heroes_icons/1114/skill_3_passive.png",
+   "4": "/heroes_icons/1114/skill_4_passive.png",
+   "awakened": "/heroes_icons/1114/skill_5_awakening.png"
+  }
+ },
+ "allison": {
+  "iconId": 1001,
+  "portrait": "/heroes_icons/1001/portrait.png",
+  "round": "/heroes_icons/1001/round.png",
+  "skills": {
+   "1": "/heroes_icons/1001/skill_1_active.png",
+   "2": "/heroes_icons/1001/skill_2_passive.png",
+   "3": "/heroes_icons/1001/skill_3_passive.png",
+   "4": "/heroes_icons/1001/skill_4_passive.png"
+  }
+ },
+ "chun": {
+  "iconId": 1080,
+  "portrait": "/heroes_icons/1080/portrait.png",
+  "round": "/heroes_icons/1080/round.png",
+  "skills": {
+   "1": "/heroes_icons/1080/skill_1_active.png",
+   "2": "/heroes_icons/1080/skill_2_passive.png",
+   "3": "/heroes_icons/1080/skill_3_passive.png",
+   "4": "/heroes_icons/1080/skill_4_passive.png",
+   "awakened": "/heroes_icons/1080/skill_5_awakening.png"
+  }
+ },
+ "hank-janowitz": {
+  "iconId": 1033,
+  "portrait": "/heroes_icons/1033/portrait.png",
+  "round": "/heroes_icons/1033/round.png",
+  "skills": {
+   "1": "/heroes_icons/1033/skill_1_active.png",
+   "2": "/heroes_icons/1033/skill_2_passive.png",
+   "3": "/heroes_icons/1033/skill_3_passive.png",
+   "4": "/heroes_icons/1033/skill_4_passive.png",
+   "awakened": "/heroes_icons/1033/skill_5_awakening.png"
+  }
+ },
+ "louis": {
+  "iconId": 1039,
+  "portrait": "/heroes_icons/1039/portrait.png",
+  "round": "/heroes_icons/1039/round.png",
+  "skills": {
+   "1": "/heroes_icons/1039/skill_1_active.png",
+   "2": "/heroes_icons/1039/skill_2_passive.png",
+   "3": "/heroes_icons/1039/skill_3_passive.png",
+   "4": "/heroes_icons/1039/skill_4_passive.png",
+   "awakened": "/heroes_icons/1039/skill_5_awakening.png"
+  }
+ },
+ "elena": {
+  "iconId": 1085,
+  "portrait": "/heroes_icons/1085/portrait.png",
+  "round": "/heroes_icons/1085/round.png",
+  "skills": {
+   "1": "/heroes_icons/1085/skill_1_active.png",
+   "2": "/heroes_icons/1085/skill_2_passive.png",
+   "3": "/heroes_icons/1085/skill_3_passive.png",
+   "4": "/heroes_icons/1085/skill_4_passive.png",
+   "awakened": "/heroes_icons/1085/skill_5_awakening.png"
+  }
+ },
+ "adut": {
+  "iconId": 1063,
+  "portrait": "/heroes_icons/1063/portrait.png",
+  "round": "/heroes_icons/1063/round.png",
+  "skills": {
+   "1": "/heroes_icons/1063/skill_1_active.png",
+   "2": "/heroes_icons/1063/skill_2_passive.png",
+   "3": "/heroes_icons/1063/skill_4_passive.png",
+   "4": "/heroes_icons/1063/skill_3_passive.png",
+   "awakened": "/heroes_icons/1063/skill_5_awakening.png"
+  }
+ },
+ "freya": {
+  "iconId": 1012,
+  "portrait": "/heroes_icons/1012/portrait.png",
+  "round": "/heroes_icons/1012/round.png",
+  "skills": {
+   "1": "/heroes_icons/1012/skill_1_active.png",
+   "2": "/heroes_icons/1012/skill_2_passive.png",
+   "3": "/heroes_icons/1012/skill_3_passive.png",
+   "4": "/heroes_icons/1012/skill_4_passive.png",
+   "awakened": "/heroes_icons/1012/skill_5_awakening.png"
+  }
+ },
+ "nakano": {
+  "iconId": 1023,
+  "portrait": "/heroes_icons/1023/portrait.png",
+  "round": "/heroes_icons/1023/round.png",
+  "skills": {
+   "1": "/heroes_icons/1023/skill_1_active.png",
+   "2": "/heroes_icons/1023/skill_2_passive.png",
+   "3": "/heroes_icons/1023/skill_3_passive.png",
+   "4": "/heroes_icons/1023/skill_4_passive.png",
+   "awakened": "/heroes_icons/1023/skill_5_awakening.png"
+  }
+ },
+ "akemi": {
+  "iconId": 1043,
+  "portrait": "/heroes_icons/1043/portrait.png",
+  "round": "/heroes_icons/1043/round.png",
+  "skills": {
+   "1": "/heroes_icons/1043/skill_1_active.png",
+   "2": "/heroes_icons/1043/skill_2_passive.png",
+   "3": "/heroes_icons/1043/skill_3_passive.png",
+   "4": "/heroes_icons/1043/skill_4_passive.png",
+   "awakened": "/heroes_icons/1043/skill_5_awakening.png"
+  }
+ },
+ "tom": {
+  "iconId": 1032,
+  "portrait": "/heroes_icons/1032/portrait.png",
+  "round": "/heroes_icons/1032/round.png",
+  "skills": {
+   "1": "/heroes_icons/1032/skill_1_active.png",
+   "2": "/heroes_icons/1032/skill_2_passive.png",
+   "3": "/heroes_icons/1032/skill_3_passive.png",
+   "4": "/heroes_icons/1032/skill_4_passive.png",
+   "awakened": "/heroes_icons/1032/skill_5_awakening.png"
+  }
+ },
+ "bella": {
+  "iconId": 1083,
+  "portrait": "/heroes_icons/1083/portrait.png",
+  "round": "/heroes_icons/1083/round.png",
+  "skills": {
+   "1": "/heroes_icons/1083/skill_1_active.png",
+   "2": "/heroes_icons/1083/skill_2_passive.png",
+   "3": "/heroes_icons/1083/skill_3_passive.png",
+   "4": "/heroes_icons/1083/skill_4_passive.png",
+   "awakened": "/heroes_icons/1083/skill_5_awakening.png"
+  }
+ },
+ "julia": {
+  "iconId": 1089,
+  "portrait": "/heroes_icons/1089/portrait.png",
+  "round": "/heroes_icons/1089/round.png",
+  "skills": {
+   "1": "/heroes_icons/1089/skill_1_active.png",
+   "2": "/heroes_icons/1089/skill_2_passive.png",
+   "3": "/heroes_icons/1089/skill_3_passive.png",
+   "4": "/heroes_icons/1089/skill_4_passive.png",
+   "awakened": "/heroes_icons/1089/skill_5_awakening.png"
+  }
+ },
+ "jaden": {
+  "iconId": 1061,
+  "portrait": "/heroes_icons/1061/portrait.png",
+  "round": "/heroes_icons/1061/round.png",
+  "skills": {
+   "1": "/heroes_icons/1061/skill_1_active.png",
+   "2": "/heroes_icons/1061/skill_2_passive.png",
+   "3": "/heroes_icons/1061/skill_3_passive.png",
+   "4": "/heroes_icons/1061/skill_4_passive.png",
+   "awakened": "/heroes_icons/1061/skill_5_awakening.png"
+  }
+ },
+ "cynthia": {
+  "iconId": 1034,
+  "portrait": "/heroes_icons/1034/portrait.png",
+  "round": "/heroes_icons/1034/round.png",
+  "skills": {
+   "1": "/heroes_icons/1034/skill_1_active.png",
+   "2": "/heroes_icons/1034/skill_2_passive.png",
+   "3": "/heroes_icons/1034/skill_3_passive.png",
+   "4": "/heroes_icons/1034/skill_4_passive.png",
+   "awakened": "/heroes_icons/1034/skill_5_awakening.png"
+  }
+ },
+ "peter": {
+  "iconId": 1013,
+  "portrait": "/heroes_icons/1013/portrait.png",
+  "round": "/heroes_icons/1013/round.png",
+  "skills": {
+   "1": "/heroes_icons/1013/skill_1_active.png",
+   "2": "/heroes_icons/1013/skill_2_passive.png",
+   "3": "/heroes_icons/1013/skill_3_passive.png",
+   "4": "/heroes_icons/1013/skill_4_passive.png",
+   "awakened": "/heroes_icons/1013/skill_5_awakening.png"
+  }
+ },
+ "mai": {
+  "iconId": 1201,
+  "portrait": "/heroes_icons/1201/portrait.png",
+  "round": "/heroes_icons/1201/round.png",
+  "skills": {
+   "1": "/heroes_icons/1201/skill_1_active.png",
+   "2": "/heroes_icons/1201/skill_2_passive.png",
+   "3": "/heroes_icons/1201/skill_3_passive.png",
+   "4": "/heroes_icons/1201/skill_4_passive.png",
+   "awakened": "/heroes_icons/1201/skill_5_awakening.png"
+  }
+ },
+ "victor": {
+  "iconId": 1090,
+  "portrait": "/heroes_icons/1090/portrait.png",
+  "round": "/heroes_icons/1090/round.png",
+  "skills": {
+   "1": "/heroes_icons/1090/skill_1_active.png",
+   "2": "/heroes_icons/1090/skill_2_passive.png",
+   "3": "/heroes_icons/1090/skill_3_passive.png",
+   "4": "/heroes_icons/1090/skill_4_passive.png",
+   "awakened": "/heroes_icons/1090/skill_5_awakening.png"
+  }
+ },
+ "thunder": {
+  "iconId": 1081,
+  "portrait": "/heroes_icons/1081/portrait.png",
+  "round": "/heroes_icons/1081/round.png",
+  "skills": {
+   "1": "/heroes_icons/1081/skill_1_active.png",
+   "2": "/heroes_icons/1081/skill_2_passive.png",
+   "3": "/heroes_icons/1081/skill_3_passive.png",
+   "4": "/heroes_icons/1081/skill_4_passive.png",
+   "awakened": "/heroes_icons/1081/skill_5_awakening.png"
+  }
+ },
+ "felix": {
+  "iconId": 1098,
+  "portrait": "/heroes_icons/1098/portrait.png",
+  "round": "/heroes_icons/1098/round.png",
+  "skills": {
+   "1": "/heroes_icons/1098/skill_1_active.png",
+   "2": "/heroes_icons/1098/skill_2_passive.png",
+   "3": "/heroes_icons/1098/skill_3_passive.png",
+   "4": "/heroes_icons/1098/skill_4_passive.png",
+   "awakened": "/heroes_icons/1098/skill_5_awakening.png"
+  }
+ },
+ "sven": {
+  "iconId": 1009,
+  "portrait": "/heroes_icons/1009/portrait.png",
+  "round": "/heroes_icons/1009/round.png",
+  "skills": {
+   "1": "/heroes_icons/1009/skill_1_active.png",
+   "2": "/heroes_icons/1009/skill_2_passive.png",
+   "3": "/heroes_icons/1009/skill_3_passive.png",
+   "4": "/heroes_icons/1009/skill_4_passive.png",
+   "awakened": "/heroes_icons/1009/skill_5_awakening.png"
+  }
+ },
+ "johnny": {
+  "iconId": 1082,
+  "portrait": "/heroes_icons/1082/portrait.png",
+  "round": "/heroes_icons/1082/round.png",
+  "skills": {
+   "1": "/heroes_icons/1082/skill_1_active.png",
+   "2": "/heroes_icons/1082/skill_2_passive.png",
+   "3": "/heroes_icons/1082/skill_3_passive.png",
+   "4": "/heroes_icons/1082/skill_4_passive.png",
+   "awakened": "/heroes_icons/1082/skill_5_awakening.png"
+  }
+ },
+ "maxine": {
+  "iconId": 1062,
+  "portrait": "/heroes_icons/1062/portrait.png",
+  "round": "/heroes_icons/1062/round.png",
+  "skills": {
+   "1": "/heroes_icons/1062/skill_1_active.png",
+   "2": "/heroes_icons/1062/skill_2_passive.png",
+   "3": "/heroes_icons/1062/skill_3_passive.png",
+   "4": "/heroes_icons/1062/skill_4_passive.png",
+   "awakened": "/heroes_icons/1062/skill_5_awakening.png"
+  }
+ },
+ "russell": {
+  "iconId": 1014,
+  "portrait": "/heroes_icons/1014/portrait.png",
+  "round": "/heroes_icons/1014/round.png",
+  "skills": {
+   "1": "/heroes_icons/1014/skill_1_active.png",
+   "2": "/heroes_icons/1014/skill_2_passive.png",
+   "3": "/heroes_icons/1014/skill_3_passive.png",
+   "4": "/heroes_icons/1014/skill_4_passive.png",
+   "awakened": "/heroes_icons/1014/skill_5_awakening.png"
+  }
+ },
+ "alexander": {
+  "iconId": 1025,
+  "portrait": "/heroes_icons/1025/portrait.png",
+  "round": "/heroes_icons/1025/round.png",
+  "skills": {
+   "1": "/heroes_icons/1025/skill_1_active.png",
+   "2": "/heroes_icons/1025/skill_2_passive.png",
+   "3": "/heroes_icons/1025/skill_3_passive.png",
+   "4": "/heroes_icons/1025/skill_4_passive.png",
+   "awakened": "/heroes_icons/1025/skill_5_awakening.png"
+  }
+ },
+ "martin": {
+  "iconId": 1070,
+  "portrait": "/heroes_icons/1070/portrait.png",
+  "round": "/heroes_icons/1070/round.png",
+  "skills": {
+   "1": "/heroes_icons/1070/skill_1_active.png",
+   "2": "/heroes_icons/1070/skill_2_passive.png",
+   "3": "/heroes_icons/1070/skill_3_passive.png",
+   "4": "/heroes_icons/1070/skill_4_passive.png",
+   "awakened": "/heroes_icons/1070/skill_5_awakening.png"
+  }
+ },
+ "peggy": {
+  "iconId": 1065,
+  "portrait": "/heroes_icons/1065/portrait.png",
+  "round": "/heroes_icons/1065/round.png",
+  "skills": {
+   "1": "/heroes_icons/1065/skill_1_active.png",
+   "2": "/heroes_icons/1065/skill_2_passive.png",
+   "3": "/heroes_icons/1065/skill_4_passive.png",
+   "4": "/heroes_icons/1065/skill_3_passive.png",
+   "awakened": "/heroes_icons/1065/skill_5_awakening.png"
+  }
+ },
+ "charlie": {
+  "iconId": 1002,
+  "portrait": "/heroes_icons/1002/portrait.png",
+  "round": "/heroes_icons/1002/round.png",
+  "skills": {
+   "1": "/heroes_icons/1002/skill_1_active.png",
+   "2": "/heroes_icons/1002/skill_4_passive.png",
+   "3": "/heroes_icons/1002/skill_3_passive.png",
+   "4": "/heroes_icons/1002/skill_2_passive.png",
+   "awakened": "/heroes_icons/1002/skill_5_awakening.png"
+  }
+ },
+ "lee": {
+  "iconId": 1036,
+  "portrait": "/heroes_icons/1036/portrait.png",
+  "round": "/heroes_icons/1036/round.png",
+  "skills": {
+   "1": "/heroes_icons/1036/skill_1_active.png",
+   "2": "/heroes_icons/1036/skill_2_passive.png",
+   "3": "/heroes_icons/1036/skill_3_passive.png",
+   "4": "/heroes_icons/1036/skill_4_passive.png",
+   "awakened": "/heroes_icons/1036/skill_5_awakening.png"
+  }
+ },
+ "robert": {
+  "iconId": 1087,
+  "portrait": "/heroes_icons/1087/portrait.png",
+  "round": "/heroes_icons/1087/round.png",
+  "skills": {
+   "1": "/heroes_icons/1087/skill_1_active.png",
+   "2": "/heroes_icons/1087/skill_2_passive.png",
+   "3": "/heroes_icons/1087/skill_3_passive.png",
+   "4": "/heroes_icons/1087/skill_4_passive.png",
+   "awakened": "/heroes_icons/1087/skill_5_awakening.png"
+  }
+ },
+ "jacob": {
+  "iconId": 1088,
+  "portrait": "/heroes_icons/1088/portrait.png",
+  "round": "/heroes_icons/1088/round.png",
+  "skills": {
+   "1": "/heroes_icons/1088/skill_1_active.png",
+   "2": "/heroes_icons/1088/skill_2_passive.png",
+   "3": "/heroes_icons/1088/skill_3_passive.png",
+   "4": "/heroes_icons/1088/skill_4_passive.png",
+   "awakened": "/heroes_icons/1088/skill_5_awakening.png"
+  }
+ },
+ "jonathan": {
+  "iconId": 1084,
+  "portrait": "/heroes_icons/1084/portrait.png",
+  "round": "/heroes_icons/1084/round.png",
+  "skills": {
+   "1": "/heroes_icons/1084/skill_1_active.png",
+   "2": "/heroes_icons/1084/skill_2_passive.png",
+   "3": "/heroes_icons/1084/skill_3_passive.png",
+   "4": "/heroes_icons/1084/skill_4_passive.png",
+   "awakened": "/heroes_icons/1084/skill_5_awakening.png"
+  }
+ },
+ "michelle": {
+  "iconId": 1021,
+  "portrait": "/heroes_icons/1021/portrait.png",
+  "round": "/heroes_icons/1021/round.png",
+  "skills": {
+   "1": "/heroes_icons/1021/skill_1_active.png",
+   "2": "/heroes_icons/1021/skill_2_passive.png",
+   "3": "/heroes_icons/1021/skill_3_passive.png",
+   "4": "/heroes_icons/1021/skill_4_passive.png"
+  }
+ },
+ "stella": {
+  "iconId": 1100,
+  "portrait": "/heroes_icons/1100/portrait.png",
+  "round": "/heroes_icons/1100/round.png",
+  "skills": {
+   "1": "/heroes_icons/1100/skill_1_active.png",
+   "2": "/heroes_icons/1100/skill_2_passive.png",
+   "3": "/heroes_icons/1100/skill_3_passive.png",
+   "4": "/heroes_icons/1100/skill_4_passive.png",
+   "awakened": "/heroes_icons/1100/skill_5_awakening.png"
+  }
+ },
+ "bodala": {
+  "iconId": 1101,
+  "portrait": "/heroes_icons/1101/portrait.png",
+  "round": "/heroes_icons/1101/round.png",
+  "skills": {
+   "1": "/heroes_icons/1101/skill_1_active.png",
+   "2": "/heroes_icons/1101/skill_2_passive.png",
+   "3": "/heroes_icons/1101/skill_3_passive.png",
+   "4": "/heroes_icons/1101/skill_4_passive.png",
+   "awakened": "/heroes_icons/1101/skill_5_awakening.png"
+  }
+ },
+ "bianca": {
+  "iconId": 1091,
+  "portrait": "/heroes_icons/1091/portrait.png",
+  "round": "/heroes_icons/1091/round.png",
+  "skills": {
+   "1": "/heroes_icons/1091/skill_1_active.png",
+   "2": "/heroes_icons/1091/skill_2_passive.png",
+   "3": "/heroes_icons/1091/skill_3_passive.png",
+   "4": "/heroes_icons/1091/skill_4_passive.png",
+   "awakened": "/heroes_icons/1091/skill_5_awakening.png"
+  }
+ },
+ "eddie": {
+  "iconId": 1086,
+  "portrait": "/heroes_icons/1086/portrait.png",
+  "round": "/heroes_icons/1086/round.png",
+  "skills": {
+   "1": "/heroes_icons/1086/skill_1_active.png",
+   "2": "/heroes_icons/1086/skill_2_passive.png",
+   "3": "/heroes_icons/1086/skill_3_passive.png",
+   "4": "/heroes_icons/1086/skill_4_passive.png",
+   "awakened": "/heroes_icons/1086/skill_5_awakening.png"
+  }
+ },
+ "edward": {
+  "iconId": 1018,
+  "portrait": "/heroes_icons/1018/portrait.png",
+  "round": "/heroes_icons/1018/round.png",
+  "skills": {
+   "1": "/heroes_icons/1018/skill_1_active.png",
+   "2": "/heroes_icons/1018/skill_2_passive.png",
+   "3": "/heroes_icons/1018/skill_3_passive.png",
+   "4": "/heroes_icons/1018/skill_4_passive.png",
+   "awakened": "/heroes_icons/1018/skill_5_awakening.png"
+  }
+ },
+ "rozalia": {
+  "iconId": 1122,
+  "portrait": "/heroes_icons/1122/portrait.png",
+  "round": "/heroes_icons/1122/round.png",
+  "skills": {
+   "1": "/heroes_icons/1122/skill_1_active.png",
+   "2": "/heroes_icons/1122/skill_2_passive.png",
+   "3": "/heroes_icons/1122/skill_3_passive.png",
+   "4": "/heroes_icons/1122/skill_4_passive.png",
+   "awakened": "/heroes_icons/1122/skill_5_awakening.png"
+  }
+ },
+ "sara-vandermeer": {
+  "iconId": 1094,
+  "portrait": "/heroes_icons/1094/portrait.png",
+  "round": "/heroes_icons/1094/round.png",
+  "skills": {
+   "1": "/heroes_icons/1094/skill_1_active.png",
+   "2": "/heroes_icons/1094/skill_2_passive.png",
+   "3": "/heroes_icons/1094/skill_3_passive.png",
+   "4": "/heroes_icons/1094/skill_4_passive.png",
+   "awakened": "/heroes_icons/1094/skill_5_awakening.png"
+  }
+ },
+ "john-sunderland": {
+  "iconId": 1019,
+  "portrait": "/heroes_icons/1019/portrait.png",
+  "round": "/heroes_icons/1019/round.png",
+  "skills": {
+   "1": "/heroes_icons/1019/skill_1_active.png",
+   "2": "/heroes_icons/1019/skill_4_passive.png",
+   "3": "/heroes_icons/1019/skill_3_passive.png",
+   "4": "/heroes_icons/1019/skill_2_passive.png",
+   "awakened": "/heroes_icons/1019/skill_5_awakening.png"
+  }
+ },
+ "liam-mcfadden": {
+  "iconId": 1024,
+  "portrait": "/heroes_icons/1024/portrait.png",
+  "round": "/heroes_icons/1024/round.png",
+  "skills": {
+   "1": "/heroes_icons/1024/skill_1_active.png",
+   "2": "/heroes_icons/1024/skill_4_passive.png",
+   "3": "/heroes_icons/1024/skill_3_passive.png",
+   "4": "/heroes_icons/1024/skill_2_passive.png",
+   "awakened": "/heroes_icons/1024/skill_5_awakening.png"
+  }
+ },
+ "xia": {
+  "iconId": 1015,
+  "portrait": "/heroes_icons/1015/portrait.png",
+  "round": "/heroes_icons/1015/round.png",
+  "skills": {
+   "1": "/heroes_icons/1015/skill_1_active.png",
+   "2": "/heroes_icons/1015/skill_4_passive.png",
+   "3": "/heroes_icons/1015/skill_3_passive.png",
+   "4": "/heroes_icons/1015/skill_2_passive.png",
+   "awakened": "/heroes_icons/1015/skill_5_awakening.png"
+  }
+ },
+ "park-dong-wook": {
+  "iconId": 1020,
+  "portrait": "/heroes_icons/1020/portrait.png",
+  "round": "/heroes_icons/1020/round.png",
+  "skills": {
+   "1": "/heroes_icons/1020/skill_1_active.png",
+   "2": "/heroes_icons/1020/skill_2_passive.png",
+   "3": "/heroes_icons/1020/skill_3_passive.png",
+   "4": "/heroes_icons/1020/skill_4_passive.png",
+   "awakened": "/heroes_icons/1020/skill_5_awakening.png"
+  }
+ },
+ "rubina": {
+  "iconId": 1104,
+  "portrait": "/heroes_icons/1104/portrait.png",
+  "round": "/heroes_icons/1104/round.png",
+  "skills": {
+   "1": "/heroes_icons/1104/skill_1_active.png",
+   "2": "/heroes_icons/1104/skill_2_passive.png",
+   "3": "/heroes_icons/1104/skill_3_passive.png",
+   "4": "/heroes_icons/1104/skill_4_passive.png",
+   "awakened": "/heroes_icons/1104/skill_5_awakening.png"
+  }
+ },
+ "ethan": {
+  "iconId": 1102,
+  "portrait": "/heroes_icons/1102/portrait.png",
+  "round": "/heroes_icons/1102/round.png",
+  "skills": {
+   "1": "/heroes_icons/1102/skill_1_active.png",
+   "2": "/heroes_icons/1102/skill_2_passive.png",
+   "3": "/heroes_icons/1102/skill_3_passive.png",
+   "4": "/heroes_icons/1102/skill_4_passive.png",
+   "awakened": "/heroes_icons/1102/skill_5_awakening.png"
+  }
+ },
+ "bard": {
+  "iconId": 1096,
+  "portrait": "/heroes_icons/1096/portrait.png",
+  "round": "/heroes_icons/1096/round.png",
+  "skills": {
+   "1": "/heroes_icons/1096/skill_1_active.png",
+   "2": "/heroes_icons/1096/skill_2_passive.png",
+   "3": "/heroes_icons/1096/skill_3_passive.png",
+   "4": "/heroes_icons/1096/skill_4_passive.png",
+   "awakened": "/heroes_icons/1096/skill_5_awakening.png"
+  }
+ },
+ "chasey": {
+  "iconId": 1099,
+  "portrait": "/heroes_icons/1099/portrait.png",
+  "round": "/heroes_icons/1099/round.png",
+  "skills": {
+   "1": "/heroes_icons/1099/skill_1_active.png",
+   "2": "/heroes_icons/1099/skill_2_passive.png",
+   "3": "/heroes_icons/1099/skill_3_passive.png",
+   "4": "/heroes_icons/1099/skill_4_passive.png",
+   "awakened": "/heroes_icons/1099/skill_5_awakening.png"
+  }
+ },
+ "daryl": {
+  "iconId": 1105,
+  "portrait": "/heroes_icons/1105/portrait.png",
+  "round": "/heroes_icons/1105/round.png",
+  "skills": {
+   "1": "/heroes_icons/1105/skill_1_active.png",
+   "2": "/heroes_icons/1105/skill_2_passive.png",
+   "3": "/heroes_icons/1105/skill_3_passive.png",
+   "4": "/heroes_icons/1105/skill_4_passive.png",
+   "awakened": "/heroes_icons/1105/skill_5_awakening.png"
+  }
+ },
+ "sophie": {
+  "iconId": 1103,
+  "portrait": "/heroes_icons/1103/portrait.png",
+  "round": "/heroes_icons/1103/round.png",
+  "skills": {
+   "1": "/heroes_icons/1103/skill_1_active.png",
+   "2": "/heroes_icons/1103/skill_2_passive.png",
+   "3": "/heroes_icons/1103/skill_3_passive.png",
+   "4": "/heroes_icons/1103/skill_4_passive.png",
+   "awakened": "/heroes_icons/1103/skill_5_awakening.png"
+  }
+ },
+ "lynne": {
+  "iconId": 1097,
+  "portrait": "/heroes_icons/1097/portrait.png",
+  "round": "/heroes_icons/1097/round.png",
+  "skills": {
+   "1": "/heroes_icons/1097/skill_1_active.png",
+   "2": "/heroes_icons/1097/skill_2_passive.png",
+   "3": "/heroes_icons/1097/skill_3_passive.png",
+   "4": "/heroes_icons/1097/skill_4_passive.png",
+   "awakened": "/heroes_icons/1097/skill_5_awakening.png"
+  }
+ },
+ "marco-eri": {
+  "iconId": 1202,
+  "portrait": "/heroes_icons/1202/portrait.png",
+  "round": "/heroes_icons/1202/round.png",
+  "skills": {
+   "1": "/heroes_icons/1202/skill_1_active.png",
+   "2": "/heroes_icons/1202/skill_2_passive.png",
+   "3": "/heroes_icons/1202/skill_3_passive.png",
+   "4": "/heroes_icons/1202/skill_4_passive.png",
+   "awakened": "/heroes_icons/1202/skill_5_awakening.png"
+  }
+ },
+ "master-jin": {
+  "iconId": 1040,
+  "portrait": "/heroes_icons/1040/portrait.png",
+  "round": "/heroes_icons/1040/round.png",
+  "skills": {
+   "1": "/heroes_icons/1040/skill_1_active.png",
+   "2": "/heroes_icons/1040/skill_2_passive.png",
+   "3": "/heroes_icons/1040/skill_3_passive.png",
+   "4": "/heroes_icons/1040/skill_4_passive.png",
+   "awakened": "/heroes_icons/1040/skill_5_awakening.png"
+  }
+ },
+ "janet-light": {
+  "iconId": 1113,
+  "portrait": "/heroes_icons/1113/portrait.png",
+  "round": "/heroes_icons/1113/round.png",
+  "skills": {
+   "1": "/heroes_icons/1113/skill_1_active.png",
+   "2": "/heroes_icons/1113/skill_2_passive.png",
+   "3": "/heroes_icons/1113/skill_3_passive.png",
+   "4": "/heroes_icons/1113/skill_4_passive.png",
+   "awakened": "/heroes_icons/1113/skill_5_awakening.png"
+  }
+ },
+ "eren-yeager": {
+  "iconId": 1204,
+  "portrait": "/heroes_icons/1204/portrait.png",
+  "round": "/heroes_icons/1204/round.png",
+  "skills": {
+   "1": "/heroes_icons/1204/skill_1_active.png",
+   "2": "/heroes_icons/1204/skill_2_passive.png",
+   "3": "/heroes_icons/1204/skill_3_passive.png",
+   "4": "/heroes_icons/1204/skill_4_passive.png",
+   "awakened": "/heroes_icons/1204/skill_5_awakening.png"
+  }
+ },
+ "jack-bronte": {
+  "iconId": 1203,
+  "portrait": "/heroes_icons/1203/portrait.png",
+  "round": "/heroes_icons/1203/round.png",
+  "skills": {
+   "1": "/heroes_icons/1203/skill_1_active.png",
+   "2": "/heroes_icons/1203/skill_2_passive.png",
+   "3": "/heroes_icons/1203/skill_3_passive.png",
+   "4": "/heroes_icons/1203/skill_4_passive.png",
+   "awakened": "/heroes_icons/1203/skill_5_awakening.png"
+  }
+ },
+ "sakura": {
+  "iconId": 1116,
+  "portrait": "/heroes_icons/1116/portrait.png",
+  "round": "/heroes_icons/1116/round.png",
+  "skills": {
+   "1": "/heroes_icons/1116/skill_1_active.png",
+   "2": "/heroes_icons/1116/skill_2_passive.png",
+   "3": "/heroes_icons/1116/skill_3_passive.png",
+   "4": "/heroes_icons/1116/skill_4_passive.png",
+   "awakened": "/heroes_icons/1116/skill_5_awakening.png"
+  }
+ },
+ "angela": {
+  "iconId": 1005,
+  "portrait": "/heroes_icons/1005/portrait.png",
+  "round": "/heroes_icons/1005/round.png",
+  "skills": {
+   "1": "/heroes_icons/1005/skill_1_active.png",
+   "2": "/heroes_icons/1005/skill_2_passive.png",
+   "3": "/heroes_icons/1005/skill_3_passive.png",
+   "4": "/heroes_icons/1005/skill_4_passive.png"
+  }
+ },
+ "kris": {
+  "iconId": 1004,
+  "portrait": "/heroes_icons/1004/portrait.png",
+  "round": "/heroes_icons/1004/round.png",
+  "skills": {
+   "1": "/heroes_icons/1004/skill_1_active.png",
+   "2": "/heroes_icons/1004/skill_2_passive.png",
+   "3": "/heroes_icons/1004/skill_3_passive.png",
+   "4": "/heroes_icons/1004/skill_4_passive.png"
+  }
+ },
+ "samuel": {
+  "iconId": 1007,
+  "portrait": "/heroes_icons/1007/portrait.png",
+  "round": "/heroes_icons/1007/round.png",
+  "skills": {
+   "1": "/heroes_icons/1007/skill_1_active.png",
+   "2": "/heroes_icons/1007/skill_2_passive.png",
+   "3": "/heroes_icons/1007/skill_3_passive.png",
+   "4": "/heroes_icons/1007/skill_4_passive.png"
+  }
+ },
+ "jeremy": {
+  "iconId": 1069,
+  "portrait": "/heroes_icons/1069/portrait.png",
+  "round": "/heroes_icons/1069/round.png",
+  "skills": {
+   "1": "/heroes_icons/1069/skill_1_active.png",
+   "2": "/heroes_icons/1069/skill_2_passive.png",
+   "3": "/heroes_icons/1069/skill_3_passive.png",
+   "4": "/heroes_icons/1069/skill_4_passive.png",
+   "awakened": "/heroes_icons/1069/skill_5_awakening.png"
+  }
+ },
+ "andrew-morrison": {
+  "iconId": 1003,
+  "portrait": "/heroes_icons/1003/portrait.png",
+  "round": "/heroes_icons/1003/round.png",
+  "skills": {
+   "1": "/heroes_icons/1003/skill_1_active.png",
+   "2": "/heroes_icons/1003/skill_2_passive.png",
+   "3": "/heroes_icons/1003/skill_3_passive.png",
+   "4": "/heroes_icons/1003/skill_4_passive.png"
+  }
+ },
+ "back-alley-doctor": {
+  "iconId": 1022,
+  "portrait": "/heroes_icons/1022/portrait.png",
+  "round": "/heroes_icons/1022/round.png",
+  "skills": {
+   "1": "/heroes_icons/1022/skill_1_active.png",
+   "2": "/heroes_icons/1022/skill_2_passive.png",
+   "3": "/heroes_icons/1022/skill_3_passive.png",
+   "4": "/heroes_icons/1022/skill_4_passive.png"
+  }
+ },
+ "stan": {
+  "iconId": 1008,
+  "portrait": "/heroes_icons/1008/portrait.png",
+  "round": "/heroes_icons/1008/round.png",
+  "skills": {
+   "1": "/heroes_icons/1008/skill_1_active.png",
+   "2": "/heroes_icons/1008/skill_2_passive.png",
+   "3": "/heroes_icons/1008/skill_3_passive.png",
+   "4": "/heroes_icons/1008/skill_4_passive.png"
+  }
+ },
+ "cassius": {
+  "iconId": 1121,
+  "portrait": "/heroes_icons/1121/portrait.png",
+  "round": "/heroes_icons/1121/round.png",
+  "skills": {
+   "1": "/heroes_icons/1121/skill_1_active.png",
+   "2": "/heroes_icons/1121/skill_2_passive.png",
+   "3": "/heroes_icons/1121/skill_3_passive.png",
+   "4": "/heroes_icons/1121/skill_4_passive.png",
+   "awakened": "/heroes_icons/1121/skill_5_awakening.png"
+  }
+ },
+ "sebastian": {
+  "iconId": 1124,
+  "portrait": "/heroes_icons/1124/portrait.png",
+  "round": "/heroes_icons/1124/round.png",
+  "skills": {
+   "1": "/heroes_icons/1124/skill_1_active.png",
+   "2": "/heroes_icons/1124/skill_2_passive.png",
+   "3": "/heroes_icons/1124/skill_3_passive.png",
+   "4": "/heroes_icons/1124/skill_4_passive.png",
+   "awakened": "/heroes_icons/1124/skill_5_awakening.png"
+  }
+ },
+ "valeria": {
+  "iconId": 1125,
+  "portrait": "/heroes_icons/1125/portrait.png",
+  "round": "/heroes_icons/1125/round.png",
+  "skills": {
+   "1": "/heroes_icons/1125/skill_1_active.png",
+   "2": "/heroes_icons/1125/skill_2_passive.png",
+   "3": "/heroes_icons/1125/skill_3_passive.png",
+   "4": "/heroes_icons/1125/skill_4_passive.png",
+   "awakened": "/heroes_icons/1125/skill_5_awakening.png"
+  }
+ },
+ "boyd-warden": {
+  "iconId": 1109,
+  "portrait": "/heroes_icons/1109/portrait.png",
+  "round": "/heroes_icons/1109/round.png",
+  "skills": {
+   "1": "/heroes_icons/1109/skill_1_active.png",
+   "2": "/heroes_icons/1109/skill_2_passive.png",
+   "3": "/heroes_icons/1109/skill_3_passive.png",
+   "4": "/heroes_icons/1109/skill_4_passive.png",
+   "awakened": "/heroes_icons/1109/skill_5_awakening.png"
+  }
+ },
+ "cedric": {
+  "iconId": 1110,
+  "portrait": "/heroes_icons/1110/portrait.png",
+  "round": "/heroes_icons/1110/round.png",
+  "skills": {
+   "1": "/heroes_icons/1110/skill_1_active.png",
+   "2": "/heroes_icons/1110/skill_2_passive.png",
+   "3": "/heroes_icons/1110/skill_3_passive.png",
+   "4": "/heroes_icons/1110/skill_4_passive.png",
+   "awakened": "/heroes_icons/1110/skill_5_awakening.png"
+  }
+ },
+ "charon": {
+  "iconId": 1117,
+  "portrait": "/heroes_icons/1117/portrait.png",
+  "round": "/heroes_icons/1117/round.png",
+  "skills": {
+   "1": "/heroes_icons/1117/skill_1_active.png",
+   "2": "/heroes_icons/1117/skill_2_passive.png",
+   "3": "/heroes_icons/1117/skill_3_passive.png",
+   "4": "/heroes_icons/1117/skill_4_passive.png",
+   "awakened": "/heroes_icons/1117/skill_5_awakening.png"
+  }
+ },
+ "claude-le-blanc": {
+  "iconId": 1106,
+  "portrait": "/heroes_icons/1106/portrait.png",
+  "round": "/heroes_icons/1106/round.png",
+  "skills": {
+   "1": "/heroes_icons/1106/skill_1_active.png",
+   "2": "/heroes_icons/1106/skill_2_passive.png",
+   "3": "/heroes_icons/1106/skill_3_passive.png",
+   "4": "/heroes_icons/1106/skill_4_passive.png",
+   "awakened": "/heroes_icons/1106/skill_5_awakening.png"
+  }
+ },
+ "eileen-volt": {
+  "iconId": 1107,
+  "portrait": "/heroes_icons/1107/portrait.png",
+  "round": "/heroes_icons/1107/round.png",
+  "skills": {
+   "1": "/heroes_icons/1107/skill_1_active.png",
+   "2": "/heroes_icons/1107/skill_2_passive.png",
+   "3": "/heroes_icons/1107/skill_3_passive.png",
+   "4": "/heroes_icons/1107/skill_4_passive.png",
+   "awakened": "/heroes_icons/1107/skill_5_awakening.png"
+  }
+ },
+ "julien": {
+  "iconId": 1115,
+  "portrait": "/heroes_icons/1115/portrait.png",
+  "round": "/heroes_icons/1115/round.png",
+  "skills": {
+   "1": "/heroes_icons/1115/skill_1_active.png",
+   "2": "/heroes_icons/1115/skill_2_passive.png",
+   "3": "/heroes_icons/1115/skill_3_passive.png",
+   "4": "/heroes_icons/1115/skill_4_passive.png",
+   "awakened": "/heroes_icons/1115/skill_5_awakening.png"
+  }
+ },
+ "maxwell": {
+  "iconId": 1119,
+  "portrait": "/heroes_icons/1119/portrait.png",
+  "round": "/heroes_icons/1119/round.png",
+  "skills": {
+   "1": "/heroes_icons/1119/skill_1_active.png",
+   "2": "/heroes_icons/1119/skill_2_passive.png",
+   "3": "/heroes_icons/1119/skill_3_passive.png",
+   "4": "/heroes_icons/1119/skill_4_passive.png",
+   "awakened": "/heroes_icons/1119/skill_5_awakening.png"
+  }
+ },
+ "metok-tso": {
+  "iconId": 1120,
+  "portrait": "/heroes_icons/1120/portrait.png",
+  "round": "/heroes_icons/1120/round.png",
+  "skills": {
+   "1": "/heroes_icons/1120/skill_1_active.png",
+   "2": "/heroes_icons/1120/skill_2_passive.png",
+   "3": "/heroes_icons/1120/skill_3_passive.png",
+   "4": "/heroes_icons/1120/skill_4_passive.png",
+   "awakened": "/heroes_icons/1120/skill_5_awakening.png"
+  }
+ },
+ "nova": {
+  "iconId": 1118,
+  "portrait": "/heroes_icons/1118/portrait.png",
+  "round": "/heroes_icons/1118/round.png",
+  "skills": {
+   "1": "/heroes_icons/1118/skill_1_active.png",
+   "2": "/heroes_icons/1118/skill_2_passive.png",
+   "3": "/heroes_icons/1118/skill_3_passive.png",
+   "4": "/heroes_icons/1118/skill_4_passive.png",
+   "awakened": "/heroes_icons/1118/skill_5_awakening.png"
+  }
+ },
+ "rick-light": {
+  "iconId": 1112,
+  "portrait": "/heroes_icons/1112/portrait.png",
+  "round": "/heroes_icons/1112/round.png",
+  "skills": {
+   "1": "/heroes_icons/1112/skill_1_active.png",
+   "2": "/heroes_icons/1112/skill_2_passive.png",
+   "3": "/heroes_icons/1112/skill_3_passive.png",
+   "4": "/heroes_icons/1112/skill_4_passive.png",
+   "awakened": "/heroes_icons/1112/skill_5_awakening.png"
+  }
+ },
+ "riven": {
+  "iconId": 1092,
+  "portrait": "/heroes_icons/1092/portrait.png",
+  "round": "/heroes_icons/1092/round.png",
+  "skills": {
+   "1": "/heroes_icons/1092/skill_1_active.png",
+   "2": "/heroes_icons/1092/skill_2_passive.png",
+   "3": "/heroes_icons/1092/skill_3_passive.png",
+   "4": "/heroes_icons/1092/skill_4_passive.png",
+   "awakened": "/heroes_icons/1092/skill_5_awakening.png"
+  }
+ },
+ "spectra": {
+  "iconId": 1111,
+  "portrait": "/heroes_icons/1111/portrait.png",
+  "round": "/heroes_icons/1111/round.png",
+  "skills": {
+   "1": "/heroes_icons/1111/skill_1_active.png",
+   "2": "/heroes_icons/1111/skill_2_passive.png",
+   "3": "/heroes_icons/1111/skill_3_passive.png",
+   "4": "/heroes_icons/1111/skill_4_passive.png",
+   "awakened": "/heroes_icons/1111/skill_5_awakening.png"
+  }
+ },
+ "norah": {
+  "iconId": 1108,
+  "portrait": "/heroes_icons/1108/portrait.png",
+  "round": "/heroes_icons/1108/round.png",
+  "skills": {
+   "1": "/heroes_icons/1108/skill_1_active.png",
+   "2": "/heroes_icons/1108/skill_2_passive.png",
+   "3": "/heroes_icons/1108/skill_3_passive.png",
+   "4": "/heroes_icons/1108/skill_4_passive.png",
+   "awakened": "/heroes_icons/1108/skill_5_awakening.png"
+  }
+ }
+}

@@ -1,0 +1,55 @@
+{
+  "app": "survivor-hero-guide",
+  "exportedAt": "2026-12-01T19:34:47.501Z",
+  "data": {
+    "version": 1,
+    "accounts": [
+      {
+        "id": "main",
+        "name": "Main Account",
+        "heroes": [
+          {
+            "id": "raigoro",
+            "level": 50,
+            "stars": 5,
+            "skills": {
+              "skill1": 3,
+              "skill2": 1,
+              "skill3": 2,
+              "skill4": 2,
+              "awakened": 0
+            },
+            "isAwakened": false,
+            "might": 266170,
+            "mightHistory": [
+              {
+                "at": "2026-11-30T22:00:34.563Z",
+                "might": 266170,
+                "source": "scan"
+              }
+            ],
+            "damage": 1177,
+            "defense": 8409,
+            "hp": 272460,
+            "statHistory": [
+              {
+                "at": "2026-11-30T22:00:34.563Z",
+                "level": 50,
+                "stars": 5,
+                "damage": 1177,
+                "defense": 8409,
+                "hp": 272460,
+                "might": 266170
+              }
+            ],
+            "updatedAt": "2026-11-30T22:00:34.563Z"
+          }
+        ]
+      }
+    ],
+    "activeAccount": "main",
+    "marches": [],
+    "lastBackup": null,
+    "fragmentGoals": []
+  }
+}
