@@ -251,6 +251,35 @@ DISCLAIMER = """<div class="dls-disc" role="note" style="border:1px dashed #ffe0
   <p style="margin:0;color:#a098b0;font-size:.92rem;max-width:90ch">The meat is <strong style="color:#e8e0f0">your own roster</strong> and <strong style="color:#e8e0f0">how often these makeups actually show up</strong>. Right now that's tracked from <strong style="color:#e8e0f0">Arena</strong> lineups (the <span class="dls-use u2" style="margin:0">⚔ %</span> next to each hero: the share of captured top players running them). Battle makeups come next, all based on frequency of use.</p>
   <p style="margin:0;color:#a098b0;font-size:.92rem;max-width:90ch">Nobody is telling you to boil your pasta with a teaspoon of oil. Take everything with a grain of salt: <strong style="color:#e8e0f0">there is no be-all and end-all pairing or hero.</strong></p>
 </div>"""
+# [BUILD CHANGE 20] Corrections to the doomsday-quest compare export (Sid, 2026-12-02). The export files enemy debuffs
+# (negative values: "cuts the target's ATK by X%") as the hero's own boosts, and zombie-only damage as general Extra DMG.
+# Fixed here so every page (Compare, 5 Marches, Best by Role, PvE Rally) reads it right; the export itself is untouched.
+DEBUFF_KIND = {'ATK': 'Enemy ATK cut', 'DEF': 'Enemy DEF cut', 'ATK+DEF': 'Enemy ATK+DEF cut', 'HP': 'Enemy HP cut',
+               'DMG bonus': 'Enemy DMG cut', 'Counter DMG': 'Enemy ATK cut', 'Speed': 'Slow'}
+def _compare_data():
+    data = json.load(open(srcf('data/compare-data.json'), encoding='utf-8'))
+    fixed = 0
+    for h in data['heroes']:
+        for sk in h['skills'].values():
+            e = (sk.get('effect') or '')
+            for c in sk.get('components') or []:
+                k, neg, lab = c.get('kind'), any(v < 0 for v in c.get('values', [])), (c.get('label') or '').lower()
+                if k == 'ATK' and not c.get('pct') and neg and 'stamina' in e.lower(): c['kind'] = 'Other'; fixed += 1              # Peggy: "X less Stamina"
+                elif not c.get('pct') and k in ('Speed', 'ATK', 'DEF', 'HP', 'DMG bonus') and not neg: c['kind'] = 'Damage factor'; fixed += 1   # flat 16500 etc. = a damage factor (Maxwell "if faster", Xia, Nova)
+                elif k == 'Damage factor' and c.get('pct') and neg: c['kind'] = 'Slow' if re.search(r'travel speed', e, re.I) else 'Enemy DMG cut'; fixed += 1   # Maxwell: −30% travel speed
+                elif neg and 'received' in lab: c['kind'] = 'Counter DMG taken cut'; fixed += 1                                       # Norah: counter DMG received -X%
+                elif neg and k in DEBUFF_KIND:
+                    kind = DEBUFF_KIND[k]
+                    m = re.search(r'(cuts?|reduces?|reducing|lowers?|strips?)\b(.*)', e, re.I | re.S)   # which stat the debuff clause names
+                    if m and kind.startswith('Enemy') and kind != 'Enemy ATK+DEF cut':
+                        named = [x for x in ('ATK', 'DEF', 'HP') if re.search(r'\b' + x + r'\b', m.group(2))]
+                        stat = kind.split()[1]
+                        if stat in ('ATK', 'DEF', 'HP') and named and stat not in named and len(named) == 1: kind = 'Enemy ' + named[0] + ' cut'   # Jaden: "cuts the attacked Squad's DEF"
+                    c['kind'] = kind; fixed += 1
+                elif k == 'DMG bonus' and not neg and re.search(r'zombie', e, re.I) and ('zombie' in lab or not re.search(r'(?<!to )\bDMG (dealt )?by X', re.sub(r'(dealt )?to Zombies', '', e, flags=re.I))):
+                    c['kind'] = 'Zombie DMG'; fixed += 1
+    data['corrections'] = {'count': fixed, 'note': 'Enemy debuffs and zombie-only damage re-typed by the hero guide build (BUILD CHANGE 20).'}
+    return data
 def page_src(fn):
     if fn == 'roster.html': return roster_src()
     src = open(srcf(fn), encoding='utf-8').read()
@@ -268,7 +297,7 @@ def page_src(fn):
         if '<!--DISCLAIMER-->' in src: src = src.replace('<!--DISCLAIMER-->', DISCLAIMER, 1)
         elif '</header>' in src: src = src.replace('</header>', '</header>\n' + DISCLAIMER, 1)
     if '/*__COMPARE__*/' in src:  # [BUILD CHANGE 12/13] compare-data.json + compare.js (exports stripped) embedded (Compare, 5 Marches)
-        data = json.load(open(srcf('data/compare-data.json'), encoding='utf-8'))
+        data = _compare_data()
         js = open(srcf('data/compare.js'), encoding='utf-8').read().replace('export function', 'function').replace('export const', 'const')
         src = src.replace('/*__COMPARE__*/', 'const DATA = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n' + js)
     return src

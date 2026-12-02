@@ -105,6 +105,8 @@
     <div class="slots" id="slots"></div>
   </section>
   <p class="note">Values come from the in-game skill screens (source: doomsday-quest Hero Compare). Fragment costs per skill step: Legendary S1 10/10/15/15 · S2 25/30/35/40 · S3 40/45/50/55 · S4 70/75/80/85; others S1 10/10/10/20 · S2 20/20/20/30 · S3 30/30/30/40 · S4 40/40/40/50. Skill 2/3/4 open at 2★/3★/4★.</p>
+  <!-- [COMPARE CHANGE 2] data corrections note -->
+  <p class="note" id="datanote"></p>
 </div>
 
 <dialog id="picker">
@@ -275,6 +277,7 @@ window.addEventListener('storage', e => {
   if (e.key === 'dls-hero-levels' || e.key === 'dls-owned' || e.key === null) { LV = read('dls-hero-levels', {}); OWN = new Set(read('dls-owned', [])); render(); }
 });
 render();
+{ const n = (DATA.corrections || {}).count; if (n) document.getElementById('datanote').innerHTML = `<b>Data note:</b> the skill data comes from the doomsday-quest export, corrected by this guide: enemy debuffs (cuts to an enemy's ATK, DEF, HP or DMG, and slows) count as <b>debuffs</b>, not as your own boosts, and zombie-only damage counts as <b>DMG to zombies</b>, not general Extra DMG. ${n} skill values re-typed.`; }
 </script>
 </body>
 </html>

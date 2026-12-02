@@ -294,7 +294,7 @@ function marchSheet(m) {
     <div class="mrow"><span class="ml">Skills</span><div class="sk2">${cols.join('')}</div></div>
     ${eff.length ? `<div class="mrow"><span class="ml">Together</span><span class="effs">${eff.join('')}</span></div>` : ''}
     ${warn.map(w => `<div class="warn-box">⚠ ${w}</div>`).join('')}${tips.map(t => `<div class="tipline">› ${t}</div>`).join('')}
-    <small class="muted">Skill levels from your Compare levels (example levels where unset). * Pending testing, research &amp; player input.</small></details>`;
+    <small class="muted">Skill levels from your Compare levels (example levels where unset). Enemy debuffs and zombie-only damage are listed as such, corrected from the source data (see Compare). * Pending testing, research &amp; player input.</small></details>`;
 }
 const update = (n, patch) => { M = M.map(m => m.march === n ? { ...m, ...patch } : m); save(); render(); };
 const setTier = (n, t) => update(n, { troopTier: t });

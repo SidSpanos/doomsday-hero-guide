@@ -19,6 +19,10 @@ const SKILL_LABELS = {
   'ATK %': 'ATK boost from skills', 'DEF %': 'DEF boost from skills', 'HP %': 'HP boost from skills',
   'Speed %': 'Speed boost from skills', 'Slow %': 'Slow from skills', 'Counter DMG %': 'Counter DMG from skills',
   'DMG bonus %': 'Extra DMG from skills', 'DMG reduction %': 'DMG-taken cut from skills', 'Rage': 'Rage drain (skill)',
+  // [GUIDE] kinds added by the hero guide build's corrections (enemy debuffs, zombie-only damage)
+  'Zombie DMG %': 'DMG to zombies from skills', 'Enemy ATK cut %': 'Enemy ATK cut (debuff)', 'Enemy DEF cut %': 'Enemy DEF cut (debuff)',
+  'Enemy ATK+DEF cut %': 'Enemy ATK and DEF cut (debuff)', 'Enemy HP cut %': 'Enemy HP cut (debuff)', 'Enemy DMG cut %': 'Enemy DMG cut (debuff)',
+  'Counter DMG taken cut %': 'Counter DMG taken cut from skills', 'Rage %': 'Rage gain from skills',
 };
 export const skillLabel = (key) => SKILL_LABELS[key] ?? `${key} (skill)`;
 
