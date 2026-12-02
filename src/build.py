@@ -180,10 +180,22 @@ def roster_src():
     src = open(srcf('roster.html'), encoding='utf-8').read()
     assert '/*GAME_DATA*/' in src
     return src.replace('/*GAME_DATA*/', GAME_JS + '\n  ' + STRAT_JS + '\n  ' + META_JS)
+# [BUILD CHANGE 15] Shared "not a follow-me guide" disclaimer (Sid, 2026-12-02): pages with hand-written combos.
+# Goes where a page has <!--DISCLAIMER-->, else right after its first </header>.
+DISCLAIMER_PAGES = ['legends.html', 'f2p.html', 'p2p.html', 'p2w.html']
+DISCLAIMER = """<div class="dls-disc" role="note" style="border:1px dashed #ffe04a;border-radius:8px;padding:14px 16px;display:grid;gap:8px;margin:14px 0;background:color-mix(in srgb,#ffe04a 5%,#111118);font:15px/1.55 system-ui,sans-serif">
+  <span style="font:800 .7rem/1 ui-monospace,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:#ffe04a">Read this first · not a follow-me guide</span>
+  <p style="margin:0;color:#a098b0;font-size:.92rem;max-width:90ch">This guide is <strong style="color:#e8e0f0">a set of tools and guides to help you carve your own path</strong>, not a script to copy. Some combos here may be outdated, and some may no longer be viable. They stay for reference: <strong style="color:#e8e0f0">a skeleton waiting for the meat</strong>.</p>
+  <p style="margin:0;color:#a098b0;font-size:.92rem;max-width:90ch">The meat is <strong style="color:#e8e0f0">your own roster</strong> and <strong style="color:#e8e0f0">how often these makeups actually show up</strong>. Right now that's tracked from <strong style="color:#e8e0f0">Arena</strong> lineups (the <span class="dls-use u2" style="margin:0">⚔ %</span> next to each hero: the share of captured top players running them). Battle makeups come next, all based on frequency of use.</p>
+  <p style="margin:0;color:#a098b0;font-size:.92rem;max-width:90ch">Nobody is telling you to boil your pasta with a teaspoon of oil. Take everything with a grain of salt: <strong style="color:#e8e0f0">there is no be-all and end-all pairing or hero.</strong></p>
+</div>"""
 def page_src(fn):
     if fn == 'roster.html': return roster_src()
     src = open(srcf(fn), encoding='utf-8').read()
     if fn == 'meta.html': src = src.replace('/*META_DATA*/', META_JS)
+    if fn in DISCLAIMER_PAGES:
+        if '<!--DISCLAIMER-->' in src: src = src.replace('<!--DISCLAIMER-->', DISCLAIMER, 1)
+        elif '</header>' in src: src = src.replace('</header>', '</header>\n' + DISCLAIMER, 1)
     if '/*__COMPARE__*/' in src:  # [BUILD CHANGE 12/13] compare-data.json + compare.js (exports stripped) embedded (Compare, 5 Marches)
         data = json.load(open(srcf('data/compare-data.json'), encoding='utf-8'))
         js = open(srcf('data/compare.js'), encoding='utf-8').read().replace('export function', 'function').replace('export const', 'const')
