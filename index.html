@@ -2067,7 +2067,8 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     // [CHANGE 11] &quot;A / B&quot; slot text -&gt; each name its own sheet link
     function heroNames(slotText) {
       return slotText.split(`/`).map(n =&gt; { const t = n.trim(), sl = window.dlsSlug ? dlsSlug(t) : heroSlug(t);
-        return (window.DLS_ART &amp;&amp; DLS_ART[sl]) ? `&lt;span data-hero=&quot;${sl}&quot; title=&quot;Open ${t}&#x27;s character sheet&quot;&gt;${t}&lt;/span&gt;` : t; }).join(` / `);
+        const use = window.dlsUse ? dlsUse(t) : ``;   // [F2P CHANGE 16] Arena meta % next to every hero name in a pairing
+        return ((window.DLS_ART &amp;&amp; DLS_ART[sl]) ? `&lt;span data-hero=&quot;${sl}&quot; title=&quot;Open ${t}&#x27;s character sheet&quot;&gt;${t}&lt;/span&gt;` : t) + use; }).join(` / `);
     }
     function heroIconsFor(slotText) {
       return `&lt;div class=&quot;icon-row&quot;&gt;${slotText.split(`/`).map(s =&gt; heroIcon(s.trim())).join(``)}&lt;/div&gt;`;

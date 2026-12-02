@@ -1622,7 +1622,8 @@
     // [CHANGE 11] "A / B" slot text -> each name its own sheet link
     function heroNames(slotText) {
       return slotText.split(`/`).map(n => { const t = n.trim(), sl = window.dlsSlug ? dlsSlug(t) : heroSlug(t);
-        return (window.DLS_ART && DLS_ART[sl]) ? `<span data-hero="${sl}" title="Open ${t}'s character sheet">${t}</span>` : t; }).join(` / `);
+        const use = window.dlsUse ? dlsUse(t) : ``;   // [F2P CHANGE 16] Arena meta % next to every hero name in a pairing
+        return ((window.DLS_ART && DLS_ART[sl]) ? `<span data-hero="${sl}" title="Open ${t}'s character sheet">${t}</span>` : t) + use; }).join(` / `);
     }
     function heroIconsFor(slotText) {
       return `<div class="icon-row">${slotText.split(`/`).map(s => heroIcon(s.trim())).join(``)}</div>`;
