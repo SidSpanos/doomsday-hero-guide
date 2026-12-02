@@ -270,6 +270,7 @@ page = f'''<!DOCTYPE html>
   const DEEP = {DEEP!r};
   function showDeep() {{ let t = 'rules'; try {{ const x = localStorage.getItem('dls-deep-tab'); if (DEEP.includes(x)) t = x; }} catch (e) {{}} show(t); }}
   try {{ const t = localStorage.getItem('dls-guide-tab'); if (TABS.includes(t)) show(t); }} catch (e) {{}}
+  if (/^#sheet=/.test(location.hash)) show('roster');  // [BUILD CHANGE 14] a sheet link (#sheet=<hero>) opens on the Roster tab
   // Hero name clicked on any tab -> Roster tab, open that hero's sheet
   window.addEventListener('message', e => {{
     const f = e.data && e.data.dlsOpenSheet; if (!f) return;

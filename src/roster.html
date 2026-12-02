@@ -1279,9 +1279,13 @@
     const keepY = el.dataset.file === file && el.classList.contains(`open`);
     el.classList.add(`open`); if (!keepY) el.scrollTop = 0; el.dataset.file = file;
     mountStage(file, S);
-    try { history.replaceState(null, ``, `#sheet=${file}`); } catch (e) {}
+    sheetHash(`#sheet=${file}`);
   }
-  function closeSheet() { killPlayer(); const el = document.getElementById(`sheet`); el.classList.remove(`open`); el.innerHTML = ``; el.dataset.file = ``; try { history.replaceState(null, ``, `#`); } catch (e) {} }
+  // [ROSTER CHANGE 30 · FIX] This page runs in a srcdoc iframe: its own history.replaceState took the parent's address
+  // (e.g. /Doomsday_Hero_Guides_Combined.html#sheet=jaden), and Back then loaded the whole site inside the frame.
+  // The sheet link now lives on the top page's address only, which never reloads anything.
+  function sheetHash(h) { try { const w = window.top || window; w.history.replaceState(null, ``, w.location.pathname + w.location.search + h); } catch (e) {} }
+  function closeSheet() { killPlayer(); const el = document.getElementById(`sheet`); el.classList.remove(`open`); el.innerHTML = ``; el.dataset.file = ``; sheetHash(``); }
   const reopen = () => { const el = document.getElementById(`sheet`), y = el.scrollTop; openSheet(el.dataset.file); el.scrollTop = y; };
   const edFor = f => (EDITS[f] = EDITS[f] || {});
 
@@ -1540,7 +1544,7 @@
 
   probeAll();
   render();
-  { const m = location.hash.match(/sheet=([\w-]+)/); if (m && (BY_FILE[m[1]] || SHEETS[m[1]])) openSheet(m[1]); }
+  { let h = ``; try { h = (window.top || window).location.hash; } catch (e) {} const m = h.match(/sheet=([\w-]+)/); if (m && (BY_FILE[m[1]] || SHEETS[m[1]])) openSheet(m[1]); }
 
   // [ROSTER CHANGE 22] Owned heroes export / import
   const ownRows = () => HEROES.filter(h => owned.has(h.file)).sort((a, b) => (RAR_ORD[a.rarity] ?? 9) - (RAR_ORD[b.rarity] ?? 9) || a.troop.localeCompare(b.troop) || a.name.localeCompare(b.name));

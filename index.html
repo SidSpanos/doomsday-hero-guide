@@ -10005,9 +10005,13 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     const keepY = el.dataset.file === file &amp;&amp; el.classList.contains(`open`);
     el.classList.add(`open`); if (!keepY) el.scrollTop = 0; el.dataset.file = file;
     mountStage(file, S);
-    try { history.replaceState(null, ``, `#sheet=${file}`); } catch (e) {}
+    sheetHash(`#sheet=${file}`);
   }
-  function closeSheet() { killPlayer(); const el = document.getElementById(`sheet`); el.classList.remove(`open`); el.innerHTML = ``; el.dataset.file = ``; try { history.replaceState(null, ``, `#`); } catch (e) {} }
+  // [ROSTER CHANGE 30 · FIX] This page runs in a srcdoc iframe: its own history.replaceState took the parent&#x27;s address
+  // (e.g. /Doomsday_Hero_Guides_Combined.html#sheet=jaden), and Back then loaded the whole site inside the frame.
+  // The sheet link now lives on the top page&#x27;s address only, which never reloads anything.
+  function sheetHash(h) { try { const w = window.top || window; w.history.replaceState(null, ``, w.location.pathname + w.location.search + h); } catch (e) {} }
+  function closeSheet() { killPlayer(); const el = document.getElementById(`sheet`); el.classList.remove(`open`); el.innerHTML = ``; el.dataset.file = ``; sheetHash(``); }
   const reopen = () =&gt; { const el = document.getElementById(`sheet`), y = el.scrollTop; openSheet(el.dataset.file); el.scrollTop = y; };
   const edFor = f =&gt; (EDITS[f] = EDITS[f] || {});
 
@@ -10266,7 +10270,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
 
   probeAll();
   render();
-  { const m = location.hash.match(/sheet=([\w-]+)/); if (m &amp;&amp; (BY_FILE[m[1]] || SHEETS[m[1]])) openSheet(m[1]); }
+  { let h = ``; try { h = (window.top || window).location.hash; } catch (e) {} const m = h.match(/sheet=([\w-]+)/); if (m &amp;&amp; (BY_FILE[m[1]] || SHEETS[m[1]])) openSheet(m[1]); }
 
   // [ROSTER CHANGE 22] Owned heroes export / import
   const ownRows = () =&gt; HEROES.filter(h =&gt; owned.has(h.file)).sort((a, b) =&gt; (RAR_ORD[a.rarity] ?? 9) - (RAR_ORD[b.rarity] ?? 9) || a.troop.localeCompare(b.troop) || a.name.localeCompare(b.name));
@@ -10752,6 +10756,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   const DEEP = ['rules', 'combat', 'zombies', 'farming'];
   function showDeep() { let t = 'rules'; try { const x = localStorage.getItem('dls-deep-tab'); if (DEEP.includes(x)) t = x; } catch (e) {} show(t); }
   try { const t = localStorage.getItem('dls-guide-tab'); if (TABS.includes(t)) show(t); } catch (e) {}
+  if (/^#sheet=/.test(location.hash)) show('roster');  // [BUILD CHANGE 14] a sheet link (#sheet=<hero>) opens on the Roster tab
   // Hero name clicked on any tab -> Roster tab, open that hero's sheet
   window.addEventListener('message', e => {
     const f = e.data && e.data.dlsOpenSheet; if (!f) return;
