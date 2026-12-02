@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Five-March Lineup Builder</title>
+<!-- [MARCHES] Five-March Lineup Builder, ported from doomsday-quest (app/src/lib/lineup.ts + pages/Lineup.tsx).
+     Catalogue + pairs = compare-data.json (embedded with compare.js by build.py). Your heroes = dls-owned + dls-hero-levels.
+     Saved: dls-marches (per profile). -->
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0a0a12; --surface: #111118; --surface-2: #161624; --surface-3: #1e1e30;
+    --text: #e8e0f0; --muted: #a098b0; --line: #302840; --line-2: #5a5068;
+    --amber: #f59e0b; --cyan: #06b6d4; --good: #10b981; --warn: #f59e0b;
+    --mono: ui-monospace, "Space Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 system-ui, "Inter", sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 22px; display: grid; gap: 14px; }
+  h1 { margin: 0; font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.1rem); letter-spacing: -0.02em; }
+  p { margin: 0; }
+  .muted { color: var(--muted); } .amber { color: var(--amber); } .cyan { color: var(--cyan); } .good { color: var(--good); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 8px; }
+  .caps { font: 800 .72rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .marches { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
+  button { font: 700 .8rem/1 system-ui, sans-serif; color: var(--text); background: var(--surface-3); border: 1px solid var(--line-2); border-radius: 8px; padding: 9px 14px; cursor: pointer; }
+  button:hover { border-color: var(--text); }
+  button.pri { background: var(--cyan); color: #04121a; border: 0; }
+  .chip { padding: 6px 10px; border-radius: 999px; font-size: .74rem; }
+  .chip.on { background: var(--cyan); color: #04121a; border-color: transparent; }
+  .num { font: 800 1.3rem/1 var(--mono); color: var(--amber); }
+  .seat { text-align: left; min-height: 74px; display: grid; gap: 6px; align-content: start; padding: 10px; background: var(--surface-2); }
+  .seat .lab { font: 800 .68rem/1 var(--mono); letter-spacing: .08em; }
+  .who { display: flex; gap: 8px; align-items: center; }
+  .pic { position: relative; width: 38px; height: 38px; border-radius: 8px; overflow: hidden; background: var(--surface-3); flex: 0 0 auto; display: grid; place-items: center; font: 800 .8rem var(--mono); color: var(--muted); }
+  .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .tier { font: 800 .7rem/1 var(--mono); padding: 4px 6px; border-radius: 5px; background: var(--surface-3); }
+  .warn-box { border: 1px solid color-mix(in srgb, var(--warn) 50%, var(--line)); background: color-mix(in srgb, var(--warn) 8%, var(--surface)); border-radius: 8px; padding: 8px 10px; font-size: .86rem; }
+  .small { font-size: .82rem; }
+  dialog { background: var(--surface); color: var(--text); border: 1px solid var(--line-2); border-radius: 14px; padding: 18px; width: min(620px, 94vw); max-height: 86vh; }
+  dialog::backdrop { background: #000b; }
+  .plist { display: grid; gap: 6px; margin-top: 10px; max-height: 60vh; overflow: auto; }
+  .plist button { display: flex; gap: 8px; align-items: center; text-align: left; font-weight: 600; padding: 6px 8px; }
+  .plist .grow { flex: 1; }
+  input[type=search] { width: 100%; background: var(--surface-3); color: var(--text); border: 1px solid var(--line-2); border-radius: 8px; padding: 8px 10px; font: 600 .9rem system-ui; }
+  @media (max-width: 700px) { .grid2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <h1>Five-March Lineup Builder</h1>
+    <p class="muted">Pick a lead and a deputy for each march. Clashes are flagged as you go. Your heroes = the ones you own (Roster) or have set levels for (Compare).</p>
+  </div>
+  <div class="grid2">
+    <div class="card"><span class="caps">Lineup strength</span><span class="muted small">Heroes' recorded Might, all marches</span><span class="num" id="might">0</span></div>
+    <div class="card"><span class="caps">Troop composition</span><span class="small" id="mix"></span></div>
+  </div>
+  <div class="card">
+    <b>Fill empty marches for me</b>
+    <span class="muted small">Puts your strongest combat heroes in the empty slots: known pairs first (verified &gt; guide &gt; estimate), then tier, level and stars, with a same-troop deputy. Marches you already set stay as they are.</span>
+    <div class="row"><button type="button" class="pri" onclick="doFill()">✨ Auto-fill from my roster</button><button type="button" onclick="clearAll()">🗑 Clear all</button></div>
+    <span class="amber small" id="emptyNote" hidden>No heroes yet: tick the ones you own in Roster (or set levels in Compare) first.</span>
+  </div>
+  <div class="card">
+    <b>Troop tier for all marches</b>
+    <div class="row" id="allTier"></div>
+  </div>
+  <div class="card" id="checks"></div>
+  <div class="marches" id="marches"></div>
+  <div class="card">
+    <b>Share</b>
+    <div class="row">
+      <button type="button" onclick="share('discord')">📋 Copy for Discord</button>
+      <button type="button" onclick="share('plain')">📋 Copy as text</button>
+      <button type="button" onclick="share('chat')">📋 Copy for game chat</button>
+      <span class="good small" id="copied"></span>
+    </div>
+  </div>
+</div>
+
+<dialog id="picker">
+  <div class="row" style="justify-content:space-between"><b id="ph"></b><button type="button" onclick="picker.close()">✕</button></div>
+  <p class="muted small">Suggested partners for the other seat are listed first.</p>
+  <div class="row" style="margin-top:8px"><input type="search" id="pq" placeholder="Search…" oninput="renderPick()"><button type="button" onclick="seat(null)">Leave empty</button></div>
+  <div class="plist" id="plist"></div>
+</dialog>
+
+<script>
+/*__COMPARE__*/
+
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch (e) { return d; } };
+const gslug = h => (window.DLS_ID && DLS_ID[String(h.icons && h.icons.iconId)]) || h.id;
+const nameOf = h => (window.DLS_HERO && DLS_HERO[gslug(h)] ? DLS_HERO[gslug(h)][0] : h.name);
+const pic = h => `<span class="pic">${esc(nameOf(h).slice(0, 1))}${window.dlsImg ? dlsImg(gslug(h), '') : ''}</span>`;
+
+const TROOP_TIERS = ['T3', 'T4', 'T5', 'T6'];
+const COMBAT = new Set(['Infantry', 'Rider', 'Ranged']);
+const ECONOMY_NAMES = new Set(['peggy', 'cynthia', 'cynthia calamity', 'liam mcfadden']);
+const TRUST = { verified: 10, guide: 8, 'hero-list': 2, fallback: 1 };
+const TIER_STRENGTH = { 'S+': 5, S: 4, A: 3, B: 2, C: 1 };
+const TIER_ORDER = ['S+', 'S', 'A', 'B', 'C'];
+const tierIndex = t => { const i = TIER_ORDER.indexOf(t); return i < 0 ? 9 : i; };
+const emptyMarches = () => [1, 2, 3, 4, 5].map(m => ({ march: m, primaryHeroId: null, deputyHeroId: null, troopTier: 'T4' }));
+
+/* ---------- heroes: catalogue + your levels (Compare) + owned (Roster) ---------- */
+let HEROES = [], BY = new Map(), MINE = [];
+function loadHeroes() {
+  const LV = read('dls-hero-levels', {}), OWN = new Set(read('dls-owned', []));
+  HEROES = DATA.heroes.map(c => {
+    const g = gslug(c), s = LV[g] || c.example || {};
+    return { id: c.id, gslug: g, name: nameOf(c), tier: c.tier || '', squadType: c.squadType || '', role: c.role || '', icons: c.icons,
+      level: s.level || 1, stars: s.stars || 1, might: s.might ?? null, mine: OWN.has(g) || Boolean(LV[g]), set: Boolean(LV[g]) };
+  });
+  BY = new Map(HEROES.map(h => [h.id, h]));
+  MINE = HEROES.filter(h => h.mine);
+}
+let M = read('dls-marches', null); if (!Array.isArray(M) || M.length !== 5) M = emptyMarches();
+const save = () => { try { localStorage.setItem('dls-marches', JSON.stringify(M)); } catch (e) {} };
+
+const economyHero = h => h.squadType === 'Gathering' || ECONOMY_NAMES.has(h.name.trim().toLowerCase()) || /gather|economy|resource/i.test(h.role);
+const strength = h => (TIER_STRENGTH[h.tier] ?? 1.5) + Math.min(h.level, 60) / 120 + h.stars / 24;
+const troopsMatch = (a, b) => a.squadType === b.squadType || !COMBAT.has(a.squadType) || !COMBAT.has(b.squadType);
+const pairTrust = p => (p.confidence === 'verified' || p.source === 'reviewed') ? TRUST.verified : (p.confidence === 'guide' || p.source === 'published') ? TRUST.guide : TRUST[p.source] ?? 1;
+const pairsForHero = id => DATA.pairs.filter(p => p.primaryHero === id || p.deputyHero === id).map(p => ({ p, partner: p.primaryHero === id ? p.deputyHero : p.primaryHero }));
+
+function marchMight(m) {
+  const v = [m.primaryHeroId, m.deputyHeroId].map(id => id && BY.get(id)).filter(Boolean).map(h => h.might).filter(x => typeof x === 'number');
+  return v.length ? v.reduce((a, b) => a + b, 0) : null;
+}
+const shortMight = v => v === null ? '—' : v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : v >= 1e3 ? (v / 1e3).toFixed(1) + 'k' : String(v);
+function troopOf(m) {
+  const p = m.primaryHeroId && BY.get(m.primaryHeroId), d = m.deputyHeroId && BY.get(m.deputyHeroId);
+  if (p && COMBAT.has(p.squadType)) return p.squadType;
+  if (d && COMBAT.has(d.squadType)) return d.squadType;
+  return p || d ? 'Any troop' : undefined;
+}
+function troopMix() {
+  const mix = new Map();
+  for (const m of M) { const t = troopOf(m); if (!t || t === 'Any troop') continue; const k = t + ':' + m.troopTier; const c = mix.get(k); if (c) c.count++; else mix.set(k, { count: 1, type: t, tier: m.troopTier }); }
+  return [...mix.values()].map(v => `${v.count} ${v.type} (${v.tier})`);
+}
+function warnings() {
+  const out = [], seats = new Map(), high = M.some(m => m.troopTier === 'T5' || m.troopTier === 'T6');
+  for (const m of M) {
+    const p = m.primaryHeroId && BY.get(m.primaryHeroId), d = m.deputyHeroId && BY.get(m.deputyHeroId);
+    for (const [seat, h] of [['Primary', p], ['Deputy', d]]) {
+      if (!h) continue;
+      seats.set(h.id, [...(seats.get(h.id) || []), `March ${m.march} ${seat}`]);
+      if (economyHero(h)) out.push(`${h.name} is a gathering/economy hero but sits in battle March ${m.march}.`);
+    }
+    if (p && d && p.id !== d.id && COMBAT.has(p.squadType) && COMBAT.has(d.squadType) && p.squadType !== d.squadType) out.push(`March ${m.march} troop mismatch: a ${p.squadType} lead with a ${d.squadType} deputy.`);
+    if (high && m.troopTier === 'T3' && ((p && COMBAT.has(p.squadType)) || (d && COMBAT.has(d.squadType)))) out.push(`March ${m.march}: T3 troops may take heavy losses in field fights and lairs.`);
+  }
+  for (const [id, list] of seats) if (list.length > 1) out.push(`${BY.get(id)?.name || 'A hero'} is used twice: ${list.join(' and ')}.`);
+  return out;
+}
+
+/* ---------- auto-fill ---------- */
+function fillCandidates(pool) {
+  const by = new Map(pool.map(h => [h.id, h])), best = new Map();
+  const add = c => { const k = [c.lead.id, c.deputy.id].sort().join(':'); const cur = best.get(k); if (!cur || c.score > cur.score) best.set(k, c); };
+  for (const p of DATA.pairs) { const lead = by.get(p.primaryHero), deputy = by.get(p.deputyHero); if (!lead || !deputy || lead.id === deputy.id) continue; add({ lead, deputy, pairing: p, score: pairTrust(p) + strength(lead) + strength(deputy) }); }
+  for (const a of pool) for (const b of pool) { if (a.id >= b.id || !troopsMatch(a, b)) continue; const [lead, deputy] = strength(a) >= strength(b) ? [a, b] : [b, a]; add({ lead, deputy, score: strength(lead) + strength(deputy) }); }
+  return [...best.values()].sort((x, y) => y.score - x.score);
+}
+function autoFill(marches, heroes) {
+  const used = new Set(marches.flatMap(m => [m.primaryHeroId, m.deputyHeroId]).filter(Boolean));
+  const pool = () => heroes.filter(h => !economyHero(h) && !used.has(h.id));
+  const out = marches.map(m => {
+    const seated = m.primaryHeroId ?? m.deputyHeroId;
+    if (!seated || (m.primaryHeroId && m.deputyHeroId)) return m;
+    const fixed = BY.get(seated); if (!fixed) return m;
+    const pick = fillCandidates([fixed, ...pool()]).find(c => c.lead.id === fixed.id || c.deputy.id === fixed.id); if (!pick) return m;
+    const partner = pick.lead.id === fixed.id ? pick.deputy : pick.lead; used.add(partner.id);
+    return m.primaryHeroId ? { ...m, deputyHeroId: partner.id } : { ...m, primaryHeroId: partner.id };
+  });
+  return out.map(m => {
+    if (m.primaryHeroId || m.deputyHeroId) return m;
+    const pick = fillCandidates(pool())[0];
+    if (!pick) { const solo = pool().sort((a, b) => tierIndex(a.tier) - tierIndex(b.tier) || b.level - a.level)[0]; if (!solo) return m; used.add(solo.id); return { ...m, primaryHeroId: solo.id }; }
+    used.add(pick.lead.id); used.add(pick.deputy.id);
+    return { ...m, primaryHeroId: pick.lead.id, deputyHeroId: pick.deputy.id };
+  });
+}
+
+/* ---------- share ---------- */
+function lineupText(format) {
+  if (format === 'chat') {
+    let line = 'MARCHES »';
+    for (const m of M) { const p = m.primaryHeroId && BY.get(m.primaryHeroId)?.name, d = m.deputyHeroId && BY.get(m.deputyHeroId)?.name; if (!p && !d) continue; const next = `${line} M${m.march} ${p || '?'} + ${d || '?'} |`; if (next.length > 190) break; line = next; }
+    return line.replace(/ \|$/, '');
+  }
+  const rows = M.map(m => {
+    const p = (m.primaryHeroId && BY.get(m.primaryHeroId)?.name) || 'Unassigned', d = (m.deputyHeroId && BY.get(m.deputyHeroId)?.name) || 'Unassigned';
+    const troop = troopOf(m) || 'Unassigned', might = marchMight(m);
+    return format === 'discord'
+      ? `March ${m.march} [${m.troopTier} ${troop}]: ${p} (Primary) + ${d} (Deputy)${might === null ? '' : ` — heroes ${shortMight(might)} Might`}`
+      : `MARCH ${m.march}\nPrimary — ${p}\nDeputy — ${d}\nTroop tier — ${m.troopTier} ${troop}${might === null ? '' : ` · Heroes' Might — ${shortMight(might)}`}`;
+  });
+  return [format === 'discord' ? '**FIVE-MARCH WAR DECK**' : 'FIVE-MARCH ALLIANCE WAR LINEUP', ...rows].join(format === 'discord' ? '\n' : '\n━━━━━━━━━━━━━━━━━━━━\n');
+}
+function share(f) { const t = lineupText(f); navigator.clipboard.writeText(t).then(() => { $('copied').textContent = 'Lineup copied.'; setTimeout(() => $('copied').textContent = '', 2000); }, () => prompt('Copy:', t)); }
+
+/* ---------- page ---------- */
+function render() {
+  const total = M.reduce((s, m) => s + (marchMight(m) || 0), 0);
+  $('might').textContent = total ? total.toLocaleString('en-US') : '—';
+  const mix = troopMix(); $('mix').textContent = mix.length ? mix.join(' · ') : 'Pick a lead hero to see the troop mix.';
+  $('emptyNote').hidden = MINE.length > 0;
+  const uni = M.every(m => m.troopTier === M[0].troopTier) ? M[0].troopTier : null;
+  $('allTier').innerHTML = TROOP_TIERS.map(t => `<button type="button" class="chip ${uni === t ? 'on' : ''}" onclick="allTier('${t}')">All ${t}</button>`).join('') + `<span class="chip ${uni ? '' : 'on'}" style="border:1px solid var(--line-2)">Custom</span>`;
+  const w = warnings();
+  $('checks').style.borderColor = w.length ? 'color-mix(in srgb, var(--warn) 60%, var(--line))' : 'color-mix(in srgb, var(--good) 55%, var(--line))';
+  $('checks').innerHTML = `<b>${w.length ? `⚠ ${w.length} lineup check${w.length > 1 ? 's' : ''} to review` : '✔ Lineup checks clear'}</b><span class="muted small">Checks all five marches for the same hero used twice, mixed troop types, gathering heroes in a battle march and T3 next to T5/T6.</span>${w.map(x => `<div class="warn-box">${esc(x)}</div>`).join('')}`;
+  $('marches').innerHTML = M.map(m => {
+    const p = m.primaryHeroId && BY.get(m.primaryHeroId), d = m.deputyHeroId && BY.get(m.deputyHeroId);
+    const seatBtn = (key, lab, col, h) => `<button type="button" class="seat" onclick="openPick(${m.march}, '${key}')"><span class="lab" style="color:${col}">${lab}</span>${h
+      ? `<span class="who">${pic(h)}<span><b>${esc(h.name)}</b>${window.dlsUse ? dlsUse(h.name) : ''}<br><span class="muted small">${esc(h.squadType)} · Lv ${h.level} · ${h.stars}★</span></span></span>`
+      : `<b>Select hero</b><span class="muted small">From your roster</span>`}</button>`;
+    const pairLine = p && d ? (() => { const kp = DATA.pairs.find(x => (x.primaryHero === p.id && x.deputyHero === d.id) || (x.primaryHero === d.id && x.deputyHero === p.id));
+      return `<div class="small">${kp ? `Known pair: <b>${esc(BY.get(kp.primaryHero).name)}</b> leads (${esc(kp.mode || '')}${kp.confidence === 'estimated' ? ', estimate' : kp.rating ? ', ' + esc(kp.rating) : ''}). ` : ''}${window.dlsPairBadges ? dlsPairBadges(p.name, d.name) : ''}</div>`; })() : '';
+    return `<div class="card"><div class="row"><span class="num">0${m.march}</span><span><span class="caps">March ${m.march}</span><br><span class="muted small">${p ? esc(p.name) + (d ? ' + ' + esc(d.name) : '') : 'Choose a primary and deputy'}</span></span></div>
+      <div class="grid2">${seatBtn('primaryHeroId', 'PRIMARY', 'var(--amber)', p)}${seatBtn('deputyHeroId', 'DEPUTY', 'var(--cyan)', d)}</div>${pairLine}
+      <span class="caps">Troop tier</span><div class="row">${TROOP_TIERS.map(t => `<button type="button" class="chip ${m.troopTier === t ? 'on' : ''}" onclick="setTier(${m.march}, '${t}')">${t}</button>`).join('')}</div>
+      <span class="small muted">⚡ Heroes' recorded Might <b style="color:var(--text)">${shortMight(marchMight(m))}</b></span></div>`;
+  }).join('');
+}
+const update = (n, patch) => { M = M.map(m => m.march === n ? { ...m, ...patch } : m); save(); render(); };
+const setTier = (n, t) => update(n, { troopTier: t });
+function allTier(t) { M = M.map(m => ({ ...m, troopTier: t })); save(); render(); }
+function doFill() { if (!MINE.length) { render(); return; } M = autoFill(M, MINE); save(); render(); }
+function clearAll() { M = emptyMarches(); save(); render(); }
+
+let PK = null;
+function openPick(n, key) { PK = { n, key }; $('ph').textContent = `March ${n} · ${key === 'primaryHeroId' ? 'Primary' : 'Deputy'}`; $('pq').value = ''; renderPick(); $('picker').showModal(); }
+function renderPick() {
+  const m = M.find(x => x.march === PK.n), other = PK.key === 'primaryHeroId' ? m.deputyHeroId : m.primaryHeroId;
+  const sug = new Set(other ? pairsForHero(other).map(x => x.partner) : []);
+  const used = new Set(M.flatMap(x => [x.primaryHeroId, x.deputyHeroId]).filter(Boolean));
+  const q = $('pq').value.trim().toLowerCase();
+  const list = (MINE.length ? MINE : HEROES).filter(h => !q || h.name.toLowerCase().includes(q) || h.squadType.toLowerCase().includes(q))
+    .sort((a, b) => (sug.has(b.id) - sug.has(a.id)) || tierIndex(a.tier) - tierIndex(b.tier) || b.level - a.level);
+  $('plist').innerHTML = (MINE.length ? '' : `<span class="amber small">No owned heroes yet: showing every hero.</span>`) + list.map(h => `<button type="button" style="opacity:${used.has(h.id) ? .55 : 1}" onclick="seat('${h.id}')">${pic(h)}<span class="grow"><b>${esc(h.name)}</b><span class="muted small"> · ${esc(h.squadType)} · Lv ${h.level}</span>${sug.has(h.id) ? '<span class="good small"> · suggested pair</span>' : ''}${used.has(h.id) ? '<span class="amber small"> · already used</span>' : ''}</span><span class="tier">${esc(h.tier)}</span></button>`).join('');
+}
+function seat(id) { update(PK.n, { [PK.key]: id }); $('picker').close(); }
+
+window.addEventListener('storage', e => { if (['dls-owned', 'dls-hero-levels', 'dls-marches', null].includes(e.key)) { M = read('dls-marches', M); loadHeroes(); render(); } });
+loadHeroes(); render();
+</script>
+</body>
+</html>
