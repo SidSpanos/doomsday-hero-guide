@@ -23,6 +23,7 @@ const SKILL_LABELS = {
   'Zombie DMG %': 'DMG to zombies from skills', 'Enemy ATK cut %': 'Enemy ATK cut (debuff)', 'Enemy DEF cut %': 'Enemy DEF cut (debuff)',
   'Enemy ATK+DEF cut %': 'Enemy ATK and DEF cut (debuff)', 'Enemy HP cut %': 'Enemy HP cut (debuff)', 'Enemy DMG cut %': 'Enemy DMG cut (debuff)',
   'Counter DMG taken cut %': 'Counter DMG taken cut from skills', 'Rage %': 'Rage gain from skills',
+  'Gathering speed %': 'Gathering speed from skills',
 };
 export const skillLabel = (key) => SKILL_LABELS[key] ?? `${key} (skill)`;
 
