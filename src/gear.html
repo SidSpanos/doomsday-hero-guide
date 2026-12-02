@@ -86,6 +86,11 @@
   .t-inf { color: var(--infantry); font-weight: 700; } .t-rid { color: var(--rider); font-weight: 700; } .t-rng { color: var(--ranged); font-weight: 700; } .t-all { color: var(--all); font-weight: 700; }
   .note { font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; }
   @media (max-width: 820px) { .stage { grid-template-columns: 1fr; } .picker { grid-template-columns: 1fr; } }
+  /* [GEAR CHANGE 3] game troop tag icons instead of emoji */
+  .tic { display: inline-grid; place-items: center; width: 1.25em; margin-right: 6px; vertical-align: -0.15em; }
+  .tic .troop-ic { width: 1.25em; height: 1.25em; object-fit: contain; margin: 0; }
+  .pick .pl { display: inline-flex; align-items: center; justify-content: center; }
+  .pick .tic { width: 22px; } .pick .tic .troop-ic { width: 22px; height: 22px; }
 </style>
 </head>
 <body data-troop="infantry">
@@ -96,9 +101,9 @@
   </header>
 
   <div class="picker" role="group" aria-label="Main troop type">
-    <button type="button" class="pick" data-t="infantry" aria-pressed="true">🛡️ Infantry<small>Knife + Shirt</small></button>
-    <button type="button" class="pick" data-t="rider" aria-pressed="false">🐎 Rider<small>Sneakers + Jeans</small></button>
-    <button type="button" class="pick" data-t="ranged" aria-pressed="false">🎯 Ranged<small>Pistol + Helmet</small></button>
+    <button type="button" class="pick" data-t="infantry" aria-pressed="true"><span class="pl"><span class="tic" data-troopic="Infantry">🛡️</span>Infantry</span><small>Knife + Shirt</small></button>
+    <button type="button" class="pick" data-t="rider" aria-pressed="false"><span class="pl"><span class="tic" data-troopic="Rider">🐎</span>Rider</span><small>Sneakers + Jeans</small></button>
+    <button type="button" class="pick" data-t="ranged" aria-pressed="false"><span class="pl"><span class="tic" data-troopic="Ranged">🎯</span>Ranged</span><small>Pistol + Helmet</small></button>
   </div>
 
   <div class="stage">
@@ -143,9 +148,9 @@
     <table aria-label="Slot to troop map">
       <thead><tr><th>Troop type</th><th>Attack slot</th><th>Defence slot</th><th>Row on screen</th></tr></thead>
       <tbody>
-        <tr data-row="infantry"><td class="t-inf">🛡️ Infantry</td><td>Knife</td><td>Shirt</td><td>Middle, either side of the Pouch</td></tr>
-        <tr data-row="rider"><td class="t-rid">🐎 Rider</td><td>Sneakers</td><td>Jeans</td><td>Bottom</td></tr>
-        <tr data-row="ranged"><td class="t-rng">🎯 Ranged</td><td>Pistol</td><td>Helmet</td><td>Top</td></tr>
+        <tr data-row="infantry"><td class="t-inf"><span class="tic" data-troopic="Infantry">🛡️</span>Infantry</td><td>Knife</td><td>Shirt</td><td>Middle, either side of the Pouch</td></tr>
+        <tr data-row="rider"><td class="t-rid"><span class="tic" data-troopic="Rider">🐎</span>Rider</td><td>Sneakers</td><td>Jeans</td><td>Bottom</td></tr>
+        <tr data-row="ranged"><td class="t-rng"><span class="tic" data-troopic="Ranged">🎯</span>Ranged</td><td>Pistol</td><td>Helmet</td><td>Top</td></tr>
         <tr><td class="t-all">All squads</td><td colspan="2">Pouch: Squad Counter DMG + Squad basic attack DMG</td><td>Middle (centre)</td></tr>
       </tbody>
     </table>
@@ -199,6 +204,9 @@
   try { const s = localStorage.getItem(`dls-gear-focus`); if (PLAN[s]) start = s; } catch (e) {}
   setTroop(start);
   window.addEventListener(`storage`, e => { if (e.key === `dls-gear-focus` && PLAN[e.newValue]) setTroop(e.newValue); });
+  // [GEAR CHANGE 3] swap the emoji for the game's troop tag icons (emoji stays if the icon can't load)
+  document.querySelectorAll(`[data-troopic]`).forEach(el => { const ic = window.dlsTroop ? dlsTroop(el.dataset.troopic) : ``; if (!ic) return;
+    const em = el.textContent; el.innerHTML = ic; const im = el.querySelector(`img`); if (im) im.onerror = () => { el.textContent = em; }; });
 </script>
 </body>
 </html>
