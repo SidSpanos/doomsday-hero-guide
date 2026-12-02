@@ -4657,16 +4657,16 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   @media (max-width: 560px) { .rank { grid-template-columns: 1fr; } .switch { grid-template-columns: 1fr; } }
 &lt;/style&gt;
 &lt;/head&gt;
-&lt;body data-mode=&quot;f2p&quot;&gt;
+&lt;body data-mode=&quot;p2w&quot;&gt;
 &lt;div class=&quot;wrap&quot;&gt;
   &lt;header&gt;
     &lt;h1&gt;Lineup Rankings · Top 5&lt;/h1&gt;
-    &lt;p class=&quot;sub&quot;&gt;The five strongest lineups for a free-to-play account and for a fully unlocked account. Switch between them below.&lt;/p&gt;
+    &lt;p class=&quot;sub&quot; id=&quot;sub&quot;&gt;The leader + assistant pairs top Arena players actually field, ranked by how often they show up in your Arena Meta captures.&lt;/p&gt;
   &lt;/header&gt;
 
   &lt;div class=&quot;switch&quot; role=&quot;group&quot; aria-label=&quot;Ranking type&quot;&gt;
-    &lt;button type=&quot;button&quot; class=&quot;sw&quot; data-m=&quot;f2p&quot; aria-pressed=&quot;true&quot;&gt;🛡️ Free-to-Play&lt;small&gt;Budget · no Universal Shards&lt;/small&gt;&lt;/button&gt;
-    &lt;button type=&quot;button&quot; class=&quot;sw&quot; data-m=&quot;p2w&quot; aria-pressed=&quot;false&quot;&gt;👑 Pay-to-Win&lt;small&gt;Whale · everything unlocked&lt;/small&gt;&lt;/button&gt;
+    &lt;button type=&quot;button&quot; class=&quot;sw&quot; data-m=&quot;p2w&quot; aria-pressed=&quot;true&quot;&gt;👑 All top players&lt;small&gt;Every pair seen in Arena&lt;/small&gt;&lt;/button&gt;
+    &lt;button type=&quot;button&quot; class=&quot;sw&quot; data-m=&quot;f2p&quot; aria-pressed=&quot;false&quot;&gt;🛡️ F2P-friendly&lt;small&gt;Elite heroes + F2P Legendaries&lt;/small&gt;&lt;/button&gt;
   &lt;/div&gt;
 
   &lt;div class=&quot;rule&quot; id=&quot;rule&quot;&gt;&lt;/div&gt;
@@ -4675,89 +4675,86 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
 &lt;/div&gt;
 
 &lt;script&gt;
-  // Hero name -&gt; portrait file (icons/&lt;file&gt;.png)
-  const FILE = {
-    &#x27;Raigoro&#x27;: &#x27;raigoro&#x27;, &#x27;Riven&#x27;: &#x27;riven&#x27;, &#x27;Miyamoto Doichi&#x27;: &#x27;miyamoto-doichi&#x27;, &#x27;Eddie&#x27;: &#x27;eddie&#x27;,
-    &#x27;Thunder Peterson&#x27;: &#x27;thunder-peterson&#x27;, &#x27;Tom&#x27;: &#x27;tom&#x27;, &#x27;Liam McFadden&#x27;: &#x27;liam-mcfadden&#x27;, &#x27;Charlie&#x27;: &#x27;charlie&#x27;,
-    &#x27;Freya Herman&#x27;: &#x27;freya-herman&#x27;, &#x27;Gwon Hana&#x27;: &#x27;gwon-hana&#x27;, &#x27;Peggy&#x27;: &#x27;peggy&#x27;, &#x27;Park Dong-wook&#x27;: &#x27;park-dong-wook&#x27;, &#x27;Xia&#x27;: &#x27;xia&#x27;,
-    &#x27;Marco &amp; Eri&#x27;: &#x27;marco-eri&#x27;, &#x27;Bianca Drake&#x27;: &#x27;bianca-drake&#x27;, &#x27;Felix&#x27;: &#x27;felix&#x27;, &#x27;Elena&#x27;: &#x27;elena&#x27;,
-    &#x27;Bard (Transcended)&#x27;: &#x27;bard&#x27;, &#x27;Julia&#x27;: &#x27;julia&#x27;, &#x27;Mai Shiranui&#x27;: &#x27;mai-shiranui&#x27;, &#x27;Bella&#x27;: &#x27;bella&#x27;, &#x27;Sven Schaefer&#x27;: &#x27;sven-schaefer&#x27;,
-    &#x27;Catherine Calamity&#x27;: &#x27;catherine-calamity&#x27;, &#x27;Cynthia Calamity&#x27;: &#x27;cynthia-calamity&#x27;
+  // [RANK CHANGE 3 · 2026-12-02] Built from the Arena Meta captures (window.DLS_ARENA, merged across capture days,
+  // latest lineup per player) instead of a fixed list. Re-ranks every time the meta is pushed (Push Arena Meta.bat).
+  // Pair key &quot;leader|assistant&quot; = squad order in the game&#x27;s lineup screen.
+
+  // Legendaries a free-to-play account can realistically build (F2P Lineups tab). Elite and lower always count as F2P.
+  const F2P_LEGENDARIES = [`raigoro`, `bodala`, `riven`, `miyamoto-doichi`, `eddie`, `thunder-peterson`, `tom`];
+
+  // Notes kept from the old hand-written list: shown when that pair makes the ranking (either order).
+  const NOTES = {
+    &#x27;raigoro|riven&#x27;: `Raigoro&#x27;s &lt;strong&gt;9,600 shield&lt;/strong&gt; and &lt;strong&gt;+30% counter damage&lt;/strong&gt;, with Riven adding another &lt;strong&gt;+30% shield&lt;/strong&gt;: nearly unkillable on a budget.`,
+    &#x27;miyamoto-doichi|eddie&#x27;: `Miyamoto Doichi is the &lt;strong&gt;only Infantry hero with circular AoE&lt;/strong&gt; skill damage.`,
+    &#x27;liam-mcfadden|charlie&#x27;: `Elite heroes that level with standard &lt;strong&gt;Battle Manuals&lt;/strong&gt; and &lt;strong&gt;Elite Badges&lt;/strong&gt;, so cap breakthroughs are quick.`,
+    &#x27;marco-eri|bianca-drake&#x27;: `Marco &amp;amp; Eri slashes enemy HP every 5s, cuts &lt;strong&gt;80 rage across 5 nearby squads&lt;/strong&gt;, self-shields and heals; Bianca maximizes the area buffs.`,
+    &#x27;felix|elena&#x27;: `Felix boosts attack and cuts incoming counter damage; Elena adds up to &lt;strong&gt;+30% basic attack&lt;/strong&gt; (+53% above 50% rage).`,
+    &#x27;bard|julia&#x27;: `Transcended Bard hits &lt;strong&gt;4 targets&lt;/strong&gt;, cuts rage and speed and gives &lt;strong&gt;+30% Ranged Defense&lt;/strong&gt;; his silence triggers Julia&#x27;s sniper bonus.`,
+    &#x27;mai-shiranui|bella&#x27;: `Stacks a massive &lt;strong&gt;+90% base Rider Squad Attack&lt;/strong&gt;; Bella adds &lt;strong&gt;+30% movement&lt;/strong&gt; out of battle.`,
+    &#x27;felix|sven-schaefer&#x27;: `Stacks damage reduction for &lt;strong&gt;64% counter-damage cut&lt;/strong&gt; and &lt;strong&gt;+68% squad attack&lt;/strong&gt;.`,
+    &#x27;catherine-calamity|cynthia-calamity&#x27;: `With their &lt;strong&gt;Hero Skins&lt;/strong&gt; equipped, the Calamity Sisters scale hard on raw HP and damage.`
   };
 
-  // a / b = slot lists; several names in one slot = &quot;or&quot;
-  const DATA = {
-    f2p: {
-      rule: { k: `F2P rule`, p: `Heroes you can get from &lt;strong&gt;Police Station Advanced Search&lt;/strong&gt;, campaign milestones or &lt;strong&gt;Elite Badges&lt;/strong&gt;. Save every Universal Legendary Shard.` },
-      ranks: [
-        { tag: [`infantry`, `Infantry tank`], a: [`Raigoro`], b: [`Riven`],
-          why: `Raigoro is one of the most accessible early Legendaries: a &lt;strong&gt;9,600 shield&lt;/strong&gt; and &lt;strong&gt;+30% counter damage&lt;/strong&gt;. Riven adds another &lt;strong&gt;+30% shield&lt;/strong&gt; plus extra counter damage, which makes the pair nearly unkillable on a budget.` },
-        { tag: [`infantry`, `Infantry sustained AoE`], a: [`Miyamoto Doichi`], b: [`Eddie`],
-          why: `Miyamoto Doichi is the &lt;strong&gt;only Infantry hero with circular AoE&lt;/strong&gt; skill damage. With Eddie, an accessible Infantry commander, it&#x27;s a strong open-field damage squad without high-end event heroes.` },
-        { tag: [`infantry`, `Infantry healing / endurance`], a: [`Thunder Peterson`, `Tom`], b: [`Eddie`],
-          why: `Thunder or Tom brings &lt;strong&gt;team healing&lt;/strong&gt; that stretches out long open-field fights, making up for lower F2P base stats.` },
-        { tag: [`pve`, `Map hunting &amp; PvE`], a: [`Liam McFadden`], b: [`Charlie`, `Freya Herman`],
-          why: `Elite heroes that level with standard &lt;strong&gt;Battle Manuals&lt;/strong&gt; and &lt;strong&gt;Elite Badges&lt;/strong&gt;, so cap breakthroughs are quick. Their &lt;strong&gt;Zombie Hunter&lt;/strong&gt; trees maximize map speed and energy efficiency while clearing zombies.` },
-        { tag: [`gather`, `Budget gathering / support`], a: [`Gwon Hana`, `Peggy`, `Park Dong-wook`], b: [`Xia`],
-          why: `Easy-to-max Elites with &lt;strong&gt;Gathering&lt;/strong&gt; trees: they keep your Shelter supplied without costing a single Universal Shard.` }
-      ],
-      extra: ``
-    },
-    p2w: {
-      rule: { k: `P2W assumption`, p: `All Legendary heroes, &lt;strong&gt;Transcended&lt;/strong&gt; skills and specialized &lt;strong&gt;Hero Skins&lt;/strong&gt; unlocked.` },
-      ranks: [
-        { tag: [`infantry`, `Overall best · Infantry meta`], a: [`Marco &amp; Eri`], b: [`Bianca Drake`],
-          why: `Marco &amp;amp; Eri is arguably the &lt;strong&gt;strongest hero in the game&lt;/strong&gt;: slashes enemy HP every 5s, cuts &lt;strong&gt;80 rage across 5 nearby squads&lt;/strong&gt;, self-shields every 10s and heals nearby allies. Bianca maximizes the area buffs and debuffs around him.` },
-        { tag: [`rider`, `Hottest Rider meta`], a: [`Felix`], b: [`Elena`],
-          why: `The premier Rider pair. Felix boosts squad attack and drastically cuts incoming counter damage. Elena adds up to &lt;strong&gt;+30% basic attack&lt;/strong&gt; (&lt;strong&gt;+53% more above 50% rage&lt;/strong&gt;) plus defense, so they&#x27;re very hard to swarm.` },
-        { tag: [`ranged`, `Ultimate Ranged field meta`], a: [`Bard (Transcended)`], b: [`Julia`],
-          why: `Transcended Bard hits &lt;strong&gt;4 targets&lt;/strong&gt; in a circular AoE, reduces enemy rage and speed, and gives &lt;strong&gt;+30% Ranged Squad Defense&lt;/strong&gt;. His silence triggers Julia&#x27;s bonus sniper damage: the top Ranged field pair.` },
-        { tag: [`rider`, `Speed &amp; attack Rider`], a: [`Mai Shiranui`], b: [`Bella`], leadLock: true,
-          why: `Mai Shiranui (SNK) and Bella stack a massive &lt;strong&gt;+90% base Rider Squad Attack&lt;/strong&gt;. Out of battle Bella adds &lt;strong&gt;+30% movement&lt;/strong&gt;, so the squad crosses the map like a &quot;Ferrari&quot; to pick off isolated targets or disengage at will.` },
-        { tag: [`rider`, `Tanky Rider counter`], a: [`Felix`], b: [`Sven Schaefer`],
-          why: `Stacks Felix&#x27;s and Sven&#x27;s damage reduction for a massive &lt;strong&gt;64% counter-damage reduction&lt;/strong&gt; and &lt;strong&gt;+68% squad attack&lt;/strong&gt;: a heavy-hitting Rider march built for big swarms.` }
-      ],
-      extra: ``
-    }
-  };
+  const A = window.DLS_ARENA || { N: 0, days: 0, use: {}, pairs: {} };
+  const HERO = window.DLS_HERO || {};
+  const nameOf = sl =&gt; (HERO[sl] ? HERO[sl][0] : sl.replace(/-/g, ` `).replace(/\b\w/g, c =&gt; c.toUpperCase()));
+  const q = sl =&gt; (HERO[sl] ? HERO[sl][1] : 4);
+  const f2pOk = sl =&gt; q(sl) &lt;= 3 || F2P_LEGENDARIES.includes(sl);
+  const pct = n =&gt; Math.round(100 * n / Math.max(1, A.N)) + `%`;
+  function initials(n) { const p = n.replace(/\(.*?\)/g, ``).replace(/&amp;/g, ` `).split(/\s+/).filter(Boolean); return ((p[0] || `?`)[0] + (p[1] ? p[1][0] : ``)).toUpperCase(); }
+  const hero = sl =&gt; { const n = nameOf(sl); return `&lt;span class=&quot;hero&quot; data-hero=&quot;${sl}&quot;&gt;&lt;span class=&quot;pic&quot;&gt;&lt;span aria-hidden=&quot;true&quot;&gt;${initials(n)}&lt;/span&gt;${window.dlsImg ? dlsImg(sl, ``) : ``}&lt;/span&gt;${n}${window.dlsUse ? dlsUse(n) : ``}&lt;/span&gt;`; };
+  const nm = sl =&gt; `&lt;span data-hero=&quot;${sl}&quot;&gt;${nameOf(sl)}&lt;/span&gt;`;
+  const slot = (label, sl) =&gt; `&lt;div class=&quot;slot&quot;&gt;&lt;span class=&quot;lbl&quot;&gt;${label}&lt;/span&gt;&lt;div class=&quot;heroes&quot;&gt;${hero(sl)}&lt;/div&gt;&lt;/div&gt;`;
+  const squad = (a, b) =&gt; `&lt;div class=&quot;squad&quot;&gt;${slot(`Leader`, a)}&lt;span class=&quot;plus&quot; aria-hidden=&quot;true&quot;&gt;+&lt;/span&gt;${slot(`Assistant`, b)}&lt;/div&gt;`;
 
-  function initials(n) {
-    const p = n.replace(/\(.*?\)/g, ``).replace(/&amp;/g, ` `).split(/\s+/).filter(Boolean);
-    return ((p[0] || `?`)[0] + (p[1] ? p[1][0] : ``)).toUpperCase();
+  // Troop tag from the leader&#x27;s game tags (Infantry / Rider / Ranged Squad), else the assistant&#x27;s
+  const TROOPS = { &#x27;Infantry Squad&#x27;: [`infantry`, `Infantry`], &#x27;Rider Squad&#x27;: [`rider`, `Rider`], &#x27;Ranged Squad&#x27;: [`ranged`, `Ranged`] };
+  function troop(a, b) {
+    for (const sl of [a, b]) for (const t of (window.DLS_POOLS &amp;&amp; DLS_POOLS[sl]) || []) if (TROOPS[t[0]]) return TROOPS[t[0]];
+    return [`gather`, `Any troop`];
   }
-  // [RANK CHANGE 2] game art first (heroes.json round → portrait → icons/), click opens the hero&#x27;s sheet
-  const slugOf = n =&gt; window.dlsSlug ? dlsSlug(n) : FILE[n];
-  const hero = n =&gt; { const sl = slugOf(n); return `&lt;span class=&quot;hero&quot; data-hero=&quot;${sl}&quot;&gt;&lt;span class=&quot;pic&quot;&gt;&lt;span aria-hidden=&quot;true&quot;&gt;${initials(n)}&lt;/span&gt;` +
-    (window.dlsImg ? dlsImg(sl, ``) : `&lt;img src=&quot;icons/${FILE[n]}.png&quot; alt=&quot;&quot; onerror=&quot;this.remove()&quot;&gt;`) + `&lt;/span&gt;${n}&lt;/span&gt;`; };
-  const nm = n =&gt; `&lt;span data-hero=&quot;${slugOf(n)}&quot;&gt;${n}&lt;/span&gt;`;
-  const TAGICON = { infantry: `Infantry`, rider: `Rider`, ranged: `Ranged`, pve: `Zombie Hunter`, gather: `Gather` };
-  const tagIc = k =&gt; window.dlsTroop &amp;&amp; TAGICON[k] ? dlsTroop(TAGICON[k]) : ``;
-  const slot = (label, names) =&gt; `&lt;div class=&quot;slot&quot;&gt;&lt;span class=&quot;lbl&quot;&gt;${label}&lt;/span&gt;&lt;div class=&quot;heroes&quot;&gt;${names.map(hero).join(`&lt;span class=&quot;or&quot;&gt;or&lt;/span&gt;`)}&lt;/div&gt;&lt;/div&gt;`;
-  const squad = (a, b, lock) =&gt; `&lt;div class=&quot;squad&quot;&gt;${slot(lock ? `Leader (must lead)` : `Leader`, a)}&lt;span class=&quot;plus&quot; aria-hidden=&quot;true&quot;&gt;+&lt;/span&gt;${slot(`Assistant`, b)}&lt;/div&gt;`;
+
+  // Pairs merged across both orders; the order seen most often decides who leads.
+  function ranked(filter) {
+    const m = new Map();
+    for (const [k, n] of Object.entries(A.pairs)) {
+      const [a, b] = k.split(`|`), key = [a, b].sort().join(`|`);
+      const e = m.get(key) || { n: 0, order: {} };
+      e.n += n; e.order[k] = (e.order[k] || 0) + n; m.set(key, e);
+    }
+    return [...m.values()].map(e =&gt; { const [lead, asst] = Object.entries(e.order).sort((x, y) =&gt; y[1] - x[1])[0][0].split(`|`);
+        return { a: lead, b: asst, n: e.n, swapped: Object.keys(e.order).length &gt; 1 }; })
+      .filter(r =&gt; !filter || (filter(r.a) &amp;&amp; filter(r.b)))
+      .sort((x, y) =&gt; y.n - x.n || ((A.use[y.a] || 0) + (A.use[y.b] || 0)) - ((A.use[x.a] || 0) + (A.use[x.b] || 0)));
+  }
 
   function show(mode) {
-    const d = DATA[mode];
     document.body.dataset.mode = mode;
     document.querySelectorAll(`.sw`).forEach(b =&gt; b.setAttribute(`aria-pressed`, b.dataset.m === mode ? `true` : `false`));
-    document.getElementById(`rule`).innerHTML = `&lt;span class=&quot;k&quot;&gt;${d.rule.k}&lt;/span&gt;&lt;p&gt;${d.rule.p}&lt;/p&gt;`;
-    document.getElementById(`list`).innerHTML = d.ranks.map((r, i) =&gt; `
-      &lt;article class=&quot;rank ${i === 0 ? `top` : ``}&quot;&gt;
+    const list = ranked(mode === `f2p` ? f2pOk : null), top = list.slice(0, 5), more = list.slice(5, 15);
+    document.getElementById(`rule`).innerHTML = mode === `f2p`
+      ? `&lt;span class=&quot;k&quot;&gt;F2P-friendly&lt;/span&gt;&lt;p&gt;Only pairs where both heroes are &lt;strong&gt;Elite or lower&lt;/strong&gt;, or one of the Legendaries a free account can build (${F2P_LEGENDARIES.map(nameOf).join(`, `)}). Same Arena captures, filtered.&lt;/p&gt;`
+      : `&lt;span class=&quot;k&quot;&gt;From your captures&lt;/span&gt;&lt;p&gt;&lt;strong&gt;${A.N}&lt;/strong&gt; top Arena players across &lt;strong&gt;${A.days}&lt;/strong&gt; capture day${A.days === 1 ? `` : `s`} (latest lineup per player). Each player fields 5 squads, so a pair&#x27;s % is the share of players running it.&lt;/p&gt;`;
+    document.getElementById(`list`).innerHTML = !A.N ? `&lt;p class=&quot;why&quot;&gt;No Arena Meta captures yet. Push a capture set and this ranks itself.&lt;/p&gt;`
+      : !top.length ? `&lt;p class=&quot;why&quot;&gt;None of the captured top players run an F2P-friendly pair yet.&lt;/p&gt;`
+      : top.map((r, i) =&gt; { const t = troop(r.a, r.b), note = NOTES[r.a + `|` + r.b] || NOTES[r.b + `|` + r.a];
+        return `&lt;article class=&quot;rank ${i === 0 ? `top` : ``}&quot;&gt;
         &lt;div class=&quot;medal m${i + 1}&quot; aria-label=&quot;Rank ${i + 1}&quot;&gt;${i + 1}&lt;/div&gt;
         &lt;div class=&quot;body&quot;&gt;
-          &lt;div class=&quot;head&quot;&gt;&lt;h2&gt;${r.a.map(nm).join(` / `)} + ${r.b.map(nm).join(` / `)}&lt;/h2&gt;&lt;span class=&quot;tag t-${r.tag[0]}&quot;&gt;${tagIc(r.tag[0])}${r.tag[1]}&lt;/span&gt;&lt;/div&gt;
-          ${squad(r.a, r.b, r.leadLock)}
-          &lt;p class=&quot;why&quot;&gt;${r.why}&lt;/p&gt;
+          &lt;div class=&quot;head&quot;&gt;&lt;h2&gt;${nm(r.a)} + ${nm(r.b)}&lt;/h2&gt;&lt;span class=&quot;tag t-${t[0]}&quot;&gt;${window.dlsTroop ? dlsTroop(t[1]) : ``}${t[1]}&lt;/span&gt;&lt;/div&gt;
+          ${squad(r.a, r.b)}
+          &lt;p class=&quot;why&quot;&gt;Seen in &lt;strong&gt;${r.n} of ${A.N}&lt;/strong&gt; captured top lineups (&lt;strong&gt;${pct(r.n)}&lt;/strong&gt;)${r.swapped ? `, sometimes with the roles swapped` : ``}. ${nameOf(r.a)} shows up in ${pct(A.use[r.a] || 0)} of lineups overall, ${nameOf(r.b)} in ${pct(A.use[r.b] || 0)}. ${window.dlsPairBadges ? dlsPairBadges(nameOf(r.a), nameOf(r.b)) : ``}&lt;/p&gt;
+          ${note ? `&lt;p class=&quot;why&quot;&gt;${note}&lt;/p&gt;` : ``}
         &lt;/div&gt;
-      &lt;/article&gt;`).join(``);
-    document.getElementById(`extra`).innerHTML = mode === `p2w`
-      ? `&lt;div class=&quot;hm&quot;&gt;&lt;span class=&quot;k&quot;&gt;Honorable mention&lt;/span&gt;${squad([`Catherine Calamity`], [`Cynthia Calamity`])}&lt;p class=&quot;why&quot;&gt;With their specialized &lt;strong&gt;Hero Skins&lt;/strong&gt; equipped, the Calamity Sisters scale hard on raw HP and damage.&lt;/p&gt;&lt;/div&gt;
-         &lt;p class=&quot;note&quot;&gt;Ranks 2 and 5 both use Felix, so you can only field one of them at a time. If you run Felix + Sven, Elena moves to another march, e.g. leading with Transcended Chasey or Bianca Drake (see P2W Meta).&lt;/p&gt;`
-      : `&lt;p class=&quot;note&quot;&gt;Ranks 2 and 3 both use Eddie, so field only one of them at a time. If you run both squads, swap one Eddie for another Infantry assistant.&lt;/p&gt;`;
+      &lt;/article&gt;`; }).join(``);
+    document.getElementById(`extra`).innerHTML = more.length
+      ? `&lt;div class=&quot;hm&quot;&gt;&lt;span class=&quot;k&quot;&gt;Also seen (6–${5 + more.length})&lt;/span&gt;${more.map((r, i) =&gt; `&lt;p class=&quot;why&quot;&gt;${i + 6}. ${nm(r.a)} + ${nm(r.b)} · &lt;strong&gt;${r.n}&lt;/strong&gt; (${pct(r.n)})&lt;/p&gt;`).join(``)}&lt;/div&gt;
+         &lt;p class=&quot;note&quot;&gt;Ranks update every time a new Arena Meta capture set is pushed. A hero can appear in several pairs, but each player fields a hero only once, so pick one pair per hero.&lt;/p&gt;` : ``;
     try { localStorage.setItem(`dls-rank-mode`, mode); } catch (e) {}
   }
   document.querySelectorAll(`.sw`).forEach(b =&gt; b.addEventListener(`click`, () =&gt; show(b.dataset.m)));
-  let start = `f2p`;
-  try { const s = localStorage.getItem(`dls-rank-mode`); if (DATA[s]) start = s; } catch (e) {}
+  let start = `p2w`;
+  try { const s = localStorage.getItem(`dls-rank-mode`); if (s === `f2p` || s === `p2w`) start = s; } catch (e) {}
   show(start);
 &lt;/script&gt;
 &lt;script&gt;/* [COMBINED] click any hero name -&gt; character sheet */
