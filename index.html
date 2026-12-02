@@ -736,6 +736,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     }
     /* [CHANGE 9] dark-theme polish */
     .dossier-header, .section-header { border-bottom-color: var(--outline-variant); }
+    .spot-note { grid-column: 1 / -1; justify-self: end; font: 0.68rem/1 var(--font-mono, ui-monospace, monospace); color: var(--on-surface-variant); opacity: .75; margin-top: -6px; }
     .spotlight-card { border-color: var(--secondary); box-shadow: inset 0 0 14px color-mix(in srgb, var(--secondary) 10%, transparent); }
     .title { font-weight: 700; }
     .standfirst { color: var(--on-surface-variant); font-weight: 500; }
@@ -1480,6 +1481,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
             &lt;div class=&quot;mini-stat-val&quot; style=&quot;font-size: 1.05rem;&quot;&gt;Bodala (at 4&amp;#9733;)&lt;/div&gt;
           &lt;/div&gt;
         &lt;/div&gt;
+        &lt;span class=&quot;spot-note&quot;&gt;* Pending testing, research &amp;amp; player input&lt;/span&gt;&lt;!-- [F2P CHANGE 18] --&gt;
       &lt;/article&gt;
 
       &lt;!-- [F2P CHANGE 17] Park Dong-wook → Maxwell: same idea as Raigoro → Bodala (numbers from the Compare tab&#x27;s skill data) --&gt;
@@ -1521,6 +1523,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
             &lt;div class=&quot;mini-stat-val&quot; style=&quot;font-size: 1.05rem;&quot;&gt;Maxwell (at 4&amp;#9733;)&lt;/div&gt;
           &lt;/div&gt;
         &lt;/div&gt;
+        &lt;span class=&quot;spot-note&quot;&gt;* Pending testing, research &amp;amp; player input&lt;/span&gt;&lt;!-- [F2P CHANGE 18] --&gt;
       &lt;/article&gt;
 
       &lt;!-- [F2P CHANGE 17] Louis → Sophie: same idea as Raigoro → Bodala (numbers from the Compare tab&#x27;s skill data) --&gt;
@@ -1562,6 +1565,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
             &lt;div class=&quot;mini-stat-val&quot; style=&quot;font-size: 1.05rem;&quot;&gt;Sophie (at 4&amp;#9733;)&lt;/div&gt;
           &lt;/div&gt;
         &lt;/div&gt;
+        &lt;span class=&quot;spot-note&quot;&gt;* Pending testing, research &amp;amp; player input&lt;/span&gt;&lt;!-- [F2P CHANGE 18] --&gt;
       &lt;/article&gt;
 
       &lt;!-- [F2P CHANGE 14] Hero tray: every F2P starter hero, coloured by arena meta use, click to track for Arena --&gt;
