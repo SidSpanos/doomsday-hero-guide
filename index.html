@@ -5281,7 +5281,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   &lt;/section&gt;
 
   &lt;section&gt;
-    &lt;header&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;04&lt;/span&gt;Talent build for PvE rallies · &lt;span id=&quot;tbh&quot;&gt;&lt;/span&gt;&lt;/h2&gt;&lt;p class=&quot;muted small&quot;&gt;The rally nodes this hero&#x27;s trees can reach, then the game&#x27;s own talent plans that fit its trees.&lt;/p&gt;&lt;/header&gt;
+    &lt;header&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;04&lt;/span&gt;Talent build for PvE rallies · &lt;span id=&quot;tbh&quot;&gt;&lt;/span&gt;&lt;/h2&gt;&lt;p class=&quot;muted small&quot;&gt;A full Rally Lead · PvE build for this hero, the rally nodes its trees can reach, then the game&#x27;s own talent plans that fit its trees.&lt;/p&gt;&lt;/header&gt;
     &lt;div class=&quot;tb&quot; id=&quot;tb&quot;&gt;&lt;/div&gt;
   &lt;/section&gt;
 
@@ -5700,6 +5700,59 @@ function gamePlans(h) {
   return Object.values(PLANS.plans).filter(p =&gt; { const k = p.name + JSON.stringify(p.targets); if (seen.has(k)) return false; seen.add(k); return true; }).filter(p =&gt; p.trees.every(t =&gt; names.has(byName[t])) &amp;&amp; p.trees.some(t =&gt; [&#x27;Zombie Hunter&#x27;, &#x27;Siege&#x27;, &#x27;Leader&#x27;].includes(byName[t])))
     .map(p =&gt; ({ p, rows: p.targets.map(x =&gt; { const tr = PLANS.trees[x.tree], n = tr &amp;&amp; tr.nodes.find(nd =&gt; nd.id === x.talent); return n ? `&lt;div class=&quot;node&quot;&gt;&lt;span class=&quot;pts&quot;&gt;${x.points} pt&lt;/span&gt;&lt;span&gt;&lt;b&gt;${esc(n.name)}&lt;/b&gt; &lt;span class=&quot;muted&quot;&gt;· ${esc(tr.name)}${n.max_effect ? &#x27; · &#x27; + esc(n.max_effect) : &#x27;&#x27;}&lt;/span&gt;&lt;/span&gt;&lt;/div&gt;` : &#x27;&#x27;; }) }));
 }
+/* ---------- Rally Lead · PvE: a full 74-point build made by the guide (the game has no such plan) ----------
+   Priority: rally nodes first, then zombie value, then whatever the points still reach. A node unlocks when ANY
+   one of the nodes in front of it is maxed (the game&#x27;s own plans follow that rule), and path nodes are bought at max. */
+const TALENT_POINTS = 74;
+const RALLY_PRIORITY = [
+  [&#x27;Zombie Hunter&#x27;, &#x27;Total Destruction&#x27;], [&#x27;Leader&#x27;, &#x27;Charisma&#x27;], [&#x27;Leader&#x27;, &#x27;Inspirit&#x27;], [&#x27;Zombie Hunter&#x27;, &#x27;Fatal Attack&#x27;],   // Charisma first: Inspirit then follows through it (26 pts for both)
+  [&#x27;Zombie Hunter&#x27;, &#x27;Weakness Detection&#x27;], [&#x27;Siege&#x27;, &#x27;Quick Rally&#x27;], [&#x27;Siege&#x27;, &#x27;Defensive Attack&#x27;], [&#x27;Zombie Hunter&#x27;, &#x27;Practical Experience&#x27;],
+  [&#x27;Zombie Hunter&#x27;, &#x27;Perfect Policy&#x27;], [&#x27;Siege&#x27;, &#x27;Brave Fight&#x27;], [&#x27;Leader&#x27;, &#x27;Joint Attack&#x27;], [&#x27;Zombie Hunter&#x27;, &#x27;Spoils of Battle&#x27;], [&#x27;Zombie Hunter&#x27;, &#x27;Post-War Aid&#x27;],
+];
+function rallyLeadPlan(h) {
+  const names = treesOf(h), trees = {};
+  Object.values(PLANS.trees).forEach(t =&gt; { if (names.includes(t.name)) trees[t.name] = t; });
+  if (!trees[&#x27;Zombie Hunter&#x27;] &amp;&amp; !trees[&#x27;Leader&#x27;] &amp;&amp; !trees[&#x27;Siege&#x27;]) return null;
+  const got = {}, order = []; let left = TALENT_POINTS;
+  const key = (t, id) =&gt; t + &#x27;:&#x27; + id;
+  const node = (t, id) =&gt; trees[t].nodes.find(n =&gt; n.id === id);
+  // cheapest list of nodes still to buy to reach (and max) node id
+  const pathTo = (t, id, seen = new Set()) =&gt; {
+    if (seen.has(id)) return null; seen.add(id);
+    const n = node(t, id), here = got[key(t, id)] ? [] : [n];
+    if (!n.front.length) return here;
+    let best = null;
+    for (const f of n.front) { const p = pathTo(t, f, new Set(seen)); if (p &amp;&amp; (!best || cost(p) &lt; cost(best))) best = p; }
+    return best &amp;&amp; best.concat(here);
+  };
+  const cost = list =&gt; list.reduce((s, n) =&gt; s + n.max_level, 0);
+  const buy = (t, list) =&gt; list.forEach(n =&gt; { if (!got[key(t, n.id)]) { got[key(t, n.id)] = n.max_level; left -= n.max_level; order.push({ t, n, pts: n.max_level }); } });
+  for (const [t, nm] of RALLY_PRIORITY) {
+    if (!trees[t]) continue;
+    const target = trees[t].nodes.find(n =&gt; n.name === nm); if (!target || got[key(t, target.id)]) continue;
+    const p = pathTo(t, target.id); if (p &amp;&amp; cost(p) &lt;= left) buy(t, p);
+  }
+  // leftover points: cheapest unlocked nodes in the rally trees, partial points allowed on the last one
+  let guard = 0;
+  while (left &gt; 0 &amp;&amp; guard++ &lt; 60) {
+    const open = Object.entries(trees).filter(([t]) =&gt; [&#x27;Zombie Hunter&#x27;, &#x27;Leader&#x27;, &#x27;Siege&#x27;].includes(t)).flatMap(([t, tr]) =&gt; tr.nodes
+      .filter(n =&gt; !got[key(t, n.id)] &amp;&amp; (!n.front.length || n.front.some(f =&gt; got[key(t, f)] === node(t, f).max_level))).map(n =&gt; ({ t, n })))
+      .sort((a, b) =&gt; a.n.max_level - b.n.max_level);
+    if (!open.length) break;
+    const { t, n } = open[0], pts = Math.min(n.max_level, left);
+    got[key(t, n.id)] = pts; left -= pts; order.push({ t, n, pts });
+  }
+  const per = {}; order.forEach(o =&gt; per[o.t] = (per[o.t] || 0) + o.pts);
+  return { order, per, used: TALENT_POINTS - left };
+}
+function rallyLeadBox(h) {
+  const P = rallyLeadPlan(h); if (!P) return &#x27;&#x27;;
+  const rally = /Rally|Zombie|Charisma|Inspirit/;
+  return `&lt;div class=&quot;box&quot; style=&quot;grid-column: 1 / -1; border-color: var(--zh);&quot;&gt;&lt;span class=&quot;k&quot; style=&quot;color:var(--zh)&quot;&gt;Rally Lead · PvE · ${P.used} of ${TALENT_POINTS} points&lt;/span&gt;
+    &lt;p class=&quot;small muted&quot;&gt;Built by this guide (the game has no PvE rally plan): rally nodes first, then zombie damage, EXP and stamina, then what the points still reach. Split: ${Object.entries(P.per).map(([t, n]) =&gt; `&lt;b&gt;${esc(t)}&lt;/b&gt; ${n}`).join(&#x27; · &#x27;)}. Spend in this order:&lt;/p&gt;
+    ${P.used &lt; TALENT_POINTS ? `&lt;p class=&quot;small&quot; style=&quot;color:var(--zh)&quot;&gt;${TALENT_POINTS - P.used} points left over: ${esc(nameOf(h))}&#x27;s other tree${treesOf(h).filter(t =&gt; !P.per[t]).length &gt; 1 ? &#x27;s&#x27; : &#x27;&#x27;} (${esc(treesOf(h).filter(t =&gt; !P.per[t]).join(&#x27;, &#x27;))}) ha${treesOf(h).filter(t =&gt; !P.per[t]).length &gt; 1 ? &#x27;ve&#x27; : &#x27;s&#x27;} no rally nodes, so spend them there as the game&#x27;s plan below suggests.&lt;/p&gt;` : &#x27;&#x27;}
+    &lt;div style=&quot;columns: 2 320px; column-gap: 24px;&quot;&gt;${P.order.map((o, i) =&gt; `&lt;div class=&quot;node&quot; style=&quot;break-inside: avoid&quot;&gt;&lt;span class=&quot;pts&quot;&gt;${i + 1}.&lt;/span&gt;&lt;span&gt;&lt;b style=&quot;${rally.test((o.n.max_effect || &#x27;&#x27;) + o.n.name) ? &#x27;color:var(--zh)&#x27; : &#x27;&#x27;}&quot;&gt;${esc(o.n.name)}&lt;/b&gt; &lt;span class=&quot;muted&quot;&gt;· ${esc(o.t)} · ${o.pts}${o.pts &lt; o.n.max_level ? &#x27; of &#x27; + o.n.max_level : &#x27;&#x27;} pt${o.n.max_effect ? &#x27; · &#x27; + esc(o.n.max_effect) : &#x27;&#x27;}&lt;/span&gt;&lt;/span&gt;&lt;/div&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;&lt;/div&gt;`;
+}
 function renderBuild() {
   const h = DATA.heroes.find(x =&gt; x.id === SEL);
   if (!h) { $(&#x27;tbh&#x27;).textContent = &#x27;—&#x27;; $(&#x27;tb&#x27;).innerHTML = `&lt;div class=&quot;empty&quot;&gt;Pick a rally leader above.&lt;/div&gt;`; return; }
@@ -5711,7 +5764,7 @@ function renderBuild() {
   const gp = gamePlans(h).map(({ p, rows }) =&gt; `&lt;div class=&quot;box&quot;&gt;&lt;span class=&quot;k&quot; style=&quot;color:var(--good)&quot;&gt;Game plan · ${esc(p.name)}&lt;/span&gt;&lt;p class=&quot;small muted&quot;&gt;${esc(p.text)}&lt;/p&gt;${rows.join(&#x27;&#x27;)}&lt;/div&gt;`);
   const rec = TREES[h.id] &amp;&amp; TREES[h.id].recommended;
   const recBox = rec ? `&lt;div class=&quot;box&quot;&gt;&lt;span class=&quot;k&quot; style=&quot;color:var(--muted)&quot;&gt;Game&#x27;s universal split&lt;/span&gt;&lt;p class=&quot;small muted&quot;&gt;${esc(rec.description)}: ${t.map((x, i) =&gt; `&lt;b&gt;${esc(x)}&lt;/b&gt; ${rec.points[i]}`).join(&#x27; · &#x27;)} of 74 points. That&#x27;s the all-round build; for PvE rallies move points into the rally nodes listed here.&lt;/p&gt;&lt;/div&gt;` : &#x27;&#x27;;
-  $(&#x27;tb&#x27;).innerHTML = boxes.join(&#x27;&#x27;) + gp.join(&#x27;&#x27;) + recBox || `&lt;div class=&quot;empty&quot;&gt;${esc(nameOf(h))} has no rally talent tree.&lt;/div&gt;`;
+  $(&#x27;tb&#x27;).innerHTML = rallyLeadBox(h) + boxes.join(&#x27;&#x27;) + gp.join(&#x27;&#x27;) + recBox || `&lt;div class=&quot;empty&quot;&gt;${esc(nameOf(h))} has no rally talent tree.&lt;/div&gt;`;
 }
 
 renderPairs(); renderLeaders(); renderBuild();
