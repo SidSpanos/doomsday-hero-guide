@@ -1423,20 +1423,24 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
           &lt;div class=&quot;badge-row&quot; style=&quot;margin-bottom: var(--space-sm);&quot;&gt;
             &lt;span class=&quot;badge badge-legendary&quot;&gt;Legendary &amp;middot; Early Tank&lt;/span&gt;
             &lt;span class=&quot;badge badge-troop&quot;&gt;Infantry&lt;/span&gt;
-            &lt;span class=&quot;badge badge-safe&quot;&gt;Future-Proof Investment&lt;/span&gt;
+            &lt;span class=&quot;badge badge-safe&quot;&gt;Upgrade &amp;rarr; Bodala&lt;/span&gt;
           &lt;/div&gt;
           &lt;!-- [CHANGE 2] Raigoro spotlight icon slot (filled by initDashboard) --&gt;
           &lt;div class=&quot;hero-ident&quot; style=&quot;margin-bottom: var(--space-xs);&quot;&gt;
             &lt;span id=&quot;raigoro-icon&quot;&gt;&lt;/span&gt;
-            &lt;h3 class=&quot;hero-name&quot; data-hero=&quot;raigoro&quot; title=&quot;Open Raigoro&#x27;s character sheet&quot; style=&quot;font-size: 1.5rem; margin: 0;&quot;&gt;Raigoro — Core F2P Infantry Anchor&lt;/h3&gt;
+            &lt;h3 class=&quot;hero-name&quot; data-hero=&quot;raigoro&quot; title=&quot;Open Raigoro&#x27;s character sheet&quot; style=&quot;font-size: 1.5rem; margin: 0;&quot;&gt;Raigoro — Early F2P Infantry Anchor&lt;/h3&gt;
           &lt;/div&gt;
           &lt;!-- [/CHANGE 2] --&gt;
           &lt;p style=&quot;margin: 0 0 var(--space-sm); color: var(--on-surface-variant);&quot;&gt;
-            Unlike early Legendary traps, Raigoro carries you from early shelter defense all the way into endgame field battles. His massive 9,600 shield absorbs swarm focus while punishing attackers with a 30% Squad counter-damage boost.
+            Unlike early Legendary traps, Raigoro carries you through early shelter defense and your first field battles: the first couple of weeks, up to a month at a slower pace. His 9,600 shield absorbs swarm focus while punishing attackers with a 30% Squad counter-damage boost.&lt;!-- [F2P CHANGE 15] early anchor, Bodala takes over --&gt;
           &lt;/p&gt;
-          &lt;p class=&quot;hero-meta-line&quot; style=&quot;margin: 0;&quot;&gt;
-            &lt;strong&gt;Endgame Transition:&lt;/strong&gt; Pair Raigoro with &lt;strong&gt;Riven&lt;/strong&gt; later — Riven&#x27;s 4th skill amplifies Raigoro&#x27;s shield bonus by +30% and adds extra counter damage.
-          &lt;/p&gt;
+          &lt;!-- [F2P CHANGE 15] when to hand the lead to Bodala (from the skill-strength comparison) --&gt;
+          &lt;div class=&quot;hero-meta-line&quot; style=&quot;margin: 0; border-left: 3px solid #00e5ff; padding-left: 10px;&quot;&gt;
+            &lt;span id=&quot;bodala-icon&quot; style=&quot;float: left; margin: 2px 10px 4px 0;&quot;&gt;&lt;/span&gt;
+            &lt;strong&gt;Swap the lead to Bodala at the first chance.&lt;/strong&gt; Once Bodala has &lt;strong&gt;4&amp;#9733;&lt;/strong&gt; (unlocks Skill 4), &lt;strong&gt;Skill 1 Lv 3&lt;/strong&gt; and &lt;strong&gt;Skill 2 Lv 2&lt;/strong&gt; (about 35 Bodala fragments plus the star-ups), his shield, ATK, DEF and HP skills beat Raigoro&#x27;s level for level.
+            Raigoro isn&#x27;t wasted: &lt;strong&gt;Bodala leads, Raigoro assists&lt;/strong&gt;. From then on, new investment goes into Bodala.
+          &lt;/div&gt;
+          &lt;!-- [/F2P CHANGE 15] --&gt;
         &lt;/div&gt;
         &lt;div class=&quot;stat-strip&quot;&gt;
           &lt;div class=&quot;mini-stat&quot;&gt;
@@ -1452,8 +1456,8 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
             &lt;div class=&quot;mini-stat-val&quot; style=&quot;font-size: 1.05rem;&quot;&gt;Frontline Tank&lt;/div&gt;
           &lt;/div&gt;
           &lt;div class=&quot;mini-stat&quot;&gt;
-            &lt;span class=&quot;control-label&quot;&gt;Endgame Partner&lt;/span&gt;
-            &lt;div class=&quot;mini-stat-val&quot; style=&quot;font-size: 1.05rem;&quot;&gt;Riven (+30% Shield)&lt;/div&gt;
+            &lt;span class=&quot;control-label&quot;&gt;Lead Upgrade&lt;/span&gt;
+            &lt;div class=&quot;mini-stat-val&quot; style=&quot;font-size: 1.05rem;&quot;&gt;Bodala (at 4&amp;#9733;)&lt;/div&gt;
           &lt;/div&gt;
         &lt;/div&gt;
       &lt;/article&gt;
@@ -1777,7 +1781,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
           `Liam McFadden or Charlie provide cheap Elite skill levels and quick Purple badge rank-ups.`,
           `Alternative sustain bridge: pair Tom or Thunder Peterson if you need healing in longer fights.`
         ],
-        upgradePath: `Transitions into Raigoro + Riven (+30% shield bonus) or Marco &amp; Eri + Bianca.`
+        upgradePath: `Swap the lead to Bodala once he reaches 4★ (Skill 1 Lv 3, Skill 2 Lv 2): Bodala leads, Raigoro assists. Other routes: Marco &amp; Eri + Bianca.`
       },
       {
         id: `starter-rider`,
@@ -1913,9 +1917,9 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
         points: [
           `Raigoro provides a 9,600 base shield and +30% Squad counter damage.`,
           `Riven&#x27;s 4th skill increases that shield bonus by +30% and adds extra counter damage, punishing swarm attackers.`,
-          `Seamless F2P progression because early Raigoro investment stays relevant all the way to endgame.`
+          `Use it while Bodala is below 4★. Once he gets there, Bodala takes the lead and Raigoro moves to assistant.`
         ],
-        upgradePath: `Direct evolution of the F2P Raigoro starter march.`
+        upgradePath: `Bridge from the Raigoro starter march until Bodala reaches 4★.`
       },
       {
         id: `end-chun-julia`,
@@ -1965,7 +1969,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
         status: `F2P EARLY ANCHOR`,
         badgeClass: `badge-safe`,
         rule: `Safe Early Legendary Investment`,
-        detail: `9,600 shield &amp; +30% counter damage; transitions cleanly into endgame Raigoro + Riven.`
+        detail: `9,600 shield &amp; +30% counter damage. Carries the first weeks, then assists behind Bodala once Bodala reaches 4★.`
       },
       ...ELITE_STARTERS.map(h =&gt; ({
         id: h.id,
@@ -2198,7 +2202,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
       if (!grid) return;
 
       if (spotlight) {
-        const showRaigoro = matchesFilter(`Infantry`, `Raigoro Infantry 9600 shield 30% counter damage Riven`);
+        const showRaigoro = matchesFilter(`Infantry`, `Raigoro Bodala Infantry 9600 shield 30% counter damage Riven`);
         spotlight.style.display = showRaigoro ? `grid` : `none`;
       }
 
@@ -2541,6 +2545,8 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
       // [CHANGE 7] Fill Raigoro spotlight icon
       const raigoroIconEl = document.getElementById(`raigoro-icon`);
       if (raigoroIconEl) raigoroIconEl.innerHTML = heroIcon(`Raigoro`, `lg`);
+      const bodalaIconEl = document.getElementById(`bodala-icon`);   // [F2P CHANGE 15]
+      if (bodalaIconEl) bodalaIconEl.innerHTML = heroIcon(`Bodala`);
       // [/CHANGE 7]
       const raritySel = document.getElementById(`prog-rarity-select`);
       const levelSlider = document.getElementById(`prog-level-slider`);
