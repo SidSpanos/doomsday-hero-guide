@@ -17,13 +17,13 @@ TABS = [
     ('pverally', 'pverally.html', 'PvE Rally',          'PvE rally starters', '#ffe04a'),  # [BUILD CHANGE 17] PvE Rally starters from your roster
     ('waterwar', 'waterwar.html', 'Water War',          'Water War event', '#4dc3ff'),  # [BUILD CHANGE 21] Water War runners + interceptors from your roster
     ('bounty',  'bounty.html',  'Bounty Ground',       'Bounty Ground', '#ff9f43'),  # [BUILD CHANGE 22] Bounty Ground hit-and-run pairs from your roster
-    ('rank',    'rankings.html','Rankings',            'Lineup rankings',  '#f2b705'),
+    ('rank',    'rankings.html','Hero Rankings',            'Lineup rankings',  '#f2b705'),
     ('p2w',     'p2w.html',     'P2W Planner', 'P2W guide',     '#ff2d78'),
-    ('legends', 'legends.html', 'Legendaries',         'Legendary notes',  '#ffe04a'),
+    ('legends', 'legends.html', 'Legendary Notes',         'Legendary notes',  '#ffe04a'),
     ('meta',    'meta.html',    'Arena Meta',          'Arena meta',       '#b388ff'),
-    ('compare', 'compare.html', 'Compare',             'Hero compare',     '#00e5ff'),  # [BUILD CHANGE 12] Hero Compare (from doomsday-quest)
-    ('marches', 'marches.html', '5 Marches',           'Five-march lineup builder', '#f59e0b'),  # [BUILD CHANGE 13] Five-March Lineup Builder (from doomsday-quest)
-    ('roster',  'roster.html',  'Roster',              'Hero roster',      '#00ffcc'),
+    ('compare', 'compare.html', 'Hero Compare',             'Hero compare',     '#00e5ff'),  # [BUILD CHANGE 12] Hero Compare (from doomsday-quest)
+    ('marches', 'marches.html', 'Lineup Builder',           'Five-march lineup builder', '#f59e0b'),  # [BUILD CHANGE 13] Five-March Lineup Builder (from doomsday-quest)
+    ('roster',  'roster.html',  'Hero Roster',              'Hero roster',      '#00ffcc'),
 ]
 import re, json
 # [FIX 2026-12-01] Heroes that are in the game files but not in the game (unreleased). Left out
