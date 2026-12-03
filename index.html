@@ -7945,6 +7945,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   .tab.on { background: var(--gold); color: #1a1205; border-color: var(--gold); }
   .grp { font: 800 .66rem/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); align-self: center; margin-right: 2px; }
   input[type=number] { background: var(--surface-2); color: var(--text); border: 1px solid var(--line-2); border-radius: 6px; padding: 6px 8px; font: inherit; }
+  #wshop .c { margin-right: 6px; } #wshop .tbl td { padding: 6px 5px; } #wshop .c img { width: 18px; height: 18px; }
   .pane { display: none; gap: 18px; } .pane.on { display: grid; }
   .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 10px; }
   .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; align-items: start; }
@@ -7968,7 +7969,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
 &lt;div class=&quot;wrap&quot;&gt;
   &lt;div&gt;
     &lt;h1&gt;💰 Costs&lt;/h1&gt;
-    &lt;p class=&quot;muted&quot;&gt;What it takes to raise a hero: &lt;b&gt;skill levels&lt;/b&gt; (fragments), &lt;b&gt;rank&lt;/b&gt; (badges) and &lt;b&gt;hero level&lt;/b&gt; (EXP), and a beast: &lt;b&gt;potential&lt;/b&gt;, &lt;b&gt;promotion&lt;/b&gt; (tier) and &lt;b&gt;level&lt;/b&gt;. Pick where you are and where you want to be; the calculator adds up the rest.&lt;/p&gt;
+    &lt;p class=&quot;muted&quot;&gt;What it takes to raise a hero: &lt;b&gt;skill levels&lt;/b&gt; (fragments), &lt;b&gt;rank&lt;/b&gt; (badges) and &lt;b&gt;hero level&lt;/b&gt; (EXP), a beast: &lt;b&gt;potential&lt;/b&gt;, &lt;b&gt;promotion&lt;/b&gt; (tier) and &lt;b&gt;level&lt;/b&gt;, and &lt;b&gt;workshop devices&lt;/b&gt;. Pick where you are and where you want to be; the calculator adds up the rest.&lt;/p&gt;
   &lt;/div&gt;
   &lt;div class=&quot;tabs&quot; id=&quot;tabs&quot;&gt;&lt;/div&gt;
 
@@ -8001,6 +8002,12 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   &lt;div class=&quot;pane&quot; id=&quot;p-blv&quot;&gt;
     &lt;p class=&quot;muted small&quot;&gt;EXP per beast level. At levels &lt;b&gt;20, 40, 60 and 80&lt;/b&gt; a breakthrough needs Beast Stims before the next level.&lt;/p&gt;
     &lt;div class=&quot;grid2&quot; id=&quot;blv&quot;&gt;&lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;div class=&quot;pane&quot; id=&quot;p-wshop&quot;&gt;
+    &lt;p class=&quot;muted small&quot;&gt;Every device level has 5 sub-levels. The first sub-level of each level also costs blueprints. &lt;b&gt;?&lt;/b&gt; = not known yet; totals that include one show as &lt;b&gt;at least&lt;/b&gt; (≥).&lt;/p&gt;
+    &lt;div class=&quot;grid2&quot; id=&quot;wshop&quot;&gt;&lt;/div&gt;
+    &lt;p class=&quot;note&quot;&gt;Source gaps: T3 levels 21, 23, 24 and 25 have unknown sub-levels, so the source&#x27;s own running totals from level 21 on are too low (the unknowns were counted as 0). T1 and T2 blueprint costs are unknown. A few values look like typos in the source (e.g. T3 14·5 Premium Metal 3,087, lower than 14·4) and are shown as given.&lt;/p&gt;
   &lt;/div&gt;
 
   &lt;p class=&quot;note&quot;&gt;* Figures as collected; IGG can change costs in any update. Pending testing, research &amp;amp; player input.&lt;/p&gt;
@@ -8141,12 +8148,36 @@ const LVB = { &#x27;blv-leg&#x27;: [&#x27;Legendary beast level&#x27;, &#x27;leg
 $(&#x27;blv&#x27;).innerHTML = Object.entries(LVB).map(([id, [t, d, k]]) =&gt; ladder(id, t, &#x27;1&#x27;, lvRows(BLV[d], k), &#x27;scroll&#x27;)).join(&#x27;&#x27;);
 Object.entries(LVB).forEach(([id, [, d, k]]) =&gt; wire(id, lvRows(BLV[d], k)));
 
+/* ---------- [COSTS CHANGE 3] Workshop devices: [blueprint, premium metal, high carbon steel] per sub-level; null = unknown ---------- */
+Object.assign(IC, { B1: [&#x27;icons/costs/t1-blueprint.png&#x27;, &#x27;T1 Device Blueprint&#x27;], B2: [&#x27;icons/costs/t2-blueprint.png&#x27;, &#x27;T2 Device Blueprint&#x27;], B3: [&#x27;icons/costs/t3-blueprint.png&#x27;, &#x27;T3 Device Blueprint&#x27;],
+  PM: [&#x27;icons/costs/premium-metal.png&#x27;, &#x27;Premium Metal&#x27;], HCS: [&#x27;icons/costs/high-carbon-steel.png&#x27;, &#x27;High Carbon Steel&#x27;] });
+const WS = {&quot;T3&quot;:[[[100,660,18],[0,705,20],[0,780,21],[0,825,23],[0,865,23]],[[10,3705,134],[0,795,22],[0,850,24],[0,930,25],[0,975,26]],[[10,3895,162],[0,900,25],[0,990,26],[0,1050,28],[0,1075,29]],[[10,4325,178],[0,990,28],[0,1060,30],[0,1165,32],[0,1195,33]],[[15,4945,199],[0,1125,31],[0,1210,33],[0,1300,36],[0,1365,37]],[[15,5485,224],[0,1255,35],[0,1380,37],[0,1455,40],[0,1530,41]],[[15,6130,252],[0,1430,39],[0,1515,42],[0,1635,45],[0,1715,46]],[[20,6860,279],[0,1575,44],[0,1710,47],[0,1845,50],[0,1905,52]],[[20,7705,314],[0,1780,49],[0,1905,53],[0,2055,56],[0,2130,58]],[[20,8645,348],[0,1980,55],[0,2160,59],[0,2305,63],[0,2395,65]],[[25,9660,392],[0,2250,61],[0,2425,66],[0,2590,70],[0,2690,73]],[[25,10700,441],[0,2500,69],[0,2700,74],[0,2890,79],[0,2980,82]],[[25,12125,489],[0,2820,77],[0,3020,83],[0,3240,88],[0,3345,92]],[[30,13535,549],[0,3155,86],[0,3370,93],[0,3615,99],[0,3087,102]],[[30,15145,616],[0,3525,96],[0,3805,104],[0,4025,111],[0,4100,121]],[[30,11125,600],[0,4090,112],[0,4405,120],[0,4695,128],[0,4930,134]],[[60,13965,670],[0,4740,129],[0,5105,139],[0,5440,148],[0,5710,156]],[[90,17000,740],[0,5495,150],[0,5915,161],[0,6305,172],[0,6615,180]],[[120,20300,830],[0,6365,174],[0,6850,187],[0,7305,199],[0,7665,209]],[[150,24100,945],[0,7370,201],[0,7930,216],[0,8460,231],[0,8885,242]],[[190,27900,1090],[0,8535,233],[0,null,null],[0,9800,267],[0,null,null]],[[230,32300,1265],[0,9890,270],[0,10600,290],[0,11300,310],[0,11900,325]],[[270,37400,1465],[0,null,null],[0,null,null],[0,null,null],[0,null,null]],[[310,43300,1700],[0,null,null],[0,16500,451],[0,null,null],[0,null,null]],[[360,50100,1965],[0,null,null],[0,null,null],[0,null,null],[0,null,null]]],&quot;T2&quot;:[[[null,330,9],[0,375,10],[0,390,11],[0,435,12],[0,450,13]],[[null,1980,76],[0,465,13],[0,525,14],[0,585,15],[0,585,17]],[[null,2420,99],[0,600,17],[0,685,18],[0,725,20],[0,805,21]],[[null,3150,131],[0,795,22],[0,870,24],[0,940,26],[0,1035,28]],[[null,4120,170],[0,1035,29],[0,1140,31],[0,1240,34],[0,4635,223]]],&quot;T1&quot;:[[[null,45,2],[0,55,2],[0,60,2],[0,70,2],[0,75,2]],[[null,360,10],[0,170,5],[0,190,5],[0,215,5],[0,205,6]],[[null,860,36],[0,465,13],[0,525,14],[0,555,15],[0,2100,101]]]};
+const resQ = (k, v, unk, cls) =&gt; IC[k] ? `&lt;span class=&quot;c ${cls || &#x27;&#x27;}&quot; title=&quot;${IC[k][1]}&quot;&gt;&lt;img src=&quot;${IC[k][0]}&quot; alt=&quot;&quot; onerror=&quot;this.remove()&quot;&gt;${v === null || (unk &amp;&amp; !v) ? &#x27;?&#x27; : (unk ? &#x27;≥&#x27; : &#x27;&#x27;) + n(v)}&lt;/span&gt;` : &#x27;&#x27;;
+function wsRows(t) { const rows = []; WS[t].forEach((subs, li) =&gt; subs.forEach((s, si) =&gt; rows.push({ s: `${li + 1}·${si + 1}`, lv: li + 1, c: [[&#x27;B&#x27; + t[1], s[0]], [&#x27;PM&#x27;, s[1]], [&#x27;HCS&#x27;, s[2]]] }))); return rows; }
+function wsSum(rows) { const s = {}, u = {}; rows.forEach(r =&gt; r.c.forEach(([k, v]) =&gt; { if (v === null) u[k] = true; else s[k] = (s[k] || 0) + v; if (!(k in s)) s[k] = 0; })); return [s, u]; }
+function wsCard(t) {
+  const rows = wsRows(t), opts = [&#x27;0&#x27;, ...rows.map(r =&gt; r.s)];
+  let run = [];
+  return `&lt;div class=&quot;card&quot; id=&quot;ws-${t}-card&quot;&gt;&lt;h3&gt;${t} device&lt;/h3&gt;
+    &lt;div class=&quot;calc&quot;&gt;From &lt;select id=&quot;ws-${t}-a&quot;&gt;${opts.map((o, i) =&gt; `&lt;option value=&quot;${i}&quot;&gt;${o === &#x27;0&#x27; ? &#x27;Not built&#x27; : &#x27;Lv &#x27; + o}&lt;/option&gt;`).join(&#x27;&#x27;)}&lt;/select&gt; to &lt;select id=&quot;ws-${t}-b&quot;&gt;${opts.map((o, i) =&gt; `&lt;option value=&quot;${i}&quot; ${i === opts.length - 1 ? &#x27;selected&#x27; : &#x27;&#x27;}&gt;${o === &#x27;0&#x27; ? &#x27;Not built&#x27; : &#x27;Lv &#x27; + o}&lt;/option&gt;`).join(&#x27;&#x27;)}&lt;/select&gt; = &lt;span class=&quot;res&quot; id=&quot;ws-${t}-r&quot;&gt;&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;scroll&quot;&gt;&lt;table class=&quot;tbl&quot;&gt;&lt;tr&gt;&lt;th&gt;Level&lt;/th&gt;&lt;th&gt;Cost&lt;/th&gt;&lt;th&gt;Total&lt;/th&gt;&lt;/tr&gt;
+    ${rows.map((r, i) =&gt; { run.push(r); const [s, u] = wsSum(run); return `${i &amp;&amp; r.s.endsWith(&#x27;·1&#x27;) ? &#x27;&lt;tr class=&quot;sep&quot;&gt;&lt;td colspan=&quot;3&quot;&gt;Level &#x27; + r.lv + &#x27;&lt;/td&gt;&lt;/tr&gt;&#x27; : &#x27;&#x27;}&lt;tr data-i=&quot;${i + 1}&quot;&gt;&lt;td&gt;${r.s}&lt;/td&gt;&lt;td&gt;${r.c.filter(([, v]) =&gt; v !== 0).map(([k, v]) =&gt; resQ(k, v)).join(&#x27;&#x27;)}&lt;/td&gt;&lt;td&gt;${Object.entries(s).map(([k, v]) =&gt; resQ(k, v, u[k], &#x27;tot&#x27;)).join(&#x27;&#x27;)}&lt;/td&gt;&lt;/tr&gt;`; }).join(&#x27;&#x27;)}&lt;/table&gt;&lt;/div&gt;&lt;/div&gt;`;
+}
+function wsCalc(t) {
+  const rows = wsRows(t), a = +$(`ws-${t}-a`).value, b = +$(`ws-${t}-b`).value, lo = Math.min(a, b), hi = Math.max(a, b);
+  const [s, u] = wsSum(rows.slice(lo, hi));
+  $(`ws-${t}-r`).innerHTML = hi &gt; lo ? Object.entries(s).filter(([k, v]) =&gt; v || u[k]).map(([k, v]) =&gt; resQ(k, v, u[k])).join(&#x27;&#x27;) : &#x27;nothing&#x27;;
+  document.querySelectorAll(`#ws-${t}-card tr[data-i]`).forEach(r =&gt; r.classList.toggle(&#x27;in&#x27;, +r.dataset.i &gt; lo &amp;&amp; +r.dataset.i &lt;= hi));
+}
+$(&#x27;wshop&#x27;).innerHTML = [&#x27;T3&#x27;, &#x27;T2&#x27;, &#x27;T1&#x27;].map(wsCard).join(&#x27;&#x27;);
+[&#x27;T3&#x27;, &#x27;T2&#x27;, &#x27;T1&#x27;].forEach(t =&gt; { [`ws-${t}-a`, `ws-${t}-b`].forEach(x =&gt; $(x).onchange = () =&gt; wsCalc(t)); wsCalc(t); });
+
 /* ---------- tabs ---------- */
-const TABS = [[&#x27;skills&#x27;, &#x27;Hero Skills&#x27;], [&#x27;rank&#x27;, &#x27;Hero Rank&#x27;], [&#x27;level&#x27;, &#x27;Hero Level&#x27;], [&#x27;bpot&#x27;, &#x27;Beast Potential&#x27;], [&#x27;bprom&#x27;, &#x27;Beast Promotion&#x27;], [&#x27;blv&#x27;, &#x27;Beast Level&#x27;]];
+const TABS = [[&#x27;skills&#x27;, &#x27;Hero Skills&#x27;], [&#x27;rank&#x27;, &#x27;Hero Rank&#x27;], [&#x27;level&#x27;, &#x27;Hero Level&#x27;], [&#x27;bpot&#x27;, &#x27;Beast Potential&#x27;], [&#x27;bprom&#x27;, &#x27;Beast Promotion&#x27;], [&#x27;blv&#x27;, &#x27;Beast Level&#x27;], [&#x27;wshop&#x27;, &#x27;Devices&#x27;]];
 let TAB = &#x27;skills&#x27;; try { TAB = localStorage.getItem(&#x27;dls-costs-view&#x27;) || &#x27;skills&#x27;; } catch (e) {}
 function show(t) { TAB = t; try { localStorage.setItem(&#x27;dls-costs-view&#x27;, t); } catch (e) {}
   const btn = ([k, l]) =&gt; `&lt;button type=&quot;button&quot; class=&quot;tab${k === t ? &#x27; on&#x27; : &#x27;&#x27;}&quot; onclick=&quot;show(&#x27;${k}&#x27;)&quot;&gt;${l}&lt;/button&gt;`;
-  $(&#x27;tabs&#x27;).innerHTML = `&lt;span class=&quot;grp&quot;&gt;Hero&lt;/span&gt;${TABS.slice(0, 3).map(btn).join(&#x27;&#x27;)}&lt;span class=&quot;grp&quot; style=&quot;margin-left:10px&quot;&gt;Beast&lt;/span&gt;${TABS.slice(3).map(btn).join(&#x27;&#x27;)}`;
+  $(&#x27;tabs&#x27;).innerHTML = `&lt;span class=&quot;grp&quot;&gt;Hero&lt;/span&gt;${TABS.slice(0, 3).map(btn).join(&#x27;&#x27;)}&lt;span class=&quot;grp&quot; style=&quot;margin-left:10px&quot;&gt;Beast&lt;/span&gt;${TABS.slice(3, 6).map(btn).join(&#x27;&#x27;)}&lt;span class=&quot;grp&quot; style=&quot;margin-left:10px&quot;&gt;Workshop&lt;/span&gt;${TABS.slice(6).map(btn).join(&#x27;&#x27;)}`;
   TABS.forEach(([k]) =&gt; $(&#x27;p-&#x27; + k).classList.toggle(&#x27;on&#x27;, k === t)); }
 show(TABS.some(x =&gt; x[0] === TAB) ? TAB : &#x27;skills&#x27;);
 &lt;/script&gt;

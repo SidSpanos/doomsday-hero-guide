@@ -20,6 +20,7 @@
   .tab.on { background: var(--gold); color: #1a1205; border-color: var(--gold); }
   .grp { font: 800 .66rem/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); align-self: center; margin-right: 2px; }
   input[type=number] { background: var(--surface-2); color: var(--text); border: 1px solid var(--line-2); border-radius: 6px; padding: 6px 8px; font: inherit; }
+  #wshop .c { margin-right: 6px; } #wshop .tbl td { padding: 6px 5px; } #wshop .c img { width: 18px; height: 18px; }
   .pane { display: none; gap: 18px; } .pane.on { display: grid; }
   .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 10px; }
   .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; align-items: start; }
@@ -43,7 +44,7 @@
 <div class="wrap">
   <div>
     <h1>💰 Costs</h1>
-    <p class="muted">What it takes to raise a hero: <b>skill levels</b> (fragments), <b>rank</b> (badges) and <b>hero level</b> (EXP), and a beast: <b>potential</b>, <b>promotion</b> (tier) and <b>level</b>. Pick where you are and where you want to be; the calculator adds up the rest.</p>
+    <p class="muted">What it takes to raise a hero: <b>skill levels</b> (fragments), <b>rank</b> (badges) and <b>hero level</b> (EXP), a beast: <b>potential</b>, <b>promotion</b> (tier) and <b>level</b>, and <b>workshop devices</b>. Pick where you are and where you want to be; the calculator adds up the rest.</p>
   </div>
   <div class="tabs" id="tabs"></div>
 
@@ -76,6 +77,12 @@
   <div class="pane" id="p-blv">
     <p class="muted small">EXP per beast level. At levels <b>20, 40, 60 and 80</b> a breakthrough needs Beast Stims before the next level.</p>
     <div class="grid2" id="blv"></div>
+  </div>
+
+  <div class="pane" id="p-wshop">
+    <p class="muted small">Every device level has 5 sub-levels. The first sub-level of each level also costs blueprints. <b>?</b> = not known yet; totals that include one show as <b>at least</b> (≥).</p>
+    <div class="grid2" id="wshop"></div>
+    <p class="note">Source gaps: T3 levels 21, 23, 24 and 25 have unknown sub-levels, so the source's own running totals from level 21 on are too low (the unknowns were counted as 0). T1 and T2 blueprint costs are unknown. A few values look like typos in the source (e.g. T3 14·5 Premium Metal 3,087, lower than 14·4) and are shown as given.</p>
   </div>
 
   <p class="note">* Figures as collected; IGG can change costs in any update. Pending testing, research &amp; player input.</p>
@@ -216,12 +223,36 @@ const LVB = { 'blv-leg': ['Legendary beast level', 'leg', 'LBS'], 'blv-elite': [
 $('blv').innerHTML = Object.entries(LVB).map(([id, [t, d, k]]) => ladder(id, t, '1', lvRows(BLV[d], k), 'scroll')).join('');
 Object.entries(LVB).forEach(([id, [, d, k]]) => wire(id, lvRows(BLV[d], k)));
 
+/* ---------- [COSTS CHANGE 3] Workshop devices: [blueprint, premium metal, high carbon steel] per sub-level; null = unknown ---------- */
+Object.assign(IC, { B1: ['icons/costs/t1-blueprint.png', 'T1 Device Blueprint'], B2: ['icons/costs/t2-blueprint.png', 'T2 Device Blueprint'], B3: ['icons/costs/t3-blueprint.png', 'T3 Device Blueprint'],
+  PM: ['icons/costs/premium-metal.png', 'Premium Metal'], HCS: ['icons/costs/high-carbon-steel.png', 'High Carbon Steel'] });
+const WS = {"T3":[[[100,660,18],[0,705,20],[0,780,21],[0,825,23],[0,865,23]],[[10,3705,134],[0,795,22],[0,850,24],[0,930,25],[0,975,26]],[[10,3895,162],[0,900,25],[0,990,26],[0,1050,28],[0,1075,29]],[[10,4325,178],[0,990,28],[0,1060,30],[0,1165,32],[0,1195,33]],[[15,4945,199],[0,1125,31],[0,1210,33],[0,1300,36],[0,1365,37]],[[15,5485,224],[0,1255,35],[0,1380,37],[0,1455,40],[0,1530,41]],[[15,6130,252],[0,1430,39],[0,1515,42],[0,1635,45],[0,1715,46]],[[20,6860,279],[0,1575,44],[0,1710,47],[0,1845,50],[0,1905,52]],[[20,7705,314],[0,1780,49],[0,1905,53],[0,2055,56],[0,2130,58]],[[20,8645,348],[0,1980,55],[0,2160,59],[0,2305,63],[0,2395,65]],[[25,9660,392],[0,2250,61],[0,2425,66],[0,2590,70],[0,2690,73]],[[25,10700,441],[0,2500,69],[0,2700,74],[0,2890,79],[0,2980,82]],[[25,12125,489],[0,2820,77],[0,3020,83],[0,3240,88],[0,3345,92]],[[30,13535,549],[0,3155,86],[0,3370,93],[0,3615,99],[0,3087,102]],[[30,15145,616],[0,3525,96],[0,3805,104],[0,4025,111],[0,4100,121]],[[30,11125,600],[0,4090,112],[0,4405,120],[0,4695,128],[0,4930,134]],[[60,13965,670],[0,4740,129],[0,5105,139],[0,5440,148],[0,5710,156]],[[90,17000,740],[0,5495,150],[0,5915,161],[0,6305,172],[0,6615,180]],[[120,20300,830],[0,6365,174],[0,6850,187],[0,7305,199],[0,7665,209]],[[150,24100,945],[0,7370,201],[0,7930,216],[0,8460,231],[0,8885,242]],[[190,27900,1090],[0,8535,233],[0,null,null],[0,9800,267],[0,null,null]],[[230,32300,1265],[0,9890,270],[0,10600,290],[0,11300,310],[0,11900,325]],[[270,37400,1465],[0,null,null],[0,null,null],[0,null,null],[0,null,null]],[[310,43300,1700],[0,null,null],[0,16500,451],[0,null,null],[0,null,null]],[[360,50100,1965],[0,null,null],[0,null,null],[0,null,null],[0,null,null]]],"T2":[[[null,330,9],[0,375,10],[0,390,11],[0,435,12],[0,450,13]],[[null,1980,76],[0,465,13],[0,525,14],[0,585,15],[0,585,17]],[[null,2420,99],[0,600,17],[0,685,18],[0,725,20],[0,805,21]],[[null,3150,131],[0,795,22],[0,870,24],[0,940,26],[0,1035,28]],[[null,4120,170],[0,1035,29],[0,1140,31],[0,1240,34],[0,4635,223]]],"T1":[[[null,45,2],[0,55,2],[0,60,2],[0,70,2],[0,75,2]],[[null,360,10],[0,170,5],[0,190,5],[0,215,5],[0,205,6]],[[null,860,36],[0,465,13],[0,525,14],[0,555,15],[0,2100,101]]]};
+const resQ = (k, v, unk, cls) => IC[k] ? `<span class="c ${cls || ''}" title="${IC[k][1]}"><img src="${IC[k][0]}" alt="" onerror="this.remove()">${v === null || (unk && !v) ? '?' : (unk ? '≥' : '') + n(v)}</span>` : '';
+function wsRows(t) { const rows = []; WS[t].forEach((subs, li) => subs.forEach((s, si) => rows.push({ s: `${li + 1}·${si + 1}`, lv: li + 1, c: [['B' + t[1], s[0]], ['PM', s[1]], ['HCS', s[2]]] }))); return rows; }
+function wsSum(rows) { const s = {}, u = {}; rows.forEach(r => r.c.forEach(([k, v]) => { if (v === null) u[k] = true; else s[k] = (s[k] || 0) + v; if (!(k in s)) s[k] = 0; })); return [s, u]; }
+function wsCard(t) {
+  const rows = wsRows(t), opts = ['0', ...rows.map(r => r.s)];
+  let run = [];
+  return `<div class="card" id="ws-${t}-card"><h3>${t} device</h3>
+    <div class="calc">From <select id="ws-${t}-a">${opts.map((o, i) => `<option value="${i}">${o === '0' ? 'Not built' : 'Lv ' + o}</option>`).join('')}</select> to <select id="ws-${t}-b">${opts.map((o, i) => `<option value="${i}" ${i === opts.length - 1 ? 'selected' : ''}>${o === '0' ? 'Not built' : 'Lv ' + o}</option>`).join('')}</select> = <span class="res" id="ws-${t}-r"></span></div>
+    <div class="scroll"><table class="tbl"><tr><th>Level</th><th>Cost</th><th>Total</th></tr>
+    ${rows.map((r, i) => { run.push(r); const [s, u] = wsSum(run); return `${i && r.s.endsWith('·1') ? '<tr class="sep"><td colspan="3">Level ' + r.lv + '</td></tr>' : ''}<tr data-i="${i + 1}"><td>${r.s}</td><td>${r.c.filter(([, v]) => v !== 0).map(([k, v]) => resQ(k, v)).join('')}</td><td>${Object.entries(s).map(([k, v]) => resQ(k, v, u[k], 'tot')).join('')}</td></tr>`; }).join('')}</table></div></div>`;
+}
+function wsCalc(t) {
+  const rows = wsRows(t), a = +$(`ws-${t}-a`).value, b = +$(`ws-${t}-b`).value, lo = Math.min(a, b), hi = Math.max(a, b);
+  const [s, u] = wsSum(rows.slice(lo, hi));
+  $(`ws-${t}-r`).innerHTML = hi > lo ? Object.entries(s).filter(([k, v]) => v || u[k]).map(([k, v]) => resQ(k, v, u[k])).join('') : 'nothing';
+  document.querySelectorAll(`#ws-${t}-card tr[data-i]`).forEach(r => r.classList.toggle('in', +r.dataset.i > lo && +r.dataset.i <= hi));
+}
+$('wshop').innerHTML = ['T3', 'T2', 'T1'].map(wsCard).join('');
+['T3', 'T2', 'T1'].forEach(t => { [`ws-${t}-a`, `ws-${t}-b`].forEach(x => $(x).onchange = () => wsCalc(t)); wsCalc(t); });
+
 /* ---------- tabs ---------- */
-const TABS = [['skills', 'Hero Skills'], ['rank', 'Hero Rank'], ['level', 'Hero Level'], ['bpot', 'Beast Potential'], ['bprom', 'Beast Promotion'], ['blv', 'Beast Level']];
+const TABS = [['skills', 'Hero Skills'], ['rank', 'Hero Rank'], ['level', 'Hero Level'], ['bpot', 'Beast Potential'], ['bprom', 'Beast Promotion'], ['blv', 'Beast Level'], ['wshop', 'Devices']];
 let TAB = 'skills'; try { TAB = localStorage.getItem('dls-costs-view') || 'skills'; } catch (e) {}
 function show(t) { TAB = t; try { localStorage.setItem('dls-costs-view', t); } catch (e) {}
   const btn = ([k, l]) => `<button type="button" class="tab${k === t ? ' on' : ''}" onclick="show('${k}')">${l}</button>`;
-  $('tabs').innerHTML = `<span class="grp">Hero</span>${TABS.slice(0, 3).map(btn).join('')}<span class="grp" style="margin-left:10px">Beast</span>${TABS.slice(3).map(btn).join('')}`;
+  $('tabs').innerHTML = `<span class="grp">Hero</span>${TABS.slice(0, 3).map(btn).join('')}<span class="grp" style="margin-left:10px">Beast</span>${TABS.slice(3, 6).map(btn).join('')}<span class="grp" style="margin-left:10px">Workshop</span>${TABS.slice(6).map(btn).join('')}`;
   TABS.forEach(([k]) => $('p-' + k).classList.toggle('on', k === t)); }
 show(TABS.some(x => x[0] === TAB) ? TAB : 'skills');
 </script>
