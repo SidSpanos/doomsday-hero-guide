@@ -1,21 +1,24 @@
 ﻿rank,name,alliance,points,power,squad 1,squad 2,squad 3,squad 4,squad 5,lineup (hero ids),checked with O/P,captured at
-4,LégieR,DzDe,,33566739,Charon + Claude Le Blanc,Miyamoto Doichi + Eileen Volt,Isabella Vincens + Julia,Catherine Calamity + Louis,Julien + Norah,1117 1106 1095 1107 1114 1089 1011 1039 1115 1108,yes,2026-12-02T08:19:33
-5,ETHAN,JLOI,,46881265,Sophie + Julia,Thunder Peterson + Tom,Bodala + Miyamoto Doichi,Chasey + Felix,Stella + Raigoro,1103 1089 1081 1032 1101 1095 1099 1098 1100 1031,yes,2026-12-02T08:19:52
-6,ASAC_2045A,IMPX,,,,,Riven + Bodala,Norah + Ethan,Cedric + Lynne,1092 1101 1108 1102 1110 1097,yes,2026-12-02T08:20:16
-7,8a8il,K305,,12881332,Norah + Julia,Isabella Vincens + Johnny Kerry,Eren Yeager + Sara Vandermeer,Maxine Wincott + Bodala,Cynthia Calamity + Jaden,1108 1089 1114 1082 1204 1094 1062 1101 1034 1061,yes,2026-12-02T08:20:29
-8,OI_Egator,FrMa,,,Cynthia Calamity + Liam McFadden,Elena + Maxine Wincott,Norah + Louis,Charlie + Gwon Hana,Ammara + Thunder Peterson,1034 1024 1085 1062 1108 1039 1002 1018 1063 1081,yes,2026-12-02T08:20:50
-9,TAGlL196RUS,DoNE,,,Isabella Vincens + Bodala,Norah + Louis,Cynthia Calamity + Ammara,Eileen Volt + Catherine Calamity,Thunder Peterson + Miyamoto Doichi,1114 1101 1108 1039 1034 1063 1107 1011 1081 1095,yes,2026-12-02T08:21:09
-11,OYl-4Ée3,DOLC,,,Liam McFadden + Alexander Sokolov,Norah + Peggy,Sophie + Louis,Miyamoto Doichi + Charlie,Cynthia Calamity + Maxine Wincott,1024 1025 1108 1065 1103 1039 1095 1002 1034 1062,yes,2026-12-02T08:21:53
-12,Ferma_Prorok,LEDD,,,Jeremy + Charlie,Louis + Nakano Maaya,Spectra + Jaden,Sophie + Norah,,1069 1002 1039 1023 1111 1061 1103 1108,yes,2026-12-02T08:22:19
-13,MaxMYT39,CSD7,,,Miyamoto Doichi + Raigoro,Sophie + Maxine Wincott,Ammara + Isabella Vincens,,,1095 1031 1103 1062 1063 1114,yes,2026-12-02T08:22:35
-14,JuanRonaldValencia,Ephe,,,Charlie + Maxine Wincott,Jaden + Angela,Liam McFadden + Cynthia Calamity,Norah + Peggy,Akemi + Lee Seung-won,1002 1062 1061 1005 1024 1034 1108 1065 1043 1036,yes,2026-12-02T08:22:58
-16,JuanRonaIdVaIencia,Ephe,,,Charlie + Maxine Wincott,Jaden + Angela,Liam McFadden + Cynthia Calamity,Norah + Peggy,Akemi + Lee Seung-won,1002 1062 1061 1005 1024 1034 1108 1065 1043 1036,yes,2026-12-02T08:31:32
-17,bmoney411,MsFT,,32525693,Raigoro + Gwon Hana,Bodala + Nova,Norah + Louis,Miyamoto Doichi + Jaden,Martin + Sophie,1031 1018 1101 1118 1108 1039 1095 1061 1070 1103,yes,2026-12-02T08:31:44
-18,GfnanacatÉ4,GRev,,,Michelle + Angela,Liam McFadden + Kris,,Louis,,1021 1005 1024 1004 1039,yes,2026-12-02T08:31:59
-19,713713,BFG,,,Miyamoto Doichi + Sven Schaefer,Ammara + Maxine Wincott,Jack Bronte + Norah,Cynthia Calamity + Freya Herman,Eren Yeager + Elena,1095 1009 1063 1062 1203 1108 1034 1012 1204 1085,yes,2026-12-02T08:32:19
-20,MOs,TVBY,,6277846,Park Dong-wook + Maxwell,Raigoro + Jaden,Norah + Maxine Wincott,Ammara + Liam McFadden,Charlie + Tom,1020 1119 1031 1061 1108 1062 1063 1024 1002 1032,yes,2026-12-02T08:35:50
-21,AsdefregadoresazuI,ETNM,,,Kris + Akemi,Liam McFadden,Maxine Wincott + Charlie,Norah + Louis,,1004 1043 1024 1062 1002 1108 1039,yes,2026-12-02T08:36:09
-22,Ceprei1968,BCvE,,12496152,Eren Yeager + Maxine Wincott,Julia + Louis,Liam McFadden + Charlie,Thunder Peterson + Peter Karelin,Martin + Freya Herman,1204 1062 1089 1039 1024 1002 1081 1013 1070 1012,yes,2026-12-02T08:36:22
-23,StranniK_900,indx,,,Ammara + Peter Karelin,Elena + Charlie,Louis + Norah,Cynthia Calamity + Catherine Calamity,Eileen Volt + Spectra,1063 1013 1085 1002 1039 1108 1034 1011 1107 1111,yes,2026-12-02T08:36:40
-24,YourBunnyFarm5,LeGO,,,Cynthia Calamity + Liam McFadden,Ammara + Sara Vandermeer,Tom + Raigoro,Norah + Jaden,Akemi + Maxine Wincott,1034 1024 1063 1094 1032 1031 1108 1061 1043 1062,yes,2026-12-02T08:36:55
-60,la Vincens,sabe,,140625,,,,,,,yes,2026-12-02T08:18:39
+2,713713,BFG,,37336775,Miyamoto Doichi + Sven Schaefer,Ammara + Maxine Wincott,Jack Bronte + Norah,Cynthia Calamity + Freya Herman,Eren Yeager + Elena,1095 1009 1063 1062 1203 1108 1034 1012 1204 1085,yes,2026-12-03T18:09:21
+4,UJKAJIVIK,Ewka,,53733958,Sakura + Julien,Nakano Maaya + Julia,Sophie + Nova,Eileen Volt + Jaden,Miyamoto Doichi + Peter Karelin,1116 1115 1023 1089 1103 1118 1107 1061 1095 1013,yes,2026-12-03T18:09:41
+5,ASAC_2045A,IMPX,,,Cynthia Calamity + Catherine Calamity,Louis + Johnny Kerry,Riven + Bodala,Norah + Ethan,Cedric + Lynne,1034 1011 1039 1082 1092 1101 1108 1102 1110 1097,yes,2026-12-03T18:10:53
+7,LégieR,DzDe,,,Charon + Claude Le Blanc,Miyamoto Doichi + Eileen Volt,Isabella Vincens + Julia,Catherine Calamity + Louis,Julien + Norah,1117 1106 1095 1107 1114 1089 1011 1039 1115 1108,yes,2026-12-03T18:11:25
+8,Ol_Egator,FrMa,,,Cynthia Calamity + Liam McFadden,Elena + Maxine Wincott,Norah + Louis,Charlie + Gwon Hana,Ammara + Thunder Peterson,1034 1024 1085 1062 1108 1039 1002 1018 1063 1081,yes,2026-12-03T18:11:47
+9,Ceprei1968,BCvE,,,,Eren Yeager + Louis,Liam McFadden + Charlie,Thunder Peterson + Peter Karelin,Martin + Freya Herman,1204 1039 1024 1002 1081 1013 1070 1012,yes,2026-12-03T18:12:06
+10,ARMENlA13,EmD,,,Sven Schaefer + Janet Light,Johnny Kerry + Norah,Peggy + Elena,Cynthia Calamity + Maxine Wincott,Maxwell + Liam McFadden,1009 1113 1082 1108 1065 1085 1034 1062 1119 1024,yes,2026-12-03T18:12:42
+11,8a8il,K305,,,Norah + Julia,Isabella Vincens + Johnny Kerry,Eren Yeager + Sara Vandermeer,Maxine Wincott + Bodala,Cynthia Calamity + Jaden,1108 1089 1114 1082 1204 1094 1062 1101 1034 1061,yes,2026-12-03T18:14:11
+12,oY1_qee3,DOLC,,,Liam McFadden + Alexander Sokolov,Norah + Peggy,Sophie + Louis,Miyamoto Doichi + Charlie,Cynthia Calamity + Maxine Wincott,1024 1025 1108 1065 1103 1039 1095 1002 1034 1062,yes,2026-12-03T18:14:29
+13,nc12036,MNCL,,,Norah + Liam McFadden,Cynthia Calamity + Hank Jannowitz,Maxine Wincott + Charlie,Louis + Kris,Bodala + Tom,1108 1024 1034 1033 1062 1002 1039 1004 1101 1032,yes,2026-12-03T18:14:46
+14,nPRH9,GRus,,,Julien + Miyamoto Doichi,Daryl + Jaden,Julia + Louis,Ammara + Raigoro,Norah + Sophie,1115 1095 1105 1061 1089 1039 1063 1031 1108 1103,yes,2026-12-03T18:15:22
+16,ZzzFARM01,NOOB,,,Alexander Sokolov + Miyamoto Doichi,Martin + Peggy,Jeremy + Louis,Norah + Maxine Wincott,Eileen Volt + Xia,1025 1095 1070 1065 1069 1039 1108 1062 1107 1015,yes,2026-12-03T18:15:49
+17,DUSHEVNO,ZARI,,,Raigoro + Tom,Miyamoto Doichi + Lee Seung-won,Norah + Martin,Daryl + Jaden,Louis + Capt. Russell,1031 1032 1095 1036 1108 1070 1105 1061 1039 1014,yes,2026-12-03T18:16:05
+19,bmoney411,MsFT,,,Raigoro + Gwon Hana,Bodala + Nova,Norah + Louis,Miyamoto Doichi + Jaden,Martin + Sophie,1031 1018 1101 1118 1108 1039 1095 1061 1070 1103,yes,2026-12-03T18:16:31
+20,ENEALiVA,ENEA,,,Peggy + Norah,Charlie + Jaden,Ammara + Bodala,Miyamoto Doichi + Eileen Volt,Liam McFadden + Thunder Peterson,1065 1108 1002 1061 1063 1101 1095 1107 1024 1081,yes,2026-12-03T18:16:47
+22,ABCokstar,SOLT,,,Park Dong-wook + Liam McFadden,Jaden + Johnny Kerry,Louis + Eileen Volt,Norah + Hank Jannowitz,Charlie + Janet Light,1020 1024 1061 1082 1039 1107 1108 1033 1002 1113,yes,2026-12-03T18:17:21
+23,Ferma_Prorok,WEK,,,Jeremy + Charlie,Louis + Nakano Maaya,Spectra + Jaden,Sophie + Norah,Miyamoto Doichi + Alexander Sokolov,1069 1002 1039 1023 1111 1061 1103 1108 1095 1025,yes,2026-12-03T18:17:34
+24,TAGlL196RUS,DoNE,,,Isabella Vincens + Bodala,Norah + Louis,,Eileen Volt + Catherine Calamity,Thunder Peterson + Miyamoto Doichi,1114 1101 1108 1039 1107 1011 1081 1095,yes,2026-12-03T18:17:48
+25,abaddon-4,ODLG,,,Cynthia Calamity + Peggy,Maxine Wincott + Catherine Calamity,Rozalia + Ammara,Charlie + Liam McFadden,Norah + Johnny Kerry,1034 1065 1062 1011 1122 1063 1002 1024 1108 1082,yes,2026-12-03T18:18:06
+26,hJUOXA999,Tik,,,Norah + Peggy,Ammara + Maxine Wincott,Eren Yeager + Elena,Park Dong-wook + Liam McFadden,Daryl + Cynthia Calamity,1108 1065 1063 1062 1204 1085 1020 1024 1105 1034,yes,2026-12-03T18:18:37
+27,w1bA73,vnhp,,,Raigoro + Capt. Russell,Jaden + Angela,Liam McFadden + Kris,Maxine Wincott + Louis,Martin + Charlie,1031 1014 1061 1005 1024 1004 1062 1039 1070 1002,yes,2026-12-03T18:18:59
+28,O Ragnar24,AkAm,,,Eren Yeager + Thunder Peterson,Catherine Calamity + Janet Light,Liam McFadden + Maxine Wincott,Norah + Isabella Vincens,Cynthia Calamity + Metok Tso,1204 1081 1011 1113 1024 1062 1108 1114 1034 1120,yes,2026-12-03T18:19:19
+60,la Vincens,sabe,,140625,,,,,,,yes,2026-12-03T18:08:48
