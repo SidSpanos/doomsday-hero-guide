@@ -474,10 +474,9 @@ page = f'''<!DOCTYPE html>
   .bar .mainpill[data-m="infantry"] {{ background: #00ffcc; }} .bar .mainpill[data-m="rider"] {{ background: #ff2d78; }} .bar .mainpill[data-m="ranged"] {{ background: #b388ff; }}
   iframe {{ display: block; width: 100%; height: calc(100vh - 49px); border: 0; }}
   body.deep iframe {{ height: calc(100vh - 49px - 37px); }}
-  .subbar {{ display: flex; height: 36px; border-bottom: 1px solid #302840; background: #0d0d16; padding-left: 12px; gap: 2px; align-items: stretch; }}
+  .subbar {{ display: flex; flex-wrap: wrap; min-height: 36px; border-bottom: 1px solid #302840; background: #0d0d16; padding-left: 4px; gap: 0; align-items: stretch; }}  /* [BUILD CHANGE 25] tighter Deep Dive bar, no label, wraps if still too narrow */
   .subbar[hidden] {{ display: none; }}
-  .subbar .sublab {{ display: grid; place-items: center; padding: 0 12px 0 4px; font: 800 .66rem/1 ui-monospace, Consolas, monospace; letter-spacing: .1em; text-transform: uppercase; color: #5a5068; }}
-  .subbar button {{ flex: 0 0 auto; padding: 0 16px; border: 0; background: transparent; color: #a098b0; cursor: pointer; font: 600 .72rem/1 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .03em; border-bottom: 3px solid transparent; }}
+  .subbar button {{ flex: 0 0 auto; padding: 0 10px; min-height: 36px; border: 0; background: transparent; color: #a098b0; cursor: pointer; font: 600 .72rem/1 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .03em; border-bottom: 3px solid transparent; }}
   .subbar button:hover {{ color: #e8e0f0; }} .subbar button[aria-selected="true"] {{ color: #fff; background: #1e1e30; }}
   .bar button#tab-deep[aria-selected="true"] {{ border-bottom-color: #3ddc84; }}
   iframe[hidden] {{ display: none; }}
@@ -491,7 +490,6 @@ page = f'''<!DOCTYPE html>
     <button type="button" class="gear" id="gearbtn" title="Settings: export / import your saved data" aria-label="Settings" onclick="setOpen(true)">⚙</button>
   </div>
   <div class="subbar" id="subbar" role="tablist" aria-label="Deep Dive" hidden>
-    <span class="sublab">Deep Dive</span>
     {chr(10).join("    "+b for b in subbtns).strip()}
   </div>{SETTINGS_HTML}{PROFILE_HTML}
   {chr(10).join("  "+f for f in frames).strip()}
