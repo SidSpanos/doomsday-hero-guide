@@ -10844,6 +10844,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   .msheet { border-top: 1px solid var(--line); padding-top: 8px; display: grid; gap: 8px; font-size: .84rem; }
   .msheet summary { cursor: pointer; font: 800 .72rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--cyan); }
   .msheet[open] summary { margin-bottom: 6px; }
+  .mprev { display: grid; gap: 8px; margin-top: 4px; font-size: .84rem; }
   .mrow { display: grid; grid-template-columns: 72px 1fr; gap: 8px; align-items: start; }
   .ml { font: 800 .64rem/1.6 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
   .tpill { display: inline-block; font: 700 .64rem/1 var(--mono); padding: 3px 6px; border: 1px solid; border-radius: 4px; margin: 0 3px 3px 0; text-transform: uppercase; }
@@ -10868,7 +10869,8 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   &lt;/div&gt;
   &lt;div class=&quot;card&quot;&gt;
     &lt;b&gt;Fill empty marches for me&lt;/b&gt;
-    &lt;span class=&quot;muted small&quot;&gt;Puts your strongest combat heroes in the empty slots: known pairs first (verified &amp;gt; guide &amp;gt; estimate), then tier, level and stars, with a same-troop deputy. Marches you already set stay as they are.&lt;/span&gt;
+    &lt;span class=&quot;muted small&quot;&gt;Fills the empty marches with the strongest same-troop pairs you own, strongest first (March 1 gets the best). Each pair is scored on tier, level, stars, how often top Arena players use the heroes and the pair, and whether it&#x27;s a game or guide lineup. The lead counts more than the deputy. Gathering heroes are left out. Marches you already set stay as they are.&lt;/span&gt;
+    &lt;span class=&quot;small&quot; style=&quot;border:1px dashed #ffe04a;border-radius:6px;padding:6px 9px;color:#ffe04a&quot;&gt;* The score is an estimate. It can&#x27;t see gear, talents you&#x27;ve spent or base stats, and the Arena data is a snapshot of top players. Use it as a starting point, not a rule. Pending testing, research &amp;amp; player input.&lt;/span&gt;
     &lt;div class=&quot;row&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;pri&quot; onclick=&quot;doFill()&quot;&gt;✨ Auto-fill from my roster&lt;/button&gt;&lt;button type=&quot;button&quot; onclick=&quot;clearAll()&quot;&gt;🗑 Clear all&lt;/button&gt;&lt;/div&gt;
     &lt;span class=&quot;amber small&quot; id=&quot;emptyNote&quot; hidden&gt;No heroes yet: tick the ones you own in Roster (or set levels in Compare) first.&lt;/span&gt;
   &lt;/div&gt;
@@ -11261,11 +11263,23 @@ function warnings() {
 }
 
 /* ---------- auto-fill ---------- */
+/* [MARCHES CHANGE 3] strongest makeups only. Score = hero power (tier, level, stars, Arena use)
+   + pair proof (Arena pair count, game lineup, verified/guide pair). Same troop type is required
+   (Squad Rules). The lead counts more: its talents and stats run the march, the deputy only adds skills. */
+const arenaUse = h =&gt; { const A = window.DLS_ARENA; return A &amp;&amp; A.N ? (A.use[h.gslug] || 0) / A.N : 0; };
+const arenaPair = (l, d) =&gt; { const A = window.DLS_ARENA; return A &amp;&amp; A.pairs ? (A.pairs[l.gslug + &#x27;|&#x27; + d.gslug] || 0) : 0; };
+const gamePair = (l, d) =&gt; Boolean(window.DLS_GAMEPAIRS &amp;&amp; DLS_GAMEPAIRS[l.gslug + &#x27;|&#x27; + d.gslug]);
+const power = h =&gt; strength(h) + 2 * arenaUse(h);
+function pairStrength(lead, deputy, p) {
+  const proof = Math.min(arenaPair(lead, deputy), 5) * 0.4 + (gamePair(lead, deputy) ? 1 : 0)
+    + (p ? (pairTrust(p) &gt;= TRUST.verified ? 1.5 : pairTrust(p) &gt;= TRUST.guide ? 1 : 0.3) : 0);
+  return 1.25 * power(lead) + power(deputy) + proof;
+}
 function fillCandidates(pool) {
   const by = new Map(pool.map(h =&gt; [h.id, h])), best = new Map();
   const add = c =&gt; { const k = [c.lead.id, c.deputy.id].sort().join(&#x27;:&#x27;); const cur = best.get(k); if (!cur || c.score &gt; cur.score) best.set(k, c); };
-  for (const p of DATA.pairs) { const lead = by.get(p.primaryHero), deputy = by.get(p.deputyHero); if (!lead || !deputy || lead.id === deputy.id) continue; add({ lead, deputy, pairing: p, score: pairTrust(p) + strength(lead) + strength(deputy) }); }
-  for (const a of pool) for (const b of pool) { if (a.id &gt;= b.id || !troopsMatch(a, b)) continue; const [lead, deputy] = strength(a) &gt;= strength(b) ? [a, b] : [b, a]; add({ lead, deputy, score: strength(lead) + strength(deputy) }); }
+  for (const p of DATA.pairs) { const lead = by.get(p.primaryHero), deputy = by.get(p.deputyHero); if (!lead || !deputy || lead.id === deputy.id || !troopsMatch(lead, deputy)) continue; add({ lead, deputy, pairing: p, score: pairStrength(lead, deputy, p) }); }
+  for (const a of pool) for (const b of pool) { if (a.id === b.id || !troopsMatch(a, b)) continue; add({ lead: a, deputy: b, score: pairStrength(a, b) }); }
   return [...best.values()].sort((x, y) =&gt; y.score - x.score);
 }
 function autoFill(marches, heroes) {
@@ -11364,18 +11378,27 @@ function marchSheet(m) {
   const keys = [...new Set(units.flatMap(u =&gt; [...u.g.keys()]))];
   const eff = keys.map(k =&gt; { const parts = units.map(u =&gt; { const g = u.g.get(k); return g ? [u.h.name, CMP.kindValue(g, skillLevels({ skills: u.h.skills }), openSkills(u.h.stars))] : null; }).filter(x =&gt; x &amp;&amp; x[1] &gt; 0);
       const tot = parts.reduce((a, x) =&gt; a + x[1], 0), pct = / %$/.test(k);
-      return tot ? `&lt;span class=&quot;eff&quot;&gt;&lt;b&gt;${esc(skillLabel(k))}&lt;/b&gt; ${pct ? Math.round(tot * 10) / 10 + &#x27;%&#x27; : Math.round(tot).toLocaleString(&#x27;en-US&#x27;)}&lt;small&gt;${parts.length &gt; 1 ? parts.map(x =&gt; `${esc(x[0])} ${pct ? Math.round(x[1] * 10) / 10 + &#x27;%&#x27; : Math.round(x[1]).toLocaleString(&#x27;en-US&#x27;)}`).join(&#x27; + &#x27;) : esc(parts[0][0])}&lt;/small&gt;&lt;/span&gt;` : &#x27;&#x27;; }).filter(Boolean);
+      return tot ? `&lt;span class=&quot;eff&quot; data-k=&quot;${esc(k)}&quot;&gt;&lt;b&gt;${esc(skillLabel(k))}&lt;/b&gt; ${pct ? Math.round(tot * 10) / 10 + &#x27;%&#x27; : Math.round(tot).toLocaleString(&#x27;en-US&#x27;)}&lt;small&gt;${parts.length &gt; 1 ? parts.map(x =&gt; `${esc(x[0])} ${pct ? Math.round(x[1] * 10) / 10 + &#x27;%&#x27; : Math.round(x[1]).toLocaleString(&#x27;en-US&#x27;)}`).join(&#x27; + &#x27;) : esc(parts[0][0])}&lt;/small&gt;&lt;/span&gt;` : &#x27;&#x27;; }).filter(Boolean);
   if (d &amp;&amp; DEPUTY_PENALTY[d.id]) warn.push(`${esc(d.name)} ${DEPUTY_PENALTY[d.id]}. Put ${esc(d.name)} in front or pick another deputy.`);
   if (d) tips.push(`EXP and talent points go to &lt;b&gt;${esc(p.name)}&lt;/b&gt;. ${esc(d.name)} only needs the skills you use, not max level.`);
   const hits = h =&gt; CMP.kindGroups(h.raw).has(&#x27;Damage factor&#x27;);   // a damage-dealing rage skill
   if (d &amp;&amp; hits(p) !== hits(d)) tips.push(`One sets up (buffs / debuffs) and one deals damage: &lt;b&gt;try both orders&lt;/b&gt; in game and keep the better one (golden rule 1).`);
   if (d &amp;&amp; !troop) tips.push(`No troop type set by either hero: still field &lt;b&gt;one troop type&lt;/b&gt; so every class bonus lands.`);
-  return `&lt;details class=&quot;msheet&quot;&gt;&lt;summary&gt;March sheet · what this pair brings&lt;/summary&gt;
+  // [MARCHES CHANGE 4] half preview always shown (troops + top 4 Together + warnings); full sheet in the drop-down
+  const PRIO = [/ATK/, /Damage factor/, /DEF/, /Extra DMG/, /HP/, /Heal/, /Speed/, /cut/];
+  const rank = e =&gt; { const k = (e.match(/data-k=&quot;([^&quot;]*)&quot;/) || [])[1] || &#x27;&#x27;; const i = PRIO.findIndex(r =&gt; r.test(skillLabel(k))); return i &lt; 0 ? 99 : i; };
+  const top = [...eff].sort((x, y) =&gt; rank(x) - rank(y)).slice(0, 4);
+  const troopLine = `${troop ? `&lt;b&gt;100% ${troop}&lt;/b&gt;` : &#x27;&lt;b&gt;Any one type&lt;/b&gt;&#x27;}`;
+  return `&lt;div class=&quot;mprev&quot;&gt;
+    &lt;div class=&quot;mrow&quot;&gt;&lt;span class=&quot;ml&quot;&gt;Troops&lt;/span&gt;&lt;span&gt;${troopLine} &lt;small class=&quot;muted&quot;&gt;set by ${esc(p.name)}&lt;/small&gt;&lt;/span&gt;&lt;/div&gt;
+    ${top.length ? `&lt;div class=&quot;mrow&quot;&gt;&lt;span class=&quot;ml&quot;&gt;Together&lt;/span&gt;&lt;span class=&quot;effs&quot;&gt;${top.join(&#x27;&#x27;)}${eff.length &gt; top.length ? `&lt;span class=&quot;muted small&quot; style=&quot;align-self:center&quot;&gt;+${eff.length - top.length} more below&lt;/span&gt;` : &#x27;&#x27;}&lt;/span&gt;&lt;/div&gt;` : &#x27;&#x27;}
+    ${warn.map(w =&gt; `&lt;div class=&quot;warn-box&quot;&gt;⚠ ${w}&lt;/div&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;
+    &lt;details class=&quot;msheet&quot;&gt;&lt;summary&gt;Full march sheet · talents, skills, all effects&lt;/summary&gt;
     &lt;div class=&quot;mrow&quot;&gt;&lt;span class=&quot;ml&quot;&gt;Talents&lt;/span&gt;&lt;span&gt;${pills(p)} &lt;small class=&quot;muted&quot;&gt;leader&#x27;s trees apply to the march&lt;/small&gt;${d ? `&lt;br&gt;${pills(d, true)} &lt;small class=&quot;muted&quot;&gt;${esc(d.name)}&#x27;s trees don&#x27;t apply&lt;/small&gt;` : &#x27;&#x27;}&lt;/span&gt;&lt;/div&gt;
-    &lt;div class=&quot;mrow&quot;&gt;&lt;span class=&quot;ml&quot;&gt;Troops&lt;/span&gt;&lt;span&gt;${troop ? `&lt;b&gt;100% ${troop}&lt;/b&gt;` : &#x27;&lt;b&gt;Any one type&lt;/b&gt;&#x27;} &lt;small class=&quot;muted&quot;&gt;(set by the leader) · travel speed from ${esc(p.name)}&#x27;s base speed and travel talents&lt;/small&gt;&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;mrow&quot;&gt;&lt;span class=&quot;ml&quot;&gt;Troops&lt;/span&gt;&lt;span&gt;${troopLine} &lt;small class=&quot;muted&quot;&gt;(set by the leader) · travel speed from ${esc(p.name)}&#x27;s base speed and travel talents&lt;/small&gt;&lt;/span&gt;&lt;/div&gt;
     &lt;div class=&quot;mrow&quot;&gt;&lt;span class=&quot;ml&quot;&gt;Skills&lt;/span&gt;&lt;div class=&quot;sk2&quot;&gt;${cols.join(&#x27;&#x27;)}&lt;/div&gt;&lt;/div&gt;
     ${eff.length ? `&lt;div class=&quot;mrow&quot;&gt;&lt;span class=&quot;ml&quot;&gt;Together&lt;/span&gt;&lt;span class=&quot;effs&quot;&gt;${eff.join(&#x27;&#x27;)}&lt;/span&gt;&lt;/div&gt;` : &#x27;&#x27;}
-    ${warn.map(w =&gt; `&lt;div class=&quot;warn-box&quot;&gt;⚠ ${w}&lt;/div&gt;`).join(&#x27;&#x27;)}${tips.map(t =&gt; `&lt;div class=&quot;tipline&quot;&gt;› ${t}&lt;/div&gt;`).join(&#x27;&#x27;)}
+    ${tips.map(t =&gt; `&lt;div class=&quot;tipline&quot;&gt;› ${t}&lt;/div&gt;`).join(&#x27;&#x27;)}
     &lt;small class=&quot;muted&quot;&gt;Skill levels from your Compare levels (example levels where unset). Enemy debuffs and zombie-only damage are listed as such, corrected from the source data (see Compare). * Pending testing, research &amp;amp; player input.&lt;/small&gt;&lt;/details&gt;`;
 }
 const update = (n, patch) =&gt; { M = M.map(m =&gt; m.march === n ? { ...m, ...patch } : m); save(); render(); };
