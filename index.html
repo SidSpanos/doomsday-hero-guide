@@ -11857,12 +11857,17 @@ window.dlsTalentTree = function (cfg) {
     &lt;p class=&quot;sub&quot;&gt;Every hero used in the guide, with two separate checks: &lt;strong&gt;Owned&lt;/strong&gt; is whether you have the hero in-game (click to mark it). &lt;strong&gt;Image&lt;/strong&gt; is whether the game portrait (&lt;code&gt;heroes/&amp;lt;id&amp;gt;/round.png&lt;/code&gt; or &lt;code&gt;portrait.png&lt;/code&gt;) or &lt;code&gt;icons/&amp;lt;file&amp;gt;.png&lt;/code&gt; exists next to the guide (detected automatically).&lt;/p&gt;
   &lt;/header&gt;
 
+  &lt;style&gt;.lb-where{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 12px;padding:10px 14px;border:1px solid #ffb84d;border-radius:8px;background:color-mix(in srgb,#ffb84d 8%,transparent);font-size:.88rem}
+  .lb-where button{font:700 .76rem/1 system-ui;padding:7px 11px;border-radius:6px;border:0;background:#ffb84d;color:#1a1205;cursor:pointer}.lb-where small{flex-basis:100%;color:var(--muted);font-size:.76rem}&lt;/style&gt;
   &lt;!-- [ROSTER CHANGE 24] Sub-tabs: Roster | Lineup builder --&gt;
   &lt;nav class=&quot;subtabs&quot; role=&quot;tablist&quot; aria-label=&quot;Roster views&quot;&gt;
     &lt;button type=&quot;button&quot; role=&quot;tab&quot; data-rview=&quot;roster&quot; aria-selected=&quot;true&quot;&gt;Roster&lt;/button&gt;
     &lt;button type=&quot;button&quot; role=&quot;tab&quot; data-rview=&quot;builder&quot; aria-selected=&quot;false&quot;&gt;⚔ Lineup builder&lt;/button&gt;
   &lt;/nav&gt;
   &lt;section id=&quot;lb&quot; hidden aria-label=&quot;Lineup builder&quot;&gt;
+    &lt;!-- [ROSTER CHANGE 33] the view is remembered per browser: say where you are and how to get back --&gt;
+    &lt;div class=&quot;lb-where&quot; role=&quot;note&quot;&gt;&lt;span&gt;⚔ You&#x27;re in the &lt;b&gt;Lineup builder&lt;/b&gt;. The hero cards, &lt;b&gt;+ Mark as owned&lt;/b&gt;, &lt;b&gt;⬆ Import owned&lt;/b&gt; and the filters are on the &lt;b&gt;Roster&lt;/b&gt; view.&lt;/span&gt;
+      &lt;button type=&quot;button&quot; data-rview=&quot;roster&quot;&gt;← Back to the Roster view&lt;/button&gt;&lt;small&gt;This tab remembers the view you used last, separately for each address (localhost and the live site).&lt;/small&gt;&lt;/div&gt;
     &lt;div class=&quot;lb-scores&quot; id=&quot;lb-scores&quot;&gt;&lt;/div&gt;
     &lt;div class=&quot;lb-leg lb-edge&quot;&gt;&lt;span&gt;Squad edge colour = leader&#x27;s troop type (from the game&#x27;s talent tag):&lt;/span&gt;
       &lt;span&gt;&lt;i style=&quot;background:var(--infantry)&quot;&gt;&lt;/i&gt;Infantry&lt;/span&gt;&lt;span&gt;&lt;i style=&quot;background:var(--rider)&quot;&gt;&lt;/i&gt;Rider&lt;/span&gt;

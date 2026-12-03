@@ -433,12 +433,17 @@
     <p class="sub">Every hero used in the guide, with two separate checks: <strong>Owned</strong> is whether you have the hero in-game (click to mark it). <strong>Image</strong> is whether the game portrait (<code>heroes/&lt;id&gt;/round.png</code> or <code>portrait.png</code>) or <code>icons/&lt;file&gt;.png</code> exists next to the guide (detected automatically).</p>
   </header>
 
+  <style>.lb-where{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 12px;padding:10px 14px;border:1px solid #ffb84d;border-radius:8px;background:color-mix(in srgb,#ffb84d 8%,transparent);font-size:.88rem}
+  .lb-where button{font:700 .76rem/1 system-ui;padding:7px 11px;border-radius:6px;border:0;background:#ffb84d;color:#1a1205;cursor:pointer}.lb-where small{flex-basis:100%;color:var(--muted);font-size:.76rem}</style>
   <!-- [ROSTER CHANGE 24] Sub-tabs: Roster | Lineup builder -->
   <nav class="subtabs" role="tablist" aria-label="Roster views">
     <button type="button" role="tab" data-rview="roster" aria-selected="true">Roster</button>
     <button type="button" role="tab" data-rview="builder" aria-selected="false">⚔ Lineup builder</button>
   </nav>
   <section id="lb" hidden aria-label="Lineup builder">
+    <!-- [ROSTER CHANGE 33] the view is remembered per browser: say where you are and how to get back -->
+    <div class="lb-where" role="note"><span>⚔ You're in the <b>Lineup builder</b>. The hero cards, <b>+ Mark as owned</b>, <b>⬆ Import owned</b> and the filters are on the <b>Roster</b> view.</span>
+      <button type="button" data-rview="roster">← Back to the Roster view</button><small>This tab remembers the view you used last, separately for each address (localhost and the live site).</small></div>
     <div class="lb-scores" id="lb-scores"></div>
     <div class="lb-leg lb-edge"><span>Squad edge colour = leader's troop type (from the game's talent tag):</span>
       <span><i style="background:var(--infantry)"></i>Infantry</span><span><i style="background:var(--rider)"></i>Rider</span>
