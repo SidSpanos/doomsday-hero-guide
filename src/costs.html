@@ -44,7 +44,7 @@
 <div class="wrap">
   <div>
     <h1>💰 Costs</h1>
-    <p class="muted">What it takes to raise a hero: <b>skill levels</b> (fragments), <b>rank</b> (badges) and <b>hero level</b> (EXP), a beast: <b>potential</b>, <b>promotion</b> (tier) and <b>level</b>, and <b>workshop devices</b>. Pick where you are and where you want to be; the calculator adds up the rest.</p>
+    <p class="muted">What it takes to raise a hero: <b>skill levels</b> (fragments), <b>rank</b> (badges) and <b>hero level</b> (EXP), a beast: <b>potential</b>, <b>promotion</b> (tier) and <b>level</b>, <b>workshop devices</b> and <b>squad equipment</b>. Pick where you are and where you want to be; the calculator adds up the rest.</p>
   </div>
   <div class="tabs" id="tabs"></div>
 
@@ -85,6 +85,10 @@
     <p class="note">Source gaps: T3 levels 21, 23, 24 and 25 have unknown sub-levels, so the source's own running totals from level 21 on are too low (the unknowns were counted as 0). T1 and T2 blueprint costs are unknown. A few values look like typos in the source (e.g. T3 14·5 Premium Metal 3,087, lower than 14·4) and are shown as given.</p>
   </div>
 
+  <div class="pane" id="p-gear">
+    <p class="muted small">Enhanced Alloy per enhancement level of one piece of squad equipment.</p>
+    <div class="grid2"><div id="gear"></div><div class="tip">One piece from +0 to +20 costs <b>27,850</b> Enhanced Alloy. Multiply by the pieces you plan to raise; the calculator does one piece.</div></div>
+  </div>
   <p class="note">* Figures as collected; IGG can change costs in any update. Pending testing, research &amp; player input.</p>
 </div>
 
@@ -247,12 +251,19 @@ function wsCalc(t) {
 $('wshop').innerHTML = ['T3', 'T2', 'T1'].map(wsCard).join('');
 ['T3', 'T2', 'T1'].forEach(t => { [`ws-${t}-a`, `ws-${t}-b`].forEach(x => $(x).onchange = () => wsCalc(t)); wsCalc(t); });
 
+/* ---------- [COSTS CHANGE 4] Squad equipment enhancement: Enhanced Alloy per level ---------- */
+IC.EA = ['icons/costs/enhanced-alloy.png', 'Enhanced Alloy'];
+const GEAR = [150, 200, 350, 450, 600, 750, 900, 1000, 1150, 1300, 1450, 1550, 1750, 1850, 2050, 2150, 2300, 2500, 2600, 2800];
+const gearRows = GEAR.map((v, i) => ({ s: '+' + (i + 1), c: [['EA', v]] }));
+$('gear').innerHTML = ladder('gear-x', 'Squad equipment · Enhancement', '+0', gearRows, 'scroll');
+wire('gear-x', gearRows);
+
 /* ---------- tabs ---------- */
-const TABS = [['skills', 'Hero Skills'], ['rank', 'Hero Rank'], ['level', 'Hero Level'], ['bpot', 'Beast Potential'], ['bprom', 'Beast Promotion'], ['blv', 'Beast Level'], ['wshop', 'Devices']];
+const TABS = [['skills', 'Hero Skills'], ['rank', 'Hero Rank'], ['level', 'Hero Level'], ['bpot', 'Beast Potential'], ['bprom', 'Beast Promotion'], ['blv', 'Beast Level'], ['wshop', 'Devices'], ['gear', 'Equipment']];
 let TAB = 'skills'; try { TAB = localStorage.getItem('dls-costs-view') || 'skills'; } catch (e) {}
 function show(t) { TAB = t; try { localStorage.setItem('dls-costs-view', t); } catch (e) {}
   const btn = ([k, l]) => `<button type="button" class="tab${k === t ? ' on' : ''}" onclick="show('${k}')">${l}</button>`;
-  $('tabs').innerHTML = `<span class="grp">Hero</span>${TABS.slice(0, 3).map(btn).join('')}<span class="grp" style="margin-left:10px">Beast</span>${TABS.slice(3, 6).map(btn).join('')}<span class="grp" style="margin-left:10px">Workshop</span>${TABS.slice(6).map(btn).join('')}`;
+  $('tabs').innerHTML = `<span class="grp">Hero</span>${TABS.slice(0, 3).map(btn).join('')}<span class="grp" style="margin-left:10px">Beast</span>${TABS.slice(3, 6).map(btn).join('')}<span class="grp" style="margin-left:10px">Workshop</span>${TABS.slice(6, 7).map(btn).join('')}<span class="grp" style="margin-left:10px">Squad</span>${TABS.slice(7).map(btn).join('')}`;
   TABS.forEach(([k]) => $('p-' + k).classList.toggle('on', k === t)); }
 show(TABS.some(x => x[0] === TAB) ? TAB : 'skills');
 </script>
