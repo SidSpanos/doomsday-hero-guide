@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Costs</title>
+<!-- [COSTS · 2026-12-03] Hero skill, rank and level costs from Sid's tables, with a from → to calculator per table.
+     Totals are computed from the per-step costs (checked against Sid's totals at build time). -->
+<style>
+  :root { color-scheme: dark; --bg: #0a0a12; --surface: #111118; --surface-2: #161624; --text: #e8e0f0; --muted: #a098b0; --line: #302840; --line-2: #5a5068;
+    --gold: #ffe04a; --elite: #c0c0d8; --core: #ff6b4a; --exp: #3ddc84; --mono: ui-monospace, "Space Mono", Consolas, monospace; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 system-ui, "Inter", sans-serif; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 22px; display: grid; gap: 20px; }
+  h1 { margin: 0; font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.1rem); letter-spacing: -0.02em; } h2 { margin: 0; font-size: 1.15rem; } h3 { margin: 0; font-size: 1rem; }
+  p { margin: 0; } .muted { color: var(--muted); } .small { font-size: .85rem; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+  .tab { font: 700 .82rem/1 system-ui; padding: 10px 14px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--surface); color: var(--muted); cursor: pointer; }
+  .tab.on { background: var(--gold); color: #1a1205; border-color: var(--gold); }
+  .pane { display: none; gap: 18px; } .pane.on { display: grid; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 10px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; align-items: start; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  .tbl th { text-align: left; font: 800 .66rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 8px; border-bottom: 1px solid var(--line); }
+  .tbl td { padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .tbl td:first-child { font: 700 .85rem var(--mono); }
+  .tbl tr.in td { background: color-mix(in srgb, var(--gold) 9%, var(--surface)); }
+  .tbl tr.sep td { font: 800 .66rem/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--core); background: var(--surface-2); }
+  .c { display: inline-flex; align-items: center; gap: 5px; margin-right: 10px; } .c img { width: 22px; height: 22px; object-fit: contain; }
+  .c.tot { font-weight: 800; }
+  .calc { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: .88rem; }
+  select { background: var(--surface-2); color: var(--text); border: 1px solid var(--line-2); border-radius: 6px; padding: 6px 8px; font: inherit; }
+  .res { font-weight: 800; color: var(--gold); display: inline-flex; flex-wrap: wrap; align-items: center; }
+  .note { font-size: .82rem; color: var(--muted); }
+  .tip { border: 1px solid var(--line-2); border-left: 3px solid var(--gold); border-radius: 8px; padding: 10px 12px; font-size: .88rem; }
+  .scroll { max-height: 560px; overflow-y: auto; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <h1>💰 Costs</h1>
+    <p class="muted">What it takes to raise a hero: <b>skill levels</b> (fragments), <b>rank</b> (badges) and <b>hero level</b> (EXP). Pick where you are and where you want to be; the calculator adds up the rest.</p>
+  </div>
+  <div class="tabs" id="tabs"></div>
+
+  <div class="pane" id="p-skills">
+    <p class="muted small">Skill levels read as <b>Skill 1 - Skill 2 - Skill 3 - Skill 4</b>. Every step costs fragments of that hero. Collaboration Legendaries cost double.</p>
+    <div class="grid2" id="skills"></div>
+  </div>
+
+  <div class="pane" id="p-rank">
+    <p class="muted small">Rank is raised with rank points from badges. The S-badge counts show the same cost in Legendary Hero Badge S (1 S badge ≈ 160 rank points).</p>
+    <div class="grid2"><div id="rank"></div>
+      <div class="tip"><b>Unlock all skills at hero level 10</b><br>Use <b>Legendary Hero Badge L × 3</b> and <b>Legendary Hero Badge M × 3</b>. With 75% luck there's a good chance to reach <b>Rank 4</b> and unlock every skill without levelling the hero first.</div></div>
+  </div>
+
+  <div class="pane" id="p-level">
+    <p class="muted small">EXP to raise a Legendary hero's level. From level 50 every level costs the same 3,100,000.</p>
+    <div id="level"></div>
+  </div>
+
+  <p class="note">* Figures as collected; IGG can change costs in any update. Pending testing, research &amp; player input.</p>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const IC = { L: ['icons/costs/legendary-fragment.png', 'Legendary Hero Fragment'], E: ['icons/costs/elite-fragment.png', 'Elite Hero Fragment'],
+  C: ['icons/costs/energy-core.png', 'Energy Core'], S: ['icons/costs/badge-s.png', 'Legendary Hero Badge S'] };
+const n = v => Number(v).toLocaleString('en-US');
+const res = (k, v, cls) => IC[k] ? `<span class="c ${cls || ''}" title="${IC[k][1]}"><img src="${IC[k][0]}" alt="" onerror="this.remove()">${n(v)}</span>` : `<span class="c ${cls || ''}">${k} ${n(v)}</span>`;
+
+/* ---------- data: per-step cost; totals are summed ---------- */
+const STEPS = ['2-1-1-1', '3-1-1-1', '4-1-1-1', '5-1-1-1', '5-2-1-1', '5-3-1-1', '5-4-1-1', '5-5-1-1', '5-5-2-1', '5-5-3-1', '5-5-4-1', '5-5-5-1', '5-5-5-2', '5-5-5-3', '5-5-5-4', '5-5-5-5'];
+const SKILLS = [
+  { id: 'leg', title: 'Legendary hero skills', k: 'L', cost: [10, 10, 15, 15, 25, 30, 35, 40, 40, 45, 50, 55, 70, 75, 80, 85],
+    trans: [[90, 50], [120, 90], [150, 140], [200, 220]] },   // Transcendence (Super Hero only): fragments + Energy Cores
+  { id: 'collab', title: 'Collaboration Legendary skills', k: 'L', cost: [20, 20, 30, 30, 50, 60, 70, 80, 80, 90, 100, 110, 140, 150, 160, 170] },
+  { id: 'elite', title: 'Elite hero skills', k: 'E', cost: [10, 10, 10, 20, 20, 20, 20, 30, 30, 30, 30, 40, 40, 40, 40, 50] },
+];
+const RANK = [[2, 500, 3], [3, 1500, 9], [4, 5000, 31], [5, 24000, 150], [6, 60000, 375]];   // rank, rank points, ≈ S badges
+const EXP = [100, 400, 1000, 1900, 3100, 4700, 6800, 9800, 14800, 20000, 25000, 30000, 35000, 40000, 46000, 53000, 61000, 70000, 80000, 90000,
+  100000, 110000, 120000, 130000, 140000, 150000, 160000, 170000, 180000, 194000, 212000, 234000, 260000, 290000, 324000, 362000, 404000, 450000, 500000,
+  580000, 700000, 860000, 1060000, 1300000, 1580000, 1900000, 2260000, 2660000, 3100000, ...Array(10).fill(3100000)];   // to level 2 … 60
+const cum = a => a.reduce((o, v) => (o.push((o[o.length - 1] || 0) + v), o), []);
+
+/* ---------- skills ---------- */
+const lbl = o => o.startsWith('T') ? 'Transcendence ' + o.slice(1) : o;
+function skillCard(t) {
+  const rows = STEPS.map((s, i) => ({ s, c: [[t.k, t.cost[i]]] }));
+  if (t.trans) t.trans.forEach(([f, c], i) => rows.push({ s: 'T' + (i + 1), c: [['L', f], ['C', c]], trans: true }));
+  const opts = ['1-1-1-1', ...rows.map(r => r.s)];
+  const tot = {}; const T = rows.map(r => { r.c.forEach(([k, v]) => tot[k] = (tot[k] || 0) + v); return { ...tot }; });
+  t.rows = rows; t.T = T; t.opts = opts;
+  return `<div class="card"><h3>${t.title}</h3>
+    <div class="calc">From <select id="${t.id}-a">${opts.map((o, i) => `<option value="${i}">${lbl(o)}</option>`).join('')}</select> to <select id="${t.id}-b">${opts.map((o, i) => `<option value="${i}" ${o === '5-5-5-5' ? 'selected' : ''}>${lbl(o)}</option>`).join('')}</select> = <span class="res" id="${t.id}-r"></span></div>
+    <div class="scroll"><table class="tbl"><tr><th>Level</th><th>Cost</th><th>Total</th></tr>
+    ${rows.map((r, i) => `${r.trans && !rows[i - 1].trans ? '<tr class="sep"><td colspan="3">Transcendence · Super Hero only</td></tr>' : ''}<tr data-i="${i + 1}"><td>${r.s.replace(/^T/, '')}</td><td>${r.c.map(([k, v]) => res(k, v)).join('')}</td><td>${Object.entries(T[i]).map(([k, v]) => res(k, v, 'tot')).join('')}</td></tr>`).join('')}</table></div></div>`;
+}
+function skillCalc(t) {
+  const a = +$(t.id + '-a').value, b = +$(t.id + '-b').value, lo = Math.min(a, b), hi = Math.max(a, b);
+  const sum = {}; for (let i = lo; i < hi; i++) t.rows[i].c.forEach(([k, v]) => sum[k] = (sum[k] || 0) + v);
+  $(t.id + '-r').innerHTML = Object.keys(sum).length ? Object.entries(sum).map(([k, v]) => res(k, v)).join('') : 'nothing';
+  document.querySelectorAll(`#${t.id}-card tr[data-i]`).forEach(r => r.classList.toggle('in', +r.dataset.i > lo && +r.dataset.i <= hi));
+}
+$('skills').innerHTML = SKILLS.map(t => `<div id="${t.id}-card">${skillCard(t)}</div>`).join('');
+SKILLS.forEach(t => { [t.id + '-a', t.id + '-b'].forEach(x => $(x).onchange = () => skillCalc(t)); skillCalc(t); });
+
+/* ---------- rank ---------- */
+const S_PTS = 160;   // 1 Legendary Hero Badge S ≈ 160 rank points (matches the source's rounded totals)
+const rp = cum(RANK.map(r => r[1])), rs = rp.map(p => Math.round(p / S_PTS));
+$('rank').innerHTML = `<div class="card" id="rank-card"><h3>Hero rank</h3>
+  <div class="calc">From <select id="rk-a">${[1, ...RANK.map(r => r[0])].map((r, i) => `<option value="${i}">Rank ${r}</option>`).join('')}</select> to <select id="rk-b">${[1, ...RANK.map(r => r[0])].map((r, i) => `<option value="${i}" ${i === RANK.length ? 'selected' : ''}>Rank ${r}</option>`).join('')}</select> = <span class="res" id="rk-r"></span></div>
+  <table class="tbl"><tr><th>Rank</th><th>Cost</th><th>Total</th></tr>${RANK.map((r, i) => `<tr data-i="${i + 1}"><td>${r[0]}</td><td>${n(r[1])} pts · ${res('S', r[2])}</td><td><b>${n(rp[i])} pts</b> · ${res('S', rs[i], 'tot')}</td></tr>`).join('')}</table></div>`;
+function rankCalc() {
+  const a = +$('rk-a').value, b = +$('rk-b').value, lo = Math.min(a, b), hi = Math.max(a, b);
+  let p = 0; for (let i = lo; i < hi; i++) p += RANK[i][1]; const s = Math.round(p / S_PTS);
+  $('rk-r').innerHTML = p ? `${n(p)} rank pts ≈ ${res('S', s)}` : 'nothing';
+  document.querySelectorAll('#rank-card tr[data-i]').forEach(r => r.classList.toggle('in', +r.dataset.i > lo && +r.dataset.i <= hi));
+}
+['rk-a', 'rk-b'].forEach(x => $(x).onchange = rankCalc); rankCalc();
+
+/* ---------- level ---------- */
+const ET = cum(EXP);
+$('level').innerHTML = `<div class="card" id="level-card"><h3>Legendary hero level</h3>
+  <div class="calc">From level <select id="lv-a">${EXP.map((_, i) => i + 1).concat(EXP.length + 1).map((l, i) => `<option value="${i}">${l}</option>`).join('')}</select> to <select id="lv-b">${EXP.map((_, i) => i + 1).concat(EXP.length + 1).map((l, i) => `<option value="${i}" ${i === EXP.length ? 'selected' : ''}>${l}</option>`).join('')}</select> = <span class="res" id="lv-r"></span></div>
+  <div class="scroll"><table class="tbl"><tr><th>Level</th><th>Cost</th><th>Total</th></tr>${EXP.map((v, i) => `<tr data-i="${i + 1}"><td>${i + 2}</td><td>${res('EXP', v)}</td><td>${res('EXP', ET[i], 'tot')}</td></tr>`).join('')}</table></div></div>`;
+function levelCalc() {
+  const a = +$('lv-a').value, b = +$('lv-b').value, lo = Math.min(a, b), hi = Math.max(a, b);
+  const v = (ET[hi - 1] || 0) - (ET[lo - 1] || 0);
+  $('lv-r').innerHTML = v ? res('EXP', v) : 'nothing';
+  document.querySelectorAll('#level-card tr[data-i]').forEach(r => r.classList.toggle('in', +r.dataset.i > lo && +r.dataset.i <= hi));
+}
+['lv-a', 'lv-b'].forEach(x => $(x).onchange = levelCalc); levelCalc();
+
+/* ---------- tabs ---------- */
+const TABS = [['skills', 'Hero Skills'], ['rank', 'Hero Rank'], ['level', 'Hero Level']];
+let TAB = 'skills'; try { TAB = localStorage.getItem('dls-costs-view') || 'skills'; } catch (e) {}
+function show(t) { TAB = t; try { localStorage.setItem('dls-costs-view', t); } catch (e) {}
+  $('tabs').innerHTML = TABS.map(([k, l]) => `<button type="button" class="tab${k === t ? ' on' : ''}" onclick="show('${k}')">${l}</button>`).join('');
+  TABS.forEach(([k]) => $('p-' + k).classList.toggle('on', k === t)); }
+show(TABS.some(x => x[0] === TAB) ? TAB : 'skills');
+</script>
+</body>
+</html>
