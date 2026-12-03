@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leaders</title>
+<!-- [LEADERS · 2026-12-03] Garrison, PvP rally and team-fight leaders from your own roster.
+     Same pipeline as PvE Rally / Water War / Bounty Ground: corrected skill data (compare-data via build.py), talent trees
+     (talents.json + strategy.json) and three guide-made talent plans per hero (garrison-, rally-, team- in build.py).
+     Source: HarleyQuinn's "Leader Garrison + Rally Guide" + bM Tactics' Infantry pairs, checked against the game data. -->
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0a0a12; --surface: #111118; --surface-2: #161624; --surface-3: #1e1e30;
+    --text: #e8e0f0; --muted: #a098b0; --line: #302840; --line-2: #5a5068;
+    --zh: #c084fc; --lead: #ff6b4a; --cyan: #06b6d4; --good: #3ddc84; --infantry: #00ffcc; --rider: #ff2d78; --ranged: #b388ff;
+    --mono: ui-monospace, "Space Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 system-ui, "Inter", sans-serif; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 22px; display: grid; gap: 22px; }
+  h1 { margin: 0; font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.1rem); letter-spacing: -0.02em; }
+  h2 { margin: 0; font-size: 1.2rem; display: flex; align-items: center; gap: 10px; }
+  h3 { margin: 0; font-size: 1rem; }
+  p { margin: 0; }
+  .muted { color: var(--muted); } .small { font-size: .85rem; }
+  .num { font: 700 .75rem/1 var(--mono); padding: 5px 7px; border-radius: 3px; border: 1px solid var(--line-2); color: var(--muted); }
+  section { display: grid; gap: 12px; }
+  section > header { border-bottom: 1px solid var(--line); padding-bottom: 10px; display: grid; gap: 4px; }
+  .rules { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+  .rule { background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--zh); border-radius: 8px; padding: 14px; display: grid; gap: 6px; align-content: start; }
+  .rule.l { border-top-color: var(--lead); } .rule.a { border-top-color: var(--cyan); } .rule.m { border-top-color: var(--line-2); }
+  .rule p { color: var(--muted); font-size: .87rem; } .rule b { color: var(--text); }
+  /* starter pair = 3 boxes: leader | assistant | why */
+  .pair { display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 10px; }
+  .box { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+  .box.lead { border-left: 3px solid var(--lead); } .box.asst { border-left: 3px solid var(--cyan); }
+  .k { font: 800 .66rem/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+  .lead .k { color: var(--lead); } .asst .k { color: var(--cyan); }
+  .who { display: flex; gap: 10px; align-items: center; }
+  .pic { position: relative; width: 56px; height: 56px; border-radius: 10px; overflow: hidden; background: var(--surface-3); flex: none; display: grid; place-items: center; font: 800 .9rem var(--mono); color: var(--muted); cursor: pointer; }
+  .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .pic.sm { width: 38px; height: 38px; border-radius: 8px; }
+  .hn { font-weight: 800; cursor: pointer; }
+  .pills { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+  .pill { font: 700 .64rem/1 var(--mono); letter-spacing: .04em; padding: 4px 6px; border-radius: 4px; border: 1px solid var(--line-2); color: var(--muted); text-transform: uppercase; }
+  .pill.zh { border-color: var(--zh); color: var(--zh); } .pill.ld { border-color: var(--lead); color: var(--lead); } .pill.sg { border-color: #f59e0b; color: #f59e0b; }
+  .pill .troop-ic { width: 11px; height: 11px; object-fit: contain; vertical-align: -1px; margin-right: 3px; }
+  .freq { font: 700 .66rem/1 var(--mono); padding: 4px 7px; border-radius: 4px; border: 1px dashed var(--line-2); color: var(--line-2); }
+  ul.why { margin: 0; padding-left: 1.1rem; display: grid; gap: 4px; font-size: .87rem; color: var(--muted); }
+  ul.why b { color: var(--text); }
+  .rank { font: 800 1.4rem/1 var(--mono); color: var(--zh); }
+  .tbl { width: 100%; border-collapse: collapse; font-size: .86rem; }
+  .tbl th { text-align: left; font: 800 .66rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 8px; border-bottom: 1px solid var(--line); }
+  .tbl td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .tbl tr { cursor: pointer; } .tbl tr:hover td { background: var(--surface-2); } .tbl tr.on td { background: color-mix(in srgb, var(--zh) 8%, var(--surface)); }
+  .tb { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+  .node { display: flex; gap: 10px; align-items: baseline; padding: 6px 0; border-bottom: 1px dashed var(--line); font-size: .86rem; }
+  .node .pts { font: 800 .75rem/1 var(--mono); color: var(--zh); min-width: 34px; }
+  .node.off { opacity: .4; }
+  .note { font-size: .82rem; color: var(--muted); }
+  .empty { border: 1px dashed var(--line-2); border-radius: 10px; padding: 16px; color: var(--muted); }
+  /* talent trees, same drawing as the Roster sheet */
+  .tt3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; }
+  .ttree { background: #0d0b0a; border: 1px solid var(--line); border-radius: 8px; padding: 8px; display: grid; gap: 6px; }
+  .ttree .th { display: flex; align-items: center; gap: 6px; font: 700 .72rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+  .ttree .th img { width: 20px; height: 20px; object-fit: contain; } .ttree .th .pts { margin-left: auto; color: var(--zh); }
+  .ttree.y { border-top: 3px solid #ffe04a; } .ttree.r { border-top: 3px solid #ff4d4d; }
+  .ttree svg { width: 100%; height: auto; display: block; max-height: 620px; }
+  .ttree .nd text { font: 700 9px system-ui, sans-serif; fill: #a098b0; } .ttree .nd .lv { font: 700 9px ui-monospace, monospace; fill: #e8e0f0; }
+  .ttree .nd.on .ring { stroke: #ffe04a; } .ttree .nd.key .ring { stroke-width: 3.5; } .ttree .nd:not(.on) { opacity: .45; }
+  .ttgame { background: radial-gradient(ellipse at 50% 85%, #2a1a14 0%, #0d0b0a 70%); border: 1px solid var(--line); border-radius: 10px; padding: 6px; } .ttgame svg { width: 100%; height: auto; display: block; }
+  .open { font: 700 .76rem/1 system-ui; color: #1a1205; background: var(--zh); border: 0; border-radius: 6px; padding: 8px 12px; cursor: pointer; }
+  .keyrow { display: flex; flex-wrap: wrap; gap: 8px; }
+  .kt { display: flex; gap: 8px; align-items: center; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: .82rem; }
+  .kt img { width: 34px; height: 34px; object-fit: contain; } .kt small { color: var(--muted); }
+  @media (max-width: 900px) { .pair { grid-template-columns: 1fr; } }
+</style>
+<style>
+  .jobs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .job { font: 700 .74rem/1 system-ui; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--surface); color: var(--muted); cursor: pointer; }
+  .job.on { background: var(--zh); color: #1a1205; border-color: var(--zh); }
+  .chk { display: grid; grid-template-columns: 1.1fr 1.3fr 90px; gap: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; font-size: .85rem; }
+  .chk > div { padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  .chk .h { font: 800 .66rem/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); background: var(--surface-2); }
+  .ok { color: var(--good); font-weight: 800; } .fix { color: #ff9f43; font-weight: 800; } .no { color: #ff4d4d; font-weight: 800; }
+  .warn-box { border: 1px solid #ff4d4d66; background: #ff4d4d14; border-radius: 8px; padding: 10px 12px; font-size: .87rem; }
+  .sc { font: 800 .8rem/1 var(--mono); }
+  @media (max-width: 900px) { .chk { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <h1>👑 Leaders</h1>
+    <p class="muted">Who should lead your <b>garrisons</b>, your <b>PvP rallies</b> and your <b>alliance team fights</b>, picked from <b>your own roster</b>. Built from the game's skill text and talent trees, with a creator's leader guide checked against that data.</p>
+  </div>
+  <!--DISCLAIMER-->
+
+  <section>
+    <header><h2><span class="num">01</span>What the leader seat decides</h2></header>
+    <div class="rules">
+      <div class="rule l"><h3>The leader runs the march</h3><p>Talent trees, troop type and travel speed all come from the <b>leader</b>. The deputy only brings its <b>skills</b>. Pick the leader for the job first, then a same-troop deputy whose skills fit.</p></div>
+      <div class="rule"><h3>🛡 Garrison</h3><p>Defending a shelter, tower or base. Wants the <b>Garrison</b> tree (every node there works only while garrisoning), <b>DMG-taken cuts</b>, <b>rage when hit</b>, DEF and HP.</p></div>
+      <div class="rule"><h3>⚔ Rally (PvP)</h3><p>Starting rallies on towers and bases. Wants <b>rally capacity</b> (Leader tree <b>Charisma</b>), <b>Inspirit</b> (works only when <i>this hero</i> launches the rally) and <b>Siege</b> nodes. Zombie rallies have their own page: PvE Rally.</p></div>
+      <div class="rule"><h3>🤝 Team fight</h3><p>Big alliance clashes in the open field. Wants the <b>Cooperation</b> tree and skills that say <b>"when not Rallying or Garrisoned"</b>, plus buffs for nearby allies and debuffs on enemies.</p></div>
+      <div class="rule m"><h3>Call to Arms, read right</h3><p>The Cooperation tree's capstone gives <b>your own squad</b> +1.8% ATK and HP <b>for each squad nearby</b> when you use a Rage Skill, <b>up to +9%</b>, for 5s. More friendly marches around you = closer to the cap.</p></div>
+      <div class="rule m"><h3>Mixed troops</h3><p>Leader tree <b>Joint Attack / Segmented Defense</b> need <b>3 or more</b> troop types. Victor Blackwood's and Peter Karelin's skills need <b>2 or more</b>. Everywhere else, one troop type per march (Squad Rules).</p></div>
+    </div>
+    <div class="warn-box">⚠ <b>Never rally towers with Hank Jannowitz or Peter Karelin.</b> They're raiders: their skills add squad and rally capacity, tower damage and resources raided, not the ATK/DEF a rally needs to survive. The guide's warning: they get the march wiped.</div>
+  </section>
+
+  <section>
+    <header><h2><span class="num">02</span>The guide, checked against the game data</h2><p class="muted small">From HarleyQuinn's "Leader Garrison + Rally Guide". Numbers are the heroes' max skill level unless noted.</p></header>
+    <div class="chk">
+      <div class="h">The guide says</div><div class="h">The game data says</div><div class="h">Verdict</div>
+      <div>Victor Blackwood: up to +20% ATK with 2+ troop types</div><div>Supervisor Privileges: ATK +6% → <b>+20%</b> at max level, plus Skill DMG taken −17%</div><div class="ok">✓ Correct</div>
+      <div>Victor's trees: garrison (gold) + red</div><div>Leader · Garrison · Defense. Red = Leader tree: Raging Will (rage when attacked), All Out Counter (ATK +12% under 50% squad size)</div><div class="ok">✓ Correct</div>
+      <div>Victor + Thunder, Casey, Ethan, Nova or Rick</div><div>Thunder Peterson, Ethan, Nova, Rick Light are in the game. No "Casey": almost certainly <b>Chasey</b>, a Rider whose skills cut DMG taken and add ATK while garrisoned</div><div class="fix">± Casey = Chasey</div>
+      <div>Master Jin: +55% ATK &amp; DEF, 25 rage per basic attack</div><div>Only on the <b>awakened</b> rage skill (Storm Command), for 5s. Before awakening: +45% and 20 rage</div><div class="fix">± Awakened only</div>
+      <div>Master Jin: +11% squad DMG, +18% siege ATK/DEF</div><div>Earthly Desire: Rally Capacity +15%, Siege DMG +11%. Breach of Trust: ATK/DEF <b>+18% in every battle</b>, not only sieges</div><div class="fix">± Better than stated</div>
+      <div>Jin's "full red tree capstone"</div><div>Red = Leader tree, capstone <b>Inspirit</b> (rally ATK/DEF/HP +3% when he launches it). Surging Rage and Recovery Pill sit in his <b>Support</b> tree</div><div class="ok">✓ Correct</div>
+      <div>Call to Arms: +15% ATK and HP to every nearby squad, buffs all 50 members</div><div>+1.8% per nearby squad, <b>max +9%</b>, on <b>your own</b> squad, for 5s after a Rage Skill</div><div class="no">✗ Overstated</div>
+      <div>Claude Le Blanc &amp; Isabella Vincens: S-class Cooperation leaders</div><div>Both have the <b>Cooperation</b> tree. This guide's tier list: Claude S, Isabella A</div><div class="fix">± Tier differs</div>
+      <div>Isabella works best as Leader</div><div>Her awakened Couture Gala only works "when serving as Leader and not Rallying or Garrisoned"</div><div class="ok">✓ Correct</div>
+      <div>Claude works as Leader or Assistant</div><div>His rage skill buffs himself and up to 5 nearby squads; his debuffs (enemy HP −30%, speed −40%) fire from either seat</div><div class="ok">✓ Correct</div>
+    </div>
+  </section>
+
+  <section>
+    <header><h2><span class="num">03</span>Your leaders</h2><p class="muted small" id="src"></p></header>
+    <div id="guidepicks" style="display:grid; gap:10px;"></div>
+    <h3 style="color:var(--zh)">🛡 Garrison · defend shelters, towers, base</h3>
+    <div id="garrison" style="display:grid; gap:12px;"></div>
+    <h3 style="color:var(--lead)">⚔ Rally · PvP towers and bases</h3>
+    <div id="rally" style="display:grid; gap:12px;"></div>
+    <h3 style="color:var(--cyan)">🤝 Team fight · alliance field battles</h3>
+    <div id="team" style="display:grid; gap:12px;"></div>
+  </section>
+
+  <section>
+    <header><h2><span class="num">04</span>Every hero you own, as a leader</h2><p class="muted small">Scores per job. Sorted by the job picked below. Click a hero to see that job's talent build.</p></header>
+    <div class="jobs" id="jobs"></div>
+    <div style="overflow-x:auto"><table class="tbl" id="leaders"></table></div>
+  </section>
+
+  <section>
+    <header><h2><span class="num">05</span>Talent build · <span id="tbh"></span></h2><p class="muted small" id="tbp"></p></header>
+    <div class="tb" id="tb"></div>
+  </section>
+
+  <section>
+    <header><h2><span class="num">06</span>Field battles · Infantry pairs</h2><p class="muted small">From bM Tactics' Infantry field-battle tier list. A check means you own both heroes.</p></header>
+    <div id="infantry" style="display:grid; gap:10px;"></div>
+    <p class="note" id="missing"></p>
+  </section>
+
+  <section>
+    <header><h2><span class="num">07</span>Where leaders are heading</h2></header>
+    <div class="rules">
+      <div class="rule m"><h3>Legacy leaders</h3><p>Victor Blackwood (680 fragments to awaken, from the paid Leader Search event) and Master Jin (VIP 15) are <b>outclassed</b> by newer S-class heroes and ranged rally setups like Bard + Julia. Use them if you have them; don't sink new fragments in.</p></div>
+      <div class="rule"><h3>Cooperation runs group play</h3><p>Alliance fights lean on Cooperation leaders (Claude, Isabella) for their team buffs and debuffs.</p></div>
+      <div class="rule m"><h3>Coming</h3><p>The guide expects IGG to add S-class support leaders for open-field Infantry, Rider and Ranged.</p></div>
+    </div>
+  </section>
+
+  <p class="note">Garrison, rally and team-fight frequency (<span class="freq">seen · pending</span>) fills in once those lineups are captured, the same way Arena Meta works today. Until then the ranking uses skills, troop type and talent trees only. * Pending testing, research &amp; player input.</p>
+</div>
+
+<script>
+/*__COMPARE__*/
+/*__PVE__*/
+
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const gslug = h => (window.DLS_ID && DLS_ID[String(h.icons && h.icons.iconId)]) || h.id;
+const nameOf = h => (window.DLS_HERO && DLS_HERO[gslug(h)] ? DLS_HERO[gslug(h)][0] : h.name);
+const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch (e) { return d; } };
+const TIER = { 'S+': 1, S: .8, A: .5, B: .25, C: 0 };
+const treesOf = h => (TREES[h.id] && TREES[h.id].trees) || [];
+const COMBAT = new Set(['Infantry', 'Rider', 'Ranged']);
+const JOBS = { garrison: { label: '🛡 Garrison', plan: 'garrison-', trees: { Garrison: 3, Defense: 1, Leader: .5 } },
+               rally: { label: '⚔ Rally', plan: 'rally-', trees: { Leader: 2.5, Siege: 2, Support: .5 } },
+               team: { label: '🤝 Team fight', plan: 'team-', trees: { Cooperation: 3.5, Support: .5, Skills: .5 } } };
+
+/* ---------- what a hero's skills bring to each job (level-5 values, corrected data) ---------- */
+function facts(h) {
+  const f = { garrison: 0, rally: 0, team: 0, lines: { garrison: [], rally: [], team: [] } };
+  for (const [slot, sk] of Object.entries(h.skills || {})) {
+    if (!sk || slot === 'awakened') continue;
+    const e = sk.effect || '', field = /not (in a )?rall/i.test(e), garr = /garrison/i.test(e) && !field, siege = /siege|rally|lookout/i.test(e) && !field;
+    const ally = /nearby all|allies/i.test(e);
+    for (const c of sk.components || []) {
+      const raw = Math.abs(c.values[c.values.length - 1] || 0), v = c.pct === false ? raw : Math.min(raw, 60), k = /basic attack/i.test(c.label) && c.kind === 'ATK' ? 'DMG bonus' : c.kind,  /* cap: short bursts like +290% basic-attack DMG would swamp the score */ lab = `${sk.name}: ${c.label} ${c.pct === false ? raw.toLocaleString('en-US') : raw + '%'}`;
+      const atk = k === 'ATK' || k === 'ATK+DEF' ? v : 0, def = k === 'DEF' || k === 'ATK+DEF' ? v : 0, hp = k === 'HP' && c.values[0] > 0 ? v : 0;
+      const cut = k === 'DMG reduction' || k === 'Counter DMG taken cut' ? v : 0, bonus = k === 'DMG bonus' ? v : 0;
+      const deb = /^Enemy /.test(k) || k === 'Slow' || (k === 'HP' && c.values[0] < 0) ? v : 0, cap = /rally/i.test(c.label) ? v : 0;
+      const shield = k === 'Shield' ? v : 0, heal = k === 'Heal' ? v : 0;
+      const g = field || siege ? 0 : (garr ? 1.5 : 1);
+      const r = garr || field ? 0 : (siege ? 1.5 : 1);
+      const t = garr || siege ? 0 : (field ? 1.5 : 1) + (ally ? .5 : 0);
+      const G = g * ((def + hp) / 8 + cut / 4 + atk / 12 + shield / 1500 + heal / 1500);
+      const R = r * (atk / 8 + def / 10 + cap / 3 + bonus / 6 + cut / 8 + hp / 14);
+      const T = t * (atk / 10 + hp / 10 + def / 14 + bonus / 6 + deb / 8 + cut / 8 + shield / 2000);
+      f.garrison += G; f.rally += R; f.team += T;
+      if (G >= 1.2 && (garr || cut)) f.lines.garrison.push(lab);
+      if (R >= 1.2 && (siege || cap || atk)) f.lines.rally.push(lab);
+      if (T >= 1.2 && (field || ally || deb)) f.lines.team.push(lab);
+    }
+  }
+  return f;
+}
+const treeBonus = (h, job) => treesOf(h).reduce((s, t) => s + (JOBS[job].trees[t] || 0), 0);
+function score(h, job) { const f = facts(h); return { h, f, s: f[job] + treeBonus(h, job) + (TIER[h.tier] || 0) * 2 }; }
+const fits = (h, L) => !COMBAT.has(L.squadType) || !COMBAT.has(h.squadType) || h.squadType === L.squadType;
+const deputy = (h, L, job) => { const f = facts(h); const fit = fits(h, L); return { h, f, fit, s: (fit ? 1 : -3) + f[job] + (TIER[h.tier] || 0) }; };
+const RAIDER = new Set(['hank-janowitz', 'peter']);
+
+/* ---------- roster ---------- */
+const OWN = new Set(read('dls-owned', [])), LV = read('dls-hero-levels', {});
+const own = h => OWN.has(gslug(h)) || LV[gslug(h)];
+const mine = DATA.heroes.filter(own);
+const economy = h => h.squadType === 'Gathering' || treesOf(h).includes('Gather');
+const pool = (mine.length ? mine : DATA.heroes).filter(h => !economy(h));
+$('src').innerHTML = mine.length ? `From the <b>${mine.length}</b> heroes you own (Roster tab) for the active profile.` : `<b>No owned heroes yet</b>: tick yours on the Roster tab. Showing every hero for now.`;
+const RANK = Object.fromEntries(Object.keys(JOBS).map(j => [j, pool.filter(h => !(j === 'rally' && RAIDER.has(h.id))).map(h => score(h, j)).sort((a, b) => b.s - a.s)]));
+
+function makePairs(job, n) {
+  const out = [], used = new Set();
+  for (const r of RANK[job]) {
+    if (out.length >= n) break;
+    if (used.has(r.h.id)) continue;
+    const cand = pool.filter(h => h.id !== r.h.id && !used.has(h.id) && !(job === 'rally' && RAIDER.has(h.id))).map(h => deputy(h, r.h, job)).sort((a, b) => b.s - a.s);
+    const A = cand.find(c => c.fit) || cand[0];
+    used.add(r.h.id); if (A) used.add(A.h.id);
+    out.push({ L: r, A });
+  }
+  return out;
+}
+const freq = job => `<span class="freq" title="Filled in once ${job} lineups are captured">${JOBS[job].label.slice(2)} seen · pending</span>`;
+const pills = (h, job) => `<div class="pills"><span class="pill">${window.dlsTroop ? dlsTroop(h.squadType) : ''}${esc(h.squadType === 'Universal' ? 'Overall' : h.squadType)}</span>${treesOf(h).map(t => `<span class="pill${job && JOBS[job].trees[t] ? ' zh' : ''}">${esc(t)}</span>`).join('')}<span class="pill">${esc(h.tier || '?')}</span></div>`;
+const who = (h, job) => `<div class="who"><span class="pic" data-hero="${gslug(h)}">${esc(nameOf(h).slice(0, 1))}${window.dlsImg ? dlsImg(gslug(h), '') : ''}</span><div style="min-width:0"><span class="hn" data-hero="${gslug(h)}">${esc(nameOf(h))}</span>${window.dlsUse ? dlsUse(nameOf(h)) : ''}${pills(h, job)}</div></div>`;
+function why(P, job) {
+  const L = P.L.h, A = P.A && P.A.h, w = [], tr = treesOf(L).filter(t => JOBS[job].trees[t] >= 1);
+  w.push(`<b>${esc(nameOf(L))}</b> leads${tr.length ? ` with the <b>${esc(tr.join(' + '))}</b> tree${tr.length > 1 ? 's' : ''}` : ', no tree made for this job'}.`);
+  P.L.f.lines[job].slice(0, 4).forEach(t => w.push(esc(t)));
+  if (A) { P.A.f.lines[job].slice(0, 3).forEach(t => w.push(`<b>${esc(nameOf(A))}</b> · ${esc(t)}`)); if (!P.A.fit) w.push(`<i>${esc(nameOf(A))} is ${esc(A.squadType)}: troop-locked buffs miss in a ${esc(L.squadType)} march.</i>`); }
+  return w;
+}
+function renderPairs(job) {
+  const P = makePairs(job, 2);
+  $(job).innerHTML = P.length ? P.map((p, i) => `<div class="pair">
+      <div class="box lead"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">${i + 1} · Leader</span><span class="rank">${i + 1}</span></div>${who(p.L.h, job)}${freq(job)}</div>
+      <div class="box asst"><span class="k">Deputy · skills</span>${p.A ? who(p.A.h) : '<span class="muted small">No hero left to pair.</span>'}</div>
+      <div class="box"><span class="k" style="color:var(--zh)">Why</span><ul class="why">${why(p, job).map(x => `<li>${x}</li>`).join('')}</ul>${p.A && window.dlsPairBadges ? `<div class="dls-bs">${dlsPairBadges(nameOf(p.L.h), nameOf(p.A.h))}</div>` : ''}</div>
+    </div>`).join('') : `<div class="empty">Tick the heroes you own on the Roster tab.</div>`;
+}
+Object.keys(JOBS).forEach(renderPairs);
+
+/* ---------- table ---------- */
+let JOB = 'garrison', SEL = (RANK.garrison[0] && RANK.garrison[0].h.id) || null;
+function renderJobs() { $('jobs').innerHTML = Object.entries(JOBS).map(([k, j]) => `<button type="button" class="job${k === JOB ? ' on' : ''}" onclick="setJob('${k}')">${j.label}</button>`).join(''); }
+function setJob(j) { JOB = j; renderJobs(); renderTable(); renderBuild(); }
+function renderTable() {
+  const by = Object.fromEntries(Object.keys(JOBS).map(j => [j, new Map(RANK[j].map(r => [r.h.id, r.s]))]));
+  $('leaders').innerHTML = `<tr><th>#</th><th>Hero</th><th>Trees</th>${Object.entries(JOBS).map(([k, j]) => `<th style="${k === JOB ? 'color:var(--zh)' : ''}">${j.label}</th>`).join('')}<th>Seen</th></tr>` +
+    RANK[JOB].slice(0, 30).map((r, i) => `<tr class="${r.h.id === SEL ? 'on' : ''}" onclick="pick('${r.h.id}')"><td>${i + 1}</td>
+      <td><div class="who"><span class="pic sm">${esc(nameOf(r.h).slice(0, 1))}${window.dlsImg ? dlsImg(gslug(r.h), '') : ''}</span><b>${esc(nameOf(r.h))}</b>${window.dlsUse ? dlsUse(nameOf(r.h)) : ''}</div></td>
+      <td>${treesOf(r.h).map(t => `<span class="pill${JOBS[JOB].trees[t] ? ' zh' : ''}" style="margin-right:3px">${esc(t)}</span>`).join('')}</td>
+      ${Object.keys(JOBS).map(j => `<td class="sc" style="${j === JOB ? 'color:var(--zh)' : 'color:var(--muted)'}">${by[j].has(r.h.id) ? by[j].get(r.h.id).toFixed(1) : '—'}</td>`).join('')}<td>${freq(JOB)}</td></tr>`).join('');
+}
+function pick(id) { SEL = id; renderTable(); renderBuild(); }
+
+/* ---------- talent build (guide plans garrison- / rally- / team-, drawn like the game) ---------- */
+function gameTrees(h, P) {
+  const names = treesOf(h), POOL = ['red', 'yellow', 'blue'], byName = {};
+  Object.values(PLANS.trees).forEach(t => byName[t.name] = t);
+  const pts = {}, step = {}, sum = {};
+  P.order.forEach(([tr, id, p], i) => { pts[tr + ':' + id] = p; step[tr + ':' + id] = i + 1; const t = PLANS.trees[String(tr)]; sum[t.name] = (sum[t.name] || 0) + p; });
+  const list = names.map((n, i) => [byName[n], POOL[i]]).filter(x => x[0]);
+  return window.dlsTalentTree ? dlsTalentTree({ trees: list, hero: { img: window.dlsArt ? dlsArt(gslug(h))[0] : '' }, dimOff: true,
+    sum: Object.fromEntries(Object.entries(sum).map(([k, v]) => [k, v + ' pts'])),
+    info: (t, n) => { const k = t.tag + ':' + n.id, on = pts[k] != null; return { on, badge: on ? `#${step[k]} · ${pts[k]}/${n.max_level}` : '' }; } }) : '';
+}
+function renderBuild() {
+  const h = DATA.heroes.find(x => x.id === SEL);
+  const P = h && PLANS.plans[JOBS[JOB].plan + gslug(h)];
+  $('tbp').textContent = `The ${JOBS[JOB].label.slice(2)} build on this hero's real talent trees. Switch jobs with the buttons above the table.`;
+  if (!h || !P) { $('tbh').textContent = h ? nameOf(h) : '—'; $('tb').innerHTML = `<div class="empty">No talent data for this hero.</div>`; return; }
+  $('tbh').textContent = `${nameOf(h)} · ${P.name}`;
+  const key = P.order.filter(([tr, id]) => { const n = PLANS.trees[String(tr)].nodes.find(x => x.id === id); return n && !/^All Squad/.test(n.name); });
+  $('tb').innerHTML = `<div class="box" style="grid-column: 1 / -1; border-color: var(--zh);">
+    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap"><span class="k" style="color:var(--zh)">${esc(P.name)} · ${P.points} of 74 points</span>
+      <button type="button" class="open" onclick="(window.parent||window).postMessage({ dlsOpenSheet: '${gslug(h)}', dlsPlan: '${P.id}' }, '*')">Open on ${esc(nameOf(h))}'s sheet ↗</button></div>
+    <p class="small muted">${esc(P.text)} Laid out like the game: hero at the bottom, red tree up, yellow left, blue right. Lit nodes are the build; the label on each is the order to buy it and its points.</p>
+    <div class="ttgame">${gameTrees(h, P)}</div>
+    <div class="keyrow">${key.map(([tr, id, p]) => { const n = PLANS.trees[String(tr)].nodes.find(x => x.id === id); return `<span class="kt">${n.icon ? `<img src="${n.icon}" alt="" onerror="this.remove()">` : ''}<span><b>${P.order.findIndex(o => o[0] === tr && o[1] === id) + 1}. ${esc(n.name)}</b> · ${p}/${n.max_level}<br><small>${esc(n.max_effect || '')}</small></span></span>`; }).join('')}</div></div>`;
+}
+
+/* ---------- the guide's combos, checked against your roster ---------- */
+const H = id => DATA.heroes.find(h => h.id === id);
+const pairBox = (rows, job) => rows.map(([a, b, rank, txt, warn]) => { const A = H(a), B = H(b); if (!A || !B) return '';
+  const both = own(A) && own(B);
+  return `<div class="pair"><div class="box lead"><span class="k">${esc(rank)}</span>${who(A, job)}</div><div class="box asst"><span class="k">Deputy</span>${who(B)}</div>
+    <div class="box"><span class="k" style="color:${both ? 'var(--good)' : 'var(--muted)'}">${both ? '✓ You own both' : 'Not in your roster yet'}</span><p class="small muted">${esc(txt)}</p>${warn ? `<p class="small" style="color:#ff9f43">⚠ ${esc(warn)}</p>` : ''}${window.dlsPairBadges ? `<div class="dls-bs">${dlsPairBadges(nameOf(A), nameOf(B))}</div>` : ''}</div></div>`; }).join('');
+const PICKS = [
+  ['victor', 'thunder', '🛡 Guide · Garrison', 'Victor leads mixed troops (e.g. 99% Infantry + 1 Rider) for his +20% ATK; Thunder Peterson adds Infantry HP/DEF and garrison DMG cuts. Ethan, Nova, Rick Light or Chasey also fit as deputy. Talents: Garrison tree defense nodes, then Leader tree Raging Will and All Out Counter.', 'Legacy hero: 680 fragments to awaken. Don\'t spend new fragments on him.', 'garrison'],
+  ['master-jin', 'bard', '⚔ Guide · Rally', 'Master Jin\'s ATK/DEF burst, rage per basic attack and rally capacity with ranged support. Talents: Leader tree to Inspirit, then Surging Rage, skill-DMG cuts and healing in Support.', 'Fell off the meta (VIP 15). Ranged rally setups like Bard + Julia now do the job.', 'rally'],
+  ['master-jin', 'julia', '⚔ Guide · Rally', 'Same Jin rally lead with Julia as the ranged deputy.', 'Fell off the meta (VIP 15).', 'rally'],
+  ['isabella-vincens', 'claude-le-blanc', '🤝 Guide · Team fight', 'Isabella leads (her awakened skill only works as Leader), Claude adds ally buffs and heavy enemy debuffs. Talents: Cooperation tree to Call to Arms first, then rage.', '', 'team'],
+];
+$('guidepicks').innerHTML = `<h3 style="color:var(--muted)">📺 The guide's combos</h3>` + PICKS.map(p => pairBox([p], p[5])).join('');
+
+/* ---------- bM Tactics Infantry field-battle pairs ---------- */
+const INF = [
+  ['bodala', 'eileen-volt', '#1 Iron Vanguard', 'Best pair for top armaments: Bodala\'s shields protect Eileen\'s glass-cannon damage.'],
+  ['eileen-volt', 'miyamoto-daichi', '#2 Glass Cannon', 'Pure speed and maximum damage, little defense.'],
+  ['boyd-warden', 'sakura', '#3 Battering Ram', 'Super-weapon combo: extreme skill damage and shields, slow.'],
+  ['marco-eri', 'claude-le-blanc', '#6 Disruptors', 'Packed with AoE debuffs and healing (the guide also lists Julian here).'],
+  ['adut', 'miyamoto-daichi', '#7 Old School Blitz', 'Fastest Infantry pair: big travel-speed boosts.'],
+  ['bodala', 'riven', '#8 Shield Fortress', 'Pure shield tank; Riven turns unspent shields into DEF-ignoring damage.'],
+];
+$('infantry').innerHTML = pairBox(INF);
+$('missing').innerHTML = `Not shown: <b>#4 Attrition Front</b> (Cassius + Julian) and <b>#5 Porcupine</b> (Rosalia + Stella). <b>Julian</b> and <b>Rosalia</b> aren't in the game's hero data, so those pairs can't be checked. * Pending testing, research &amp; player input.`;
+
+renderJobs(); renderTable(); renderBuild();
+window.addEventListener('storage', e => { if (e.key === 'dls-owned') location.reload(); });
+</script>
+</body>
+</html>
