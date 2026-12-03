@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Costs</title>
-<!-- [COSTS · 2026-12-03] Hero skill, rank and level costs from Sid's tables, with a from → to calculator per table.
+<!-- [COSTS CHANGE 2] Beast group: potential, promotion, level.
+     [COSTS · 2026-12-03] Hero skill, rank and level costs from Sid's tables, with a from → to calculator per table.
      Totals are computed from the per-step costs (checked against Sid's totals at build time). -->
 <style>
   :root { color-scheme: dark; --bg: #0a0a12; --surface: #111118; --surface-2: #161624; --text: #e8e0f0; --muted: #a098b0; --line: #302840; --line-2: #5a5068;
@@ -17,6 +18,8 @@
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
   .tab { font: 700 .82rem/1 system-ui; padding: 10px 14px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--surface); color: var(--muted); cursor: pointer; }
   .tab.on { background: var(--gold); color: #1a1205; border-color: var(--gold); }
+  .grp { font: 800 .66rem/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); align-self: center; margin-right: 2px; }
+  input[type=number] { background: var(--surface-2); color: var(--text); border: 1px solid var(--line-2); border-radius: 6px; padding: 6px 8px; font: inherit; }
   .pane { display: none; gap: 18px; } .pane.on { display: grid; }
   .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 10px; }
   .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; align-items: start; }
@@ -40,7 +43,7 @@
 <div class="wrap">
   <div>
     <h1>💰 Costs</h1>
-    <p class="muted">What it takes to raise a hero: <b>skill levels</b> (fragments), <b>rank</b> (badges) and <b>hero level</b> (EXP). Pick where you are and where you want to be; the calculator adds up the rest.</p>
+    <p class="muted">What it takes to raise a hero: <b>skill levels</b> (fragments), <b>rank</b> (badges) and <b>hero level</b> (EXP), and a beast: <b>potential</b>, <b>promotion</b> (tier) and <b>level</b>. Pick where you are and where you want to be; the calculator adds up the rest.</p>
   </div>
   <div class="tabs" id="tabs"></div>
 
@@ -58,6 +61,21 @@
   <div class="pane" id="p-level">
     <p class="muted small">EXP to raise a Legendary hero's level. From level 50 every level costs the same 3,100,000.</p>
     <div id="level"></div>
+  </div>
+
+  <div class="pane" id="p-bpot">
+    <p class="muted small">Every potential level costs Potential Extract; milestone levels also cost Pristine Life. Type any two levels (0–500) and the calculator adds up both.</p>
+    <div class="grid2" id="bpot"></div>
+  </div>
+
+  <div class="pane" id="p-bprom">
+    <p class="muted small">Raising a beast's tier costs fragments of that beast. Elite and Legendary cost the same counts.</p>
+    <div class="grid2" id="bprom"></div>
+  </div>
+
+  <div class="pane" id="p-blv">
+    <p class="muted small">EXP per beast level. At levels <b>20, 40, 60 and 80</b> a breakthrough needs Beast Stims before the next level.</p>
+    <div class="grid2" id="blv"></div>
   </div>
 
   <p class="note">* Figures as collected; IGG can change costs in any update. Pending testing, research &amp; player input.</p>
@@ -133,11 +151,77 @@ function levelCalc() {
 }
 ['lv-a', 'lv-b'].forEach(x => $(x).onchange = levelCalc); levelCalc();
 
+/* ---------- [COSTS · BEASTS] potential, promotion (tier) and level ---------- */
+Object.assign(IC, { PE: ['icons/costs/potential-extract.png', 'Potential Extract'], PL: ['icons/costs/pristine-life.png', 'Pristine Life'],
+  LBF: ['icons/costs/legendary-beast-fragment.png', 'Legendary Beast Fragment'], EBF: ['icons/costs/elite-beast-fragment.png', 'Elite Beast Fragment'],
+  LBS: ['icons/costs/legendary-beast-stim.png', 'Legendary Beast Stim'], EBS: ['icons/costs/elite-beast-stim.png', 'Elite Beast Stim'] });
+const sumRes = list => { const s = {}; list.forEach(c => c.forEach(([k, v]) => s[k] = (s[k] || 0) + v)); return s; };
+const resList = s => Object.keys(s).length ? Object.entries(s).map(([k, v]) => res(k, v)).join('') : 'nothing';
+/* potential: [first level, last level, extract per level]; pristine life at milestones */
+const POT = {
+  leg: { title: 'Legendary beast potential', bands: [[1, 50, 20], [51, 99, 25], [100, 200, 30], [201, 300, 40], [301, 500, 55]],
+    pl: { 10: 35, 20: 35, 30: 35, 50: 100, 80: 90, 100: 60, 150: 150, 200: 150, 250: 105, 300: 200 } },
+  elite: { title: 'Elite beast potential', bands: [[1, 50, 12], [51, 99, 15], [100, 129, 18], [130, 200, 20], [201, 300, 25], [301, 500, 35]],
+    pl: { 10: 14, 20: 14, 30: 14, 40: 15, 50: 40, 80: 35, 100: 25, 150: 60, 200: 65, 250: 40, 300: 80 } } };
+const potStep = (P, L) => { const b = P.bands.find(x => L >= x[0] && L <= x[1]); const c = [['PE', b[2]]]; if (P.pl[L]) c.push(['PL', P.pl[L]]); return c; };
+function potCard(id, P) {
+  // compressed table like the game: ranges between milestones, milestone rows on their own
+  const marks = Object.keys(P.pl).map(Number), edges = [...new Set([...marks, ...P.bands.map(b => b[0] - 1), ...P.bands.map(b => b[1])])].filter(x => x > 0).sort((a, b) => a - b);
+  const rows = []; let from = 1;
+  for (const e of edges) { if (marks.includes(e)) { if (e - 1 >= from) rows.push([from, e - 1]); rows.push([e, e]); } else if (e >= from) rows.push([from, e]); from = e + 1; }
+  let run = [];
+  return `<div class="card" id="${id}-card"><h3>${P.title}</h3>
+    <div class="calc">From <input type="number" id="${id}-a" min="0" max="500" value="0" style="width:80px"> to <input type="number" id="${id}-b" min="0" max="500" value="500" style="width:80px"> = <span class="res" id="${id}-r"></span></div>
+    <div class="scroll"><table class="tbl"><tr><th>Potential</th><th>Cost</th><th>Total</th></tr>${rows.map(([a, b]) => {
+      const steps = []; for (let L = a; L <= b; L++) steps.push(potStep(P, L)); run = run.concat(steps);
+      const one = potStep(P, a); return `<tr data-a="${a}" data-b="${b}"><td>${a === b ? a : a + '–' + b}</td><td>${a === b ? resList(sumRes([one])) : res('PE', one[0][1]) + '<small class="muted">each</small>'}</td><td>${Object.entries(sumRes(run)).map(([k, v]) => res(k, v, 'tot')).join('')}</td></tr>`; }).join('')}</table></div></div>`;
+}
+function potCalc(id, P) {
+  const cl = v => Math.max(0, Math.min(500, Math.round(+v || 0)));
+  const a = cl($(id + '-a').value), b = cl($(id + '-b').value), lo = Math.min(a, b), hi = Math.max(a, b), st = [];
+  for (let L = lo + 1; L <= hi; L++) st.push(potStep(P, L));
+  $(id + '-r').innerHTML = resList(sumRes(st));
+  document.querySelectorAll(`#${id}-card tr[data-a]`).forEach(r => r.classList.toggle('in', +r.dataset.b > lo && +r.dataset.a <= hi));
+}
+$('bpot').innerHTML = Object.entries(POT).map(([k, P]) => potCard('pot-' + k, P)).join('');
+Object.entries(POT).forEach(([k, P]) => { ['-a', '-b'].forEach(x => $('pot-' + k + x).oninput = () => potCalc('pot-' + k, P)); potCalc('pot-' + k, P); });
+
+/* generic ladder: rows of {s: label, c: [[res, n], ...], sep?} with a from → to select */
+function ladder(id, title, start, rows, cls) {
+  const opts = [start, ...rows.map(r => r.s)], tot = {};
+  const T = rows.map(r => { r.c.forEach(([k, v]) => tot[k] = (tot[k] || 0) + v); return { ...tot }; });
+  return `<div class="card" id="${id}-card"><h3>${title}</h3>
+    <div class="calc">From <select id="${id}-a">${opts.map((o, i) => `<option value="${i}">${o}</option>`).join('')}</select> to <select id="${id}-b">${opts.map((o, i) => `<option value="${i}" ${i === opts.length - 1 ? 'selected' : ''}>${o}</option>`).join('')}</select> = <span class="res" id="${id}-r"></span></div>
+    <div class="${cls || ''}"><table class="tbl"><tr><th>${title.split(' ').pop()}</th><th>Cost</th><th>Total</th></tr>
+    ${rows.map((r, i) => `${r.sep ? `<tr class="sep"><td colspan="3">${r.sep}</td></tr>` : ''}<tr data-i="${i + 1}"><td>${r.s}</td><td>${r.c.map(([k, v]) => res(k, v)).join('')}</td><td>${Object.entries(T[i]).map(([k, v]) => res(k, v, 'tot')).join('')}</td></tr>`).join('')}</table></div></div>`;
+}
+function ladderCalc(id, rows) {
+  const a = +$(id + '-a').value, b = +$(id + '-b').value, lo = Math.min(a, b), hi = Math.max(a, b);
+  $(id + '-r').innerHTML = resList(sumRes(rows.slice(lo, hi).map(r => r.c)));
+  document.querySelectorAll(`#${id}-card tr[data-i]`).forEach(r => r.classList.toggle('in', +r.dataset.i > lo && +r.dataset.i <= hi));
+}
+const wire = (id, rows) => { [id + '-a', id + '-b'].forEach(x => $(x).onchange = () => ladderCalc(id, rows)); ladderCalc(id, rows); };
+
+/* promotion: fragments per tier */
+const TIERCOST = [60, 60, 60, 60, 60, 60, 60, 120, 120, 120, 120, 120, 180];
+const PROM = { 'prom-leg': ['Legendary beast tier', 'LBF'], 'prom-elite': ['Elite beast tier', 'EBF'] };
+const promRows = k => TIERCOST.map((v, i) => ({ s: 'Tier ' + (i + 1), c: [[k, v]] }));
+$('bprom').innerHTML = Object.entries(PROM).map(([id, [t, k]]) => ladder(id, t, 'Tier 0', promRows(k))).join('');
+Object.entries(PROM).forEach(([id, [, k]]) => wire(id, promRows(k)));
+
+/* level: EXP to reach level 2…100; stims for the breakthrough at 20/40/60/80 (counted on the step past it) */
+const BLV = {"leg":{"exp":[500,1500,3500,6500,11500,18500,27500,37500,48500,57500,66500,75500,84500,93500,103500,113500,123500,133500,143500,156500,169500,183500,198500,214500,230500,246500,262500,278500,294500,310500,326500,342500,358500,374500,390500,406500,422500,438500,454500,473700,492900,512100,531300,550500,569700,588900,608100,627300,646500,666500,686500,706500,727500,748500,769500,790500,811500,832500,855500,881500,907500,933500,959500,985500,1012000,1038000,1065000,1092000,1120000,1150000,1180000,1210000,1240000,1270000,1300000,1330000,1360000,1390000,1420000,1453000,1486000,1519000,1552000,1585000,1618000,1651000,1684000,1717000,1750000,1800000,1856000,1912000,1968000,2024000,2088000,2152000,2216000,2280000,2400000],"stim":{"20":5,"40":20,"60":125,"80":350}},"elite":{"exp":[400,1200,2800,5200,9200,14800,22000,30000,38800,46000,53200,60400,67600,74800,82800,90800,98800,106800,114800,125200,135600,146800,158800,171600,184400,197200,210000,222800,235600,248400,261200,274000,286800,299600,312400,325200,338000,350800,363600,378960,394320,409680,425040,440400,455760,471120,486480,501840,517200,533200,549200,565200,582000,598800,615600,632400,649200,666000,684400,705200,726000,746800,767600,788400,809600,830400,852000,873600,896000,920000,944000,968000,992000,1016000,1040000,1064000,1088000,1112000,1136000,1162400,1188800,1215200,1241600,1268000,1294400,1320800,1347200,1373600,1400000,1440000,1484800,1529600,1574400,1619200,1670400,1721600,1772800,1824000,1920000],"stim":{"20":5,"40":20,"60":125,"80":350}}};
+const lvRows = (d, stimKey) => d.exp.map((v, i) => { const L = i + 2, br = d.stim[L - 1]; return { s: String(L), c: [['EXP', v]].concat(br ? [[stimKey, br]] : []), sep: br ? `Breakthrough at ${L - 1}: ${n(br)} stims` : '' }; });
+const LVB = { 'blv-leg': ['Legendary beast level', 'leg', 'LBS'], 'blv-elite': ['Elite beast level', 'elite', 'EBS'] };
+$('blv').innerHTML = Object.entries(LVB).map(([id, [t, d, k]]) => ladder(id, t, '1', lvRows(BLV[d], k), 'scroll')).join('');
+Object.entries(LVB).forEach(([id, [, d, k]]) => wire(id, lvRows(BLV[d], k)));
+
 /* ---------- tabs ---------- */
-const TABS = [['skills', 'Hero Skills'], ['rank', 'Hero Rank'], ['level', 'Hero Level']];
+const TABS = [['skills', 'Hero Skills'], ['rank', 'Hero Rank'], ['level', 'Hero Level'], ['bpot', 'Beast Potential'], ['bprom', 'Beast Promotion'], ['blv', 'Beast Level']];
 let TAB = 'skills'; try { TAB = localStorage.getItem('dls-costs-view') || 'skills'; } catch (e) {}
 function show(t) { TAB = t; try { localStorage.setItem('dls-costs-view', t); } catch (e) {}
-  $('tabs').innerHTML = TABS.map(([k, l]) => `<button type="button" class="tab${k === t ? ' on' : ''}" onclick="show('${k}')">${l}</button>`).join('');
+  const btn = ([k, l]) => `<button type="button" class="tab${k === t ? ' on' : ''}" onclick="show('${k}')">${l}</button>`;
+  $('tabs').innerHTML = `<span class="grp">Hero</span>${TABS.slice(0, 3).map(btn).join('')}<span class="grp" style="margin-left:10px">Beast</span>${TABS.slice(3).map(btn).join('')}`;
   TABS.forEach(([k]) => $('p-' + k).classList.toggle('on', k === t)); }
 show(TABS.some(x => x[0] === TAB) ? TAB : 'skills');
 </script>
