@@ -88,7 +88,7 @@
     <header><h2><span class="num">01</span>How Bounty Ground works</h2></header>
     <div class="rules">
       <div class="rule"><h3>Speed decides everything</h3><p>High <b>travel speed</b>, rapid map movement and <b>quick engagements and escapes</b>. The fast march picks the fight, and leaves it.</p></div>
-      <div class="rule l"><h3>The leader sets the speed</h3><p>March speed is the <b>leader's</b> base speed plus its <b>travel-speed talents</b> (Rider Squad and Field Battle trees). A fast deputy doesn't speed the march up; its <b>skills</b> still fire.</p></div>
+      <div class="rule l"><h3>The leader sets the speed</h3><p>March speed is the <b>leader's</b> base speed plus its <b>travel-speed talents</b> (Rider Squad and Field Battle trees). The deputy's base speed and talents don't count, but its <b>speed skills still fire</b>.</p></div>
       <div class="rule"><h3>Burst away after a fight</h3><p>Some skills add speed <b>after leaving a battle</b>: Park Dong-wook <b>+35%</b> (+50% awakened) and Freya Herman <b>+50%</b> for 10s; the Field Battle talent <b>Pace Change</b> adds 15%. That's how you escape a multi-squad chase.</p></div>
       <div class="rule a"><h3>Slows catch runners</h3><p>Fleeing targets get away unless you slow them: Maxwell <b>−30%</b> (twice), Freya <b>−30%</b> (−50% awakened). Maxwell also hits harder when <b>he's faster than his target</b> (Damage Factor 14,500 → 16,500).</p></div>
       <div class="rule m"><h3>Hit and run, don't brawl</h3><p>Elite speed heroes like Park are <b>squishier</b> than double-Legendary pairs. Use them for pick-offs and low-HP targets (Park: +9% DMG to squads under 50%), not static frontline fights.</p></div>
@@ -98,7 +98,8 @@
   <section>
     <header><h2><span class="num">02</span>Your Bounty Ground marches</h2><p class="muted small" id="src"></p></header>
     <div id="guidepicks" style="display:grid; gap:10px;"></div>
-    <h3 style="color:var(--zh)">⚡ Your hit-and-run pairs</h3>
+    <h3 style="color:var(--zh)">⚡ Your strongest pairs · one march, so these are alternatives</h3>
+    <p class="note" style="margin:-4px 0 4px">Every leader + deputy you can make is scored as a pair; the top three with different leaders are shown. <b>The score is an estimate</b> built from skill and talent data plus the event guide's notes (speed first, then bursts, slows, damage, survival). It can't see hero levels, gear or base stats, and it isn't tested in game yet: use it to shortlist, then try the top two. * Pending testing, research &amp; player input.</p>
     <div id="runners" style="display:grid; gap:12px;"></div>
   </section>
 
@@ -144,7 +145,10 @@ function facts(h) {
     if (!sk || slot === 'awakened') continue;
     for (const c of sk.components || []) {
       const v = Math.abs(c.values[c.values.length - 1] || 0), k = c.kind, lab = `${sk.name} (Skill ${slot})`;
-      if (k === 'Speed' && c.pct) { if (/after leaving a battle/i.test(sk.effect)) continue; f.speed += v; f.lines.push(`${lab}: travel speed +${v}%`); }   // after-battle bursts are counted below
+      if (k === 'Speed' && c.pct) { if (/after leaving a battle/i.test(sk.effect)) continue;   // after-battle bursts are counted below
+        if (/^rage skill/i.test(sk.effect) || /\bfor \d+s\b|\bfor X ?s\b/i.test(sk.effect)) { const d = Number((sk.effect.match(/for (\d+)s/) || [])[1]) || 5;   // timed: a rage skill or "for Ns"
+          f.rage = Math.max(f.rage || 0, v); f.rageDur = d; f.lines.push(`${lab}: +${v}% travel speed for ${d}s (rage skill burst)`); }
+        else { f.speed += v; f.lines.push(`${lab}: travel speed +${v}% (always on)`); } }
       else if (k === 'Slow') { f.slow += v; f.lines.push(`${lab}: slows the enemy ${v}%`); }
       else if (k === 'DMG reduction' || k === 'Counter DMG taken cut') { f.cut += v; f.lines.push(`${lab}: DMG taken −${v}%`); }
       else if (k === 'HP' && c.pct) { f.hp += v; }
@@ -213,8 +217,60 @@ function renderPairs(el, P, hunt, label) {
       <div class="box"><span class="k" style="color:var(--zh)">Why</span><ul class="why">${why(p, hunt).map(x => `<li>${x}</li>`).join('')}</ul></div>
     </div>`).join('') : `<div class="empty">Tick the heroes you own on the Roster tab.</div>`;
 }
-const used = new Set();
-renderPairs('runners', makePairs(RUN, deputyRun, 3, used), false, 'Hit-and-run · leads');
+/* ---------- [BOUNTY CHANGE 2] One march at a time: every leader + deputy is scored as a PAIR and ranked ----------
+   Speed the march keeps all the time counts most (leader's speed talents in the Bounty plan + always-on speed skills of
+   both heroes; deputy skills fire, only its base speed and talents don't count). Bursts (rage skill, after a battle)
+   count less. Then slows, burst damage, enemy debuffs, survival, and the event guide's points:
+   Maxwell hits harder when faster than the target, a debuff landing before a big hit, Park rated S-tier. */
+const TALSPEED = {};   // sustained travel speed from the hero's Bounty Ground talent plan
+function talentSpeed(h) {
+  const k = gslug(h); if (TALSPEED[k] != null) return TALSPEED[k];
+  const P = PLANS.plans['bounty-' + k]; let v = 0, burst = 0;
+  (P ? P.order : []).forEach(([tr, id, pts]) => { const n = PLANS.trees[String(tr)].nodes.find(x => x.id === id), e = (n && n.max_effect) || '', frac = pts / n.max_level;
+    const m = e.match(/^(?:Squad|(\w+) Squad) TRVL SPD \+([\d.]+)%/); if (m && (!m[1] || m[1] === h.squadType)) v += Number(m[2]) * frac;
+    else if (/^When not in battle, Squad Travel Speed increases by (\d+)%/.test(e)) v += Number(RegExp.$1) * frac;
+    else { const b = e.match(/Travel Speed (?:increases )?by (\d+)%/i); if (b && n.kind === 'skill') burst = Math.max(burst, Number(b[1]) * frac); } });
+  return (TALSPEED[k] = { v: Math.round(v * 10) / 10, burst });
+}
+const fitOf = (L, D) => !COMBAT.has(L.squadType) || !COMBAT.has(D.squadType) || L.squadType === D.squadType;
+const GUIDE_RATING = { 'park-dong-wook': [1.5, 'Event guide: S-tier for Bounty Ground'] };
+function pairScore(L, D) {
+  const fl = facts(L), fd = facts(D), ts = talentSpeed(L), fit = fitOf(L, D);
+  const sustained = ts.v + fl.speed + fd.speed;
+  const burst = Math.max(fl.burst || 0, fd.burst || 0, ts.burst);
+  const rage = Math.max(fl.rage || 0, fd.rage || 0);
+  const slow = fl.slow + fd.slow, debuff = fl.debuff + fd.debuff, dmg = Math.max(fl.dmg, fd.dmg);
+  const surv = fl.cut + fd.cut + (fl.hp + fd.hp) / 2 + (fl.def + fd.def) / 3 + (fl.shield + fd.shield) / 800;
+  const syn = [];
+  let s = sustained / 4 + burst / 12 + rage / 20 + slow / 9 + dmg / 3500 + debuff / 14 + surv / 25 + (L.squadType === 'Rider' ? 2 : L.squadType === 'Ranged' ? .6 : 0) + (TIER[L.tier] || 0) + (TIER[D.tier] || 0) * .5;
+  if (!fit) { s -= 6; syn.push(`✗ ${nameOf(D)} is ${D.squadType}: troop-locked buffs miss in a ${L.squadType} march`); }
+  if ([L, D].some(h => h.id === 'maxwell') && sustained >= 25) { s += 2; syn.push(`Maxwell's rage skill hits harder when he's faster than the target (Damage Factor 16,500 instead of 14,500): this pair keeps +${Math.round(sustained)}% speed`); }
+  if (debuff >= 20 && dmg >= 8000) { s += 1.5; syn.push(`Debuff first, then the big hit: enemy cuts ${debuff}% + a ${dmg.toLocaleString('en-US')} rage skill`); }
+  [L, D].forEach(h => { const g = GUIDE_RATING[h.id]; if (g) { s += g[0] * (h === L ? 1 : .5); syn.push(g[1]); } });
+  if ([L, D].some(h => h.rarity === 'Elite') && [L, D].every(h => h.rarity !== 'Legendary')) { s -= 1; syn.push('Two Elites: squishy in a straight fight, keep it hit-and-run'); }
+  return { L, D, fl, fd, s, sustained, burst, rage, slow, debuff, dmg, surv, syn, fit };
+}
+const LEADS2 = pool.filter(h => COMBAT.has(h.squadType) || treeSpeed(h) > 0);
+const ALL = [];
+LEADS2.forEach(L => pool.forEach(D => { if (D.id !== L.id) ALL.push(pairScore(L, D)); }));
+ALL.sort((a, b) => b.s - a.s);
+const TOP = []; for (const p of ALL) { if (TOP.length >= 3) break; if (!TOP.some(t => t.L.id === p.L.id)) TOP.push(p); }   // 3 alternatives, different leaders
+const rankOf = (a, b) => { const i = ALL.findIndex(p => p.L.id === a && p.D.id === b); return i < 0 ? null : i + 1; };
+const pct = v => (Math.round(v * 10) / 10) + '%';
+function pairWhy(p) {
+  const w = [`<b>Speed it keeps:</b> +${pct(p.sustained)} (${nameOf(p.L)}'s speed talents +${pct(talentSpeed(p.L).v)}${p.fl.speed ? `, ${nameOf(p.L)}'s skills +${pct(p.fl.speed)}` : ''}${p.fd.speed ? `, ${nameOf(p.D)}'s skills +${pct(p.fd.speed)}` : ''})`];
+  if (p.burst || p.rage) w.push(`<b>Short bursts:</b> ${p.burst ? `up to +${pct(p.burst)} (after a battle, when hit, or under 50% squad)` : ''}${p.burst && p.rage ? ' · ' : ''}${p.rage ? `+${pct(p.rage)} for a few seconds after a rage skill` : ''}`);
+  if (p.slow) w.push(`<b>Slows:</b> ${pct(p.slow)} combined`);
+  if (p.dmg || p.debuff) w.push(`<b>Damage:</b> rage skill up to ${p.dmg.toLocaleString('en-US')}${p.debuff ? ` · enemy cuts ${pct(p.debuff)}` : ''}`);
+  p.syn.forEach(t => w.push(esc(t)));
+  return w;
+}
+$('runners').innerHTML = TOP.length ? TOP.map((p, i) => `<div class="pair">
+    <div class="box lead"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">${i === 0 ? 'Strongest pair' : 'Alternative ' + (i + 1)} · leads</span><span class="rank">${i + 1}</span></div>${who(p.L)}
+      <span class="pill" style="width:max-content;color:var(--zh);border-color:var(--zh)">Score ${p.s.toFixed(1)}</span>${freq()}</div>
+    <div class="box asst"><span class="k">Deputy · skills</span>${who(p.D)}</div>
+    <div class="box"><span class="k" style="color:var(--zh)">Why</span><ul class="why">${pairWhy(p).map(x => `<li>${x}</li>`).join('')}</ul></div>
+  </div>`).join('') : `<div class="empty">Tick the heroes you own on the Roster tab.</div>`;
 
 /* ---------- table ---------- */
 let SEL = (RUN[0] && RUN[0].h.id) || null;
@@ -260,9 +316,10 @@ const PICKS = [['park-dong-wook', 'freya', '🏆 Classic F2P pair', 'Park Dong-w
 const pairBox = (rows, title) => rows.map(([a, b, rank, txt]) => { const A = DATA.heroes.find(h => h.id === a), B = DATA.heroes.find(h => h.id === b); if (!A || !B) return '';
   const own = [A, B].every(h => OWN.has(gslug(h)) || LV[gslug(h)]);
   return `<div class="pair"><div class="box lead"><span class="k">${esc(rank)}</span>${who(A)}</div><div class="box asst"><span class="k">Deputy</span>${who(B)}</div>
-    <div class="box"><span class="k" style="color:${own ? 'var(--good)' : 'var(--muted)'}">${own ? '✓ You own both' : 'Not in your roster yet'}</span><p class="small muted">${esc(txt)}</p>${window.dlsPairBadges ? dlsPairBadges(nameOf(A), nameOf(B)) : ''}</div></div>`; }).join('');
-$('guidepicks').innerHTML = `<h3 style="color:var(--muted)">📺 The event guide's picks</h3>` + pairBox(PICKS);
+    <div class="box"><span class="k" style="color:${own ? 'var(--good)' : 'var(--muted)'}">${own ? '✓ You own both' : 'Not in your roster yet'}</span><p class="small muted">${esc(txt)}</p>${(() => { const p = pairScore(A, B), r = rankOf(a, b); return `<span class="pill" style="width:max-content;color:var(--zh);border-color:var(--zh)">Score ${p.s.toFixed(1)}${r ? ` · #${r} of ${ALL.length} pairs you can make` : ''}</span>`; })()}${window.dlsPairBadges ? dlsPairBadges(nameOf(A), nameOf(B)) : ''}</div></div>`; }).join('');
 
+
+$('guidepicks').innerHTML = `<h3 style="color:var(--muted)">📺 The event guide's picks</h3>` + pairBox(PICKS);
 renderTable(); renderBuild();
 window.addEventListener('storage', e => { if (e.key === 'dls-owned') location.reload(); });
 </script>
