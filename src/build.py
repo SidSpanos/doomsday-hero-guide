@@ -16,6 +16,7 @@ TABS = [
     ('farming', 'farming.html', 'Farming',             'Farming',          '#ffe04a'),
     ('pverally', 'pverally.html', 'PvE Rally',          'PvE rally starters', '#ffe04a'),  # [BUILD CHANGE 17] PvE Rally starters from your roster
     ('waterwar', 'waterwar.html', 'Water War',          'Water War event', '#4dc3ff'),  # [BUILD CHANGE 21] Water War runners + interceptors from your roster
+    ('bounty',  'bounty.html',  'Bounty Ground',       'Bounty Ground', '#ff9f43'),  # [BUILD CHANGE 22] Bounty Ground hit-and-run pairs from your roster
     ('rank',    'rankings.html','Rankings',            'Lineup rankings',  '#f2b705'),
     ('p2w',     'p2w.html',     'P2W Planner', 'P2W guide',     '#ff2d78'),
     ('legends', 'legends.html', 'Legendaries',         'Legendary notes',  '#ffe04a'),
@@ -241,7 +242,7 @@ def _water_score(tree_name, n, troop):
     if re.search(r'squad hp|squad def', e, re.I): return 1.2
     if re.search(r'squad atk|dmg', e, re.I): return 0.8
     return 0.4
-def _water_plans(st):
+def _speed_plans(st, prefix, pname, ptext, score):  # [BUILD CHANGE 22] shared by Water War and Bounty Ground
     tal = json.load(open(srcf('data/talents.json'), encoding='utf-8'))['heroTrees']
     cd = json.load(open(srcf('data/compare-data.json'), encoding='utf-8'))
     ids = _ids(); byname = {t['name']: (int(tid), t) for tid, t in st['talent_trees'].items()}
@@ -271,13 +272,13 @@ def _water_plans(st):
             for tn in T:
                 for n in T[tn][1]['nodes']:
                     if (tn, n['id']) in got or n['name'].startswith('All Squad') or n['name'].endswith(('Attack', 'Defense', 'HP', 'Speed')) and n['kind'] == 'stat' and not n.get('icon'): continue
-                    sc = _water_score(tn, n, troop)
+                    sc = score(tn, n, troop)
                     if sc < 1.5: continue
                     p = path_to(tn, n['id'], frozenset())
                     if p is None: continue
                     cost = sum(x['max_level'] for x in p)
                     if cost > left: continue
-                    val = sum(_water_score(tn, x, troop) * x['max_level'] for x in p)
+                    val = sum(score(tn, x, troop) * x['max_level'] for x in p)
                     cands.append((val / cost, tn, p))
             if not cands: break
             cands.sort(key=lambda x: -x[0])
@@ -287,20 +288,31 @@ def _water_plans(st):
         for _ in range(80):
             if left <= 0: break
             opn = [(tn, n) for tn in T for n in T[tn][1]['nodes'] if (tn, n['id']) not in got
-                   and (not n['front'] or any(got.get((tn, f)) == nd(tn, f)['max_level'] for f in n['front'])) and _water_score(tn, n, troop) > 0]
+                   and (not n['front'] or any(got.get((tn, f)) == nd(tn, f)['max_level'] for f in n['front'])) and score(tn, n, troop) > 0]
             if not opn: break
-            tn, n = max(opn, key=lambda x: (_water_score(x[0], x[1], troop), -x[1]['max_level']))
+            tn, n = max(opn, key=lambda x: (score(x[0], x[1], troop), -x[1]['max_level']))
             buy(tn, n, min(n['max_level'], left))
         used = 74 - left
         split = ' · '.join(f"{tn} {sum(o[2] for o in order if o[0] == tn)}" for tn in T if any(o[0] == tn for o in order))
-        out['water-' + slug] = {'id': 'water-' + slug, 'guide': True, 'name': 'Water War · Runner',
-            'text': f"Built by this guide for Water War: carrying water costs -30% travel speed and adds DMG taken, so travel speed first, then DMG-taken cuts and enemy slows, then HP and DEF. Siege, garrison, gathering and rally nodes are skipped. {used} of 74 points ({split}).",
+        out[prefix + slug] = {'id': prefix + slug, 'guide': True, 'name': pname,
+            'text': ptext(used, split),
             'trees': [T[tn][0] for tn in T if any(o[0] == tn for o in order)],
             'targets': [{'tree': T[tn][0], 'talent': n['id'], 'points': pts} for tn, n, pts in order if n.get('kind') == 'skill' or pts < n['max_level'] or not n['name'].startswith('All Squad')],
             'path': {str(T[tn][0]): [n['id'] for t2, n, _ in order if t2 == tn] for tn in T if any(o[0] == tn for o in order)},
             'order': [[T[tn][0], n['id'], pts] for tn, n, pts in order], 'points': used}
     return out
-_strat['talent_plans'].update(_water_plans(_strat))
+_strat['talent_plans'].update(_speed_plans(_strat, 'water-', 'Water War · Runner', lambda used, split: f"Built by this guide for Water War: carrying water costs -30% travel speed and adds DMG taken, so travel speed first, then DMG-taken cuts and enemy slows, then HP and DEF. Siege, garrison, gathering and rally nodes are skipped. {used} of 74 points ({split}).", _water_score))
+# [BUILD CHANGE 22] "Bounty Ground · Hit-and-run": speed to engage and escape, slows to catch fleeing targets, then burst
+# damage and DMG-taken cuts. Same exclusions as Water War.
+def _bounty_score(tree_name, n, troop):
+    e = (n.get('max_effect') or '')
+    base = _water_score(tree_name, n, troop)
+    if base == 0 or base == 0.2: return base
+    if re.search(r"reduce the target's travel speed|reduces the travel speed of enemies", e, re.I): return 3.2
+    if re.search(r'dmg taken[^,]*-|reduces? (skill |all )?dmg taken', e, re.I): return 1.6
+    if re.search(r'squad atk|dmg', e, re.I): return 1.8
+    return base
+_strat['talent_plans'].update(_speed_plans(_strat, 'bounty-', 'Bounty Ground · Hit-and-run', lambda used, split: f"Built by this guide for Bounty Ground: travel speed first to catch targets and escape chases, then slows so fleeing enemies can't get away, then damage and DMG-taken cuts. Siege, garrison, gathering and rally nodes are skipped. {used} of 74 points ({split}).", _bounty_score))
 _obt = _obtain()
 STRAT_JS = ('const STRAT = ' + json.dumps(_strat, ensure_ascii=False) + ';\n  const OBTAIN = ' +
             json.dumps({'names': _obt.get('names', {}), 'heroes': _obt.get('heroes', {})}, ensure_ascii=False) + ';')
@@ -319,7 +331,7 @@ def roster_src():
     return src.replace('/*GAME_DATA*/', GAME_JS + '\n  ' + STRAT_JS + '\n  ' + META_JS)
 # [BUILD CHANGE 15] Shared "not a follow-me guide" disclaimer (Sid, 2026-12-02): pages with hand-written combos.
 # Goes where a page has <!--DISCLAIMER-->, else right after its first </header>.
-DISCLAIMER_PAGES = ['legends.html', 'f2p.html', 'p2p.html', 'p2w.html', 'waterwar.html']
+DISCLAIMER_PAGES = ['legends.html', 'f2p.html', 'p2p.html', 'p2w.html', 'waterwar.html', 'bounty.html']
 DISCLAIMER = """<div class="dls-disc" role="note" style="border:1px dashed #ffe04a;border-radius:8px;padding:14px 16px;display:grid;gap:8px;margin:14px 0;background:color-mix(in srgb,#ffe04a 5%,#111118);font:15px/1.55 system-ui,sans-serif">
   <span style="font:800 .7rem/1 ui-monospace,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:#ffe04a">Read this first · not a follow-me guide</span>
   <p style="margin:0;color:#a098b0;font-size:.92rem;max-width:90ch">This guide is <strong style="color:#e8e0f0">a set of tools and guides to help you carve your own path</strong>, not a script to copy. Some combos here may be outdated, and some may no longer be viable. They stay for reference: <strong style="color:#e8e0f0">a skeleton waiting for the meat</strong>.</p>
@@ -368,7 +380,7 @@ def page_src(fn):
         tal = json.load(open(srcf('data/talents.json'), encoding='utf-8'))
         st = _strat  # includes the guide's Rally Lead · PvE plans
         src = src.replace('/*__PVE__*/', 'const TREES = ' + json.dumps(tal['heroTrees'], ensure_ascii=False, separators=(',', ':')) + ';\nconst TAL = ' + json.dumps(tal['trees'], ensure_ascii=False, separators=(',', ':'))
-                          + ';\nconst PLANS = ' + json.dumps({'plans': st['talent_plans'], 'trees': st['talent_trees']}, ensure_ascii=False, separators=(',', ':')) + ';')
+                          + ';\nconst PLANS = ' + json.dumps({'plans': {k: v for k, v in st['talent_plans'].items() if not v.get('guide') or k.startswith({'pverally.html': 'pve-', 'waterwar.html': 'water-', 'bounty.html': 'bounty-'}.get(fn, '-'))}, 'trees': st['talent_trees']}, ensure_ascii=False, separators=(',', ':')) + ';')  # only this page's guide plans
     if fn in DISCLAIMER_PAGES:
         if '<!--DISCLAIMER-->' in src: src = src.replace('<!--DISCLAIMER-->', DISCLAIMER, 1)
         elif '</header>' in src: src = src.replace('</header>', '</header>\n' + DISCLAIMER, 1)
@@ -382,7 +394,7 @@ PROFILE_HTML = '\n<!-- [COMBINED CHANGE 13] Profiles: several accounts in one br
 SETTINGS_HTML = '\n<!-- [COMBINED CHANGE 11] Settings: export / import / reset everything the guide saves in this browser (localStorage dls-*) -->\n<style>\n  .bar .gear { flex: 0 0 auto; width: 48px; font-size: 1.15rem; text-transform: none; }\n  #settings { position: fixed; inset: 0; background: #000a; display: none; place-items: center; z-index: 50; }\n  #settings.open { display: grid; }\n  #settings .box { width: min(640px, 94vw); max-height: 88vh; overflow: auto; background: #111118; color: #e8e0f0; border: 1px solid #5a5068; border-radius: 10px; padding: 20px 22px; display: grid; gap: 14px; font: 14px/1.5 system-ui, sans-serif; }\n  #settings h2 { margin: 0; font-size: 1.2rem; display: flex; align-items: center; } #settings h2 button { margin-left: auto; }\n  #settings .row { display: flex; flex-wrap: wrap; gap: 8px; }\n  #settings button { font: 700 .75rem/1 ui-monospace, Consolas, monospace; letter-spacing: .04em; text-transform: uppercase; padding: 10px 12px; border-radius: 5px; border: 1px solid #5a5068; background: #1e1e30; color: #e8e0f0; cursor: pointer; }\n  #settings button.pri { background: #00ffcc; color: #0a0a12; border-color: transparent; } #settings button.bad { border-color: #ff6b4a; color: #ff6b4a; }\n  #settings table { width: 100%; border-collapse: collapse; font-size: .82rem; } #settings td { padding: 5px 4px; border-bottom: 1px solid #302840; } #settings td:last-child { text-align: right; color: #a098b0; font-family: ui-monospace, monospace; }\n  #settings .msg { min-height: 1.2em; font-weight: 700; color: #3ddc84; } #settings .msg.err { color: #ff6b4a; }\n  #settings .muted { color: #a098b0; font-size: .85rem; margin: 0; } #settings label.m { display: flex; gap: 8px; align-items: center; font-size: .85rem; color: #a098b0; }\n</style>\n<div id="settings" role="dialog" aria-modal="true" aria-labelledby="set-h">\n  <div class="box">\n    <h2 id="set-h">Settings · your saved data<button type="button" onclick="setOpen(false)" aria-label="Close">✕</button></h2>\n    <p class="muted">Everything you set in the guide (owned heroes, sheet edits, talent builds, main class, checklists…) lives in this browser, per address. Export it to move it between <b>localhost</b> and the file opened from disk, another browser or another PC, or to keep a backup.</p>\n    <div class="row">\n      <button type="button" class="pri" onclick="setExport(\'csv\')">⬇ Export CSV</button>\n      <button type="button" class="pri" onclick="setExport(\'json\')">⬇ Export JSON</button>\n      <button type="button" onclick="setCopy()">Copy to clipboard</button>\n      <button type="button" onclick="document.getElementById(\'set-file\').click()">⬆ Import file (CSV or JSON)</button>\n      <button type="button" onclick="setPaste()">Paste from clipboard</button>\n      <input type="file" id="set-file" accept=".json,.csv,application/json,text/csv" hidden onchange="setImportFile(this)">\n    </div>\n    <label class="m"><input type="checkbox" id="set-merge" checked> Merge on import (keep data the file doesn\'t contain). Untick to replace everything.</label>\n    <div class="msg" id="set-msg" role="status"></div>\n    <table id="set-list"></table>\n    <div class="row"><button type="button" class="bad" onclick="setReset()">Reset all saved data</button></div>\n  </div>\n</div>\n<script>\n  const SET_LABEL = { \'dls-owned\': \'Owned heroes\', \'dls-sheet-edits\': \'Character sheet edits (skills, order, pools, troop)\', \'dls-talents\': \'My talent builds\', \'dls-mytree\': \'Old screenshot-tree builds\',\n    \'dls-skins\': \'Chosen skins\', \'dls-anim\': \'Animation choices\', \'dls-anim-still\': \'Still image instead of animation\', \'dls-anim-fit\': \'Animation framing cache\', \'dls-gear-focus\': \'Main troop class\',\n    \'dls-unlocks\': \'Unlocked (Bard / Chasey / Calamity skins)\', \'dls-march\': \'P2W planner march\', \'dls-farm-checks\': \'Farming checklist\', \'dls-farm-boosts\': \'Farming boosts\',\n    \'dls-zombie-lvl\': \'Zombie calculator level\', \'dls-rank-mode\': \'Rankings mode\', \'dls-guide-tab\': \'Last open tab\', \'dls-mylineup\': \'My arena lineup (builder)\', \'dls-roster-view\': \'Roster view (roster / builder)\', \'dls-focus\': \'Focus tracking (Arena …)\', \'dls-profiles\': \'Profiles list\', \'dls-hero-levels\': \'Hero levels, stars, skills (Compare)\', \'dls-compare-pair\': \'Last compared pair\', \'dls-marches\': \'Five-march lineup\', \'dls-roles-view\': \'Best by Role view\' };\n  const setKeys = () => { const k = []; for (let i = 0; i < localStorage.length; i++) { const x = localStorage.key(i); if (x && x.startsWith(\'dls-\')) k.push(x); } return k.sort(); };\n  const setMsg = (t, err) => { const m = document.getElementById(\'set-msg\'); m.textContent = t; m.className = \'msg\' + (err ? \' err\' : \'\'); };\n  function setList() { const k = setKeys(); document.getElementById(\'set-list\').innerHTML = k.length ? k.map(x => `<tr><td>${SET_LABEL[x] || (x.startsWith(\'dls-prof:\') ? \'Parked profile: \' + ((profGet().list.find(p => \'dls-prof:\' + p.id === x) || {}).name || x) : x)}</td><td>${(localStorage.getItem(x) || \'\').length.toLocaleString()} chars</td></tr>`).join(\'\') : \'<tr><td>Nothing saved yet.</td><td></td></tr>\'; }\n  function setOpen(on) { document.getElementById(\'settings\').classList.toggle(\'open\', on); if (on) { setList(); setMsg(\'\'); } }\n  function setDump() { const data = {}; setKeys().forEach(k => data[k] = localStorage.getItem(k)); return JSON.stringify({ app: \'doomsday-hero-guide\', version: 1, exported: new Date().toISOString(), from: location.href.split(\'#\')[0], data }, null, 1); }\n  const csvQ = v => /[",\\r\\n]/.test(v) ? \'"\' + String(v).replace(/"/g, \'""\') + \'"\' : String(v);\n  function setCsv() { return \'\\ufeff\' + [\'key,value\', \'#app,doomsday-hero-guide\', \'#exported,\' + new Date().toISOString()].concat(setKeys().map(k => csvQ(k) + \',\' + csvQ(localStorage.getItem(k) || \'\'))).join(\'\\r\\n\'); }\n  function csvParse(t) { const rows = []; let row = [], f = \'\', q = false; t = t.replace(/^\\ufeff/, \'\');\n    for (let i = 0; i < t.length; i++) { const c = t[i];\n      if (q) { if (c === \'"\') { if (t[i + 1] === \'"\') { f += \'"\'; i++; } else q = false; } else f += c; }\n      else if (c === \'"\') q = true; else if (c === \',\') { row.push(f); f = \'\'; } else if (c === \'\\n\' || c === \'\\r\') { if (c === \'\\r\' && t[i + 1] === \'\\n\') i++; row.push(f); rows.push(row); row = []; f = \'\'; } else f += c; }\n    if (f || row.length) { row.push(f); rows.push(row); } return rows; }\n  function setExport(fmt) { const csv = fmt === \'csv\'; const b = new Blob([csv ? setCsv() : setDump()], { type: csv ? \'text/csv\' : \'application/json\' }), a = document.createElement(\'a\'); a.href = URL.createObjectURL(b); a.download = \'doomsday-guide-settings-\' + new Date().toISOString().slice(0, 10) + (csv ? \'.csv\' : \'.json\'); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); setMsg(\'Exported \' + setKeys().length + \' items.\'); }\n  function setCopy() { navigator.clipboard.writeText(setDump()).then(() => setMsg(\'Copied to clipboard.\'), () => setMsg(\'Clipboard blocked here: use Export to file.\', true)); }\n  function setApply(text) {\n    let j; try { j = JSON.parse(text); } catch (e) {\n      const rows = csvParse(text); if (rows.length && rows[0][0] === \'key\' && rows.some(r => r[0] === \'#app\' && r[1] === \'doomsday-hero-guide\')) {\n        j = { app: \'doomsday-hero-guide\', exported: (rows.find(r => r[0] === \'#exported\') || [])[1], data: {} }; rows.forEach(r => { if (r[0] && r[0].startsWith(\'dls-\')) j.data[r[0]] = r[1] || \'\'; });\n      } else { setMsg(\'That is not a settings export from this guide (CSV or JSON).\', true); return; } }\n    if (!j || j.app !== \'doomsday-hero-guide\' || typeof j.data !== \'object\') { setMsg(\'That JSON is not an export from this guide.\', true); return; }\n    const keys = Object.keys(j.data).filter(k => k.startsWith(\'dls-\'));\n    if (!confirm((document.getElementById(\'set-merge\').checked ? \'Merge \' : \'Replace everything with \') + keys.length + \' saved items from \' + (j.exported || \'the file\').slice(0, 10) + \'? The page reloads after.\')) return;\n    if (!document.getElementById(\'set-merge\').checked) setKeys().forEach(k => localStorage.removeItem(k));\n    keys.forEach(k => localStorage.setItem(k, j.data[k]));\n    setMsg(\'Imported \' + keys.length + \' items. Reloading…\'); setTimeout(() => location.reload(), 600);\n  }\n  function setImportFile(inp) { const f = inp.files && inp.files[0]; if (!f) return; f.text().then(setApply); inp.value = \'\'; }\n  function setPaste() { navigator.clipboard.readText().then(setApply, () => setMsg(\'Clipboard blocked here: use Import file.\', true)); }\n  function setReset() { if (!confirm(\'Delete ALL saved guide data in this browser for this address? Export first if you want a backup.\')) return; setKeys().forEach(k => localStorage.removeItem(k)); setMsg(\'All saved data removed. Reloading…\'); setTimeout(() => location.reload(), 600); }\n  document.addEventListener(\'keydown\', e => { if (e.key === \'Escape\') setOpen(false); });\n  document.getElementById(\'settings\').addEventListener(\'click\', e => { if (e.target.id === \'settings\') setOpen(false); });\n</script>\n'
 buttons, frames, colors = [], [], []
 # [COMBINED CHANGE 12] Deep Dive: Squad Rules, Combat, Zombies, Farming grouped under one tab with a sub-bar
-DEEP = ['roles', 'rules', 'combat', 'zombies', 'farming', 'pverally', 'waterwar']
+DEEP = ['roles', 'rules', 'combat', 'zombies', 'farming', 'pverally', 'waterwar', 'bounty']
 subbtns = []
 for i,(k,fn,label,title,col) in enumerate(TABS):
     first = i == 0

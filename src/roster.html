@@ -1214,7 +1214,7 @@
     if (typeof STRAT === `undefined`) return ``;
     const g = GBY[file], st = (g && (g.strategy || ((g.forms || []).find(f => f.strategy) || {}).strategy)) || {};
     const planIds = [...new Set([...(st.talent_plans || []), ...STRAT.lineups.filter(l => g && l.leader === g.id).map(l => l.talent_plan)])].filter(id => STRAT.talent_plans[String(id)]);
-    [`pve-${file}`, `water-${file}`].forEach(id => { if (STRAT.talent_plans[id]) planIds.push(id); });   // [ROSTER CHANGE 31] guide-made plans (build.py): Rally Lead · PvE, Water War · Runner
+    [`pve-${file}`, `water-${file}`, `bounty-${file}`].forEach(id => { if (STRAT.talent_plans[id]) planIds.push(id); });   // [ROSTER CHANGE 31] guide-made plans (build.py): Rally Lead · PvE, Water War · Runner
     if (TPLAN[file] === undefined) TPLAN[file] = planIds[0] != null ? String(planIds[0]) : `mine`;
     const cur = TPLAN[file], planObj = cur && cur !== `mine` ? STRAT.talent_plans[cur] : null;
     const trees = [[S.sectors[0], `y`], [S.sectors[1], `r`], [S.sectors[2], `b`]].map(([n, c]) => [treeIdByName(n), c, n]);
