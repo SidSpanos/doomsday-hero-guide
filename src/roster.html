@@ -849,7 +849,9 @@
             <span class="tag r-${h.rarity.toLowerCase()}">${rarLabel(h)}</span>${arenaUse(h.file) ? `<span class="tag t-arena" title="${window.DLS_ARENA.use[h.file]} of ${window.DLS_ARENA.N} captured Arena of Glory top players">⚔ Meta ${Math.round(arenaUse(h.file) * 100)}%</span>` : ``}${h.game && h.game.skins.length > 1 ? `<span class="tag t-skin" title="${h.game.skins.length} skins">🎨 Skins</span>` : ``}
             ${h.guides.map(g => `<span class="tag g-tag">${g === `Notes` ? `Legendaries` : g === `Farm` ? `Farming` : g}</span>`).join(``)}
           </div>
+          ${window.dlsHeroYours && dlsHeroYours(h.file) ? `<div class="dls-yours" title="Your level, stars and skill levels">✏ ${dlsHeroYours(h.file)}</div>` : ``}
           <button type="button" class="sheet-btn" data-sheet="${h.file}">📄 ${SHEETS[h.file] ? `Character sheet` : `Sheet (blank)`}</button>
+          ${window.DLS_HMETA && DLS_HMETA[h.file] ? `<button type="button" class="sheet-btn" data-edit="${h.file}">✏ ${dlsHeroYours(h.file) ? `Edit level & stars` : `Set level & stars`}</button>` : ``}  <!-- [ROSTER CHANGE 37] hero editor -->
           <button type="button" class="own-btn" data-own="${h.file}" aria-pressed="${isOwn}">${isOwn ? `✓ Owned` : `+ Mark as owned`}</button>
           ${FOCUS_LISTS.map(l => { const on = focus[l.id].includes(h.file); return `<button type="button" class="focus-btn${on ? ` on` : ``}" data-focus="${l.id}" data-ff="${h.file}" aria-pressed="${on}" style="--fc:${l.color}">${l.icon} ${on ? `${l.label} focus` : `Track for ${l.label}`}</button>`; }).join(``)}
           <button type="button" class="file" data-copy="${h.file}.png" title="Copy filename">icons/${h.file}.png</button>
@@ -1003,6 +1005,8 @@
   // [ROSTER CHANGE 16] emoji -> game tag icons on main-troop buttons and troop filter chips
   document.querySelectorAll(`[data-tagswap]`).forEach(el => { const ic = tagIc(el.dataset.tagswap); if (ic) { const em = el.textContent; el.innerHTML = ic; el.querySelector(`img`).onerror = () => { el.textContent = em; }; } });
   document.querySelectorAll(`.chip[data-f="troop"]`).forEach(c => { if (c.dataset.v !== `all` && c.dataset.v !== `Avoid`) c.insertAdjacentHTML(`afterbegin`, tagIc(c.dataset.v)); });
+  if (window.dlsHeroCss) dlsHeroCss();   // [ROSTER CHANGE 37]
+  window.addEventListener(`storage`, e => { if (e.key === `dls-hero-levels`) { render(); const sh = document.getElementById(`sheet`); if (sh && sh.classList.contains(`open`)) reopen(); } });
   let EDITS = {}; try { EDITS = JSON.parse(localStorage.getItem(`dls-sheet-edits`) || `{}`); } catch (e) {}
   const saveEdits = () => { try { localStorage.setItem(`dls-sheet-edits`, JSON.stringify(EDITS)); } catch (e) {} };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': `&amp;`, '<': `&lt;`, '>': `&gt;`, '"': `&quot;` }[c]));
@@ -1029,7 +1033,8 @@
       Object.assign(sk, { orig: sk.name, origDesc: sk.desc, name: u.name, desc: fmt(u.description), file: u.file || sk.file, skin: true, changed });
     });
     const ed = EDITS[file] || {};
-    const prio = ed.prio || skills.map(s => s.prio), lvl = ed.lvl || skills.map(s => s.lvl);
+    const LVS = (() => { try { return (JSON.parse(localStorage.getItem(`dls-hero-levels`) || `{}`) || {})[file]; } catch (e) { return null; } })();   // [ROSTER CHANGE 37] your levels win
+    const prio = ed.prio || skills.map(s => s.prio), lvl = LVS && LVS.skills ? [1, 2, 3, 4].map(i => LVS.skills[`skill` + i] || 0) : (ed.lvl || skills.map(s => s.lvl));
     const troop = h.troop || `Unknown`;
     const sp = SPEC[file];
     const redDef = { Infantry: `Infantry Squad`, Rider: `Rider Squad`, Ranged: `Ranged Squad`, Leader: `Leader`, Overall: `Overall` }[troop] || `Leader`;
@@ -1288,7 +1293,7 @@
         <span class="pr" data-prio="${i}" title="Learn priority: click to move later">${S.prio[i]}</span>
         ${i < 4 ? `<span class="lv" data-lvl="${i}" title="Skill level: click to change">${S.lvl[i]}/5</span>` : ``}</button>`;
     el.innerHTML = `<div class="sh">
-      <div class="sh-top"><button type="button" class="sh-back" data-close>← Back to roster</button><span class="lab">Character sheet</span></div>
+      <div class="sh-top"><button type="button" class="sh-back" data-close>← Back to roster</button>${window.DLS_HMETA && DLS_HMETA[file] ? `<button type="button" class="dls-edbtn" data-edit="${file}">✏ Edit level &amp; stars</button><span class="dls-yours">${dlsHeroYours(file) || `<span style="color:var(--muted)">Your levels aren't set yet</span>`}</span>` : ``}<span class="lab" style="margin-left:auto">Character sheet</span></div>
       <div class="sh-hero">
         <div><div class="sh-art${animSpec(file, S) && !ANIM_STILL ? ` has-anim` : ``}"><span>${initials(S.title)}</span>
           <img src="${S.portrait || S.art}" alt="${esc(S.title)}" data-alt="${S.portrait ? S.art + `|` : ``}icons/${file}.png" onload="this.parentNode.querySelector('.hint').textContent=this.getAttribute('src')" onerror="const a=(this.dataset.alt||'').split('|').filter(Boolean);if(a.length){this.dataset.alt=a.slice(1).join('|');this.src=a[0]}else{this.remove()}">
@@ -1304,6 +1309,7 @@
           ${S.lead ? `<p class="lead">${S.lead}</p>` : ``}
           ${S.ban ? `<div><span class="tag t-avoid">Do not invest · Police Station only</span></div>` : ``}
           <div class="sh-facts">${S.facts.map(([kk, v]) => `<div class="sh-fact"><div class="k">${kk}</div><div class="v">${v}</div></div>`).join(``)}</div>
+          ${window.dlsHeroAdvice && window.DLS_HMETA && DLS_HMETA[file] ? dlsHeroAdvice(file) : ``}
           <div><span class="lab">Learn order</span><div class="lorder" style="margin-top:6px;">${order.map(i => `<span class="mini2" title="${esc(skillView(S, file, i).name)}">${i === 4 ? `AW` : i + 1}${skImg(file, i + 1, S.skills[i].file)}</span>`).join(`<span class="ar">›</span>`)}</div>
             ${S.orders ? `<div class="presets"><span class="lab">Presets</span>${Object.keys(S.orders).map(n => `<button type="button" class="chip" data-preset="${esc(n)}">${esc(n)}</button>`).join(``)}</div>` : ``}</div>
         </div>
@@ -1366,13 +1372,15 @@
   document.addEventListener(`click`, e => {
     const sheetEl = document.getElementById(`sheet`), f = sheetEl.dataset.file;
     const o = e.target.closest(`[data-sheet]`); if (o) { sheetBuild = 0; sheetSkill = 0; openSheet(o.dataset.sheet); return; }
+    const edb = e.target.closest(`[data-edit]`); if (edb && window.dlsHeroEdit) { dlsHeroEdit(edb.dataset.edit, { onSave: () => { owned = new Set(JSON.parse(localStorage.getItem(`dls-owned`) || `[]`)); render(); if (sheetEl.classList.contains(`open`)) reopen(); } }); return; }
     const nm2 = e.target.closest(`.card .name`); if (nm2 && !sheetEl.classList.contains(`open`)) { const c = nm2.closest(`.card`).querySelector(`[data-own]`); if (c) { sheetBuild = 0; sheetSkill = 0; openSheet(c.dataset.own); } return; }
     if (e.target.closest(`[data-close]`)) { closeSheet(); return; }
     const pr = e.target.closest(`[data-prio]`);
     if (pr) { const S = getSheet(f), i = Number(pr.dataset.prio), p = S.prio.slice(), cur = p[i], nxt = cur % 5 + 1, j = p.indexOf(nxt);
       p[i] = nxt; if (j >= 0) p[j] = cur; edFor(f).prio = p; saveEdits(); reopen(); return; }
     const lv = e.target.closest(`[data-lvl]`);
-    if (lv) { const S = getSheet(f), i = Number(lv.dataset.lvl), l = S.lvl.slice(); l[i] = (l[i] + 1) % 6; edFor(f).lvl = l; saveEdits(); reopen(); return; }
+    if (lv) { if (window.dlsHeroEdit && window.DLS_HMETA && DLS_HMETA[f]) { dlsHeroEdit(f, { onSave: () => { owned = new Set(JSON.parse(localStorage.getItem(`dls-owned`) || `[]`)); render(); reopen(); } }); return; }   // [ROSTER CHANGE 37] skill levels live in the editor
+      const S = getSheet(f), i = Number(lv.dataset.lvl), l = S.lvl.slice(); l[i] = (l[i] + 1) % 6; edFor(f).lvl = l; saveEdits(); reopen(); return; }
     const pip = e.target.closest(`[data-pip]`);
     if (pip) { const n = Number(pip.dataset.pip), ed = edFor(f); ed.aw = ed.aw === n ? n - 1 : n; saveEdits(); reopen(); return; }
     const ps = e.target.closest(`[data-preset]`);

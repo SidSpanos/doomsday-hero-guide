@@ -138,10 +138,20 @@ def head_js():
                    '</script>')
     return HEAD_JS
 TREE_JS = open(srcf('talent_tree.js'), encoding='utf-8').read()  # [BUILD CHANGE 19] game-style talent tree drawing
+def _hmeta():  # [BUILD CHANGE 28] slim hero facts for the shared hero editor: slug -> [name, tier, role, rarity, squadType, example]
+    cd = json.load(open(srcf('data/compare-data.json'), encoding='utf-8')); ids = _ids(); out = {}
+    for h in cd['heroes']:
+        out[ids.get(str(h.get('icons', {}).get('iconId')), h['id'])] = [h['name'], h.get('tier') or '', h.get('role') or '', h.get('rarity') or '', h.get('squadType') or '', h.get('example') or {}]
+    return out
+_HE = None
+def hero_edit_js():  # built on first use (needs the game data loaded below)
+    global _HE
+    if _HE is None: _HE = '<script>window.DLS_HMETA = ' + json.dumps(_hmeta(), ensure_ascii=False, separators=(',', ':')) + ';</script>' + open(srcf('hero_edit.js'), encoding='utf-8').read()
+    return _HE
 SHARE_JS = '<script>/* [BUILD CHANGE 26] share links: a 🔗 on each section heading; the outer page builds the link (#tab/section) */\n(function () {\n  if (window.top === window) return;\n  const css = document.createElement(\'style\');\n  css.textContent = \'.dls-share{margin-left:8px;border:0;background:transparent;cursor:pointer;font-size:.8em;opacity:.35;vertical-align:middle;padding:2px 4px;border-radius:4px;line-height:1}.dls-share:hover,.dls-share:focus-visible{opacity:1;background:#ffffff14}[data-sid]{scroll-margin-top:12px}\';\n  document.head.appendChild(css);\n  const slug = t => String(t).toLowerCase().replace(/&/g, \' \').replace(/[^a-z0-9]+/g, \' \').trim().split(\' \').slice(0, 4).join(\'-\');\n  function tag() {\n    document.querySelectorAll(\'section\').forEach(sec => {\n      const h = sec.querySelector(\'h2\'); if (!h || h.closest(\'section\') !== sec || h.querySelector(\'.dls-share\')) return;\n      const num = h.querySelector(\'.num\'), id = num ? num.textContent.trim() : slug(h.textContent);\n      if (!id) return;\n      sec.dataset.sid = id;\n      const b = document.createElement(\'button\'); b.type = \'button\'; b.className = \'dls-share\'; b.textContent = \'🔗\';\n      b.title = \'Copy a link to this section\'; b.setAttribute(\'aria-label\', b.title);\n      b.onclick = e => { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, \'*\'); };\n      h.appendChild(b);\n    });\n  }\n  function go(r) {\n    if (!r) return;\n    if (typeof window.dlsOnRoute === \'function\' && window.dlsOnRoute(r)) return;   // pages with their own sub-tabs\n    tag(); const el = document.querySelector(`[data-sid="${CSS.escape(r)}"]`);\n    if (el) el.scrollIntoView({ block: \'start\' });\n  }\n  window.dlsRouteSub = sub => window.top.postMessage({ dlsRouteSub: sub }, \'*\');   // a page reports its own sub-tab\n  window.addEventListener(\'message\', e => { if (e.data && \'dlsRoute\' in e.data) go(e.data.dlsRoute); });\n  if (document.readyState === \'loading\') document.addEventListener(\'DOMContentLoaded\', tag); else tag();\n  setTimeout(tag, 1200);\n})();\n</script>\n'
 def with_linker(html):
     i = html.find('<head>')
-    if i >= 0: html = html[:i + 6] + head_js() + (TREE_JS if 'dlsTalentTree' in html else '') + html[i + 6:]
+    if i >= 0: html = html[:i + 6] + head_js() + (TREE_JS if 'dlsTalentTree' in html else '') + (hero_edit_js() if 'dlsHeroEdit' in html else '') + html[i + 6:]
     i = html.rfind('</body>')
     return html[:i] + LINKER + SHARE_JS + html[i:] if i >= 0 else html + LINKER + SHARE_JS
 

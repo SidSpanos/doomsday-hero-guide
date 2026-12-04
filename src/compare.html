@@ -242,6 +242,8 @@ function choose(id) { if (pickSide === 'a') A = id; else B = id; $('picker').clo
 let editId = null;
 function openEdit(side) {
   editId = side === 'a' ? A : B;
+  { const h0 = cmp.byId.get(editId);   // [COMPARE CHANGE] one editor for the whole site (same as the Roster sheet)
+    if (window.dlsHeroEdit && window.DLS_HMETA && DLS_HMETA[gslug(h0)]) { dlsHeroEdit(gslug(h0), { onSave: () => { LV = read('dls-hero-levels', {}); OWN = new Set(read('dls-owned', [])); render(); } }); return; } }
   const u = cmp.unit(editId, roster()), s = u.state;
   $('edh').textContent = 'Your levels: ' + hname(u.hero);
   const sel = (id, n, v, max) => `<select id="${id}">${Array.from({ length: max + 1 }, (_, i) => `<option${i === v ? ' selected' : ''}>${i}</option>`).join('')}</select>`;
