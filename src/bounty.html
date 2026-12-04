@@ -321,6 +321,8 @@ const pairBox = (rows, title) => rows.map(([a, b, rank, txt]) => { const A = DAT
 
 $('guidepicks').innerHTML = `<h3 style="color:var(--muted)">📺 The event guide's picks</h3>` + pairBox(PICKS);
 renderTable(); renderBuild();
+/* [MVP REPORT] top picks for Roster > Focus (only from heroes you own) */
+if (window.dlsReport) dlsReport('bounty', 'Bounty Ground lead', mine.length ? TOP.map(p => gslug(p.L)) : []);
 window.addEventListener('storage', e => { if (e.key === 'dls-owned') location.reload(); });
 </script>
 </body>

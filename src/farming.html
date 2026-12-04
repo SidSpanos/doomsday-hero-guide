@@ -379,8 +379,9 @@
       return { f, s: (b ? b[0] : 0) + (zh ? 3 : 0) + (guideLead.includes(f) ? 1 : 0) - (fa.includes(f) ? 0.5 : 0),
         why: b ? b[1] : zh ? `Zombie Hunter talent tree` : `guide-tested leader (no Zombie Hunter tag in game data)` }; })
       .sort((a, b) => b.s - a.s);
-    if (!own.length) { box.innerHTML = `<div class="sub">Mark the heroes you own on the <b>Roster</b> tab and your farming lineup appears here.</div>`; document.getElementById(`my-farm-note`).textContent = ``; return; }
+    if (!own.length) { if (window.dlsReport) dlsReport('farming', 'Farming lead', []); box.innerHTML = `<div class="sub">Mark the heroes you own on the <b>Roster</b> tab and your farming lineup appears here.</div>`; document.getElementById(`my-farm-note`).textContent = ``; return; }
     const useL = leaders.slice(0, 3), used = new Set(useL.map(l => l.f));
+    if (window.dlsReport) dlsReport('farming', 'Farming lead', useL.map(l => l.f));   // [MVP REPORT]
     const asst = own.filter(f => !used.has(f)).map(f => ({ f, s: (fa.includes(f) ? 100 : 0) + (A.N ? (A.use[f] || 0) / A.N * 40 : 0) + q(f) * 3,
       why: fa.includes(f) ? `🎯 Arena focus: level it` : A.N && A.use[f] ? `used by ${Math.round(A.use[f] / A.N * 100)}% of top arena players` : `best remaining owned hero` }))
       .sort((a, b) => b.s - a.s);

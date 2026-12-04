@@ -340,6 +340,17 @@ function seat(id) { update(PK.n, { [PK.key]: id }); $('picker').close(); }
 
 window.addEventListener('storage', e => { if (['dls-owned', 'dls-hero-levels', 'dls-marches', null].includes(e.key)) { M = read('dls-marches', M); loadHeroes(); render(); } });
 loadHeroes(); render();
+/* [MVP REPORT] top picks for Roster > Focus (only from heroes you own) */
+function mvpReport() {
+  if (!window.dlsReport) return;
+  const best = MINE.length ? autoFill(emptyMarches(), MINE) : [];
+  const sl = id => { const h = id && BY.get(id); return h ? h.gslug : ''; };
+  dlsReport('march-lead', 'Strongest 5 marches · lead', best.map(m => sl(m.primaryHeroId)), 5);
+  dlsReport('march-dep', 'Strongest 5 marches · deputy', best.map(m => sl(m.deputyHeroId)), 5);
+  dlsReport('_info', '', [], 0, { heroes: Object.fromEntries(MINE.map(h => [h.gslug, [h.tier, h.level, h.stars, h.set ? 1 : 0, h.squadType]])) });
+}
+mvpReport();
+window.addEventListener('storage', e => { if (['dls-owned', 'dls-hero-levels'].includes(e.key)) setTimeout(mvpReport, 50); });
 </script>
 </body>
 </html>

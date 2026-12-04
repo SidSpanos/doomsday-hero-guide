@@ -265,6 +265,8 @@ const ESCORT = [
 $('escort').innerHTML = pairBox(ESCORT);
 
 renderTable(); renderBuild();
+/* [MVP REPORT] top picks for Roster > Focus (only from heroes you own) */
+if (window.dlsReport) { dlsReport('water-run', 'Water War runner', mine.length ? RUN.map(r => gslug(r.h)) : []); dlsReport('water-hunt', 'Water War hunter', mine.length ? HUNT.map(r => gslug(r.h)) : []); }
 window.addEventListener('storage', e => { if (e.key === 'dls-owned') location.reload(); });
 </script>
 </body>

@@ -301,6 +301,8 @@ function renderBuild() {
 }
 
 renderPairs(); renderLeaders(); renderBuild();
+/* [MVP REPORT] top picks for Roster > Focus (only from heroes you own) */
+if (window.dlsReport) dlsReport('pverally', 'PvE Rally lead', mine.length ? LEADS.map(r => gslug(r.h)) : []);
 window.addEventListener('storage', e => { if (e.key === 'dls-owned') location.reload(); });
 </script>
 </body>

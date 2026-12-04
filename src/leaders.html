@@ -324,6 +324,8 @@ $('infantry').innerHTML = pairBox(INF);
 $('missing').innerHTML = `Not shown: <b>#4 Attrition Front</b> (Cassius + Julian) and <b>#5 Porcupine</b> (Rosalia + Stella). <b>Julian</b> and <b>Rosalia</b> aren't in the game's hero data, so those pairs can't be checked. * Pending testing, research &amp; player input.`;
 
 renderJobs(); renderTable(); renderBuild();
+/* [MVP REPORT] top picks for Roster > Focus (only from heroes you own) */
+if (window.dlsReport) Object.keys(JOBS).forEach(j => dlsReport('lead-' + j, { garrison: 'Garrison leader', rally: 'Rally leader (PvP)', team: 'Team-fight leader' }[j], mine.length ? RANK[j].map(r => gslug(r.h)) : []));
 window.addEventListener('storage', e => { if (e.key === 'dls-owned') location.reload(); });
 </script>
 </body>

@@ -357,6 +357,20 @@
   .subtabs button { background: transparent; border: 0; border-bottom: 3px solid transparent; color: var(--muted); font: 700 .8rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 12px 14px; cursor: pointer; }
   .subtabs button[aria-selected="true"] { color: var(--text); border-bottom-color: #b388ff; }
   body.lb-on .wrap > :not(header):not(.subtabs):not(#lb) { display: none !important; }
+  body.fo-on .wrap > :not(header):not(.subtabs):not(#fo) { display: none !important; }
+  .calc-how { margin-top: 8px; font-size: .86rem; color: var(--muted); } .calc-how summary { cursor: pointer; color: var(--text); font-weight: 700; }
+  .calc-how ul { margin: 8px 0; padding-left: 1.2rem; display: grid; gap: 4px; } .calc-how b { color: var(--text); }
+  .fo-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .fo-card { border: 1px solid var(--line, #302840); border-top: 3px solid #ffe04a; border-radius: 10px; padding: 14px; display: grid; gap: 10px; align-content: start; background: #111118; }
+  .fo-who { display: flex; gap: 12px; align-items: center; cursor: pointer; } .fo-who .pic { position: relative; width: 64px; height: 64px; border-radius: 12px; overflow: hidden; background: #1e1e30; flex: none; display: grid; place-items: center; font: 800 1rem ui-monospace, monospace; }
+  .fo-who .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .fo-rank { font: 800 1.6rem/1 ui-monospace, monospace; color: #ffe04a; margin-left: auto; } .fo-pts { font: 800 .8rem/1 ui-monospace, monospace; color: #ffe04a; }
+  .fo-chips { display: flex; flex-wrap: wrap; gap: 5px; } .fo-chip { font: 600 .74rem/1.2 system-ui; padding: 4px 7px; border-radius: 5px; border: 1px solid #5a5068; color: #e8e0f0; background: #161624; }
+  .fo-chip.j { border-color: #ffe04a66; } .fo-chip.m { border-color: #00ffcc66; } .fo-chip.c { border-color: #3ddc8466; color: #9fe8b8; } .fo-chip.w { border-color: #ff9f4366; color: #ffc48a; }
+  .fo-row { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid #302840; }
+  .fo-row .fo-chips { grid-column: 2 / -1; }
+  .fo-h { margin: 18px 0 6px; } .fo-note { font-size: .82rem; color: var(--muted, #a098b0); margin: 10px 0 0; }
+  .fo-bridge { margin-top: 12px; border: 1px dashed #ff9f43; border-radius: 8px; padding: 10px 12px; font-size: .86rem; }
   #lb { display: grid; gap: 16px; } #lb[hidden] { display: none; }
   .lb-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: grid; gap: 12px; }
   .lb-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; } .lb-head h2 { margin: 0; font-size: 1.1rem; margin-right: auto; }
@@ -430,7 +444,19 @@
 <div class="wrap">
   <header>
     <h1>Hero Roster</h1>
-    <p class="sub">Every hero used in the guide, with two separate checks: <strong>Owned</strong> is whether you have the hero in-game (click to mark it). <strong>Image</strong> is whether the game portrait (<code>heroes/&lt;id&gt;/round.png</code> or <code>portrait.png</code>) or <code>icons/&lt;file&gt;.png</code> exists next to the guide (detected automatically).</p>
+    <!-- [ROSTER CHANGE 35] intro: what the site works out from this list, and how -->
+    <p class="sub">Every hero in the guide. Mark the ones you own with <strong>Owned</strong> (click to mark it): the lineups, the Deep Dive picks, the Lineup Builder and <strong>⭐ Focus</strong> are all worked out from that list. <strong>Image</strong> only shows whether the hero's portrait file was found (automatic).</p>
+    <details class="calc-how"><summary>How the numbers are worked out</summary>
+      <ul>
+        <li><b>Tier</b> comes from the guide's hero rankings.</li>
+        <li><b>⚔ %</b> is the share of captured top Arena lineups that use the hero (Arena Meta).</li>
+        <li><b>Role picks</b> (PvE Rally, Water War, Bounty Ground, Leaders, Farming) score each hero's skill values at max level plus its talent trees for that job, with enemy debuffs and zombie-only damage counted as such.</li>
+        <li><b>Lineup Builder</b> pairs same-troop heroes by tier, level, stars, Arena use and known pairs; the leader counts more than the deputy.</li>
+        <li><b>Levels and stars</b> come from Hero Compare; heroes without them use example levels.</li>
+        <li><b>⭐ Focus</b> adds it up: points for every job where a hero is in your top 3, extra for your 5 strongest marches, Arena use, your main troop type and tier.</li>
+      </ul>
+      <small>* Estimates built from game data and captured lineups, not tested in game. Use them to shortlist, then check in game. Pending testing, research &amp; player input.</small>
+    </details>
   </header>
 
   <style>.lb-where{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 12px;padding:10px 14px;border:1px solid #ffb84d;border-radius:8px;background:color-mix(in srgb,#ffb84d 8%,transparent);font-size:.88rem}
@@ -439,7 +465,19 @@
   <nav class="subtabs" role="tablist" aria-label="Roster views">
     <button type="button" role="tab" data-rview="roster" aria-selected="true">Roster</button>
     <button type="button" role="tab" data-rview="builder" aria-selected="false">⚔ Lineup builder</button>
+    <button type="button" role="tab" data-rview="focus" aria-selected="false">⭐ Focus</button>
   </nav>
+  <!-- [ROSTER CHANGE 36] Focus: which owned heroes to level first, from every page's top picks -->
+  <section id="fo" hidden aria-label="Focus">
+    <div class="lb-where" role="note"><span>⭐ You're in <b>Focus</b>: who to level first, from the heroes you own. Hero cards and <b>Owned</b> marks are on the <b>Roster</b> view.</span>
+      <button type="button" data-rview="roster">← Back to the Roster view</button></div>
+    <div id="fo-top" class="fo-top"></div>
+    <div id="fo-bridge"></div>
+    <h3 class="fo-h">The rest of your top 10</h3>
+    <div id="fo-rest"></div>
+    <p class="fo-note">Points: a hero earns <b>3 / 2 / 1</b> for being 1st / 2nd / 3rd among your heroes in each job (PvE Rally, Water War runner and hunter, Bounty Ground, Garrison, PvP Rally, Team fight, Farming), <b>3</b> for leading and <b>2</b> for deputy in your 5 strongest marches, up to about <b>4</b> for Arena use, <b>2</b> for your main troop type and <b>1–3</b> for tier. Bridge heroes the guide plans to replace count less once you own the replacement.</p>
+    <p class="fo-note">* An estimate, not a rule: it can't see gear, spent talents or base stats, and each job's ranking is itself an estimate. Levels and stars come from Hero Compare. Pending testing, research &amp; player input.</p>
+  </section>
   <section id="lb" hidden aria-label="Lineup builder">
     <!-- [ROSTER CHANGE 33] the view is remembered per browser: say where you are and how to get back -->
     <div class="lb-where" role="note"><span>⚔ You're in the <b>Lineup builder</b>. The hero cards, <b>+ Mark as owned</b>, <b>⬆ Import owned</b> and the filters are on the <b>Roster</b> view.</span>
@@ -1757,7 +1795,8 @@
   function rView(v) {
     document.querySelectorAll(`[data-rview]`).forEach(b => b.setAttribute(`aria-selected`, b.dataset.rview === v ? `true` : `false`));
     document.getElementById(`lb`).hidden = v !== `builder`; document.body.classList.toggle(`lb-on`, v === `builder`);
-    try { localStorage.setItem(`dls-roster-view`, v); } catch (e) {} if (v === `builder`) lbRender();
+    document.getElementById(`fo`).hidden = v !== `focus`; document.body.classList.toggle(`fo-on`, v === `focus`);
+    try { localStorage.setItem(`dls-roster-view`, v); } catch (e) {} if (v === `builder`) lbRender(); if (v === `focus`) foRender(); if (window.dlsRouteSub && !/^#sheet=/.test((window.top || window).location.hash)) dlsRouteSub(v === `roster` ? `` : v);
   }
   document.addEventListener(`click`, e => {
     const rv = e.target.closest(`[data-rview]`); if (rv) { rView(rv.dataset.rview); return; }
@@ -1794,7 +1833,52 @@
   });
   { const _r3 = render; render = function () { _r3(); lbRender(); }; }
   document.addEventListener(`click`, e => { if (e.target.closest(`[data-mdays]`)) lbRender(); });
-  try { if (localStorage.getItem(`dls-roster-view`) === `builder`) rView(`builder`); } catch (e) {}
+  try { const v0 = localStorage.getItem(`dls-roster-view`); if (v0 === `builder` || v0 === `focus`) rView(v0); } catch (e) {}
+  window.dlsOnRoute = r => { if (![`builder`, `focus`, `roster`].includes(r)) return false; rView(r); return true; };   // #roster/focus
+  /* ---------- [ROSTER CHANGE 36] Focus: add up every page's top picks ---------- */
+  const FO_BRIDGE = { raigoro: [`bodala`, `Bodala`], 'park-dong-wook': [`maxwell`, `Maxwell`], louis: [`sophie`, `Sophie`] };
+  const FO_EXP = [100, 400, 1000, 1900, 3100, 4700, 6800, 9800, 14800, 20000, 25000, 30000, 35000, 40000, 46000, 53000, 61000, 70000, 80000, 90000, 100000, 110000, 120000, 130000, 140000, 150000, 160000, 170000, 180000, 194000, 212000, 234000, 260000, 290000, 324000, 362000, 404000, 450000, 500000, 580000, 700000, 860000, 1060000, 1300000, 1580000, 1900000, 2260000, 2660000, 3100000, 3100000, 3100000, 3100000, 3100000, 3100000, 3100000, 3100000, 3100000, 3100000, 3100000];   // EXP to reach level 2…60 (Costs)
+  const foExp = (a, b) => FO_EXP.slice(a - 1, b - 1).reduce((x, y) => x + y, 0);
+  const foShort = v => v >= 1e6 ? (v / 1e6).toFixed(1).replace(/\.0$/, ``) + `M` : v >= 1e3 ? Math.round(v / 1e3) + `k` : String(v);
+  function foScore() {
+    let R = {}, main = ``; try { R = JSON.parse(localStorage.getItem(`dls-mvp`) || `{}`) || {}; main = localStorage.getItem(`dls-gear-focus`) || ``; } catch (e) {}
+    const info = (R._info && R._info.heroes) || {}, A = window.DLS_ARENA || { N: 0, use: {} }, S = {};
+    const add = (f, p, chip) => { if (!owned.has(f)) return; const o = S[f] = S[f] || { f, p: 0, chips: [] }; o.p += p; if (chip) o.chips.push(chip); };
+    for (const [job, r] of Object.entries(R)) {
+      if (job.startsWith(`_`) || !r || !r.top) continue;
+      if (job === `march-lead` || job === `march-dep`) { r.top.forEach((f, i) => add(f, job === `march-lead` ? 3 : 2, [`m`, `March ${i + 1} ${job === `march-lead` ? `lead` : `deputy`}`])); continue; }
+      r.top.forEach((f, i) => add(f, 3 - i, [`j`, `#${i + 1} ${r.label}`]));
+    }
+    owned.forEach(f => { if (!S[f] && !info[f]) return; const I = info[f] || [];
+      const u = A.N ? (A.use[f] || 0) / A.N : 0; if (u) add(f, Math.min(4, u * 10), [``, `⚔ Arena ${Math.round(u * 100)}%`]);
+      const tr = (I[4] || ``).toLowerCase(); if (main && tr === main) add(f, 2, [``, `Main troop (${I[4]})`]);
+      const t = { 'S+': 3, S: 2, A: 1 }[I[0]]; if (t) add(f, t, [``, `Tier ${I[0]}`]); });
+    const list = Object.values(S);
+    list.forEach(o => { const b = FO_BRIDGE[o.f]; if (b && owned.has(b[0])) { o.p *= .4; o.bridge = b[1]; } });
+    return { list: list.sort((a, b) => b.p - a.p), info, jobs: Object.keys(R).filter(k => !k.startsWith(`_`)).length };
+  }
+  function foCost(f, I) {
+    const out = []; if (!I || !I[3]) return [[`w`, `Set its level in Hero Compare for costs`]];
+    const lv = I[1] || 1, st = I[2] || 1, nx = Math.min(60, Math.floor(lv / 10) * 10 + 10);
+    if (lv < 60) out.push([`c`, `Lv ${lv} → ${nx}: ${foShort(foExp(lv, nx))} EXP`]);
+    if (st < 4) out.push([`c`, `Skill ${st + 1} unlocks at ${st + 1}★`]);
+    return out;
+  }
+  const foName = f => ((window.DLS_HERO || {})[f] || [f])[0];
+  const foChips = c => `<div class="fo-chips">${c.map(([k, t]) => `<span class="fo-chip ${k}">${t}</span>`).join(``)}</div>`;
+  function foRender() {
+    const box = document.getElementById(`fo-top`); if (!box) return;
+    const { list, info, jobs } = foScore();
+    if (!owned.size) { box.innerHTML = `<div class="fo-note">Mark the heroes you own on the <b>Roster</b> view first.</div>`; document.getElementById(`fo-rest`).innerHTML = ``; document.getElementById(`fo-bridge`).innerHTML = ``; return; }
+    if (!jobs) { box.innerHTML = `<div class="fo-note">The other pages haven't reported yet: give the site a second to load, then reopen this view.</div>`; return; }
+    const main = list.filter(o => !o.bridge), card = (o, i) => `<div class="fo-card"><div class="fo-who" onclick="openSheet('${o.f}')"><span class="pic">${foName(o.f).slice(0, 1)}${window.dlsImg ? dlsImg(o.f, ``) : ``}</span><span><b>${foName(o.f)}</b>${window.dlsUse ? dlsUse(foName(o.f)) : ``}<br><span class="fo-pts">${o.p.toFixed(1)} pts</span></span><span class="fo-rank">${i + 1}</span></div>
+        ${foChips(o.chips)}${foChips(foCost(o.f, info[o.f]))}</div>`;
+    box.innerHTML = main.slice(0, 3).map(card).join(``);
+    document.getElementById(`fo-rest`).innerHTML = main.slice(3, 10).map((o, i) => `<div class="fo-row"><span class="fo-pts">${i + 4}</span><b style="cursor:pointer" onclick="openSheet('${o.f}')">${foName(o.f)}</b><span class="fo-pts">${o.p.toFixed(1)} pts</span>${foChips(o.chips.concat(foCost(o.f, info[o.f])))}</div>`).join(``) || `<div class="fo-note">Own more heroes to fill this list.</div>`;
+    const br = list.filter(o => o.bridge);
+    document.getElementById(`fo-bridge`).innerHTML = br.length ? `<div class="fo-bridge">🌉 <b>Bridge heroes:</b> ${br.map(o => `<b>${foName(o.f)}</b> → ${o.bridge}`).join(`, `)}. You own the replacement, so level these only as far as you need them now.</div>` : ``;
+  }
+  window.addEventListener(`storage`, e => { if ([`dls-mvp`, `dls-owned`, `dls-gear-focus`, null].includes(e.key) && !document.getElementById(`fo`).hidden) foRender(); });
 
   // [ROSTER CHANGE 25] Meta profile: what the most-used arena heroes have in common (skill text + combat tags),
   // learned from the captures each time, then every hero is scored on how well it fits. Adapts as captures change.
