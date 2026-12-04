@@ -249,6 +249,11 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     border: 1px solid var(--line); font: 700 1rem/1.2 system-ui, sans-serif; letter-spacing: 0.02em;
     display: grid; gap: 2px; place-content: center; text-align: center;
   }
+  .pick .pct { display: block; margin-top: 8px; height: 6px; border-radius: 3px; background: #ffffff14; overflow: hidden; } .pick .pct i { display: block; height: 100%; background: currentColor; opacity: .8; }
+  .pick .pnum { font: 800 .9rem/1 var(--mono); margin-left: auto; padding-left: 10px; }
+  .pick .best { font: 800 .6rem/1 var(--mono); letter-spacing: .08em; padding: 3px 5px; border-radius: 3px; background: #ffe04a; color: #1a1205; margin-left: 6px; }
+  .lean { font-size: .88rem; color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; display: grid; gap: 6px; } .lean b { color: var(--text); }
+  .lean details summary { cursor: pointer; color: var(--text); font-weight: 700; } .lean ul { margin: 6px 0 0; padding-left: 1.2rem; display: grid; gap: 3px; }
   .pick small { font: 0.72rem/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.8; }
   .pick:hover { color: var(--text); border-color: var(--line-2); }
   .pick[data-t=&quot;infantry&quot;][aria-pressed=&quot;true&quot;] { color: var(--bg); background: var(--infantry); border-color: var(--infantry); }
@@ -326,6 +331,8 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     &lt;button type=&quot;button&quot; class=&quot;pick&quot; data-t=&quot;rider&quot; aria-pressed=&quot;false&quot;&gt;&lt;span class=&quot;pl&quot;&gt;&lt;span class=&quot;tic&quot; data-troopic=&quot;Rider&quot;&gt;🐎&lt;/span&gt;Rider&lt;/span&gt;&lt;small&gt;Sneakers + Jeans&lt;/small&gt;&lt;/button&gt;
     &lt;button type=&quot;button&quot; class=&quot;pick&quot; data-t=&quot;ranged&quot; aria-pressed=&quot;false&quot;&gt;&lt;span class=&quot;pl&quot;&gt;&lt;span class=&quot;tic&quot; data-troopic=&quot;Ranged&quot;&gt;🎯&lt;/span&gt;Ranged&lt;/span&gt;&lt;small&gt;Pistol + Helmet&lt;/small&gt;&lt;/button&gt;
   &lt;/div&gt;
+  &lt;!-- [GEAR CHANGE 2] how much of your roster&#x27;s strength sits in each troop type --&gt;
+  &lt;div class=&quot;lean&quot; id=&quot;lean&quot; hidden&gt;&lt;/div&gt;
 
   &lt;div class=&quot;stage&quot;&gt;
     &lt;div class=&quot;panel&quot;&gt;
@@ -424,6 +431,33 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   let start = `infantry`;
   try { const s = localStorage.getItem(`dls-gear-focus`); if (PLAN[s]) start = s; } catch (e) {}
   setTroop(start);
+  /* ---------- [GEAR CHANGE 2] troop lean: share of your roster&#x27;s strength per troop type ---------- */
+  function lean() {
+    let own = [], R = {}; try { own = JSON.parse(localStorage.getItem(`dls-owned`) || `[]`) || []; R = JSON.parse(localStorage.getItem(`dls-mvp`) || `{}`) || {}; } catch (e) {}
+    const box = document.getElementById(`lean`), P = window.DLS_POOLS || {}, H = window.DLS_HERO || {}, A = window.DLS_ARENA || { N: 0, use: {} };
+    const troopOf = f =&gt; { const x = (P[f] || [])[0], t = (Array.isArray(x) ? x[0] : x) || ``; return /Infantry/.test(t) ? `infantry` : /Rider/.test(t) ? `rider` : /Ranged/.test(t) ? `ranged` : ``; };
+    const lead = new Set((R[`march-lead`] || {}).top || []), dep = new Set((R[`march-dep`] || {}).top || []);
+    const W = { infantry: 0, rider: 0, ranged: 0 }, N = { infantry: 0, rider: 0, ranged: 0 }; let free = 0;
+    own.forEach(f =&gt; { const t = troopOf(f); if (!t) { free++; return; }
+      W[t] += 1 + ((H[f] || [])[1] === 4 ? 1 : 0) + (A.N ? (A.use[f] || 0) / A.N * 5 : 0) + (lead.has(f) ? 3 : dep.has(f) ? 2 : 0); N[t]++; });
+    const tot = W.infantry + W.rider + W.ranged;
+    document.querySelectorAll(`.pick`).forEach(b =&gt; { b.querySelectorAll(`.pct,.pnum,.best`).forEach(x =&gt; x.remove()); });
+    if (!tot) { box.hidden = false; box.innerHTML = `Mark the heroes you own on the &lt;b&gt;Hero Roster&lt;/b&gt; tab and this shows which troop type your roster leans towards.`; return; }
+    const pct = t =&gt; Math.round(W[t] / tot * 100), top = Object.keys(W).sort((a, b) =&gt; W[b] - W[a])[0];
+    document.querySelectorAll(`.pick`).forEach(b =&gt; { const t = b.dataset.t;
+      b.querySelector(`.pl`).insertAdjacentHTML(`beforeend`, `${t === top ? `&lt;span class=&quot;best&quot;&gt;YOUR LEAN&lt;/span&gt;` : ``}&lt;span class=&quot;pnum&quot;&gt;${pct(t)}%&lt;/span&gt;`);
+      b.insertAdjacentHTML(`beforeend`, `&lt;span class=&quot;pct&quot;&gt;&lt;i style=&quot;width:${pct(t)}%&quot;&gt;&lt;/i&gt;&lt;/span&gt;`); });
+    const cur = document.body.dataset.troop, name = t =&gt; t[0].toUpperCase() + t.slice(1);
+    box.hidden = false;
+    box.innerHTML = `&lt;span&gt;Your roster leans &lt;b&gt;${name(top)} (${pct(top)}%)&lt;/b&gt;${cur &amp;&amp; cur !== top ? `, but your main is set to &lt;b&gt;${name(cur)}&lt;/b&gt;: that&#x27;s fine if you&#x27;re building towards it, otherwise ${name(top)} gear pays off sooner.` : `: ${name(top)} gear pays off most.`} From ${N.infantry + N.rider + N.ranged} owned troop heroes${free ? ` (${free} Leader/Overall heroes fit any troop and aren&#x27;t counted)` : ``}.&lt;/span&gt;
+      &lt;details&gt;&lt;summary&gt;How the % is worked out&lt;/summary&gt;&lt;ul&gt;
+        &lt;li&gt;Each owned hero counts towards its own troop type: &lt;b&gt;1&lt;/b&gt; point, &lt;b&gt;+1&lt;/b&gt; if Legendary, up to &lt;b&gt;+5&lt;/b&gt; for Arena use (share of top lineups using it), &lt;b&gt;+3&lt;/b&gt; if it leads and &lt;b&gt;+2&lt;/b&gt; if it&#x27;s deputy in your 5 strongest marches (Lineup Builder).&lt;/li&gt;
+        &lt;li&gt;The % is each troop type&#x27;s share of those points, so a few strong heroes outweigh many weak ones.&lt;/li&gt;
+        &lt;li&gt;* An estimate from the heroes you own, not a rule. It can&#x27;t see hero levels you haven&#x27;t set, gear or talents. Pending testing, research &amp;amp; player input.&lt;/li&gt;&lt;/ul&gt;&lt;/details&gt;`;
+  }
+  lean();
+  window.addEventListener(`storage`, e =&gt; { if ([`dls-owned`, `dls-mvp`, `dls-gear-focus`, null].includes(e.key)) setTimeout(lean, 50); });
+  document.querySelectorAll(`.pick`).forEach(b =&gt; b.addEventListener(`click`, () =&gt; setTimeout(lean, 0)));
   window.addEventListener(`storage`, e =&gt; { if (e.key === `dls-gear-focus` &amp;&amp; PLAN[e.newValue]) setTroop(e.newValue); });
   // [GEAR CHANGE 3] swap the emoji for the game&#x27;s troop tag icons (emoji stays if the icon can&#x27;t load)
   document.querySelectorAll(`[data-troopic]`).forEach(el =&gt; { const ic = window.dlsTroop ? dlsTroop(el.dataset.troopic) : ``; if (!ic) return;

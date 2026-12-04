@@ -28,6 +28,11 @@
     border: 1px solid var(--line); font: 700 1rem/1.2 system-ui, sans-serif; letter-spacing: 0.02em;
     display: grid; gap: 2px; place-content: center; text-align: center;
   }
+  .pick .pct { display: block; margin-top: 8px; height: 6px; border-radius: 3px; background: #ffffff14; overflow: hidden; } .pick .pct i { display: block; height: 100%; background: currentColor; opacity: .8; }
+  .pick .pnum { font: 800 .9rem/1 var(--mono); margin-left: auto; padding-left: 10px; }
+  .pick .best { font: 800 .6rem/1 var(--mono); letter-spacing: .08em; padding: 3px 5px; border-radius: 3px; background: #ffe04a; color: #1a1205; margin-left: 6px; }
+  .lean { font-size: .88rem; color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; display: grid; gap: 6px; } .lean b { color: var(--text); }
+  .lean details summary { cursor: pointer; color: var(--text); font-weight: 700; } .lean ul { margin: 6px 0 0; padding-left: 1.2rem; display: grid; gap: 3px; }
   .pick small { font: 0.72rem/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.8; }
   .pick:hover { color: var(--text); border-color: var(--line-2); }
   .pick[data-t="infantry"][aria-pressed="true"] { color: var(--bg); background: var(--infantry); border-color: var(--infantry); }
@@ -105,6 +110,8 @@
     <button type="button" class="pick" data-t="rider" aria-pressed="false"><span class="pl"><span class="tic" data-troopic="Rider">🐎</span>Rider</span><small>Sneakers + Jeans</small></button>
     <button type="button" class="pick" data-t="ranged" aria-pressed="false"><span class="pl"><span class="tic" data-troopic="Ranged">🎯</span>Ranged</span><small>Pistol + Helmet</small></button>
   </div>
+  <!-- [GEAR CHANGE 2] how much of your roster's strength sits in each troop type -->
+  <div class="lean" id="lean" hidden></div>
 
   <div class="stage">
     <div class="panel">
@@ -203,6 +210,33 @@
   let start = `infantry`;
   try { const s = localStorage.getItem(`dls-gear-focus`); if (PLAN[s]) start = s; } catch (e) {}
   setTroop(start);
+  /* ---------- [GEAR CHANGE 2] troop lean: share of your roster's strength per troop type ---------- */
+  function lean() {
+    let own = [], R = {}; try { own = JSON.parse(localStorage.getItem(`dls-owned`) || `[]`) || []; R = JSON.parse(localStorage.getItem(`dls-mvp`) || `{}`) || {}; } catch (e) {}
+    const box = document.getElementById(`lean`), P = window.DLS_POOLS || {}, H = window.DLS_HERO || {}, A = window.DLS_ARENA || { N: 0, use: {} };
+    const troopOf = f => { const x = (P[f] || [])[0], t = (Array.isArray(x) ? x[0] : x) || ``; return /Infantry/.test(t) ? `infantry` : /Rider/.test(t) ? `rider` : /Ranged/.test(t) ? `ranged` : ``; };
+    const lead = new Set((R[`march-lead`] || {}).top || []), dep = new Set((R[`march-dep`] || {}).top || []);
+    const W = { infantry: 0, rider: 0, ranged: 0 }, N = { infantry: 0, rider: 0, ranged: 0 }; let free = 0;
+    own.forEach(f => { const t = troopOf(f); if (!t) { free++; return; }
+      W[t] += 1 + ((H[f] || [])[1] === 4 ? 1 : 0) + (A.N ? (A.use[f] || 0) / A.N * 5 : 0) + (lead.has(f) ? 3 : dep.has(f) ? 2 : 0); N[t]++; });
+    const tot = W.infantry + W.rider + W.ranged;
+    document.querySelectorAll(`.pick`).forEach(b => { b.querySelectorAll(`.pct,.pnum,.best`).forEach(x => x.remove()); });
+    if (!tot) { box.hidden = false; box.innerHTML = `Mark the heroes you own on the <b>Hero Roster</b> tab and this shows which troop type your roster leans towards.`; return; }
+    const pct = t => Math.round(W[t] / tot * 100), top = Object.keys(W).sort((a, b) => W[b] - W[a])[0];
+    document.querySelectorAll(`.pick`).forEach(b => { const t = b.dataset.t;
+      b.querySelector(`.pl`).insertAdjacentHTML(`beforeend`, `${t === top ? `<span class="best">YOUR LEAN</span>` : ``}<span class="pnum">${pct(t)}%</span>`);
+      b.insertAdjacentHTML(`beforeend`, `<span class="pct"><i style="width:${pct(t)}%"></i></span>`); });
+    const cur = document.body.dataset.troop, name = t => t[0].toUpperCase() + t.slice(1);
+    box.hidden = false;
+    box.innerHTML = `<span>Your roster leans <b>${name(top)} (${pct(top)}%)</b>${cur && cur !== top ? `, but your main is set to <b>${name(cur)}</b>: that's fine if you're building towards it, otherwise ${name(top)} gear pays off sooner.` : `: ${name(top)} gear pays off most.`} From ${N.infantry + N.rider + N.ranged} owned troop heroes${free ? ` (${free} Leader/Overall heroes fit any troop and aren't counted)` : ``}.</span>
+      <details><summary>How the % is worked out</summary><ul>
+        <li>Each owned hero counts towards its own troop type: <b>1</b> point, <b>+1</b> if Legendary, up to <b>+5</b> for Arena use (share of top lineups using it), <b>+3</b> if it leads and <b>+2</b> if it's deputy in your 5 strongest marches (Lineup Builder).</li>
+        <li>The % is each troop type's share of those points, so a few strong heroes outweigh many weak ones.</li>
+        <li>* An estimate from the heroes you own, not a rule. It can't see hero levels you haven't set, gear or talents. Pending testing, research &amp; player input.</li></ul></details>`;
+  }
+  lean();
+  window.addEventListener(`storage`, e => { if ([`dls-owned`, `dls-mvp`, `dls-gear-focus`, null].includes(e.key)) setTimeout(lean, 50); });
+  document.querySelectorAll(`.pick`).forEach(b => b.addEventListener(`click`, () => setTimeout(lean, 0)));
   window.addEventListener(`storage`, e => { if (e.key === `dls-gear-focus` && PLAN[e.newValue]) setTroop(e.newValue); });
   // [GEAR CHANGE 3] swap the emoji for the game's troop tag icons (emoji stays if the icon can't load)
   document.querySelectorAll(`[data-troopic]`).forEach(el => { const ic = window.dlsTroop ? dlsTroop(el.dataset.troopic) : ``; if (!ic) return;
