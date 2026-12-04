@@ -11880,7 +11880,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     .dls-ed .hint{font-size:.72rem;color:#a098b0}.dls-adv{border:1px solid #06b6d466;border-radius:10px;padding:12px 14px;display:grid;gap:6px;background:#0d1a1f;font-size:.88rem}
     .dls-adv-k{font:800 .66rem/1 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:#06b6d4}.dls-dim{color:#a098b0;font-weight:400}.dls-amber{color:#ffb84d}
     .dls-warn{border:1px solid #ff6b4a66;background:#ff6b4a14;border-radius:6px;padding:6px 9px}.dls-adv-line{font-size:.84rem}
-    .dls-edbtn{font:700 .78rem/1 system-ui;padding:8px 12px;border-radius:6px;border:0;background:#ffe04a;color:#1a1205;cursor:pointer}
+    .dls-edbtn{font:700 .86rem/1 system-ui;padding:9px 14px;border-radius:8px;border:1px solid #00ffcc;background:#00ffcc1a;color:#e8fffa;cursor:pointer}.dls-edbtn:hover{background:#00ffcc33}
     .dls-yours{font:700 .78rem/1.3 ui-monospace,monospace;color:#ffe04a}`;
   function ensureCss() { if (document.getElementById(&#x27;dls-ed-css&#x27;)) return; const s = document.createElement(&#x27;style&#x27;); s.id = &#x27;dls-ed-css&#x27;; s.textContent = CSS; document.head.appendChild(s); }
   function open(slug, opt) {
@@ -13424,7 +13424,7 @@ window.dlsTalentTree = function (cfg) {
     .dls-ed .hint{font-size:.72rem;color:#a098b0}.dls-adv{border:1px solid #06b6d466;border-radius:10px;padding:12px 14px;display:grid;gap:6px;background:#0d1a1f;font-size:.88rem}
     .dls-adv-k{font:800 .66rem/1 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:#06b6d4}.dls-dim{color:#a098b0;font-weight:400}.dls-amber{color:#ffb84d}
     .dls-warn{border:1px solid #ff6b4a66;background:#ff6b4a14;border-radius:6px;padding:6px 9px}.dls-adv-line{font-size:.84rem}
-    .dls-edbtn{font:700 .78rem/1 system-ui;padding:8px 12px;border-radius:6px;border:0;background:#ffe04a;color:#1a1205;cursor:pointer}
+    .dls-edbtn{font:700 .86rem/1 system-ui;padding:9px 14px;border-radius:8px;border:1px solid #00ffcc;background:#00ffcc1a;color:#e8fffa;cursor:pointer}.dls-edbtn:hover{background:#00ffcc33}
     .dls-yours{font:700 .78rem/1.3 ui-monospace,monospace;color:#ffe04a}`;
   function ensureCss() { if (document.getElementById(&#x27;dls-ed-css&#x27;)) return; const s = document.createElement(&#x27;style&#x27;); s.id = &#x27;dls-ed-css&#x27;; s.textContent = CSS; document.head.appendChild(s); }
   function open(slug, opt) {
@@ -14337,7 +14337,7 @@ window.dlsTalentTree = function (cfg) {
           &lt;/div&gt;
           ${window.dlsHeroYours &amp;&amp; dlsHeroYours(h.file) ? `&lt;div class=&quot;dls-yours&quot; title=&quot;Your level, stars and skill levels&quot;&gt;✏ ${dlsHeroYours(h.file)}&lt;/div&gt;` : ``}
           &lt;button type=&quot;button&quot; class=&quot;sheet-btn&quot; data-sheet=&quot;${h.file}&quot;&gt;📄 ${SHEETS[h.file] ? `Character sheet` : `Sheet (blank)`}&lt;/button&gt;
-          ${window.DLS_HMETA &amp;&amp; DLS_HMETA[h.file] ? `&lt;button type=&quot;button&quot; class=&quot;sheet-btn&quot; data-edit=&quot;${h.file}&quot;&gt;✏ ${dlsHeroYours(h.file) ? `Edit level &amp; stars` : `Set level &amp; stars`}&lt;/button&gt;` : ``}  &lt;!-- [ROSTER CHANGE 37] hero editor --&gt;
+          ${window.DLS_HMETA &amp;&amp; DLS_HMETA[h.file] ? `&lt;button type=&quot;button&quot; class=&quot;sheet-btn&quot; data-edit=&quot;${h.file}&quot;&gt;✏ ${dlsHeroYours(h.file) ? `Edit my level, stars &amp; skills` : `Set my level, stars &amp; skills`}&lt;/button&gt;` : ``}  &lt;!-- [ROSTER CHANGE 37] hero editor --&gt;
           &lt;button type=&quot;button&quot; class=&quot;own-btn&quot; data-own=&quot;${h.file}&quot; aria-pressed=&quot;${isOwn}&quot;&gt;${isOwn ? `✓ Owned` : `+ Mark as owned`}&lt;/button&gt;
           ${FOCUS_LISTS.map(l =&gt; { const on = focus[l.id].includes(h.file); return `&lt;button type=&quot;button&quot; class=&quot;focus-btn${on ? ` on` : ``}&quot; data-focus=&quot;${l.id}&quot; data-ff=&quot;${h.file}&quot; aria-pressed=&quot;${on}&quot; style=&quot;--fc:${l.color}&quot;&gt;${l.icon} ${on ? `${l.label} focus` : `Track for ${l.label}`}&lt;/button&gt;`; }).join(``)}
           &lt;button type=&quot;button&quot; class=&quot;file&quot; data-copy=&quot;${h.file}.png&quot; title=&quot;Copy filename&quot;&gt;icons/${h.file}.png&lt;/button&gt;
@@ -14779,7 +14779,7 @@ window.dlsTalentTree = function (cfg) {
         &lt;span class=&quot;pr&quot; data-prio=&quot;${i}&quot; title=&quot;Learn priority: click to move later&quot;&gt;${S.prio[i]}&lt;/span&gt;
         ${i &lt; 4 ? `&lt;span class=&quot;lv&quot; data-lvl=&quot;${i}&quot; title=&quot;Skill level: click to change&quot;&gt;${S.lvl[i]}/5&lt;/span&gt;` : ``}&lt;/button&gt;`;
     el.innerHTML = `&lt;div class=&quot;sh&quot;&gt;
-      &lt;div class=&quot;sh-top&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;sh-back&quot; data-close&gt;← Back to roster&lt;/button&gt;${window.DLS_HMETA &amp;&amp; DLS_HMETA[file] ? `&lt;button type=&quot;button&quot; class=&quot;dls-edbtn&quot; data-edit=&quot;${file}&quot;&gt;✏ Edit level &amp;amp; stars&lt;/button&gt;&lt;span class=&quot;dls-yours&quot;&gt;${dlsHeroYours(file) || `&lt;span style=&quot;color:var(--muted)&quot;&gt;Your levels aren&#x27;t set yet&lt;/span&gt;`}&lt;/span&gt;` : ``}&lt;span class=&quot;lab&quot; style=&quot;margin-left:auto&quot;&gt;Character sheet&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;sh-top&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;sh-back&quot; data-close&gt;← Back to roster&lt;/button&gt;${window.DLS_HMETA &amp;&amp; DLS_HMETA[file] ? `&lt;button type=&quot;button&quot; class=&quot;dls-edbtn&quot; data-edit=&quot;${file}&quot;&gt;✏ Edit my level, stars &amp;amp; skills&lt;/button&gt;&lt;span class=&quot;dls-yours&quot;&gt;${dlsHeroYours(file) || `&lt;span style=&quot;color:var(--muted)&quot;&gt;Your levels aren&#x27;t set yet&lt;/span&gt;`}&lt;/span&gt;` : ``}&lt;span class=&quot;lab&quot; style=&quot;margin-left:auto&quot;&gt;Character sheet&lt;/span&gt;&lt;/div&gt;
       &lt;div class=&quot;sh-hero&quot;&gt;
         &lt;div&gt;&lt;div class=&quot;sh-art${animSpec(file, S) &amp;&amp; !ANIM_STILL ? ` has-anim` : ``}&quot;&gt;&lt;span&gt;${initials(S.title)}&lt;/span&gt;
           &lt;img src=&quot;${S.portrait || S.art}&quot; alt=&quot;${esc(S.title)}&quot; data-alt=&quot;${S.portrait ? S.art + `|` : ``}icons/${file}.png&quot; onload=&quot;this.parentNode.querySelector(&#x27;.hint&#x27;).textContent=this.getAttribute(&#x27;src&#x27;)&quot; onerror=&quot;const a=(this.dataset.alt||&#x27;&#x27;).split(&#x27;|&#x27;).filter(Boolean);if(a.length){this.dataset.alt=a.slice(1).join(&#x27;|&#x27;);this.src=a[0]}else{this.remove()}&quot;&gt;

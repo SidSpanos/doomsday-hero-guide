@@ -88,7 +88,7 @@
     .dls-ed .hint{font-size:.72rem;color:#a098b0}.dls-adv{border:1px solid #06b6d466;border-radius:10px;padding:12px 14px;display:grid;gap:6px;background:#0d1a1f;font-size:.88rem}
     .dls-adv-k{font:800 .66rem/1 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:#06b6d4}.dls-dim{color:#a098b0;font-weight:400}.dls-amber{color:#ffb84d}
     .dls-warn{border:1px solid #ff6b4a66;background:#ff6b4a14;border-radius:6px;padding:6px 9px}.dls-adv-line{font-size:.84rem}
-    .dls-edbtn{font:700 .78rem/1 system-ui;padding:8px 12px;border-radius:6px;border:0;background:#ffe04a;color:#1a1205;cursor:pointer}
+    .dls-edbtn{font:700 .86rem/1 system-ui;padding:9px 14px;border-radius:8px;border:1px solid #00ffcc;background:#00ffcc1a;color:#e8fffa;cursor:pointer}.dls-edbtn:hover{background:#00ffcc33}
     .dls-yours{font:700 .78rem/1.3 ui-monospace,monospace;color:#ffe04a}`;
   function ensureCss() { if (document.getElementById('dls-ed-css')) return; const s = document.createElement('style'); s.id = 'dls-ed-css'; s.textContent = CSS; document.head.appendChild(s); }
   function open(slug, opt) {

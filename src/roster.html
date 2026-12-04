@@ -851,7 +851,7 @@
           </div>
           ${window.dlsHeroYours && dlsHeroYours(h.file) ? `<div class="dls-yours" title="Your level, stars and skill levels">✏ ${dlsHeroYours(h.file)}</div>` : ``}
           <button type="button" class="sheet-btn" data-sheet="${h.file}">📄 ${SHEETS[h.file] ? `Character sheet` : `Sheet (blank)`}</button>
-          ${window.DLS_HMETA && DLS_HMETA[h.file] ? `<button type="button" class="sheet-btn" data-edit="${h.file}">✏ ${dlsHeroYours(h.file) ? `Edit level & stars` : `Set level & stars`}</button>` : ``}  <!-- [ROSTER CHANGE 37] hero editor -->
+          ${window.DLS_HMETA && DLS_HMETA[h.file] ? `<button type="button" class="sheet-btn" data-edit="${h.file}">✏ ${dlsHeroYours(h.file) ? `Edit my level, stars & skills` : `Set my level, stars & skills`}</button>` : ``}  <!-- [ROSTER CHANGE 37] hero editor -->
           <button type="button" class="own-btn" data-own="${h.file}" aria-pressed="${isOwn}">${isOwn ? `✓ Owned` : `+ Mark as owned`}</button>
           ${FOCUS_LISTS.map(l => { const on = focus[l.id].includes(h.file); return `<button type="button" class="focus-btn${on ? ` on` : ``}" data-focus="${l.id}" data-ff="${h.file}" aria-pressed="${on}" style="--fc:${l.color}">${l.icon} ${on ? `${l.label} focus` : `Track for ${l.label}`}</button>`; }).join(``)}
           <button type="button" class="file" data-copy="${h.file}.png" title="Copy filename">icons/${h.file}.png</button>
@@ -1293,7 +1293,7 @@
         <span class="pr" data-prio="${i}" title="Learn priority: click to move later">${S.prio[i]}</span>
         ${i < 4 ? `<span class="lv" data-lvl="${i}" title="Skill level: click to change">${S.lvl[i]}/5</span>` : ``}</button>`;
     el.innerHTML = `<div class="sh">
-      <div class="sh-top"><button type="button" class="sh-back" data-close>← Back to roster</button>${window.DLS_HMETA && DLS_HMETA[file] ? `<button type="button" class="dls-edbtn" data-edit="${file}">✏ Edit level &amp; stars</button><span class="dls-yours">${dlsHeroYours(file) || `<span style="color:var(--muted)">Your levels aren't set yet</span>`}</span>` : ``}<span class="lab" style="margin-left:auto">Character sheet</span></div>
+      <div class="sh-top"><button type="button" class="sh-back" data-close>← Back to roster</button>${window.DLS_HMETA && DLS_HMETA[file] ? `<button type="button" class="dls-edbtn" data-edit="${file}">✏ Edit my level, stars &amp; skills</button><span class="dls-yours">${dlsHeroYours(file) || `<span style="color:var(--muted)">Your levels aren't set yet</span>`}</span>` : ``}<span class="lab" style="margin-left:auto">Character sheet</span></div>
       <div class="sh-hero">
         <div><div class="sh-art${animSpec(file, S) && !ANIM_STILL ? ` has-anim` : ``}"><span>${initials(S.title)}</span>
           <img src="${S.portrait || S.art}" alt="${esc(S.title)}" data-alt="${S.portrait ? S.art + `|` : ``}icons/${file}.png" onload="this.parentNode.querySelector('.hint').textContent=this.getAttribute('src')" onerror="const a=(this.dataset.alt||'').split('|').filter(Boolean);if(a.length){this.dataset.alt=a.slice(1).join('|');this.src=a[0]}else{this.remove()}">
