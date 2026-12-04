@@ -48,6 +48,9 @@
   .subbar button:hover { color: #e8e0f0; } .subbar button[aria-selected="true"] { color: #fff; background: #1e1e30; }
   .bar button#tab-deep[aria-selected="true"] { border-bottom-color: #3ddc84; }
   iframe[hidden] { display: none; }
+  .bar .sharebtn { flex: 0 0 auto; padding: 0 12px; font-size: 1rem; }
+  #dlsToast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #1e1e30; color: #e8e0f0; border: 1px solid #00ffcc; border-radius: 8px; padding: 10px 14px; font: 600 .85rem/1.3 system-ui, sans-serif; z-index: 99; max-width: 92vw; word-break: break-all; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  #dlsToast.on { opacity: 1; }
 </style>
 </head>
 <body>
@@ -64,6 +67,7 @@
     <button type="button" role="tab" id="tab-compare" aria-selected="false" aria-controls="frame-compare" onclick="show('compare')">Hero Compare</button>
     <button type="button" role="tab" id="tab-marches" aria-selected="false" aria-controls="frame-marches" onclick="show('marches')">Lineup Builder</button>
     <button type="button" role="tab" id="tab-roster" aria-selected="false" aria-controls="frame-roster" onclick="show('roster')">Hero Roster</button>
+    <button type="button" class="sharebtn" id="sharebtn" title="Copy a link to this page" aria-label="Copy a link to this page" onclick="shareLink()">🔗</button>
     <button type="button" class="prof" id="profbtn" onclick="profMenu()" aria-haspopup="menu">👤 Profile</button>
     <button type="button" class="gear" id="gearbtn" title="Settings: export / import your saved data" aria-label="Settings" onclick="setOpen(true)">⚙</button>
   </div>
@@ -439,7 +443,38 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   const st = document.createElement(&#x27;style&#x27;); st.textContent = &#x27;[data-hero]{cursor:pointer}&#x27;; document.head.appendChild(st);
   document.addEventListener(&#x27;mouseover&#x27;, e =&gt; { const h = find(e.target); if (h &amp;&amp; !h[0].dataset.sheetlink) { h[0].dataset.sheetlink = 1; h[0].style.cursor = &#x27;pointer&#x27;; h[0].title = &#x27;Open character sheet&#x27;; } });
   document.addEventListener(&#x27;click&#x27;, e =&gt; { const h = find(e.target); if (h) { e.preventDefault(); (window.parent || window).postMessage({ dlsOpenSheet: h[1] }, &#x27;*&#x27;); } });
-})();&lt;/script&gt;&lt;/body&gt;
+})();&lt;/script&gt;&lt;script&gt;/* [BUILD CHANGE 26] share links: a 🔗 on each section heading; the outer page builds the link (#tab/section) */
+(function () {
+  if (window.top === window) return;
+  const css = document.createElement(&#x27;style&#x27;);
+  css.textContent = &#x27;.dls-share{margin-left:8px;border:0;background:transparent;cursor:pointer;font-size:.8em;opacity:.35;vertical-align:middle;padding:2px 4px;border-radius:4px;line-height:1}.dls-share:hover,.dls-share:focus-visible{opacity:1;background:#ffffff14}[data-sid]{scroll-margin-top:12px}&#x27;;
+  document.head.appendChild(css);
+  const slug = t =&gt; String(t).toLowerCase().replace(/&amp;/g, &#x27; &#x27;).replace(/[^a-z0-9]+/g, &#x27; &#x27;).trim().split(&#x27; &#x27;).slice(0, 4).join(&#x27;-&#x27;);
+  function tag() {
+    document.querySelectorAll(&#x27;section&#x27;).forEach(sec =&gt; {
+      const h = sec.querySelector(&#x27;h2&#x27;); if (!h || h.closest(&#x27;section&#x27;) !== sec || h.querySelector(&#x27;.dls-share&#x27;)) return;
+      const num = h.querySelector(&#x27;.num&#x27;), id = num ? num.textContent.trim() : slug(h.textContent);
+      if (!id) return;
+      sec.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this section&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
+  }
+  function go(r) {
+    if (!r) return;
+    if (typeof window.dlsOnRoute === &#x27;function&#x27; &amp;&amp; window.dlsOnRoute(r)) return;   // pages with their own sub-tabs
+    tag(); const el = document.querySelector(`[data-sid=&quot;${CSS.escape(r)}&quot;]`);
+    if (el) el.scrollIntoView({ block: &#x27;start&#x27; });
+  }
+  window.dlsRouteSub = sub =&gt; window.top.postMessage({ dlsRouteSub: sub }, &#x27;*&#x27;);   // a page reports its own sub-tab
+  window.addEventListener(&#x27;message&#x27;, e =&gt; { if (e.data &amp;&amp; &#x27;dlsRoute&#x27; in e.data) go(e.data.dlsRoute); });
+  if (document.readyState === &#x27;loading&#x27;) document.addEventListener(&#x27;DOMContentLoaded&#x27;, tag); else tag();
+  setTimeout(tag, 1200);
+})();
+&lt;/script&gt;
+&lt;/body&gt;
 &lt;/html&gt;
 "></iframe>
   <iframe id="frame-f2p" title="F2P guide" srcdoc="&lt;!DOCTYPE html&gt;
@@ -2745,7 +2780,38 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   const st = document.createElement(&#x27;style&#x27;); st.textContent = &#x27;[data-hero]{cursor:pointer}&#x27;; document.head.appendChild(st);
   document.addEventListener(&#x27;mouseover&#x27;, e =&gt; { const h = find(e.target); if (h &amp;&amp; !h[0].dataset.sheetlink) { h[0].dataset.sheetlink = 1; h[0].style.cursor = &#x27;pointer&#x27;; h[0].title = &#x27;Open character sheet&#x27;; } });
   document.addEventListener(&#x27;click&#x27;, e =&gt; { const h = find(e.target); if (h) { e.preventDefault(); (window.parent || window).postMessage({ dlsOpenSheet: h[1] }, &#x27;*&#x27;); } });
-})();&lt;/script&gt;&lt;/body&gt;
+})();&lt;/script&gt;&lt;script&gt;/* [BUILD CHANGE 26] share links: a 🔗 on each section heading; the outer page builds the link (#tab/section) */
+(function () {
+  if (window.top === window) return;
+  const css = document.createElement(&#x27;style&#x27;);
+  css.textContent = &#x27;.dls-share{margin-left:8px;border:0;background:transparent;cursor:pointer;font-size:.8em;opacity:.35;vertical-align:middle;padding:2px 4px;border-radius:4px;line-height:1}.dls-share:hover,.dls-share:focus-visible{opacity:1;background:#ffffff14}[data-sid]{scroll-margin-top:12px}&#x27;;
+  document.head.appendChild(css);
+  const slug = t =&gt; String(t).toLowerCase().replace(/&amp;/g, &#x27; &#x27;).replace(/[^a-z0-9]+/g, &#x27; &#x27;).trim().split(&#x27; &#x27;).slice(0, 4).join(&#x27;-&#x27;);
+  function tag() {
+    document.querySelectorAll(&#x27;section&#x27;).forEach(sec =&gt; {
+      const h = sec.querySelector(&#x27;h2&#x27;); if (!h || h.closest(&#x27;section&#x27;) !== sec || h.querySelector(&#x27;.dls-share&#x27;)) return;
+      const num = h.querySelector(&#x27;.num&#x27;), id = num ? num.textContent.trim() : slug(h.textContent);
+      if (!id) return;
+      sec.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this section&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
+  }
+  function go(r) {
+    if (!r) return;
+    if (typeof window.dlsOnRoute === &#x27;function&#x27; &amp;&amp; window.dlsOnRoute(r)) return;   // pages with their own sub-tabs
+    tag(); const el = document.querySelector(`[data-sid=&quot;${CSS.escape(r)}&quot;]`);
+    if (el) el.scrollIntoView({ block: &#x27;start&#x27; });
+  }
+  window.dlsRouteSub = sub =&gt; window.top.postMessage({ dlsRouteSub: sub }, &#x27;*&#x27;);   // a page reports its own sub-tab
+  window.addEventListener(&#x27;message&#x27;, e =&gt; { if (e.data &amp;&amp; &#x27;dlsRoute&#x27; in e.data) go(e.data.dlsRoute); });
+  if (document.readyState === &#x27;loading&#x27;) document.addEventListener(&#x27;DOMContentLoaded&#x27;, tag); else tag();
+  setTimeout(tag, 1200);
+})();
+&lt;/script&gt;
+&lt;/body&gt;
 &lt;/html&gt;
 " hidden></iframe>
   <iframe id="frame-p2plin" title="P2P lineups" srcdoc="&lt;!DOCTYPE html&gt;
@@ -3069,7 +3135,38 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   const st = document.createElement(&#x27;style&#x27;); st.textContent = &#x27;[data-hero]{cursor:pointer}&#x27;; document.head.appendChild(st);
   document.addEventListener(&#x27;mouseover&#x27;, e =&gt; { const h = find(e.target); if (h &amp;&amp; !h[0].dataset.sheetlink) { h[0].dataset.sheetlink = 1; h[0].style.cursor = &#x27;pointer&#x27;; h[0].title = &#x27;Open character sheet&#x27;; } });
   document.addEventListener(&#x27;click&#x27;, e =&gt; { const h = find(e.target); if (h) { e.preventDefault(); (window.parent || window).postMessage({ dlsOpenSheet: h[1] }, &#x27;*&#x27;); } });
-})();&lt;/script&gt;&lt;/body&gt;
+})();&lt;/script&gt;&lt;script&gt;/* [BUILD CHANGE 26] share links: a 🔗 on each section heading; the outer page builds the link (#tab/section) */
+(function () {
+  if (window.top === window) return;
+  const css = document.createElement(&#x27;style&#x27;);
+  css.textContent = &#x27;.dls-share{margin-left:8px;border:0;background:transparent;cursor:pointer;font-size:.8em;opacity:.35;vertical-align:middle;padding:2px 4px;border-radius:4px;line-height:1}.dls-share:hover,.dls-share:focus-visible{opacity:1;background:#ffffff14}[data-sid]{scroll-margin-top:12px}&#x27;;
+  document.head.appendChild(css);
+  const slug = t =&gt; String(t).toLowerCase().replace(/&amp;/g, &#x27; &#x27;).replace(/[^a-z0-9]+/g, &#x27; &#x27;).trim().split(&#x27; &#x27;).slice(0, 4).join(&#x27;-&#x27;);
+  function tag() {
+    document.querySelectorAll(&#x27;section&#x27;).forEach(sec =&gt; {
+      const h = sec.querySelector(&#x27;h2&#x27;); if (!h || h.closest(&#x27;section&#x27;) !== sec || h.querySelector(&#x27;.dls-share&#x27;)) return;
+      const num = h.querySelector(&#x27;.num&#x27;), id = num ? num.textContent.trim() : slug(h.textContent);
+      if (!id) return;
+      sec.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this section&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
+  }
+  function go(r) {
+    if (!r) return;
+    if (typeof window.dlsOnRoute === &#x27;function&#x27; &amp;&amp; window.dlsOnRoute(r)) return;   // pages with their own sub-tabs
+    tag(); const el = document.querySelector(`[data-sid=&quot;${CSS.escape(r)}&quot;]`);
+    if (el) el.scrollIntoView({ block: &#x27;start&#x27; });
+  }
+  window.dlsRouteSub = sub =&gt; window.top.postMessage({ dlsRouteSub: sub }, &#x27;*&#x27;);   // a page reports its own sub-tab
+  window.addEventListener(&#x27;message&#x27;, e =&gt; { if (e.data &amp;&amp; &#x27;dlsRoute&#x27; in e.data) go(e.data.dlsRoute); });
+  if (document.readyState === &#x27;loading&#x27;) document.addEventListener(&#x27;DOMContentLoaded&#x27;, tag); else tag();
+  setTimeout(tag, 1200);
+})();
+&lt;/script&gt;
+&lt;/body&gt;
 &lt;/html&gt;
 " hidden></iframe>
   <iframe id="frame-roles" title="Best heroes by role" srcdoc="&lt;!DOCTYPE html&gt;
@@ -3539,7 +3636,38 @@ render();
   const st = document.createElement(&#x27;style&#x27;); st.textContent = &#x27;[data-hero]{cursor:pointer}&#x27;; document.head.appendChild(st);
   document.addEventListener(&#x27;mouseover&#x27;, e =&gt; { const h = find(e.target); if (h &amp;&amp; !h[0].dataset.sheetlink) { h[0].dataset.sheetlink = 1; h[0].style.cursor = &#x27;pointer&#x27;; h[0].title = &#x27;Open character sheet&#x27;; } });
   document.addEventListener(&#x27;click&#x27;, e =&gt; { const h = find(e.target); if (h) { e.preventDefault(); (window.parent || window).postMessage({ dlsOpenSheet: h[1] }, &#x27;*&#x27;); } });
-})();&lt;/script&gt;&lt;/body&gt;
+})();&lt;/script&gt;&lt;script&gt;/* [BUILD CHANGE 26] share links: a 🔗 on each section heading; the outer page builds the link (#tab/section) */
+(function () {
+  if (window.top === window) return;
+  const css = document.createElement(&#x27;style&#x27;);
+  css.textContent = &#x27;.dls-share{margin-left:8px;border:0;background:transparent;cursor:pointer;font-size:.8em;opacity:.35;vertical-align:middle;padding:2px 4px;border-radius:4px;line-height:1}.dls-share:hover,.dls-share:focus-visible{opacity:1;background:#ffffff14}[data-sid]{scroll-margin-top:12px}&#x27;;
+  document.head.appendChild(css);
+  const slug = t =&gt; String(t).toLowerCase().replace(/&amp;/g, &#x27; &#x27;).replace(/[^a-z0-9]+/g, &#x27; &#x27;).trim().split(&#x27; &#x27;).slice(0, 4).join(&#x27;-&#x27;);
+  function tag() {
+    document.querySelectorAll(&#x27;section&#x27;).forEach(sec =&gt; {
+      const h = sec.querySelector(&#x27;h2&#x27;); if (!h || h.closest(&#x27;section&#x27;) !== sec || h.querySelector(&#x27;.dls-share&#x27;)) return;
+      const num = h.querySelector(&#x27;.num&#x27;), id = num ? num.textContent.trim() : slug(h.textContent);
+      if (!id) return;
+      sec.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this section&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
+  }
+  function go(r) {
+    if (!r) return;
+    if (typeof window.dlsOnRoute === &#x27;function&#x27; &amp;&amp; window.dlsOnRoute(r)) return;   // pages with their own sub-tabs
+    tag(); const el = document.querySelector(`[data-sid=&quot;${CSS.escape(r)}&quot;]`);
+    if (el) el.scrollIntoView({ block: &#x27;start&#x27; });
+  }
+  window.dlsRouteSub = sub =&gt; window.top.postMessage({ dlsRouteSub: sub }, &#x27;*&#x27;);   // a page reports its own sub-tab
+  window.addEventListener(&#x27;message&#x27;, e =&gt; { if (e.data &amp;&amp; &#x27;dlsRoute&#x27; in e.data) go(e.data.dlsRoute); });
+  if (document.readyState === &#x27;loading&#x27;) document.addEventListener(&#x27;DOMContentLoaded&#x27;, tag); else tag();
+  setTimeout(tag, 1200);
+})();
+&lt;/script&gt;
+&lt;/body&gt;
 &lt;/html&gt;
 " hidden></iframe>
   <iframe id="frame-rules" title="Squad rules" srcdoc="&lt;!DOCTYPE html&gt;
@@ -3943,7 +4071,38 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   const st = document.createElement(&#x27;style&#x27;); st.textContent = &#x27;[data-hero]{cursor:pointer}&#x27;; document.head.appendChild(st);
   document.addEventListener(&#x27;mouseover&#x27;, e =&gt; { const h = find(e.target); if (h &amp;&amp; !h[0].dataset.sheetlink) { h[0].dataset.sheetlink = 1; h[0].style.cursor = &#x27;pointer&#x27;; h[0].title = &#x27;Open character sheet&#x27;; } });
   document.addEventListener(&#x27;click&#x27;, e =&gt; { const h = find(e.target); if (h) { e.preventDefault(); (window.parent || window).postMessage({ dlsOpenSheet: h[1] }, &#x27;*&#x27;); } });
-})();&lt;/script&gt;&lt;/body&gt;
+})();&lt;/script&gt;&lt;script&gt;/* [BUILD CHANGE 26] share links: a 🔗 on each section heading; the outer page builds the link (#tab/section) */
+(function () {
+  if (window.top === window) return;
+  const css = document.createElement(&#x27;style&#x27;);
+  css.textContent = &#x27;.dls-share{margin-left:8px;border:0;background:transparent;cursor:pointer;font-size:.8em;opacity:.35;vertical-align:middle;padding:2px 4px;border-radius:4px;line-height:1}.dls-share:hover,.dls-share:focus-visible{opacity:1;background:#ffffff14}[data-sid]{scroll-margin-top:12px}&#x27;;
+  document.head.appendChild(css);
+  const slug = t =&gt; String(t).toLowerCase().replace(/&amp;/g, &#x27; &#x27;).replace(/[^a-z0-9]+/g, &#x27; &#x27;).trim().split(&#x27; &#x27;).slice(0, 4).join(&#x27;-&#x27;);
+  function tag() {
+    document.querySelectorAll(&#x27;section&#x27;).forEach(sec =&gt; {
+      const h = sec.querySelector(&#x27;h2&#x27;); if (!h || h.closest(&#x27;section&#x27;) !== sec || h.querySelector(&#x27;.dls-share&#x27;)) return;
+      const num = h.querySelector(&#x27;.num&#x27;), id = num ? num.textContent.trim() : slug(h.textContent);
+      if (!id) return;
+      sec.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this section&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
+  }
+  function go(r) {
+    if (!r) return;
+    if (typeof window.dlsOnRoute === &#x27;function&#x27; &amp;&amp; window.dlsOnRoute(r)) return;   // pages with their own sub-tabs
+    tag(); const el = document.querySelector(`[data-sid=&quot;${CSS.escape(r)}&quot;]`);
+    if (el) el.scrollIntoView({ block: &#x27;start&#x27; });
+  }
+  window.dlsRouteSub = sub =&gt; window.top.postMessage({ dlsRouteSub: sub }, &#x27;*&#x27;);   // a page reports its own sub-tab
+  window.addEventListener(&#x27;message&#x27;, e =&gt; { if (e.data &amp;&amp; &#x27;dlsRoute&#x27; in e.data) go(e.data.dlsRoute); });
+  if (document.readyState === &#x27;loading&#x27;) document.addEventListener(&#x27;DOMContentLoaded&#x27;, tag); else tag();
+  setTimeout(tag, 1200);
+})();
+&lt;/script&gt;
+&lt;/body&gt;
 &lt;/html&gt;
 " hidden></iframe>
   <iframe id="frame-combat" title="Combat" srcdoc="&lt;!DOCTYPE html&gt;
@@ -4436,7 +4595,38 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   const st = document.createElement(&#x27;style&#x27;); st.textContent = &#x27;[data-hero]{cursor:pointer}&#x27;; document.head.appendChild(st);
   document.addEventListener(&#x27;mouseover&#x27;, e =&gt; { const h = find(e.target); if (h &amp;&amp; !h[0].dataset.sheetlink) { h[0].dataset.sheetlink = 1; h[0].style.cursor = &#x27;pointer&#x27;; h[0].title = &#x27;Open character sheet&#x27;; } });
   document.addEventListener(&#x27;click&#x27;, e =&gt; { const h = find(e.target); if (h) { e.preventDefault(); (window.parent || window).postMessage({ dlsOpenSheet: h[1] }, &#x27;*&#x27;); } });
-})();&lt;/script&gt;&lt;/body&gt;
+})();&lt;/script&gt;&lt;script&gt;/* [BUILD CHANGE 26] share links: a 🔗 on each section heading; the outer page builds the link (#tab/section) */
+(function () {
+  if (window.top === window) return;
+  const css = document.createElement(&#x27;style&#x27;);
+  css.textContent = &#x27;.dls-share{margin-left:8px;border:0;background:transparent;cursor:pointer;font-size:.8em;opacity:.35;vertical-align:middle;padding:2px 4px;border-radius:4px;line-height:1}.dls-share:hover,.dls-share:focus-visible{opacity:1;background:#ffffff14}[data-sid]{scroll-margin-top:12px}&#x27;;
+  document.head.appendChild(css);
+  const slug = t =&gt; String(t).toLowerCase().replace(/&amp;/g, &#x27; &#x27;).replace(/[^a-z0-9]+/g, &#x27; &#x27;).trim().split(&#x27; &#x27;).slice(0, 4).join(&#x27;-&#x27;);
+  function tag() {
+    document.querySelectorAll(&#x27;section&#x27;).forEach(sec =&gt; {
+      const h = sec.querySelector(&#x27;h2&#x27;); if (!h || h.closest(&#x27;section&#x27;) !== sec || h.querySelector(&#x27;.dls-share&#x27;)) return;
+      const num = h.querySelector(&#x27;.num&#x27;), id = num ? num.textContent.trim() : slug(h.textContent);
+      if (!id) return;
+      sec.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this section&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
+  }
+  function go(r) {
+    if (!r) return;
+    if (typeof window.dlsOnRoute === &#x27;function&#x27; &amp;&amp; window.dlsOnRoute(r)) return;   // pages with their own sub-tabs
+    tag(); const el = document.querySelector(`[data-sid=&quot;${CSS.escape(r)}&quot;]`);
+    if (el) el.scrollIntoView({ block: &#x27;start&#x27; });
+  }
+  window.dlsRouteSub = sub =&gt; window.top.postMessage({ dlsRouteSub: sub }, &#x27;*&#x27;);   // a page reports its own sub-tab
+  window.addEventListener(&#x27;message&#x27;, e =&gt; { if (e.data &amp;&amp; &#x27;dlsRoute&#x27; in e.data) go(e.data.dlsRoute); });
+  if (document.readyState === &#x27;loading&#x27;) document.addEventListener(&#x27;DOMContentLoaded&#x27;, tag); else tag();
+  setTimeout(tag, 1200);
+})();
+&lt;/script&gt;
+&lt;/body&gt;
 &lt;/html&gt;
 " hidden></iframe>
   <iframe id="frame-zombies" title="Zombie hunting" srcdoc="&lt;!DOCTYPE html&gt;
@@ -4720,7 +4910,38 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   const st = document.createElement(&#x27;style&#x27;); st.textContent = &#x27;[data-hero]{cursor:pointer}&#x27;; document.head.appendChild(st);
   document.addEventListener(&#x27;mouseover&#x27;, e =&gt; { const h = find(e.target); if (h &amp;&amp; !h[0].dataset.sheetlink) { h[0].dataset.sheetlink = 1; h[0].style.cursor = &#x27;pointer&#x27;; h[0].title = &#x27;Open character sheet&#x27;; } });
   document.addEventListener(&#x27;click&#x27;, e =&gt; { const h = find(e.target); if (h) { e.preventDefault(); (window.parent || window).postMessage({ dlsOpenSheet: h[1] }, &#x27;*&#x27;); } });
-})();&lt;/script&gt;&lt;/body&gt;
+})();&lt;/script&gt;&lt;script&gt;/* [BUILD CHANGE 26] share links: a 🔗 on each section heading; the outer page builds the link (#tab/section) */
+(function () {
+  if (window.top === window) return;
+  const css = document.createElement(&#x27;style&#x27;);
+  css.textContent = &#x27;.dls-share{margin-left:8px;border:0;background:transparent;cursor:pointer;font-size:.8em;opacity:.35;vertical-align:middle;padding:2px 4px;border-radius:4px;line-height:1}.dls-share:hover,.dls-share:focus-visible{opacity:1;background:#ffffff14}[data-sid]{scroll-margin-top:12px}&#x27;;
+  document.head.appendChild(css);
+  const slug = t =&gt; String(t).toLowerCase().replace(/&amp;/g, &#x27; &#x27;).replace(/[^a-z0-9]+/g, &#x27; &#x27;).trim().split(&#x27; &#x27;).slice(0, 4).join(&#x27;-&#x27;);
+  function tag() {
+    document.querySelectorAll(&#x27;section&#x27;).forEach(sec =&gt; {
+      const h = sec.querySelector(&#x27;h2&#x27;); if (!h || h.closest(&#x27;section&#x27;) !== sec || h.querySelector(&#x27;.dls-share&#x27;)) return;
+      const num = h.querySelector(&#x27;.num&#x27;), id = num ? num.textContent.trim() : slug(h.textContent);
+      if (!id) return;
+      sec.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this section&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
+  }
+  function go(r) {
+    if (!r) return;
+    if (typeof window.dlsOnRoute === &#x27;function&#x27; &amp;&amp; window.dlsOnRoute(r)) return;   // pages with their own sub-tabs
+    tag(); const el = document.querySelector(`[data-sid=&quot;${CSS.escape(r)}&quot;]`);
+    if (el) el.scrollIntoView({ block: &#x27;start&#x27; });
+  }
+  window.dlsRouteSub = sub =&gt; window.top.postMessage({ dlsRouteSub: sub }, &#x27;*&#x27;);   // a page reports its own sub-tab
+  window.addEventListener(&#x27;message&#x27;, e =&gt; { if (e.data &amp;&amp; &#x27;dlsRoute&#x27; in e.data) go(e.data.dlsRoute); });
+  if (document.readyState === &#x27;loading&#x27;) document.addEventListener(&#x27;DOMContentLoaded&#x27;, tag); else tag();
+  setTimeout(tag, 1200);
+})();
+&lt;/script&gt;
+&lt;/body&gt;
 &lt;/html&gt;
 " hidden></iframe>
   <iframe id="frame-farming" title="Farming" srcdoc="&lt;!DOCTYPE html&gt;
@@ -5177,7 +5398,38 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   const st = document.createElement(&#x27;style&#x27;); st.textContent = &#x27;[data-hero]{cursor:pointer}&#x27;; document.head.appendChild(st);
   document.addEventListener(&#x27;mouseover&#x27;, e =&gt; { const h = find(e.target); if (h &amp;&amp; !h[0].dataset.sheetlink) { h[0].dataset.sheetlink = 1; h[0].style.cursor = &#x27;pointer&#x27;; h[0].title = &#x27;Open character sheet&#x27;; } });
   document.addEventListener(&#x27;click&#x27;, e =&gt; { const h = find(e.target); if (h) { e.preventDefault(); (window.parent || window).postMessage({ dlsOpenSheet: h[1] }, &#x27;*&#x27;); } });
-})();&lt;/script&gt;&lt;/body&gt;
+})();&lt;/script&gt;&lt;script&gt;/* [BUILD CHANGE 26] share links: a 🔗 on each section heading; the outer page builds the link (#tab/section) */
+(function () {
+  if (window.top === window) return;
+  const css = document.createElement(&#x27;style&#x27;);
+  css.textContent = &#x27;.dls-share{margin-left:8px;border:0;background:transparent;cursor:pointer;font-size:.8em;opacity:.35;vertical-align:middle;padding:2px 4px;border-radius:4px;line-height:1}.dls-share:hover,.dls-share:focus-visible{opacity:1;background:#ffffff14}[data-sid]{scroll-margin-top:12px}&#x27;;
+  document.head.appendChild(css);
+  const slug = t =&gt; String(t).toLowerCase().replace(/&amp;/g, &#x27; &#x27;).replace(/[^a-z0-9]+/g, &#x27; &#x27;).trim().split(&#x27; &#x27;).slice(0, 4).join(&#x27;-&#x27;);
+  function tag() {
+    document.querySelectorAll(&#x27;section&#x27;).forEach(sec =&gt; {
+      const h = sec.querySelector(&#x27;h2&#x27;); if (!h || h.closest(&#x27;section&#x27;) !== sec || h.querySelector(&#x27;.dls-share&#x27;)) return;
+      const num = h.querySelector(&#x27;.num&#x27;), id = num ? num.textContent.trim() : slug(h.textContent);
+      if (!id) return;
+      sec.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this section&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
+  }
+  function go(r) {
+    if (!r) return;
+    if (typeof window.dlsOnRoute === &#x27;function&#x27; &amp;&amp; window.dlsOnRoute(r)) return;   // pages with their own sub-tabs
+    tag(); const el = document.querySelector(`[data-sid=&quot;${CSS.escape(r)}&quot;]`);
+    if (el) el.scrollIntoView({ block: &#x27;start&#x27; });
+  }
+  window.dlsRouteSub = sub =&gt; window.top.postMessage({ dlsRouteSub: sub }, &#x27;*&#x27;);   // a page reports its own sub-tab
+  window.addEventListener(&#x27;message&#x27;, e =&gt; { if (e.data &amp;&amp; &#x27;dlsRoute&#x27; in e.data) go(e.data.dlsRoute); });
+  if (document.readyState === &#x27;loading&#x27;) document.addEventListener(&#x27;DOMContentLoaded&#x27;, tag); else tag();
+  setTimeout(tag, 1200);
+})();
+&lt;/script&gt;
+&lt;/body&gt;
 &lt;/html&gt;
 " hidden></iframe>
   <iframe id="frame-pverally" title="PvE rally starters" srcdoc="&lt;!DOCTYPE html&gt;
@@ -5852,7 +6104,38 @@ window.addEventListener(&#x27;storage&#x27;, e =&gt; { if (e.key === &#x27;dls-o
   const st = document.createElement(&#x27;style&#x27;); st.textContent = &#x27;[data-hero]{cursor:pointer}&#x27;; document.head.appendChild(st);
   document.addEventListener(&#x27;mouseover&#x27;, e =&gt; { const h = find(e.target); if (h &amp;&amp; !h[0].dataset.sheetlink) { h[0].dataset.sheetlink = 1; h[0].style.cursor = &#x27;pointer&#x27;; h[0].title = &#x27;Open character sheet&#x27;; } });
   document.addEventListener(&#x27;click&#x27;, e =&gt; { const h = find(e.target); if (h) { e.preventDefault(); (window.parent || window).postMessage({ dlsOpenSheet: h[1] }, &#x27;*&#x27;); } });
-})();&lt;/script&gt;&lt;/body&gt;
+})();&lt;/script&gt;&lt;script&gt;/* [BUILD CHANGE 26] share links: a 🔗 on each section heading; the outer page builds the link (#tab/section) */
+(function () {
+  if (window.top === window) return;
+  const css = document.createElement(&#x27;style&#x27;);
+  css.textContent = &#x27;.dls-share{margin-left:8px;border:0;background:transparent;cursor:pointer;font-size:.8em;opacity:.35;vertical-align:middle;padding:2px 4px;border-radius:4px;line-height:1}.dls-share:hover,.dls-share:focus-visible{opacity:1;background:#ffffff14}[data-sid]{scroll-margin-top:12px}&#x27;;
+  document.head.appendChild(css);
+  const slug = t =&gt; String(t).toLowerCase().replace(/&amp;/g, &#x27; &#x27;).replace(/[^a-z0-9]+/g, &#x27; &#x27;).trim().split(&#x27; &#x27;).slice(0, 4).join(&#x27;-&#x27;);
+  function tag() {
+    document.querySelectorAll(&#x27;section&#x27;).forEach(sec =&gt; {
+      const h = sec.querySelector(&#x27;h2&#x27;); if (!h || h.closest(&#x27;section&#x27;) !== sec || h.querySelector(&#x27;.dls-share&#x27;)) return;
+      const num = h.querySelector(&#x27;.num&#x27;), id = num ? num.textContent.trim() : slug(h.textContent);
+      if (!id) return;
+      sec.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this section&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
+  }
+  function go(r) {
+    if (!r) return;
+    if (typeof window.dlsOnRoute === &#x27;function&#x27; &amp;&amp; window.dlsOnRoute(r)) return;   // pages with their own sub-tabs
+    tag(); const el = document.querySelector(`[data-sid=&quot;${CSS.escape(r)}&quot;]`);
+    if (el) el.scrollIntoView({ block: &#x27;start&#x27; });
+  }
+  window.dlsRouteSub = sub =&gt; window.top.postMessage({ dlsRouteSub: sub }, &#x27;*&#x27;);   // a page reports its own sub-tab
+  window.addEventListener(&#x27;message&#x27;, e =&gt; { if (e.data &amp;&amp; &#x27;dlsRoute&#x27; in e.data) go(e.data.dlsRoute); });
+  if (document.readyState === &#x27;loading&#x27;) document.addEventListener(&#x27;DOMContentLoaded&#x27;, tag); else tag();
+  setTimeout(tag, 1200);
+})();
+&lt;/script&gt;
+&lt;/body&gt;
 &lt;/html&gt;
 " hidden></iframe>
   <iframe id="frame-waterwar" title="Water War event" srcdoc="&lt;!DOCTYPE html&gt;
@@ -6496,7 +6779,38 @@ window.addEventListener(&#x27;storage&#x27;, e =&gt; { if (e.key === &#x27;dls-o
   const st = document.createElement(&#x27;style&#x27;); st.textContent = &#x27;[data-hero]{cursor:pointer}&#x27;; document.head.appendChild(st);
   document.addEventListener(&#x27;mouseover&#x27;, e =&gt; { const h = find(e.target); if (h &amp;&amp; !h[0].dataset.sheetlink) { h[0].dataset.sheetlink = 1; h[0].style.cursor = &#x27;pointer&#x27;; h[0].title = &#x27;Open character sheet&#x27;; } });
   document.addEventListener(&#x27;click&#x27;, e =&gt; { const h = find(e.target); if (h) { e.preventDefault(); (window.parent || window).postMessage({ dlsOpenSheet: h[1] }, &#x27;*&#x27;); } });
-})();&lt;/script&gt;&lt;/body&gt;
+})();&lt;/script&gt;&lt;script&gt;/* [BUILD CHANGE 26] share links: a 🔗 on each section heading; the outer page builds the link (#tab/section) */
+(function () {
+  if (window.top === window) return;
+  const css = document.createElement(&#x27;style&#x27;);
+  css.textContent = &#x27;.dls-share{margin-left:8px;border:0;background:transparent;cursor:pointer;font-size:.8em;opacity:.35;vertical-align:middle;padding:2px 4px;border-radius:4px;line-height:1}.dls-share:hover,.dls-share:focus-visible{opacity:1;background:#ffffff14}[data-sid]{scroll-margin-top:12px}&#x27;;
+  document.head.appendChild(css);
+  const slug = t =&gt; String(t).toLowerCase().replace(/&amp;/g, &#x27; &#x27;).replace(/[^a-z0-9]+/g, &#x27; &#x27;).trim().split(&#x27; &#x27;).slice(0, 4).join(&#x27;-&#x27;);
+  function tag() {
+    document.querySelectorAll(&#x27;section&#x27;).forEach(sec =&gt; {
+      const h = sec.querySelector(&#x27;h2&#x27;); if (!h || h.closest(&#x27;section&#x27;) !== sec || h.querySelector(&#x27;.dls-share&#x27;)) return;
+      const num = h.querySelector(&#x27;.num&#x27;), id = num ? num.textContent.trim() : slug(h.textContent);
+      if (!id) return;
+      sec.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this section&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
+  }
+  function go(r) {
+    if (!r) return;
+    if (typeof window.dlsOnRoute === &#x27;function&#x27; &amp;&amp; window.dlsOnRoute(r)) return;   // pages with their own sub-tabs
+    tag(); const el = document.querySelector(`[data-sid=&quot;${CSS.escape(r)}&quot;]`);
+    if (el) el.scrollIntoView({ block: &#x27;start&#x27; });
+  }
+  window.dlsRouteSub = sub =&gt; window.top.postMessage({ dlsRouteSub: sub }, &#x27;*&#x27;);   // a page reports its own sub-tab
+  window.addEventListener(&#x27;message&#x27;, e =&gt; { if (e.data &amp;&amp; &#x27;dlsRoute&#x27; in e.data) go(e.data.dlsRoute); });
+  if (document.readyState === &#x27;loading&#x27;) document.addEventListener(&#x27;DOMContentLoaded&#x27;, tag); else tag();
+  setTimeout(tag, 1200);
+})();
+&lt;/script&gt;
+&lt;/body&gt;
 &lt;/html&gt;
 " hidden></iframe>
   <iframe id="frame-bounty" title="Bounty Ground" srcdoc="&lt;!DOCTYPE html&gt;
@@ -7196,7 +7510,38 @@ window.addEventListener(&#x27;storage&#x27;, e =&gt; { if (e.key === &#x27;dls-o
   const st = document.createElement(&#x27;style&#x27;); st.textContent = &#x27;[data-hero]{cursor:pointer}&#x27;; document.head.appendChild(st);
   document.addEventListener(&#x27;mouseover&#x27;, e =&gt; { const h = find(e.target); if (h &amp;&amp; !h[0].dataset.sheetlink) { h[0].dataset.sheetlink = 1; h[0].style.cursor = &#x27;pointer&#x27;; h[0].title = &#x27;Open character sheet&#x27;; } });
   document.addEventListener(&#x27;click&#x27;, e =&gt; { const h = find(e.target); if (h) { e.preventDefault(); (window.parent || window).postMessage({ dlsOpenSheet: h[1] }, &#x27;*&#x27;); } });
-})();&lt;/script&gt;&lt;/body&gt;
+})();&lt;/script&gt;&lt;script&gt;/* [BUILD CHANGE 26] share links: a 🔗 on each section heading; the outer page builds the link (#tab/section) */
+(function () {
+  if (window.top === window) return;
+  const css = document.createElement(&#x27;style&#x27;);
+  css.textContent = &#x27;.dls-share{margin-left:8px;border:0;background:transparent;cursor:pointer;font-size:.8em;opacity:.35;vertical-align:middle;padding:2px 4px;border-radius:4px;line-height:1}.dls-share:hover,.dls-share:focus-visible{opacity:1;background:#ffffff14}[data-sid]{scroll-margin-top:12px}&#x27;;
+  document.head.appendChild(css);
+  const slug = t =&gt; String(t).toLowerCase().replace(/&amp;/g, &#x27; &#x27;).replace(/[^a-z0-9]+/g, &#x27; &#x27;).trim().split(&#x27; &#x27;).slice(0, 4).join(&#x27;-&#x27;);
+  function tag() {
+    document.querySelectorAll(&#x27;section&#x27;).forEach(sec =&gt; {
+      const h = sec.querySelector(&#x27;h2&#x27;); if (!h || h.closest(&#x27;section&#x27;) !== sec || h.querySelector(&#x27;.dls-share&#x27;)) return;
+      const num = h.querySelector(&#x27;.num&#x27;), id = num ? num.textContent.trim() : slug(h.textContent);
+      if (!id) return;
+      sec.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this section&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
+  }
+  function go(r) {
+    if (!r) return;
+    if (typeof window.dlsOnRoute === &#x27;function&#x27; &amp;&amp; window.dlsOnRoute(r)) return;   // pages with their own sub-tabs
+    tag(); const el = document.querySelector(`[data-sid=&quot;${CSS.escape(r)}&quot;]`);
+    if (el) el.scrollIntoView({ block: &#x27;start&#x27; });
+  }
+  window.dlsRouteSub = sub =&gt; window.top.postMessage({ dlsRouteSub: sub }, &#x27;*&#x27;);   // a page reports its own sub-tab
+  window.addEventListener(&#x27;message&#x27;, e =&gt; { if (e.data &amp;&amp; &#x27;dlsRoute&#x27; in e.data) go(e.data.dlsRoute); });
+  if (document.readyState === &#x27;loading&#x27;) document.addEventListener(&#x27;DOMContentLoaded&#x27;, tag); else tag();
+  setTimeout(tag, 1200);
+})();
+&lt;/script&gt;
+&lt;/body&gt;
 &lt;/html&gt;
 " hidden></iframe>
   <iframe id="frame-leaders" title="Garrison, rally and team-fight leaders" srcdoc="&lt;!DOCTYPE html&gt;
@@ -7899,7 +8244,38 @@ window.addEventListener(&#x27;storage&#x27;, e =&gt; { if (e.key === &#x27;dls-o
   const st = document.createElement(&#x27;style&#x27;); st.textContent = &#x27;[data-hero]{cursor:pointer}&#x27;; document.head.appendChild(st);
   document.addEventListener(&#x27;mouseover&#x27;, e =&gt; { const h = find(e.target); if (h &amp;&amp; !h[0].dataset.sheetlink) { h[0].dataset.sheetlink = 1; h[0].style.cursor = &#x27;pointer&#x27;; h[0].title = &#x27;Open character sheet&#x27;; } });
   document.addEventListener(&#x27;click&#x27;, e =&gt; { const h = find(e.target); if (h) { e.preventDefault(); (window.parent || window).postMessage({ dlsOpenSheet: h[1] }, &#x27;*&#x27;); } });
-})();&lt;/script&gt;&lt;/body&gt;
+})();&lt;/script&gt;&lt;script&gt;/* [BUILD CHANGE 26] share links: a 🔗 on each section heading; the outer page builds the link (#tab/section) */
+(function () {
+  if (window.top === window) return;
+  const css = document.createElement(&#x27;style&#x27;);
+  css.textContent = &#x27;.dls-share{margin-left:8px;border:0;background:transparent;cursor:pointer;font-size:.8em;opacity:.35;vertical-align:middle;padding:2px 4px;border-radius:4px;line-height:1}.dls-share:hover,.dls-share:focus-visible{opacity:1;background:#ffffff14}[data-sid]{scroll-margin-top:12px}&#x27;;
+  document.head.appendChild(css);
+  const slug = t =&gt; String(t).toLowerCase().replace(/&amp;/g, &#x27; &#x27;).replace(/[^a-z0-9]+/g, &#x27; &#x27;).trim().split(&#x27; &#x27;).slice(0, 4).join(&#x27;-&#x27;);
+  function tag() {
+    document.querySelectorAll(&#x27;section&#x27;).forEach(sec =&gt; {
+      const h = sec.querySelector(&#x27;h2&#x27;); if (!h || h.closest(&#x27;section&#x27;) !== sec || h.querySelector(&#x27;.dls-share&#x27;)) return;
+      const num = h.querySelector(&#x27;.num&#x27;), id = num ? num.textContent.trim() : slug(h.textContent);
+      if (!id) return;
+      sec.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this section&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
+  }
+  function go(r) {
+    if (!r) return;
+    if (typeof window.dlsOnRoute === &#x27;function&#x27; &amp;&amp; window.dlsOnRoute(r)) return;   // pages with their own sub-tabs
+    tag(); const el = document.querySelector(`[data-sid=&quot;${CSS.escape(r)}&quot;]`);
+    if (el) el.scrollIntoView({ block: &#x27;start&#x27; });
+  }
+  window.dlsRouteSub = sub =&gt; window.top.postMessage({ dlsRouteSub: sub }, &#x27;*&#x27;);   // a page reports its own sub-tab
+  window.addEventListener(&#x27;message&#x27;, e =&gt; { if (e.data &amp;&amp; &#x27;dlsRoute&#x27; in e.data) go(e.data.dlsRoute); });
+  if (document.readyState === &#x27;loading&#x27;) document.addEventListener(&#x27;DOMContentLoaded&#x27;, tag); else tag();
+  setTimeout(tag, 1200);
+})();
+&lt;/script&gt;
+&lt;/body&gt;
 &lt;/html&gt;
 " hidden></iframe>
   <iframe id="frame-costs" title="Skill, rank and level costs" srcdoc="&lt;!DOCTYPE html&gt;
@@ -8187,7 +8563,9 @@ let TAB = &#x27;skills&#x27;; try { TAB = localStorage.getItem(&#x27;dls-costs-v
 function show(t) { TAB = t; try { localStorage.setItem(&#x27;dls-costs-view&#x27;, t); } catch (e) {}
   const btn = ([k, l]) =&gt; `&lt;button type=&quot;button&quot; class=&quot;tab${k === t ? &#x27; on&#x27; : &#x27;&#x27;}&quot; onclick=&quot;show(&#x27;${k}&#x27;)&quot;&gt;${l}&lt;/button&gt;`;
   $(&#x27;tabs&#x27;).innerHTML = `&lt;span class=&quot;grp&quot;&gt;Hero&lt;/span&gt;${TABS.slice(0, 3).map(btn).join(&#x27;&#x27;)}&lt;span class=&quot;grp&quot; style=&quot;margin-left:10px&quot;&gt;Beast&lt;/span&gt;${TABS.slice(3, 6).map(btn).join(&#x27;&#x27;)}&lt;span class=&quot;grp&quot; style=&quot;margin-left:10px&quot;&gt;Workshop&lt;/span&gt;${TABS.slice(6, 7).map(btn).join(&#x27;&#x27;)}&lt;span class=&quot;grp&quot; style=&quot;margin-left:10px&quot;&gt;Squad&lt;/span&gt;${TABS.slice(7).map(btn).join(&#x27;&#x27;)}`;
-  TABS.forEach(([k]) =&gt; $(&#x27;p-&#x27; + k).classList.toggle(&#x27;on&#x27;, k === t)); }
+  TABS.forEach(([k]) =&gt; $(&#x27;p-&#x27; + k).classList.toggle(&#x27;on&#x27;, k === t));
+  if (window.dlsRouteSub) dlsRouteSub(t); }   /* [COSTS CHANGE 5] the address follows the sub-tab: #costs/blv */
+window.dlsOnRoute = r =&gt; { if (!TABS.some(x =&gt; x[0] === r)) return false; show(r); return true; };
 show(TABS.some(x =&gt; x[0] === TAB) ? TAB : &#x27;skills&#x27;);
 &lt;/script&gt;
 &lt;script&gt;/* [COMBINED] click any hero name -&gt; character sheet */
@@ -8205,7 +8583,38 @@ show(TABS.some(x =&gt; x[0] === TAB) ? TAB : &#x27;skills&#x27;);
   const st = document.createElement(&#x27;style&#x27;); st.textContent = &#x27;[data-hero]{cursor:pointer}&#x27;; document.head.appendChild(st);
   document.addEventListener(&#x27;mouseover&#x27;, e =&gt; { const h = find(e.target); if (h &amp;&amp; !h[0].dataset.sheetlink) { h[0].dataset.sheetlink = 1; h[0].style.cursor = &#x27;pointer&#x27;; h[0].title = &#x27;Open character sheet&#x27;; } });
   document.addEventListener(&#x27;click&#x27;, e =&gt; { const h = find(e.target); if (h) { e.preventDefault(); (window.parent || window).postMessage({ dlsOpenSheet: h[1] }, &#x27;*&#x27;); } });
-})();&lt;/script&gt;&lt;/body&gt;
+})();&lt;/script&gt;&lt;script&gt;/* [BUILD CHANGE 26] share links: a 🔗 on each section heading; the outer page builds the link (#tab/section) */
+(function () {
+  if (window.top === window) return;
+  const css = document.createElement(&#x27;style&#x27;);
+  css.textContent = &#x27;.dls-share{margin-left:8px;border:0;background:transparent;cursor:pointer;font-size:.8em;opacity:.35;vertical-align:middle;padding:2px 4px;border-radius:4px;line-height:1}.dls-share:hover,.dls-share:focus-visible{opacity:1;background:#ffffff14}[data-sid]{scroll-margin-top:12px}&#x27;;
+  document.head.appendChild(css);
+  const slug = t =&gt; String(t).toLowerCase().replace(/&amp;/g, &#x27; &#x27;).replace(/[^a-z0-9]+/g, &#x27; &#x27;).trim().split(&#x27; &#x27;).slice(0, 4).join(&#x27;-&#x27;);
+  function tag() {
+    document.querySelectorAll(&#x27;section&#x27;).forEach(sec =&gt; {
+      const h = sec.querySelector(&#x27;h2&#x27;); if (!h || h.closest(&#x27;section&#x27;) !== sec || h.querySelector(&#x27;.dls-share&#x27;)) return;
+      const num = h.querySelector(&#x27;.num&#x27;), id = num ? num.textContent.trim() : slug(h.textContent);
+      if (!id) return;
+      sec.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this section&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
+  }
+  function go(r) {
+    if (!r) return;
+    if (typeof window.dlsOnRoute === &#x27;function&#x27; &amp;&amp; window.dlsOnRoute(r)) return;   // pages with their own sub-tabs
+    tag(); const el = document.querySelector(`[data-sid=&quot;${CSS.escape(r)}&quot;]`);
+    if (el) el.scrollIntoView({ block: &#x27;start&#x27; });
+  }
+  window.dlsRouteSub = sub =&gt; window.top.postMessage({ dlsRouteSub: sub }, &#x27;*&#x27;);   // a page reports its own sub-tab
+  window.addEventListener(&#x27;message&#x27;, e =&gt; { if (e.data &amp;&amp; &#x27;dlsRoute&#x27; in e.data) go(e.data.dlsRoute); });
+  if (document.readyState === &#x27;loading&#x27;) document.addEventListener(&#x27;DOMContentLoaded&#x27;, tag); else tag();
+  setTimeout(tag, 1200);
+})();
+&lt;/script&gt;
+&lt;/body&gt;
 &lt;/html&gt;
 " hidden></iframe>
   <iframe id="frame-rank" title="Lineup rankings" srcdoc="&lt;!DOCTYPE html&gt;
@@ -8410,7 +8819,38 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   const st = document.createElement(&#x27;style&#x27;); st.textContent = &#x27;[data-hero]{cursor:pointer}&#x27;; document.head.appendChild(st);
   document.addEventListener(&#x27;mouseover&#x27;, e =&gt; { const h = find(e.target); if (h &amp;&amp; !h[0].dataset.sheetlink) { h[0].dataset.sheetlink = 1; h[0].style.cursor = &#x27;pointer&#x27;; h[0].title = &#x27;Open character sheet&#x27;; } });
   document.addEventListener(&#x27;click&#x27;, e =&gt; { const h = find(e.target); if (h) { e.preventDefault(); (window.parent || window).postMessage({ dlsOpenSheet: h[1] }, &#x27;*&#x27;); } });
-})();&lt;/script&gt;&lt;/body&gt;
+})();&lt;/script&gt;&lt;script&gt;/* [BUILD CHANGE 26] share links: a 🔗 on each section heading; the outer page builds the link (#tab/section) */
+(function () {
+  if (window.top === window) return;
+  const css = document.createElement(&#x27;style&#x27;);
+  css.textContent = &#x27;.dls-share{margin-left:8px;border:0;background:transparent;cursor:pointer;font-size:.8em;opacity:.35;vertical-align:middle;padding:2px 4px;border-radius:4px;line-height:1}.dls-share:hover,.dls-share:focus-visible{opacity:1;background:#ffffff14}[data-sid]{scroll-margin-top:12px}&#x27;;
+  document.head.appendChild(css);
+  const slug = t =&gt; String(t).toLowerCase().replace(/&amp;/g, &#x27; &#x27;).replace(/[^a-z0-9]+/g, &#x27; &#x27;).trim().split(&#x27; &#x27;).slice(0, 4).join(&#x27;-&#x27;);
+  function tag() {
+    document.querySelectorAll(&#x27;section&#x27;).forEach(sec =&gt; {
+      const h = sec.querySelector(&#x27;h2&#x27;); if (!h || h.closest(&#x27;section&#x27;) !== sec || h.querySelector(&#x27;.dls-share&#x27;)) return;
+      const num = h.querySelector(&#x27;.num&#x27;), id = num ? num.textContent.trim() : slug(h.textContent);
+      if (!id) return;
+      sec.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this section&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
+  }
+  function go(r) {
+    if (!r) return;
+    if (typeof window.dlsOnRoute === &#x27;function&#x27; &amp;&amp; window.dlsOnRoute(r)) return;   // pages with their own sub-tabs
+    tag(); const el = document.querySelector(`[data-sid=&quot;${CSS.escape(r)}&quot;]`);
+    if (el) el.scrollIntoView({ block: &#x27;start&#x27; });
+  }
+  window.dlsRouteSub = sub =&gt; window.top.postMessage({ dlsRouteSub: sub }, &#x27;*&#x27;);   // a page reports its own sub-tab
+  window.addEventListener(&#x27;message&#x27;, e =&gt; { if (e.data &amp;&amp; &#x27;dlsRoute&#x27; in e.data) go(e.data.dlsRoute); });
+  if (document.readyState === &#x27;loading&#x27;) document.addEventListener(&#x27;DOMContentLoaded&#x27;, tag); else tag();
+  setTimeout(tag, 1200);
+})();
+&lt;/script&gt;
+&lt;/body&gt;
 &lt;/html&gt;
 " hidden></iframe>
   <iframe id="frame-p2w" title="P2W guide" srcdoc="&lt;!DOCTYPE html&gt;
@@ -10756,7 +11196,38 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   const st = document.createElement(&#x27;style&#x27;); st.textContent = &#x27;[data-hero]{cursor:pointer}&#x27;; document.head.appendChild(st);
   document.addEventListener(&#x27;mouseover&#x27;, e =&gt; { const h = find(e.target); if (h &amp;&amp; !h[0].dataset.sheetlink) { h[0].dataset.sheetlink = 1; h[0].style.cursor = &#x27;pointer&#x27;; h[0].title = &#x27;Open character sheet&#x27;; } });
   document.addEventListener(&#x27;click&#x27;, e =&gt; { const h = find(e.target); if (h) { e.preventDefault(); (window.parent || window).postMessage({ dlsOpenSheet: h[1] }, &#x27;*&#x27;); } });
-})();&lt;/script&gt;&lt;/body&gt;
+})();&lt;/script&gt;&lt;script&gt;/* [BUILD CHANGE 26] share links: a 🔗 on each section heading; the outer page builds the link (#tab/section) */
+(function () {
+  if (window.top === window) return;
+  const css = document.createElement(&#x27;style&#x27;);
+  css.textContent = &#x27;.dls-share{margin-left:8px;border:0;background:transparent;cursor:pointer;font-size:.8em;opacity:.35;vertical-align:middle;padding:2px 4px;border-radius:4px;line-height:1}.dls-share:hover,.dls-share:focus-visible{opacity:1;background:#ffffff14}[data-sid]{scroll-margin-top:12px}&#x27;;
+  document.head.appendChild(css);
+  const slug = t =&gt; String(t).toLowerCase().replace(/&amp;/g, &#x27; &#x27;).replace(/[^a-z0-9]+/g, &#x27; &#x27;).trim().split(&#x27; &#x27;).slice(0, 4).join(&#x27;-&#x27;);
+  function tag() {
+    document.querySelectorAll(&#x27;section&#x27;).forEach(sec =&gt; {
+      const h = sec.querySelector(&#x27;h2&#x27;); if (!h || h.closest(&#x27;section&#x27;) !== sec || h.querySelector(&#x27;.dls-share&#x27;)) return;
+      const num = h.querySelector(&#x27;.num&#x27;), id = num ? num.textContent.trim() : slug(h.textContent);
+      if (!id) return;
+      sec.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this section&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
+  }
+  function go(r) {
+    if (!r) return;
+    if (typeof window.dlsOnRoute === &#x27;function&#x27; &amp;&amp; window.dlsOnRoute(r)) return;   // pages with their own sub-tabs
+    tag(); const el = document.querySelector(`[data-sid=&quot;${CSS.escape(r)}&quot;]`);
+    if (el) el.scrollIntoView({ block: &#x27;start&#x27; });
+  }
+  window.dlsRouteSub = sub =&gt; window.top.postMessage({ dlsRouteSub: sub }, &#x27;*&#x27;);   // a page reports its own sub-tab
+  window.addEventListener(&#x27;message&#x27;, e =&gt; { if (e.data &amp;&amp; &#x27;dlsRoute&#x27; in e.data) go(e.data.dlsRoute); });
+  if (document.readyState === &#x27;loading&#x27;) document.addEventListener(&#x27;DOMContentLoaded&#x27;, tag); else tag();
+  setTimeout(tag, 1200);
+})();
+&lt;/script&gt;
+&lt;/body&gt;
 &lt;/html&gt;
 " hidden></iframe>
   <iframe id="frame-legends" title="Legendary notes" srcdoc="&lt;!DOCTYPE html&gt;
@@ -10951,7 +11422,38 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   const st = document.createElement(&#x27;style&#x27;); st.textContent = &#x27;[data-hero]{cursor:pointer}&#x27;; document.head.appendChild(st);
   document.addEventListener(&#x27;mouseover&#x27;, e =&gt; { const h = find(e.target); if (h &amp;&amp; !h[0].dataset.sheetlink) { h[0].dataset.sheetlink = 1; h[0].style.cursor = &#x27;pointer&#x27;; h[0].title = &#x27;Open character sheet&#x27;; } });
   document.addEventListener(&#x27;click&#x27;, e =&gt; { const h = find(e.target); if (h) { e.preventDefault(); (window.parent || window).postMessage({ dlsOpenSheet: h[1] }, &#x27;*&#x27;); } });
-})();&lt;/script&gt;&lt;/body&gt;
+})();&lt;/script&gt;&lt;script&gt;/* [BUILD CHANGE 26] share links: a 🔗 on each section heading; the outer page builds the link (#tab/section) */
+(function () {
+  if (window.top === window) return;
+  const css = document.createElement(&#x27;style&#x27;);
+  css.textContent = &#x27;.dls-share{margin-left:8px;border:0;background:transparent;cursor:pointer;font-size:.8em;opacity:.35;vertical-align:middle;padding:2px 4px;border-radius:4px;line-height:1}.dls-share:hover,.dls-share:focus-visible{opacity:1;background:#ffffff14}[data-sid]{scroll-margin-top:12px}&#x27;;
+  document.head.appendChild(css);
+  const slug = t =&gt; String(t).toLowerCase().replace(/&amp;/g, &#x27; &#x27;).replace(/[^a-z0-9]+/g, &#x27; &#x27;).trim().split(&#x27; &#x27;).slice(0, 4).join(&#x27;-&#x27;);
+  function tag() {
+    document.querySelectorAll(&#x27;section&#x27;).forEach(sec =&gt; {
+      const h = sec.querySelector(&#x27;h2&#x27;); if (!h || h.closest(&#x27;section&#x27;) !== sec || h.querySelector(&#x27;.dls-share&#x27;)) return;
+      const num = h.querySelector(&#x27;.num&#x27;), id = num ? num.textContent.trim() : slug(h.textContent);
+      if (!id) return;
+      sec.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this section&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
+  }
+  function go(r) {
+    if (!r) return;
+    if (typeof window.dlsOnRoute === &#x27;function&#x27; &amp;&amp; window.dlsOnRoute(r)) return;   // pages with their own sub-tabs
+    tag(); const el = document.querySelector(`[data-sid=&quot;${CSS.escape(r)}&quot;]`);
+    if (el) el.scrollIntoView({ block: &#x27;start&#x27; });
+  }
+  window.dlsRouteSub = sub =&gt; window.top.postMessage({ dlsRouteSub: sub }, &#x27;*&#x27;);   // a page reports its own sub-tab
+  window.addEventListener(&#x27;message&#x27;, e =&gt; { if (e.data &amp;&amp; &#x27;dlsRoute&#x27; in e.data) go(e.data.dlsRoute); });
+  if (document.readyState === &#x27;loading&#x27;) document.addEventListener(&#x27;DOMContentLoaded&#x27;, tag); else tag();
+  setTimeout(tag, 1200);
+})();
+&lt;/script&gt;
+&lt;/body&gt;
 &lt;/html&gt;
 " hidden></iframe>
   <iframe id="frame-meta" title="Arena meta" srcdoc="&lt;!DOCTYPE html&gt;
@@ -11172,7 +11674,38 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   const st = document.createElement(&#x27;style&#x27;); st.textContent = &#x27;[data-hero]{cursor:pointer}&#x27;; document.head.appendChild(st);
   document.addEventListener(&#x27;mouseover&#x27;, e =&gt; { const h = find(e.target); if (h &amp;&amp; !h[0].dataset.sheetlink) { h[0].dataset.sheetlink = 1; h[0].style.cursor = &#x27;pointer&#x27;; h[0].title = &#x27;Open character sheet&#x27;; } });
   document.addEventListener(&#x27;click&#x27;, e =&gt; { const h = find(e.target); if (h) { e.preventDefault(); (window.parent || window).postMessage({ dlsOpenSheet: h[1] }, &#x27;*&#x27;); } });
-})();&lt;/script&gt;&lt;/body&gt;
+})();&lt;/script&gt;&lt;script&gt;/* [BUILD CHANGE 26] share links: a 🔗 on each section heading; the outer page builds the link (#tab/section) */
+(function () {
+  if (window.top === window) return;
+  const css = document.createElement(&#x27;style&#x27;);
+  css.textContent = &#x27;.dls-share{margin-left:8px;border:0;background:transparent;cursor:pointer;font-size:.8em;opacity:.35;vertical-align:middle;padding:2px 4px;border-radius:4px;line-height:1}.dls-share:hover,.dls-share:focus-visible{opacity:1;background:#ffffff14}[data-sid]{scroll-margin-top:12px}&#x27;;
+  document.head.appendChild(css);
+  const slug = t =&gt; String(t).toLowerCase().replace(/&amp;/g, &#x27; &#x27;).replace(/[^a-z0-9]+/g, &#x27; &#x27;).trim().split(&#x27; &#x27;).slice(0, 4).join(&#x27;-&#x27;);
+  function tag() {
+    document.querySelectorAll(&#x27;section&#x27;).forEach(sec =&gt; {
+      const h = sec.querySelector(&#x27;h2&#x27;); if (!h || h.closest(&#x27;section&#x27;) !== sec || h.querySelector(&#x27;.dls-share&#x27;)) return;
+      const num = h.querySelector(&#x27;.num&#x27;), id = num ? num.textContent.trim() : slug(h.textContent);
+      if (!id) return;
+      sec.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this section&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
+  }
+  function go(r) {
+    if (!r) return;
+    if (typeof window.dlsOnRoute === &#x27;function&#x27; &amp;&amp; window.dlsOnRoute(r)) return;   // pages with their own sub-tabs
+    tag(); const el = document.querySelector(`[data-sid=&quot;${CSS.escape(r)}&quot;]`);
+    if (el) el.scrollIntoView({ block: &#x27;start&#x27; });
+  }
+  window.dlsRouteSub = sub =&gt; window.top.postMessage({ dlsRouteSub: sub }, &#x27;*&#x27;);   // a page reports its own sub-tab
+  window.addEventListener(&#x27;message&#x27;, e =&gt; { if (e.data &amp;&amp; &#x27;dlsRoute&#x27; in e.data) go(e.data.dlsRoute); });
+  if (document.readyState === &#x27;loading&#x27;) document.addEventListener(&#x27;DOMContentLoaded&#x27;, tag); else tag();
+  setTimeout(tag, 1200);
+})();
+&lt;/script&gt;
+&lt;/body&gt;
 &lt;/html&gt;
 " hidden></iframe>
   <iframe id="frame-compare" title="Hero compare" srcdoc="&lt;!DOCTYPE html&gt;
@@ -11779,7 +12312,38 @@ render();
   const st = document.createElement(&#x27;style&#x27;); st.textContent = &#x27;[data-hero]{cursor:pointer}&#x27;; document.head.appendChild(st);
   document.addEventListener(&#x27;mouseover&#x27;, e =&gt; { const h = find(e.target); if (h &amp;&amp; !h[0].dataset.sheetlink) { h[0].dataset.sheetlink = 1; h[0].style.cursor = &#x27;pointer&#x27;; h[0].title = &#x27;Open character sheet&#x27;; } });
   document.addEventListener(&#x27;click&#x27;, e =&gt; { const h = find(e.target); if (h) { e.preventDefault(); (window.parent || window).postMessage({ dlsOpenSheet: h[1] }, &#x27;*&#x27;); } });
-})();&lt;/script&gt;&lt;/body&gt;
+})();&lt;/script&gt;&lt;script&gt;/* [BUILD CHANGE 26] share links: a 🔗 on each section heading; the outer page builds the link (#tab/section) */
+(function () {
+  if (window.top === window) return;
+  const css = document.createElement(&#x27;style&#x27;);
+  css.textContent = &#x27;.dls-share{margin-left:8px;border:0;background:transparent;cursor:pointer;font-size:.8em;opacity:.35;vertical-align:middle;padding:2px 4px;border-radius:4px;line-height:1}.dls-share:hover,.dls-share:focus-visible{opacity:1;background:#ffffff14}[data-sid]{scroll-margin-top:12px}&#x27;;
+  document.head.appendChild(css);
+  const slug = t =&gt; String(t).toLowerCase().replace(/&amp;/g, &#x27; &#x27;).replace(/[^a-z0-9]+/g, &#x27; &#x27;).trim().split(&#x27; &#x27;).slice(0, 4).join(&#x27;-&#x27;);
+  function tag() {
+    document.querySelectorAll(&#x27;section&#x27;).forEach(sec =&gt; {
+      const h = sec.querySelector(&#x27;h2&#x27;); if (!h || h.closest(&#x27;section&#x27;) !== sec || h.querySelector(&#x27;.dls-share&#x27;)) return;
+      const num = h.querySelector(&#x27;.num&#x27;), id = num ? num.textContent.trim() : slug(h.textContent);
+      if (!id) return;
+      sec.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this section&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
+  }
+  function go(r) {
+    if (!r) return;
+    if (typeof window.dlsOnRoute === &#x27;function&#x27; &amp;&amp; window.dlsOnRoute(r)) return;   // pages with their own sub-tabs
+    tag(); const el = document.querySelector(`[data-sid=&quot;${CSS.escape(r)}&quot;]`);
+    if (el) el.scrollIntoView({ block: &#x27;start&#x27; });
+  }
+  window.dlsRouteSub = sub =&gt; window.top.postMessage({ dlsRouteSub: sub }, &#x27;*&#x27;);   // a page reports its own sub-tab
+  window.addEventListener(&#x27;message&#x27;, e =&gt; { if (e.data &amp;&amp; &#x27;dlsRoute&#x27; in e.data) go(e.data.dlsRoute); });
+  if (document.readyState === &#x27;loading&#x27;) document.addEventListener(&#x27;DOMContentLoaded&#x27;, tag); else tag();
+  setTimeout(tag, 1200);
+})();
+&lt;/script&gt;
+&lt;/body&gt;
 &lt;/html&gt;
 " hidden></iframe>
   <iframe id="frame-marches" title="Five-march lineup builder" srcdoc="&lt;!DOCTYPE html&gt;
@@ -12449,7 +13013,38 @@ loadHeroes(); render();
   const st = document.createElement(&#x27;style&#x27;); st.textContent = &#x27;[data-hero]{cursor:pointer}&#x27;; document.head.appendChild(st);
   document.addEventListener(&#x27;mouseover&#x27;, e =&gt; { const h = find(e.target); if (h &amp;&amp; !h[0].dataset.sheetlink) { h[0].dataset.sheetlink = 1; h[0].style.cursor = &#x27;pointer&#x27;; h[0].title = &#x27;Open character sheet&#x27;; } });
   document.addEventListener(&#x27;click&#x27;, e =&gt; { const h = find(e.target); if (h) { e.preventDefault(); (window.parent || window).postMessage({ dlsOpenSheet: h[1] }, &#x27;*&#x27;); } });
-})();&lt;/script&gt;&lt;/body&gt;
+})();&lt;/script&gt;&lt;script&gt;/* [BUILD CHANGE 26] share links: a 🔗 on each section heading; the outer page builds the link (#tab/section) */
+(function () {
+  if (window.top === window) return;
+  const css = document.createElement(&#x27;style&#x27;);
+  css.textContent = &#x27;.dls-share{margin-left:8px;border:0;background:transparent;cursor:pointer;font-size:.8em;opacity:.35;vertical-align:middle;padding:2px 4px;border-radius:4px;line-height:1}.dls-share:hover,.dls-share:focus-visible{opacity:1;background:#ffffff14}[data-sid]{scroll-margin-top:12px}&#x27;;
+  document.head.appendChild(css);
+  const slug = t =&gt; String(t).toLowerCase().replace(/&amp;/g, &#x27; &#x27;).replace(/[^a-z0-9]+/g, &#x27; &#x27;).trim().split(&#x27; &#x27;).slice(0, 4).join(&#x27;-&#x27;);
+  function tag() {
+    document.querySelectorAll(&#x27;section&#x27;).forEach(sec =&gt; {
+      const h = sec.querySelector(&#x27;h2&#x27;); if (!h || h.closest(&#x27;section&#x27;) !== sec || h.querySelector(&#x27;.dls-share&#x27;)) return;
+      const num = h.querySelector(&#x27;.num&#x27;), id = num ? num.textContent.trim() : slug(h.textContent);
+      if (!id) return;
+      sec.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this section&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
+  }
+  function go(r) {
+    if (!r) return;
+    if (typeof window.dlsOnRoute === &#x27;function&#x27; &amp;&amp; window.dlsOnRoute(r)) return;   // pages with their own sub-tabs
+    tag(); const el = document.querySelector(`[data-sid=&quot;${CSS.escape(r)}&quot;]`);
+    if (el) el.scrollIntoView({ block: &#x27;start&#x27; });
+  }
+  window.dlsRouteSub = sub =&gt; window.top.postMessage({ dlsRouteSub: sub }, &#x27;*&#x27;);   // a page reports its own sub-tab
+  window.addEventListener(&#x27;message&#x27;, e =&gt; { if (e.data &amp;&amp; &#x27;dlsRoute&#x27; in e.data) go(e.data.dlsRoute); });
+  if (document.readyState === &#x27;loading&#x27;) document.addEventListener(&#x27;DOMContentLoaded&#x27;, tag); else tag();
+  setTimeout(tag, 1200);
+})();
+&lt;/script&gt;
+&lt;/body&gt;
 &lt;/html&gt;
 " hidden></iframe>
   <iframe id="frame-roster" title="Hero roster" srcdoc="&lt;!DOCTYPE html&gt;
@@ -13826,7 +14421,7 @@ window.dlsTalentTree = function (cfg) {
   // (e.g. /Doomsday_Hero_Guides_Combined.html#sheet=jaden), and Back then loaded the whole site inside the frame.
   // The sheet link now lives on the top page&#x27;s address only, which never reloads anything.
   function sheetHash(h) { try { const w = window.top || window; w.history.replaceState(null, ``, w.location.pathname + w.location.search + h); } catch (e) {} }
-  function closeSheet() { killPlayer(); const el = document.getElementById(`sheet`); el.classList.remove(`open`); el.innerHTML = ``; el.dataset.file = ``; sheetHash(``); }
+  function closeSheet() { killPlayer(); const el = document.getElementById(`sheet`); el.classList.remove(`open`); el.innerHTML = ``; el.dataset.file = ``; sheetHash(`#roster`); }  /* [ROSTER CHANGE 34] closing a sheet leaves a Roster link */
   const reopen = () =&gt; { const el = document.getElementById(`sheet`), y = el.scrollTop; openSheet(el.dataset.file); el.scrollTop = y; };
   const edFor = f =&gt; (EDITS[f] = EDITS[f] || {});
 
@@ -14553,11 +15148,47 @@ window.dlsTalentTree = function (cfg) {
   const st = document.createElement(&#x27;style&#x27;); st.textContent = &#x27;[data-hero]{cursor:pointer}&#x27;; document.head.appendChild(st);
   document.addEventListener(&#x27;mouseover&#x27;, e =&gt; { const h = find(e.target); if (h &amp;&amp; !h[0].dataset.sheetlink) { h[0].dataset.sheetlink = 1; h[0].style.cursor = &#x27;pointer&#x27;; h[0].title = &#x27;Open character sheet&#x27;; } });
   document.addEventListener(&#x27;click&#x27;, e =&gt; { const h = find(e.target); if (h) { e.preventDefault(); (window.parent || window).postMessage({ dlsOpenSheet: h[1] }, &#x27;*&#x27;); } });
-})();&lt;/script&gt;&lt;/body&gt;
+})();&lt;/script&gt;&lt;script&gt;/* [BUILD CHANGE 26] share links: a 🔗 on each section heading; the outer page builds the link (#tab/section) */
+(function () {
+  if (window.top === window) return;
+  const css = document.createElement(&#x27;style&#x27;);
+  css.textContent = &#x27;.dls-share{margin-left:8px;border:0;background:transparent;cursor:pointer;font-size:.8em;opacity:.35;vertical-align:middle;padding:2px 4px;border-radius:4px;line-height:1}.dls-share:hover,.dls-share:focus-visible{opacity:1;background:#ffffff14}[data-sid]{scroll-margin-top:12px}&#x27;;
+  document.head.appendChild(css);
+  const slug = t =&gt; String(t).toLowerCase().replace(/&amp;/g, &#x27; &#x27;).replace(/[^a-z0-9]+/g, &#x27; &#x27;).trim().split(&#x27; &#x27;).slice(0, 4).join(&#x27;-&#x27;);
+  function tag() {
+    document.querySelectorAll(&#x27;section&#x27;).forEach(sec =&gt; {
+      const h = sec.querySelector(&#x27;h2&#x27;); if (!h || h.closest(&#x27;section&#x27;) !== sec || h.querySelector(&#x27;.dls-share&#x27;)) return;
+      const num = h.querySelector(&#x27;.num&#x27;), id = num ? num.textContent.trim() : slug(h.textContent);
+      if (!id) return;
+      sec.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this section&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
+  }
+  function go(r) {
+    if (!r) return;
+    if (typeof window.dlsOnRoute === &#x27;function&#x27; &amp;&amp; window.dlsOnRoute(r)) return;   // pages with their own sub-tabs
+    tag(); const el = document.querySelector(`[data-sid=&quot;${CSS.escape(r)}&quot;]`);
+    if (el) el.scrollIntoView({ block: &#x27;start&#x27; });
+  }
+  window.dlsRouteSub = sub =&gt; window.top.postMessage({ dlsRouteSub: sub }, &#x27;*&#x27;);   // a page reports its own sub-tab
+  window.addEventListener(&#x27;message&#x27;, e =&gt; { if (e.data &amp;&amp; &#x27;dlsRoute&#x27; in e.data) go(e.data.dlsRoute); });
+  if (document.readyState === &#x27;loading&#x27;) document.addEventListener(&#x27;DOMContentLoaded&#x27;, tag); else tag();
+  setTimeout(tag, 1200);
+})();
+&lt;/script&gt;
+&lt;/body&gt;
 &lt;/html&gt;" hidden></iframe>
 <script>
   const TABS = ['gear', 'f2p', 'p2plin', 'roles', 'rules', 'combat', 'zombies', 'farming', 'pverally', 'waterwar', 'bounty', 'leaders', 'costs', 'rank', 'p2w', 'legends', 'meta', 'compare', 'marches', 'roster'];
-  function show(which) {
+  let CUR = null, SUB = '';   // [BUILD CHANGE 26] current tab + sub-route, mirrored in the address (#tab/sub)
+  function setHash(push) { const h = '#' + CUR + (SUB ? '/' + SUB : ''); if (location.hash === h) return; try { history[push ? 'pushState' : 'replaceState'](null, '', location.pathname + location.search + h); } catch (e) {} }
+  function show(which, opt) {
+    opt = opt || {};
+    if (which !== CUR) SUB = opt.sub || ''; CUR = which;
+    if (!opt.route) setHash(true);
     TABS.forEach(k => {
       document.getElementById('tab-' + k).setAttribute('aria-selected', k === which ? 'true' : 'false');
       document.getElementById('frame-' + k).hidden = k !== which;
@@ -14570,8 +15201,36 @@ window.dlsTalentTree = function (cfg) {
   }
   const DEEP = ['roles', 'rules', 'combat', 'zombies', 'farming', 'pverally', 'waterwar', 'bounty', 'leaders', 'costs'];
   function showDeep() { let t = DEEP[0]; try { const x = localStorage.getItem('dls-deep-tab'); if (DEEP.includes(x)) t = x; } catch (e) {} show(t); }
-  try { const t = localStorage.getItem('dls-guide-tab'); if (TABS.includes(t)) show(t); } catch (e) {}
-  if (/^#sheet=/.test(location.hash)) show('roster');  // [BUILD CHANGE 14] a sheet link (#sheet=<hero>) opens on the Roster tab
+  CUR = TABS[0];
+  try { const t = localStorage.getItem('dls-guide-tab'); if (TABS.includes(t)) show(t, { route: true }); } catch (e) {}
+  if (/^#sheet=/.test(location.hash)) show('roster', { route: true });  // [BUILD CHANGE 14] a sheet link (#sheet=<hero>) opens on the Roster tab
+  // [BUILD CHANGE 26] #tab or #tab/sub opens that tab and hands the rest to the page (a section number or a sub-tab)
+  function sendRoute(k, r) {
+    const f = document.getElementById('frame-' + k); if (!f) return;
+    const post = () => f.contentWindow && f.contentWindow.postMessage({ dlsRoute: r }, '*');
+    if (f.contentDocument && f.contentDocument.readyState === 'complete') post(); else f.addEventListener('load', post, { once: true });
+  }
+  function routeFromHash() {
+    const m = location.hash.match(/^#([a-z0-9-]+)(?:\/(.+))?$/i); if (!m || !TABS.includes(m[1])) return false;
+    const sub = m[2] ? decodeURIComponent(m[2]) : '';
+    show(m[1], { route: true, sub }); SUB = sub; sendRoute(m[1], sub); return true;
+  }
+  routeFromHash() || (CUR ? setHash(false) : null);
+  window.addEventListener('popstate', routeFromHash); window.addEventListener('hashchange', routeFromHash);
+  const frameKey = src => TABS.find(k => { const f = document.getElementById('frame-' + k); return f && f.contentWindow === src; });
+  function linkFor(k, sub) { return location.origin + location.pathname + '#' + k + (sub ? '/' + sub : ''); }
+  function toast(t) { let el = document.getElementById('dlsToast'); if (!el) { el = document.createElement('div'); el.id = 'dlsToast'; el.setAttribute('role', 'status'); document.body.appendChild(el); } el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2600); }
+  function copyLink(url) {
+    const done = () => toast('🔗 Link copied: ' + url);
+    const fallback = () => { const ta = document.createElement('textarea'); ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); ok ? done() : toast('Copy this link: ' + url); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(done, fallback); else fallback();
+  }
+  function shareLink() { copyLink(linkFor(CUR, SUB)); }
+  window.addEventListener('message', e => {
+    const d = e.data || {}, k = frameKey(e.source); if (!k) return;
+    if ('dlsRouteSub' in d && k === CUR) { SUB = d.dlsRouteSub || ''; setHash(false); }
+    if (d.dlsShare) { if (k === CUR) { SUB = String(d.dlsShare); setHash(false); } copyLink(linkFor(k, d.dlsShare)); }
+  });
   // Hero name clicked on any tab -> Roster tab, open that hero's sheet
   window.addEventListener('message', e => {
     const f = e.data && e.data.dlsOpenSheet; if (!f) return;

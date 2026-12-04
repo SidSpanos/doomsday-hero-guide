@@ -1307,7 +1307,7 @@
   // (e.g. /Doomsday_Hero_Guides_Combined.html#sheet=jaden), and Back then loaded the whole site inside the frame.
   // The sheet link now lives on the top page's address only, which never reloads anything.
   function sheetHash(h) { try { const w = window.top || window; w.history.replaceState(null, ``, w.location.pathname + w.location.search + h); } catch (e) {} }
-  function closeSheet() { killPlayer(); const el = document.getElementById(`sheet`); el.classList.remove(`open`); el.innerHTML = ``; el.dataset.file = ``; sheetHash(``); }
+  function closeSheet() { killPlayer(); const el = document.getElementById(`sheet`); el.classList.remove(`open`); el.innerHTML = ``; el.dataset.file = ``; sheetHash(`#roster`); }  /* [ROSTER CHANGE 34] closing a sheet leaves a Roster link */
   const reopen = () => { const el = document.getElementById(`sheet`), y = el.scrollTop; openSheet(el.dataset.file); el.scrollTop = y; };
   const edFor = f => (EDITS[f] = EDITS[f] || {});
 

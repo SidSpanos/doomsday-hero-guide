@@ -137,11 +137,12 @@ def head_js():
                    '</script>')
     return HEAD_JS
 TREE_JS = open(srcf('talent_tree.js'), encoding='utf-8').read()  # [BUILD CHANGE 19] game-style talent tree drawing
+SHARE_JS = '<script>/* [BUILD CHANGE 26] share links: a 🔗 on each section heading; the outer page builds the link (#tab/section) */\n(function () {\n  if (window.top === window) return;\n  const css = document.createElement(\'style\');\n  css.textContent = \'.dls-share{margin-left:8px;border:0;background:transparent;cursor:pointer;font-size:.8em;opacity:.35;vertical-align:middle;padding:2px 4px;border-radius:4px;line-height:1}.dls-share:hover,.dls-share:focus-visible{opacity:1;background:#ffffff14}[data-sid]{scroll-margin-top:12px}\';\n  document.head.appendChild(css);\n  const slug = t => String(t).toLowerCase().replace(/&/g, \' \').replace(/[^a-z0-9]+/g, \' \').trim().split(\' \').slice(0, 4).join(\'-\');\n  function tag() {\n    document.querySelectorAll(\'section\').forEach(sec => {\n      const h = sec.querySelector(\'h2\'); if (!h || h.closest(\'section\') !== sec || h.querySelector(\'.dls-share\')) return;\n      const num = h.querySelector(\'.num\'), id = num ? num.textContent.trim() : slug(h.textContent);\n      if (!id) return;\n      sec.dataset.sid = id;\n      const b = document.createElement(\'button\'); b.type = \'button\'; b.className = \'dls-share\'; b.textContent = \'🔗\';\n      b.title = \'Copy a link to this section\'; b.setAttribute(\'aria-label\', b.title);\n      b.onclick = e => { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, \'*\'); };\n      h.appendChild(b);\n    });\n  }\n  function go(r) {\n    if (!r) return;\n    if (typeof window.dlsOnRoute === \'function\' && window.dlsOnRoute(r)) return;   // pages with their own sub-tabs\n    tag(); const el = document.querySelector(`[data-sid="${CSS.escape(r)}"]`);\n    if (el) el.scrollIntoView({ block: \'start\' });\n  }\n  window.dlsRouteSub = sub => window.top.postMessage({ dlsRouteSub: sub }, \'*\');   // a page reports its own sub-tab\n  window.addEventListener(\'message\', e => { if (e.data && \'dlsRoute\' in e.data) go(e.data.dlsRoute); });\n  if (document.readyState === \'loading\') document.addEventListener(\'DOMContentLoaded\', tag); else tag();\n  setTimeout(tag, 1200);\n})();\n</script>\n'
 def with_linker(html):
     i = html.find('<head>')
     if i >= 0: html = html[:i + 6] + head_js() + (TREE_JS if 'dlsTalentTree' in html else '') + html[i + 6:]
     i = html.rfind('</body>')
-    return html[:i] + LINKER + html[i:] if i >= 0 else html + LINKER
+    return html[:i] + LINKER + SHARE_JS + html[i:] if i >= 0 else html + LINKER + SHARE_JS
 
 # [COMBINED] Game data from heroes.json (playable heroes only: 3 tags) -> embedded in roster
 def _slug(n): return re.sub(r'^-+|-+$', '', re.sub(r'[^a-z0-9]+', '-', n.lower().replace('&', ' ')))
@@ -480,12 +481,16 @@ page = f'''<!DOCTYPE html>
   .subbar button:hover {{ color: #e8e0f0; }} .subbar button[aria-selected="true"] {{ color: #fff; background: #1e1e30; }}
   .bar button#tab-deep[aria-selected="true"] {{ border-bottom-color: #3ddc84; }}
   iframe[hidden] {{ display: none; }}
+  .bar .sharebtn {{ flex: 0 0 auto; padding: 0 12px; font-size: 1rem; }}
+  #dlsToast {{ position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #1e1e30; color: #e8e0f0; border: 1px solid #00ffcc; border-radius: 8px; padding: 10px 14px; font: 600 .85rem/1.3 system-ui, sans-serif; z-index: 99; max-width: 92vw; word-break: break-all; opacity: 0; pointer-events: none; transition: opacity .2s; }}
+  #dlsToast.on {{ opacity: 1; }}
 </style>
 </head>
 <body>
   <div class="bar" role="tablist" aria-label="Guide">
     <button type="button" class="mainpill" id="mainpill" title="Your main troop type: set it in Roster or Gear Focus" onclick="show('roster')">Main<br>not set</button>
     {chr(10).join("    "+b for b in buttons).strip()}
+    <button type="button" class="sharebtn" id="sharebtn" title="Copy a link to this page" aria-label="Copy a link to this page" onclick="shareLink()">🔗</button>
     <button type="button" class="prof" id="profbtn" onclick="profMenu()" aria-haspopup="menu">👤 Profile</button>
     <button type="button" class="gear" id="gearbtn" title="Settings: export / import your saved data" aria-label="Settings" onclick="setOpen(true)">⚙</button>
   </div>
@@ -495,7 +500,12 @@ page = f'''<!DOCTYPE html>
   {chr(10).join("  "+f for f in frames).strip()}
 <script>
   const TABS = {keys!r};
-  function show(which) {{
+  let CUR = null, SUB = '';   // [BUILD CHANGE 26] current tab + sub-route, mirrored in the address (#tab/sub)
+  function setHash(push) {{ const h = '#' + CUR + (SUB ? '/' + SUB : ''); if (location.hash === h) return; try {{ history[push ? 'pushState' : 'replaceState'](null, '', location.pathname + location.search + h); }} catch (e) {{}} }}
+  function show(which, opt) {{
+    opt = opt || {{}};
+    if (which !== CUR) SUB = opt.sub || ''; CUR = which;
+    if (!opt.route) setHash(true);
     TABS.forEach(k => {{
       document.getElementById('tab-' + k).setAttribute('aria-selected', k === which ? 'true' : 'false');
       document.getElementById('frame-' + k).hidden = k !== which;
@@ -508,8 +518,36 @@ page = f'''<!DOCTYPE html>
   }}
   const DEEP = {DEEP!r};
   function showDeep() {{ let t = DEEP[0]; try {{ const x = localStorage.getItem('dls-deep-tab'); if (DEEP.includes(x)) t = x; }} catch (e) {{}} show(t); }}
-  try {{ const t = localStorage.getItem('dls-guide-tab'); if (TABS.includes(t)) show(t); }} catch (e) {{}}
-  if (/^#sheet=/.test(location.hash)) show('roster');  // [BUILD CHANGE 14] a sheet link (#sheet=<hero>) opens on the Roster tab
+  CUR = TABS[0];
+  try {{ const t = localStorage.getItem('dls-guide-tab'); if (TABS.includes(t)) show(t, {{ route: true }}); }} catch (e) {{}}
+  if (/^#sheet=/.test(location.hash)) show('roster', {{ route: true }});  // [BUILD CHANGE 14] a sheet link (#sheet=<hero>) opens on the Roster tab
+  // [BUILD CHANGE 26] #tab or #tab/sub opens that tab and hands the rest to the page (a section number or a sub-tab)
+  function sendRoute(k, r) {{
+    const f = document.getElementById('frame-' + k); if (!f) return;
+    const post = () => f.contentWindow && f.contentWindow.postMessage({{ dlsRoute: r }}, '*');
+    if (f.contentDocument && f.contentDocument.readyState === 'complete') post(); else f.addEventListener('load', post, {{ once: true }});
+  }}
+  function routeFromHash() {{
+    const m = location.hash.match(/^#([a-z0-9-]+)(?:\/(.+))?$/i); if (!m || !TABS.includes(m[1])) return false;
+    const sub = m[2] ? decodeURIComponent(m[2]) : '';
+    show(m[1], {{ route: true, sub }}); SUB = sub; sendRoute(m[1], sub); return true;
+  }}
+  routeFromHash() || (CUR ? setHash(false) : null);
+  window.addEventListener('popstate', routeFromHash); window.addEventListener('hashchange', routeFromHash);
+  const frameKey = src => TABS.find(k => {{ const f = document.getElementById('frame-' + k); return f && f.contentWindow === src; }});
+  function linkFor(k, sub) {{ return location.origin + location.pathname + '#' + k + (sub ? '/' + sub : ''); }}
+  function toast(t) {{ let el = document.getElementById('dlsToast'); if (!el) {{ el = document.createElement('div'); el.id = 'dlsToast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }} el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2600); }}
+  function copyLink(url) {{
+    const done = () => toast('🔗 Link copied: ' + url);
+    const fallback = () => {{ const ta = document.createElement('textarea'); ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); let ok = false; try {{ ok = document.execCommand('copy'); }} catch (e) {{}} ta.remove(); ok ? done() : toast('Copy this link: ' + url); }};
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(done, fallback); else fallback();
+  }}
+  function shareLink() {{ copyLink(linkFor(CUR, SUB)); }}
+  window.addEventListener('message', e => {{
+    const d = e.data || {{}}, k = frameKey(e.source); if (!k) return;
+    if ('dlsRouteSub' in d && k === CUR) {{ SUB = d.dlsRouteSub || ''; setHash(false); }}
+    if (d.dlsShare) {{ if (k === CUR) {{ SUB = String(d.dlsShare); setHash(false); }} copyLink(linkFor(k, d.dlsShare)); }}
+  }});
   // Hero name clicked on any tab -> Roster tab, open that hero's sheet
   window.addEventListener('message', e => {{
     const f = e.data && e.data.dlsOpenSheet; if (!f) return;

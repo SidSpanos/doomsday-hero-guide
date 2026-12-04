@@ -264,7 +264,9 @@ let TAB = 'skills'; try { TAB = localStorage.getItem('dls-costs-view') || 'skill
 function show(t) { TAB = t; try { localStorage.setItem('dls-costs-view', t); } catch (e) {}
   const btn = ([k, l]) => `<button type="button" class="tab${k === t ? ' on' : ''}" onclick="show('${k}')">${l}</button>`;
   $('tabs').innerHTML = `<span class="grp">Hero</span>${TABS.slice(0, 3).map(btn).join('')}<span class="grp" style="margin-left:10px">Beast</span>${TABS.slice(3, 6).map(btn).join('')}<span class="grp" style="margin-left:10px">Workshop</span>${TABS.slice(6, 7).map(btn).join('')}<span class="grp" style="margin-left:10px">Squad</span>${TABS.slice(7).map(btn).join('')}`;
-  TABS.forEach(([k]) => $('p-' + k).classList.toggle('on', k === t)); }
+  TABS.forEach(([k]) => $('p-' + k).classList.toggle('on', k === t));
+  if (window.dlsRouteSub) dlsRouteSub(t); }   /* [COSTS CHANGE 5] the address follows the sub-tab: #costs/blv */
+window.dlsOnRoute = r => { if (!TABS.some(x => x[0] === r)) return false; show(r); return true; };
 show(TABS.some(x => x[0] === TAB) ? TAB : 'skills');
 </script>
 </body>
