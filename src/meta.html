@@ -180,7 +180,7 @@
       <td><b>${esc(p.name)}</b><div class="note">${esc(p.alliance || ``)}${p.day ? ` · ${p.day}` : ``}</div></td>
       <td class="note">${p.power ? p.power.toLocaleString() : `–`}</td>
       <td><div class="squads">${(p.squads || []).map((sq, i) => `<span class="sq"><b>${(p.squad_numbers || [])[i] ?? i + 1}</b>${sq.map(pic).join(``)}</span>`).join(``)}</div></td>
-      <td class="note">${p.screenshot ? `<a href="${esc(p.screenshot)}" target="_blank" rel="noopener">view</a>` : `–`}</td></tr>`).join(``);
+      <td class="note">${p.screenshot ? `<span title="Screenshots are kept on the PC that captured them, not on the site">on PC only</span>` : `–`}</td></tr>`).join(``);  /* [META CHANGE] screenshots aren't pushed */
   }
   /* [META CHANGE] Most used heroes: Share (as before) / By rarity (then troop type) / By troop type (columns) */
   const UTABS = [[`share`, `By share`], [`rarity`, `By rarity`], [`type`, `By troop type`]];
