@@ -60,10 +60,10 @@
   .ucol > h3 img { width: 15px; height: 15px; object-fit: contain; } .ucol > .usage { grid-template-columns: 1fr; gap: 6px; }
   @media (max-width: 700px) { .urow { grid-template-columns: 1fr; } .urow > .lab { padding-top: 0; } }
   .t10h { margin: 6px 0 0; font-size: 1rem; } .t10h small { font: .72rem var(--mono); color: var(--muted); font-weight: 400; margin-left: 6px; }
-  .gap2 { grid-column: 1 / -1; display: grid; grid-template-columns: 64px 1fr 40px; gap: 4px 8px; align-items: center; font: .7rem/1 var(--mono); color: var(--muted); }
+  .gap2 { grid-column: 1 / -1; display: grid; grid-template-columns: 92px 1fr 52px; gap: 4px 8px; align-items: center; font: .7rem/1 var(--mono); color: var(--muted); }
   .gap2 .bar { height: 5px; background: var(--surface-3); border-radius: 3px; overflow: hidden; } .gap2 .bar i { display: block; height: 100%; }
   .gap2 .bar.t i { background: var(--legendary); } .gap2 .bar.r i { background: var(--line-2); } .gap2 b { color: var(--text); text-align: right; }
-  .only { font: 700 .6rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 3px 5px; border-radius: 3px; background: var(--legendary); color: #1a1205; margin-left: 6px; }
+  .only { white-space: nowrap; display: inline-block; font: 700 .6rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 3px 5px; border-radius: 3px; background: var(--legendary); color: #1a1205; margin-left: 6px; }
   .meter { grid-column: 1 / -1; height: 4px; background: var(--surface-3); border-radius: 2px; overflow: hidden; }
   .meter i { display: block; height: 100%; background: var(--ranged); }
   .up { color: var(--ok); } .down { color: var(--bad); }
@@ -108,12 +108,12 @@
   </section>
 
   <section>  <!-- [META CHANGE] what the top 10 run: heroes by the gap between top-10 and everyone else -->
-    <header><h2><span class="num">02</span>What the top 10 run</h2>
-      <p class="muted">Most used heroes counts every player, so heroes many lower-ranked players own look strongest. This compares the <b>top 10</b> with <b>everyone ranked 11 and below</b>: the gap shows what the leaders own that others don't.</p></header>
+    <header><h2><span class="num">02</span>What the top 10 use that others don't</h2>
+      <p class="muted">The list above counts everyone, so heroes that lots of weaker players own float to the top. This section looks at the <b>top 10 only</b> and asks: <b>which heroes do they use way more than everyone else?</b> Want to climb? Build these.</p></header>
     <p class="muted" id="t10ctx"></p>
-    <h3 class="t10h">Top-10 signature heroes <small>used far more at the top</small></h3>
+    <h3 class="t10h">✅ The top 10 use these way more <small>build these</small></h3>
     <div class="usage" id="t10sig"></div>
-    <h3 class="t10h">Left behind at the top <small>popular lower down, rare in the top 10</small></h3>
+    <h3 class="t10h">❌ Everyone else uses these, the top 10 mostly don't <small>popular, not winning</small></h3>
     <div class="usage" id="t10drop"></div>
     <p class="note" id="t10note"></p>
   </section>
@@ -213,21 +213,21 @@
     const T = cnt(top), R = cnt(rest);
     const rows = [...new Set([...Object.keys(T), ...Object.keys(R)])].map(id => { const t = (T[id] || 0) / top.length, r = (R[id] || 0) / rest.length;
       return { id: +id, t, r, g: t - r, tc: T[id] || 0, rc: R[id] || 0 }; });
-    const pct = x => Math.round(x * 100);
+    const pct = x => Math.round(x * 100), of10 = x => `${Math.round(x * 10)} of 10`;
     const gcard = u => `<div class="u">${pic(u.id)}<div><div class="nm">${nameL(u.id)}${!u.rc ? `<span class="only">Top 10 only</span>` : ``}</div><div class="sub">${troop(u.id)}</div></div>
-      <div class="pct ${u.g > 0 ? 'up' : 'down'}">${u.g > 0 ? '+' : '−'}${Math.abs(pct(u.g))}<small>gap (pts)</small></div>
-      <div class="gap2"><span>Top 10</span><div class="bar t"><i style="width:${pct(u.t)}%"></i></div><b>${pct(u.t)}%</b>
-        <span>Rank 11+</span><div class="bar r"><i style="width:${pct(u.r)}%"></i></div><b>${pct(u.r)}%</b>
-        ${u.tc < 3 && u.g > 0 ? `<span style="grid-column:1/-1">only ${u.tc} top-10 player${u.tc > 1 ? 's' : ''}: small sample</span>` : ``}</div></div>`;
+      <div class="pct ${u.g > 0 ? 'up' : 'down'}">${u.g > 0 ? '+' : '−'}${Math.abs(pct(u.g))}%<small>${u.g > 0 ? 'more at the top' : 'less at the top'}</small></div>
+      <div class="gap2"><span>Top 10</span><div class="bar t"><i style="width:${pct(u.t)}%"></i></div><b>${of10(u.t)}</b>
+        <span>Everyone else</span><div class="bar r"><i style="width:${pct(u.r)}%"></i></div><b>${of10(u.r)}</b>
+        ${u.tc < 3 && u.g > 0 ? `<span style="grid-column:1/-1">⚠ only ${u.tc} top player${u.tc > 1 ? 's' : ''} use it, could be luck</span>` : ``}</div></div>`;
     const sig = rows.filter(u => u.g >= 0.08 && u.t >= 0.1).sort((a, b) => b.g - a.g).slice(0, 16);
     const drop = rows.filter(u => u.g <= -0.08).sort((a, b) => a.g - b.g).slice(0, 8);
     document.getElementById(`t10sig`).innerHTML = sig.map(gcard).join(``) || `<p class="muted">No hero stands out at the top in this view.</p>`;
     document.getElementById(`t10drop`).innerHTML = drop.map(gcard).join(``) || `<p class="muted">Nothing the top 10 clearly avoid.</p>`;
-    document.getElementById(`t10ctx`).innerHTML = `Compared: <b>${top.length}</b> top-10 lineups with <b>${rest.length}</b> from rank 11 and below. Median power: top 10 <b>${pm(med(top.map(p => p.power)))}</b>, rank 11+ <b>${pm(med(rest.map(p => p.power)))}</b>. Part of the gap is how far the leaders have invested, not hero choice alone.`;
-    document.getElementById(`t10note`).textContent = `Gap = share of top-10 lineups with the hero minus share of rank 11+ lineups with it, in percentage points. Signature: at least +8 points and in 10% of top-10 lineups.`;
+    document.getElementById(`t10ctx`).innerHTML = `Heads up: the top 10 are also way stronger, about <b>${pm(med(top.map(p => p.power)))}</b> power against <b>${pm(med(rest.map(p => p.power)))}</b> for everyone else. So it's not only which heroes they picked, it's how much they've built them.`;
+    document.getElementById(`t10note`).textContent = `How to read it: "5 of 10" means 5 out of every 10 players use that hero. +30% means 30 more out of every 100 top players use it than everyone else. Based on ${top.length} top-10 and ${rest.length} other lineups.`;
   }
   /* [META CHANGE] Most used heroes: Share (as before) / By rarity (then troop type) / By troop type (columns) */
-  const UTABS = [[`share`, `By share`], [`weighted`, `Weighted by rank`], [`rarity`, `By rarity`], [`type`, `By troop type`]];
+  const UTABS = [[`share`, `By share`], [`weighted`, `Top ranks count more`], [`rarity`, `By rarity`], [`type`, `By troop type`]];
   let UVIEW = `share`; try { UVIEW = localStorage.getItem(`dls-meta-usage-view`) || `share`; } catch (e) {}
   const RAR = [[4, `Legendary`, `var(--legendary)`], [3, `Epic`, `var(--elite)`], [2, `Rare`, `#3ddc84`], [0, `Other`, `var(--line-2)`]];
   const TYPES = [`Infantry`, `Rider`, `Ranged`, `Leader`, `Overall`];
@@ -252,7 +252,7 @@
       const w = p => p.rank ? Math.max(0.1, (31 - p.rank) / 30) : 0.1, W = S.ps.reduce((a, p) => a + w(p), 0) || 1, ws = {};
       S.ps.forEach(p => new Set(p.lineup).forEach(id => ws[id] = (ws[id] || 0) + w(p)));
       const byId = Object.fromEntries(all.map(u => [u.id, u]));
-      box.innerHTML = `<p class="muted" style="grid-column:1/-1;margin:0 0 4px">Each player counts by rank: #1 counts 1.0, #10 counts 0.7, #20 counts 0.37, #28 and below 0.1.</p>` +
+      box.innerHTML = `<p class="muted" style="grid-column:1/-1;margin:0 0 4px">Same list, but higher-ranked players count more: #1 counts in full, #10 counts 70%, #20 about a third, #28 and lower barely count.</p>` +
         Object.entries(ws).map(([id, v]) => ({ ...byId[id], id: +id, s: v / W })).sort((a, b) => b.s - a.s).slice(0, 30).map(card).join(``);
     } else {
       box.innerHTML = all.slice(0, 30).map(card).join(``);

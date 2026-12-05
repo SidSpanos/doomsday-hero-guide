@@ -12325,10 +12325,10 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   .ucol &gt; h3 img { width: 15px; height: 15px; object-fit: contain; } .ucol &gt; .usage { grid-template-columns: 1fr; gap: 6px; }
   @media (max-width: 700px) { .urow { grid-template-columns: 1fr; } .urow &gt; .lab { padding-top: 0; } }
   .t10h { margin: 6px 0 0; font-size: 1rem; } .t10h small { font: .72rem var(--mono); color: var(--muted); font-weight: 400; margin-left: 6px; }
-  .gap2 { grid-column: 1 / -1; display: grid; grid-template-columns: 64px 1fr 40px; gap: 4px 8px; align-items: center; font: .7rem/1 var(--mono); color: var(--muted); }
+  .gap2 { grid-column: 1 / -1; display: grid; grid-template-columns: 92px 1fr 52px; gap: 4px 8px; align-items: center; font: .7rem/1 var(--mono); color: var(--muted); }
   .gap2 .bar { height: 5px; background: var(--surface-3); border-radius: 3px; overflow: hidden; } .gap2 .bar i { display: block; height: 100%; }
   .gap2 .bar.t i { background: var(--legendary); } .gap2 .bar.r i { background: var(--line-2); } .gap2 b { color: var(--text); text-align: right; }
-  .only { font: 700 .6rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 3px 5px; border-radius: 3px; background: var(--legendary); color: #1a1205; margin-left: 6px; }
+  .only { white-space: nowrap; display: inline-block; font: 700 .6rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 3px 5px; border-radius: 3px; background: var(--legendary); color: #1a1205; margin-left: 6px; }
   .meter { grid-column: 1 / -1; height: 4px; background: var(--surface-3); border-radius: 2px; overflow: hidden; }
   .meter i { display: block; height: 100%; background: var(--ranged); }
   .up { color: var(--ok); } .down { color: var(--bad); }
@@ -12373,12 +12373,12 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   &lt;/section&gt;
 
   &lt;section&gt;  &lt;!-- [META CHANGE] what the top 10 run: heroes by the gap between top-10 and everyone else --&gt;
-    &lt;header&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;02&lt;/span&gt;What the top 10 run&lt;/h2&gt;
-      &lt;p class=&quot;muted&quot;&gt;Most used heroes counts every player, so heroes many lower-ranked players own look strongest. This compares the &lt;b&gt;top 10&lt;/b&gt; with &lt;b&gt;everyone ranked 11 and below&lt;/b&gt;: the gap shows what the leaders own that others don&#x27;t.&lt;/p&gt;&lt;/header&gt;
+    &lt;header&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;02&lt;/span&gt;What the top 10 use that others don&#x27;t&lt;/h2&gt;
+      &lt;p class=&quot;muted&quot;&gt;The list above counts everyone, so heroes that lots of weaker players own float to the top. This section looks at the &lt;b&gt;top 10 only&lt;/b&gt; and asks: &lt;b&gt;which heroes do they use way more than everyone else?&lt;/b&gt; Want to climb? Build these.&lt;/p&gt;&lt;/header&gt;
     &lt;p class=&quot;muted&quot; id=&quot;t10ctx&quot;&gt;&lt;/p&gt;
-    &lt;h3 class=&quot;t10h&quot;&gt;Top-10 signature heroes &lt;small&gt;used far more at the top&lt;/small&gt;&lt;/h3&gt;
+    &lt;h3 class=&quot;t10h&quot;&gt;✅ The top 10 use these way more &lt;small&gt;build these&lt;/small&gt;&lt;/h3&gt;
     &lt;div class=&quot;usage&quot; id=&quot;t10sig&quot;&gt;&lt;/div&gt;
-    &lt;h3 class=&quot;t10h&quot;&gt;Left behind at the top &lt;small&gt;popular lower down, rare in the top 10&lt;/small&gt;&lt;/h3&gt;
+    &lt;h3 class=&quot;t10h&quot;&gt;❌ Everyone else uses these, the top 10 mostly don&#x27;t &lt;small&gt;popular, not winning&lt;/small&gt;&lt;/h3&gt;
     &lt;div class=&quot;usage&quot; id=&quot;t10drop&quot;&gt;&lt;/div&gt;
     &lt;p class=&quot;note&quot; id=&quot;t10note&quot;&gt;&lt;/p&gt;
   &lt;/section&gt;
@@ -12478,21 +12478,21 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     const T = cnt(top), R = cnt(rest);
     const rows = [...new Set([...Object.keys(T), ...Object.keys(R)])].map(id =&gt; { const t = (T[id] || 0) / top.length, r = (R[id] || 0) / rest.length;
       return { id: +id, t, r, g: t - r, tc: T[id] || 0, rc: R[id] || 0 }; });
-    const pct = x =&gt; Math.round(x * 100);
+    const pct = x =&gt; Math.round(x * 100), of10 = x =&gt; `${Math.round(x * 10)} of 10`;
     const gcard = u =&gt; `&lt;div class=&quot;u&quot;&gt;${pic(u.id)}&lt;div&gt;&lt;div class=&quot;nm&quot;&gt;${nameL(u.id)}${!u.rc ? `&lt;span class=&quot;only&quot;&gt;Top 10 only&lt;/span&gt;` : ``}&lt;/div&gt;&lt;div class=&quot;sub&quot;&gt;${troop(u.id)}&lt;/div&gt;&lt;/div&gt;
-      &lt;div class=&quot;pct ${u.g &gt; 0 ? &#x27;up&#x27; : &#x27;down&#x27;}&quot;&gt;${u.g &gt; 0 ? &#x27;+&#x27; : &#x27;−&#x27;}${Math.abs(pct(u.g))}&lt;small&gt;gap (pts)&lt;/small&gt;&lt;/div&gt;
-      &lt;div class=&quot;gap2&quot;&gt;&lt;span&gt;Top 10&lt;/span&gt;&lt;div class=&quot;bar t&quot;&gt;&lt;i style=&quot;width:${pct(u.t)}%&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;b&gt;${pct(u.t)}%&lt;/b&gt;
-        &lt;span&gt;Rank 11+&lt;/span&gt;&lt;div class=&quot;bar r&quot;&gt;&lt;i style=&quot;width:${pct(u.r)}%&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;b&gt;${pct(u.r)}%&lt;/b&gt;
-        ${u.tc &lt; 3 &amp;&amp; u.g &gt; 0 ? `&lt;span style=&quot;grid-column:1/-1&quot;&gt;only ${u.tc} top-10 player${u.tc &gt; 1 ? &#x27;s&#x27; : &#x27;&#x27;}: small sample&lt;/span&gt;` : ``}&lt;/div&gt;&lt;/div&gt;`;
+      &lt;div class=&quot;pct ${u.g &gt; 0 ? &#x27;up&#x27; : &#x27;down&#x27;}&quot;&gt;${u.g &gt; 0 ? &#x27;+&#x27; : &#x27;−&#x27;}${Math.abs(pct(u.g))}%&lt;small&gt;${u.g &gt; 0 ? &#x27;more at the top&#x27; : &#x27;less at the top&#x27;}&lt;/small&gt;&lt;/div&gt;
+      &lt;div class=&quot;gap2&quot;&gt;&lt;span&gt;Top 10&lt;/span&gt;&lt;div class=&quot;bar t&quot;&gt;&lt;i style=&quot;width:${pct(u.t)}%&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;b&gt;${of10(u.t)}&lt;/b&gt;
+        &lt;span&gt;Everyone else&lt;/span&gt;&lt;div class=&quot;bar r&quot;&gt;&lt;i style=&quot;width:${pct(u.r)}%&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;b&gt;${of10(u.r)}&lt;/b&gt;
+        ${u.tc &lt; 3 &amp;&amp; u.g &gt; 0 ? `&lt;span style=&quot;grid-column:1/-1&quot;&gt;⚠ only ${u.tc} top player${u.tc &gt; 1 ? &#x27;s&#x27; : &#x27;&#x27;} use it, could be luck&lt;/span&gt;` : ``}&lt;/div&gt;&lt;/div&gt;`;
     const sig = rows.filter(u =&gt; u.g &gt;= 0.08 &amp;&amp; u.t &gt;= 0.1).sort((a, b) =&gt; b.g - a.g).slice(0, 16);
     const drop = rows.filter(u =&gt; u.g &lt;= -0.08).sort((a, b) =&gt; a.g - b.g).slice(0, 8);
     document.getElementById(`t10sig`).innerHTML = sig.map(gcard).join(``) || `&lt;p class=&quot;muted&quot;&gt;No hero stands out at the top in this view.&lt;/p&gt;`;
     document.getElementById(`t10drop`).innerHTML = drop.map(gcard).join(``) || `&lt;p class=&quot;muted&quot;&gt;Nothing the top 10 clearly avoid.&lt;/p&gt;`;
-    document.getElementById(`t10ctx`).innerHTML = `Compared: &lt;b&gt;${top.length}&lt;/b&gt; top-10 lineups with &lt;b&gt;${rest.length}&lt;/b&gt; from rank 11 and below. Median power: top 10 &lt;b&gt;${pm(med(top.map(p =&gt; p.power)))}&lt;/b&gt;, rank 11+ &lt;b&gt;${pm(med(rest.map(p =&gt; p.power)))}&lt;/b&gt;. Part of the gap is how far the leaders have invested, not hero choice alone.`;
-    document.getElementById(`t10note`).textContent = `Gap = share of top-10 lineups with the hero minus share of rank 11+ lineups with it, in percentage points. Signature: at least +8 points and in 10% of top-10 lineups.`;
+    document.getElementById(`t10ctx`).innerHTML = `Heads up: the top 10 are also way stronger, about &lt;b&gt;${pm(med(top.map(p =&gt; p.power)))}&lt;/b&gt; power against &lt;b&gt;${pm(med(rest.map(p =&gt; p.power)))}&lt;/b&gt; for everyone else. So it&#x27;s not only which heroes they picked, it&#x27;s how much they&#x27;ve built them.`;
+    document.getElementById(`t10note`).textContent = `How to read it: &quot;5 of 10&quot; means 5 out of every 10 players use that hero. +30% means 30 more out of every 100 top players use it than everyone else. Based on ${top.length} top-10 and ${rest.length} other lineups.`;
   }
   /* [META CHANGE] Most used heroes: Share (as before) / By rarity (then troop type) / By troop type (columns) */
-  const UTABS = [[`share`, `By share`], [`weighted`, `Weighted by rank`], [`rarity`, `By rarity`], [`type`, `By troop type`]];
+  const UTABS = [[`share`, `By share`], [`weighted`, `Top ranks count more`], [`rarity`, `By rarity`], [`type`, `By troop type`]];
   let UVIEW = `share`; try { UVIEW = localStorage.getItem(`dls-meta-usage-view`) || `share`; } catch (e) {}
   const RAR = [[4, `Legendary`, `var(--legendary)`], [3, `Epic`, `var(--elite)`], [2, `Rare`, `#3ddc84`], [0, `Other`, `var(--line-2)`]];
   const TYPES = [`Infantry`, `Rider`, `Ranged`, `Leader`, `Overall`];
@@ -12517,7 +12517,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
       const w = p =&gt; p.rank ? Math.max(0.1, (31 - p.rank) / 30) : 0.1, W = S.ps.reduce((a, p) =&gt; a + w(p), 0) || 1, ws = {};
       S.ps.forEach(p =&gt; new Set(p.lineup).forEach(id =&gt; ws[id] = (ws[id] || 0) + w(p)));
       const byId = Object.fromEntries(all.map(u =&gt; [u.id, u]));
-      box.innerHTML = `&lt;p class=&quot;muted&quot; style=&quot;grid-column:1/-1;margin:0 0 4px&quot;&gt;Each player counts by rank: #1 counts 1.0, #10 counts 0.7, #20 counts 0.37, #28 and below 0.1.&lt;/p&gt;` +
+      box.innerHTML = `&lt;p class=&quot;muted&quot; style=&quot;grid-column:1/-1;margin:0 0 4px&quot;&gt;Same list, but higher-ranked players count more: #1 counts in full, #10 counts 70%, #20 about a third, #28 and lower barely count.&lt;/p&gt;` +
         Object.entries(ws).map(([id, v]) =&gt; ({ ...byId[id], id: +id, s: v / W })).sort((a, b) =&gt; b.s - a.s).slice(0, 30).map(card).join(``);
     } else {
       box.innerHTML = all.slice(0, 30).map(card).join(``);
