@@ -44,6 +44,21 @@
   .u .sub img { width: 13px; height: 13px; object-fit: contain; }
   .u .pct { font: 800 1rem/1 var(--mono); text-align: right; }
   .u .pct small { display: block; font-weight: 400; font-size: .65rem; color: var(--muted); margin-top: 3px; }
+  .utabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 10px; }
+  .utabs button { font: 700 .72rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--surface); color: var(--muted); cursor: pointer; }
+  .utabs button[aria-selected="true"] { background: var(--ranged); border-color: var(--ranged); color: #0a0a12; }
+  .usage.grp { display: block; }
+  .ugrp { margin: 0 0 14px; } .ugrp > h3 { margin: 0 0 8px; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+  .ugrp > h3 .dot { width: 10px; height: 10px; border-radius: 50%; } .ugrp > h3 small { font: .7rem var(--mono); color: var(--muted); font-weight: 400; }
+  .urow { display: grid; grid-template-columns: 90px 1fr; gap: 10px; align-items: start; margin: 0 0 8px; }
+  .urow > .lab { font: 700 .68rem/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding-top: 14px; display: flex; gap: 5px; align-items: flex-start; }
+  .urow > .lab img { width: 14px; height: 14px; object-fit: contain; }
+  .urow > .usage, .ucol > .usage { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+  .ucols { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; align-items: start; }
+  .ucol { background: var(--surface-2, var(--surface)); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+  .ucol > h3 { margin: 0 0 8px; font: 700 .75rem/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; display: flex; gap: 6px; align-items: center; }
+  .ucol > h3 img { width: 15px; height: 15px; object-fit: contain; } .ucol > .usage { grid-template-columns: 1fr; gap: 6px; }
+  @media (max-width: 700px) { .urow { grid-template-columns: 1fr; } .urow > .lab { padding-top: 0; } }
   .meter { grid-column: 1 / -1; height: 4px; background: var(--surface-3); border-radius: 2px; overflow: hidden; }
   .meter i { display: block; height: 100%; background: var(--ranged); }
   .up { color: var(--ok); } .down { color: var(--bad); }
@@ -83,6 +98,7 @@
   <section>
     <header><h2><span class="num">01</span>Most used heroes</h2>
       <p class="muted">Share = players with this hero anywhere in their lineup. The arrow compares with the previous saved day.</p></header>
+    <div class="utabs" id="utabs" role="tablist" aria-label="Sort most used heroes"></div>  <!-- [META CHANGE] Share / By rarity / By troop type -->
     <div class="usage" id="usage"></div>
   </section>
 
@@ -149,11 +165,12 @@
     const leg = S.use.filter(u => (NAMES[u.id] || {}).q === 4).length;
     document.getElementById(`stats`).innerHTML = [[`Players with lineups`, S.N], [`Different heroes seen`, S.use.length], [`Different squads`, S.pair.length], [`Top hero`, S.use[0] ? nm(S.use[0].id) : `–`]]
       .map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${esc(v)}</div></div>`).join(``);
-    document.getElementById(`usage`).innerHTML = S.use.slice(0, 30).map(u => {
+    const card = u => {
       const pv = prevShare[u.id], d = pv == null ? null : Math.round((u.s - pv) * 100);
       const arrow = !P ? `` : pv == null ? `<span class="up">new</span>` : d > 0 ? `<span class="up">▲${d}</span>` : d < 0 ? `<span class="down">▼${-d}</span>` : `<span class="muted">=</span>`;
       return `<div class="u">${pic(u.id)}<div><div class="nm">${nameL(u.id)}</div><div class="sub">${troop(u.id)} ${arrow}</div></div>
-        <div class="pct">${Math.round(u.s * 100)}%<small>${u.c} of ${S.N}</small></div><div class="meter"><i style="width:${Math.round(u.s * 100)}%"></i></div></div>`; }).join(``);
+        <div class="pct">${Math.round(u.s * 100)}%<small>${u.c} of ${S.N}</small></div><div class="meter"><i style="width:${Math.round(u.s * 100)}%"></i></div></div>`; };
+    renderUsage(S, card);
     document.getElementById(`pairs`).innerHTML = S.pair.slice(0, 24).map(p => `<div class="pr">${pic(p.ids[0])}<span class="plus">+</span>${pic(p.ids[1])}
       <div class="names"><small>Leader + assistant</small>${nameL(p.ids[0])} + ${nameL(p.ids[1])}</div><span class="cnt">×${p.c}</span></div>`).join(``) || `<p class="muted">No two-hero squads in this capture.</p>`;
     const repeated = S.combo.filter(c => c.n > 1), list = repeated.length ? repeated : S.combo.slice(0, 5);
@@ -165,6 +182,32 @@
       <td><div class="squads">${(p.squads || []).map((sq, i) => `<span class="sq"><b>${(p.squad_numbers || [])[i] ?? i + 1}</b>${sq.map(pic).join(``)}</span>`).join(``)}</div></td>
       <td class="note">${p.screenshot ? `<a href="${esc(p.screenshot)}" target="_blank" rel="noopener">view</a>` : `–`}</td></tr>`).join(``);
   }
+  /* [META CHANGE] Most used heroes: Share (as before) / By rarity (then troop type) / By troop type (columns) */
+  const UTABS = [[`share`, `By share`], [`rarity`, `By rarity`], [`type`, `By troop type`]];
+  let UVIEW = `share`; try { UVIEW = localStorage.getItem(`dls-meta-usage-view`) || `share`; } catch (e) {}
+  const RAR = [[4, `Legendary`, `var(--legendary)`], [3, `Epic`, `var(--elite)`], [2, `Rare`, `#3ddc84`], [0, `Other`, `var(--line-2)`]];
+  const TYPES = [`Infantry`, `Rider`, `Ranged`, `Leader`, `Overall`];
+  const typeOf = id => { const p = ((window.DLS_POOLS || {})[slugOf(id)] || [])[0], t = p ? (Array.isArray(p) ? p[0] : p).replace(` Squad`, ``) : ``; return TYPES.includes(t) ? t : `Other`; };
+  const typeIcon = t => { const P = window.DLS_POOLS || {}; for (const k in P) { const p = (P[k] || [])[0]; if (Array.isArray(p) && p[0].replace(` Squad`, ``) === t) return `<img src="${p[1]}" alt="" onerror="this.remove()">`; } return ``; };
+  function renderUsage(S, card) {
+    document.getElementById(`utabs`).innerHTML = UTABS.map(([k, l]) => `<button type="button" role="tab" data-uview="${k}" aria-selected="${k === UVIEW}">${l}</button>`).join(``);
+    const box = document.getElementById(`usage`), all = S.use;
+    box.classList.toggle(`grp`, UVIEW !== `share`);
+    if (UVIEW === `rarity`) {
+      box.innerHTML = RAR.map(([q, label, col]) => {
+        const inR = all.filter(u => ((NAMES[u.id] || {}).q || 0) === q || (q === 0 && ![2, 3, 4].includes((NAMES[u.id] || {}).q)));
+        if (!inR.length) return ``;
+        return `<div class="ugrp"><h3><span class="dot" style="background:${col}"></span>${label} <small>${inR.length} heroes</small></h3>` +
+          [...TYPES, `Other`].map(t => { const r = inR.filter(u => typeOf(u.id) === t); return r.length ? `<div class="urow"><div class="lab">${typeIcon(t)}${t}</div><div class="usage">${r.map(card).join(``)}</div></div>` : ``; }).join(``) + `</div>`;
+      }).join(``);
+    } else if (UVIEW === `type`) {
+      box.innerHTML = `<div class="ucols">` + [...TYPES, `Other`].map(t => { const r = all.filter(u => typeOf(u.id) === t);
+        return r.length ? `<div class="ucol"><h3>${typeIcon(t)}${t} <span class="muted">${r.length}</span></h3><div class="usage">${r.map(card).join(``)}</div></div>` : ``; }).join(``) + `</div>`;
+    } else {
+      box.innerHTML = all.slice(0, 30).map(card).join(``);
+    }
+  }
+  document.addEventListener(`click`, e => { const u = e.target.closest(`[data-uview]`); if (u) { UVIEW = u.dataset.uview; try { localStorage.setItem(`dls-meta-usage-view`, UVIEW); } catch (er) {} render(CUR); } });
   document.addEventListener(`click`, e => { const b = e.target.closest(`[data-day]`); if (b) render(b.dataset.day); });
   const keys0 = Object.keys(DAYS).sort().reverse();
   render(keys0.find(k => DAYS[k].current) || keys0[0] || `all`);
