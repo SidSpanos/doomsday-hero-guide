@@ -8731,6 +8731,9 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   .v-good { border-color: var(--good); background: color-mix(in srgb, var(--good) 10%, transparent); }
   .v-even { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 10%, transparent); }
   .v-bad { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, transparent); }
+  .mtabs { display: flex; gap: 6px; }
+  .mtabs button { font-size: .9rem; padding: 10px 18px; }
+  .mtabs button[aria-selected=&quot;true&quot;] { background: var(--acc); border-color: var(--acc); color: #1a0a05; }
   .sum3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
   .sum3 div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
   .sum3 span { display: block; font: 700 .7rem/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
@@ -8751,11 +8754,12 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     &lt;h1&gt;⚔️ Raids · cost vs loot&lt;/h1&gt;
     &lt;p class=&quot;muted&quot;&gt;Was the attack worth it? Enter what you lost and what you took. Troop costs come from the game&#x27;s own troop table, per unit.&lt;/p&gt;
   &lt;/div&gt;
+  &lt;div class=&quot;mtabs&quot; id=&quot;mtabs&quot; role=&quot;tablist&quot; aria-label=&quot;Attack type&quot;&gt;&lt;/div&gt;  &lt;!-- [RAIDS CHANGE 10] Raid (rally) / Solo march, each with its own numbers --&gt;
 
   &lt;section&gt;
     &lt;header&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;01&lt;/span&gt; Your losses&lt;/h2&gt;&lt;p class=&quot;muted small&quot;&gt;From the battle report. One row per troop type and tier: add rows for a mixed squad.&lt;/p&gt;&lt;/header&gt;
     &lt;div class=&quot;card&quot;&gt;
-      &lt;label class=&quot;small&quot; style=&quot;display:grid;gap:4px;color:var(--muted);max-width:320px&quot;&gt;Players in the raid (losses and loot are shared equally)&lt;input type=&quot;text&quot; id=&quot;players&quot; value=&quot;1&quot; inputmode=&quot;numeric&quot;&gt;&lt;/label&gt;  &lt;!-- [RAIDS CHANGE 1] rally share --&gt;
+      &lt;label class=&quot;small&quot; id=&quot;playersWrap&quot; style=&quot;display:grid;gap:4px;color:var(--muted);max-width:320px&quot;&gt;Players in the raid (losses and loot are shared equally)&lt;input type=&quot;text&quot; id=&quot;players&quot; value=&quot;1&quot; inputmode=&quot;numeric&quot;&gt;&lt;/label&gt;  &lt;!-- [RAIDS CHANGE 1] rally share --&gt;
       &lt;div class=&quot;rows&quot; id=&quot;rows&quot;&gt;&lt;/div&gt;
       &lt;div&gt;&lt;button type=&quot;button&quot; id=&quot;add&quot;&gt;+ Add troop type&lt;/button&gt;&lt;/div&gt;
       &lt;div class=&quot;grid2&quot;&gt;
@@ -9227,9 +9231,30 @@ const millions = v =&gt; { const x = Number(String(v || &#x27;&#x27;).replace(/[
 const mil = v =&gt; { const m = Math.round(v / 1e5) / 10; return (m === 0 ? &#x27;0&#x27; : m.toFixed(1)) + &#x27;M&#x27;; };   // [RAIDS CHANGE 2] resources in millions, one decimal
 const short = v =&gt; { const a = Math.abs(v), s = v &lt; 0 ? &#x27;−&#x27; : &#x27;&#x27;; return a &gt;= 1e6 ? s + (a / 1e6).toFixed(1) + &#x27;M&#x27; : a &gt;= 1e3 ? s + Math.round(a / 1e3) + &#x27;k&#x27; : s + Math.round(a); };
 const dur = s =&gt; { s = Math.round(s); const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`; };
-let ROWS = []; try { ROWS = JSON.parse(localStorage.getItem(&#x27;dls-raid-rows&#x27;) || &#x27;[]&#x27;); } catch (e) {}
-if (!ROWS.length) ROWS = [{ type: &#x27;Infantry&#x27;, tier: &#x27;T5&#x27;, dead: &#x27;&#x27;, heavy: &#x27;&#x27;, light: &#x27;&#x27; }];
-const save = () =&gt; { try { localStorage.setItem(&#x27;dls-raid-rows&#x27;, JSON.stringify(ROWS)); } catch (e) {} };
+/* [RAIDS CHANGE 10] two tabs, each keeps its own numbers: Raid (a rally, shared by its players) and Solo (one march, all yours) */
+const MODES = [[&#x27;raid&#x27;, &#x27;Raid (rally)&#x27;], [&#x27;solo&#x27;, &#x27;Solo march&#x27;]];
+let MODE = &#x27;raid&#x27;, ST = {};
+try { MODE = localStorage.getItem(&#x27;dls-raid-mode&#x27;) || &#x27;raid&#x27;; ST = JSON.parse(localStorage.getItem(&#x27;dls-raid-state&#x27;) || &#x27;{}&#x27;) || {}; } catch (e) {}
+if (!ST.raid) { try { ST.raid = { rows: JSON.parse(localStorage.getItem(&#x27;dls-raid-rows&#x27;) || &#x27;[]&#x27;), players: localStorage.getItem(&#x27;dls-raid-players&#x27;) || &#x27;1&#x27; }; } catch (e) { ST.raid = {}; } }
+const blankRow = () =&gt; ({ type: &#x27;Infantry&#x27;, tier: &#x27;T5&#x27;, dead: &#x27;&#x27;, heavy: &#x27;&#x27;, light: &#x27;&#x27; });
+let ROWS = (ST[MODE] &amp;&amp; ST[MODE].rows &amp;&amp; ST[MODE].rows.length) ? ST[MODE].rows : [blankRow()];
+const snap = () =&gt; ({ rows: ROWS, players: $(&#x27;players&#x27;).value, loot: RES.map(k =&gt; document.querySelector(`[data-loot=${k}]`).value), mine: $(&#x27;mine&#x27;).value, theirs: $(&#x27;theirs&#x27;).value });
+const save = () =&gt; { ST[MODE] = snap(); try { localStorage.setItem(&#x27;dls-raid-state&#x27;, JSON.stringify(ST)); localStorage.setItem(&#x27;dls-raid-mode&#x27;, MODE); } catch (e) {} };
+function showMode() {
+  $(&#x27;mtabs&#x27;).innerHTML = MODES.map(([k, l]) =&gt; `&lt;button type=&quot;button&quot; role=&quot;tab&quot; data-mode=&quot;${k}&quot; aria-selected=&quot;${k === MODE}&quot;&gt;${l}&lt;/button&gt;`).join(&#x27;&#x27;);
+  const st = ST[MODE] || {};
+  ROWS = st.rows &amp;&amp; st.rows.length ? st.rows : [blankRow()];
+  $(&#x27;players&#x27;).value = MODE === &#x27;solo&#x27; ? &#x27;1&#x27; : (st.players || &#x27;1&#x27;);
+  $(&#x27;playersWrap&#x27;).style.display = MODE === &#x27;solo&#x27; ? &#x27;none&#x27; : &#x27;grid&#x27;;
+  RES.forEach((k, i) =&gt; { document.querySelector(`[data-loot=${k}]`).value = (st.loot || [])[i] || &#x27;&#x27;; });
+  $(&#x27;mine&#x27;).value = st.mine || &#x27;&#x27;; $(&#x27;theirs&#x27;).value = st.theirs || &#x27;&#x27;;
+  drawRows();
+  DONE = false; $(&#x27;stale&#x27;).textContent = &#x27;&#x27;; $(&#x27;verdict&#x27;).innerHTML = &#x27;&#x27;; $(&#x27;facts&#x27;).innerHTML = &#x27;&#x27;; $(&#x27;mark&#x27;).style.left = &#x27;0&#x27;; $(&#x27;riskTxt&#x27;).textContent = &#x27;Enter both numbers&#x27;;
+  $(&#x27;tbl&#x27;).innerHTML = `&lt;tr&gt;&lt;td style=&quot;text-align:left;font-family:inherit;color:var(--muted)&quot;&gt;${MODE === &#x27;solo&#x27; ? &#x27;Your own march: everything counts in full.&#x27; : &#x27;A rally: the report\&#x27;s totals are shared equally by its players.&#x27;} Fill in your losses and all four loot amounts, then press Calculate.&lt;/td&gt;&lt;/tr&gt;`;
+  if (window.dlsRouteSub) dlsRouteSub(MODE === &#x27;raid&#x27; ? &#x27;&#x27; : MODE);
+}
+document.addEventListener(&#x27;click&#x27;, e =&gt; { const b = e.target.closest(&#x27;[data-mode]&#x27;); if (!b || b.dataset.mode === MODE) return; save(); MODE = b.dataset.mode; try { localStorage.setItem(&#x27;dls-raid-mode&#x27;, MODE); } catch (er) {} showMode(); });
+window.dlsOnRoute = r =&gt; { if (!MODES.some(m =&gt; m[0] === r)) return false; if (r !== MODE) { save(); MODE = r; try { localStorage.setItem(&#x27;dls-raid-mode&#x27;, MODE); } catch (er) {} showMode(); } return true; };   // #raids/solo
 
 function drawRows() {
   $(&#x27;rows&#x27;).innerHTML = ROWS.map((r, i) =&gt; `&lt;div class=&quot;lrow&quot; data-i=&quot;${i}&quot;&gt;
@@ -9275,7 +9300,6 @@ function calc() {
   if (!empty.length) $(&#x27;verdict&#x27;).innerHTML = sum3 + (v ? `&lt;div class=&quot;verdict ${v[0]}&quot;&gt;${v[1]}&lt;small&gt;${v[2]}&lt;/small&gt;&lt;/div&gt;` : &#x27;&#x27;);   // facts and the risk check still update
   $(&#x27;facts&#x27;).innerHTML = [[`Troops dead`, fmt(dead)], [`Troops to heal`, fmt(hurt)], [`Power lost`, fmt(power)], [`Training time`, dur(tTime)], [`Healing time`, dur(hTime)]]
     .map(([k, x]) =&gt; `&lt;span class=&quot;fact&quot;&gt;${k}: &lt;b&gt;${x}&lt;/b&gt;&lt;/span&gt;`).join(&#x27;&#x27;) + `&lt;span class=&quot;fact&quot;&gt;Time is for one queue, before speed-ups and buffs&lt;/span&gt;`;
-  try { localStorage.setItem(&#x27;dls-raid-players&#x27;, String(P)); } catch (e) {}
   const mine = num($(&#x27;mine&#x27;).value), theirs = num($(&#x27;theirs&#x27;).value);
   if (mine &amp;&amp; theirs) { const r = theirs / mine, pos = Math.min(100, Math.log10(Math.max(r, 0.1) * 10) / 2 * 100);
     $(&#x27;mark&#x27;).style.left = `calc(${pos}% - 2px)`;
@@ -9283,8 +9307,8 @@ function calc() {
   } else { $(&#x27;mark&#x27;).style.left = &#x27;0&#x27;; $(&#x27;riskTxt&#x27;).textContent = &#x27;Enter both numbers&#x27;; }
   save();
 }
-let DONE = false;
-const changed = () =&gt; { save(); if (DONE) $(&#x27;stale&#x27;).textContent = &#x27;Changed since the last result: press Calculate again.&#x27;; };
+var DONE = false;
+const changed = () =&gt; { setTimeout(save, 0); if (DONE) $(&#x27;stale&#x27;).textContent = &#x27;Changed since the last result: press Calculate again.&#x27;; };
 $(&#x27;rows&#x27;).addEventListener(&#x27;input&#x27;, e =&gt; { const row = e.target.closest(&#x27;[data-i]&#x27;), f = e.target.dataset.f; if (!row || !f) return; ROWS[+row.dataset.i][f] = e.target.value; changed(); });
 $(&#x27;rows&#x27;).addEventListener(&#x27;change&#x27;, e =&gt; { const row = e.target.closest(&#x27;[data-i]&#x27;), f = e.target.dataset.f; if (!row || !f) return; ROWS[+row.dataset.i][f] = e.target.value; changed(); });
 $(&#x27;rows&#x27;).addEventListener(&#x27;click&#x27;, e =&gt; { const b = e.target.closest(&#x27;[data-del]&#x27;); if (!b || ROWS.length &lt; 2) return; ROWS.splice(+b.dataset.del, 1); drawRows(); changed(); });
@@ -9305,9 +9329,7 @@ $(&#x27;fillall&#x27;).onclick = () =&gt; {
   $(&#x27;fillhint&#x27;).textContent = `All four set to ${src.value}M.`; changed();
 };
 $(&#x27;go&#x27;).onclick = () =&gt; { DONE = true; $(&#x27;stale&#x27;).textContent = &#x27;&#x27;; calc(); };
-try { const p0 = localStorage.getItem(&#x27;dls-raid-players&#x27;); if (p0) $(&#x27;players&#x27;).value = p0; } catch (e) {}
-drawRows();
-$(&#x27;tbl&#x27;).innerHTML = `&lt;tr&gt;&lt;td style=&quot;text-align:left;font-family:inherit;color:var(--muted)&quot;&gt;Fill in your losses and all four loot amounts, then press Calculate.&lt;/td&gt;&lt;/tr&gt;`;
+showMode();
 &lt;/script&gt;
 &lt;script&gt;/* [COMBINED] click any hero name -&gt; character sheet */
 (function () {

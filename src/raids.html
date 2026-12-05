@@ -34,6 +34,9 @@
   .v-good { border-color: var(--good); background: color-mix(in srgb, var(--good) 10%, transparent); }
   .v-even { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 10%, transparent); }
   .v-bad { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, transparent); }
+  .mtabs { display: flex; gap: 6px; }
+  .mtabs button { font-size: .9rem; padding: 10px 18px; }
+  .mtabs button[aria-selected="true"] { background: var(--acc); border-color: var(--acc); color: #1a0a05; }
   .sum3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
   .sum3 div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
   .sum3 span { display: block; font: 700 .7rem/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
@@ -54,11 +57,12 @@
     <h1>⚔️ Raids · cost vs loot</h1>
     <p class="muted">Was the attack worth it? Enter what you lost and what you took. Troop costs come from the game's own troop table, per unit.</p>
   </div>
+  <div class="mtabs" id="mtabs" role="tablist" aria-label="Attack type"></div>  <!-- [RAIDS CHANGE 10] Raid (rally) / Solo march, each with its own numbers -->
 
   <section>
     <header><h2><span class="num">01</span> Your losses</h2><p class="muted small">From the battle report. One row per troop type and tier: add rows for a mixed squad.</p></header>
     <div class="card">
-      <label class="small" style="display:grid;gap:4px;color:var(--muted);max-width:320px">Players in the raid (losses and loot are shared equally)<input type="text" id="players" value="1" inputmode="numeric"></label>  <!-- [RAIDS CHANGE 1] rally share -->
+      <label class="small" id="playersWrap" style="display:grid;gap:4px;color:var(--muted);max-width:320px">Players in the raid (losses and loot are shared equally)<input type="text" id="players" value="1" inputmode="numeric"></label>  <!-- [RAIDS CHANGE 1] rally share -->
       <div class="rows" id="rows"></div>
       <div><button type="button" id="add">+ Add troop type</button></div>
       <div class="grid2">
@@ -116,9 +120,30 @@ const millions = v => { const x = Number(String(v || '').replace(/[^\d.]/g, ''))
 const mil = v => { const m = Math.round(v / 1e5) / 10; return (m === 0 ? '0' : m.toFixed(1)) + 'M'; };   // [RAIDS CHANGE 2] resources in millions, one decimal
 const short = v => { const a = Math.abs(v), s = v < 0 ? '−' : ''; return a >= 1e6 ? s + (a / 1e6).toFixed(1) + 'M' : a >= 1e3 ? s + Math.round(a / 1e3) + 'k' : s + Math.round(a); };
 const dur = s => { s = Math.round(s); const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`; };
-let ROWS = []; try { ROWS = JSON.parse(localStorage.getItem('dls-raid-rows') || '[]'); } catch (e) {}
-if (!ROWS.length) ROWS = [{ type: 'Infantry', tier: 'T5', dead: '', heavy: '', light: '' }];
-const save = () => { try { localStorage.setItem('dls-raid-rows', JSON.stringify(ROWS)); } catch (e) {} };
+/* [RAIDS CHANGE 10] two tabs, each keeps its own numbers: Raid (a rally, shared by its players) and Solo (one march, all yours) */
+const MODES = [['raid', 'Raid (rally)'], ['solo', 'Solo march']];
+let MODE = 'raid', ST = {};
+try { MODE = localStorage.getItem('dls-raid-mode') || 'raid'; ST = JSON.parse(localStorage.getItem('dls-raid-state') || '{}') || {}; } catch (e) {}
+if (!ST.raid) { try { ST.raid = { rows: JSON.parse(localStorage.getItem('dls-raid-rows') || '[]'), players: localStorage.getItem('dls-raid-players') || '1' }; } catch (e) { ST.raid = {}; } }
+const blankRow = () => ({ type: 'Infantry', tier: 'T5', dead: '', heavy: '', light: '' });
+let ROWS = (ST[MODE] && ST[MODE].rows && ST[MODE].rows.length) ? ST[MODE].rows : [blankRow()];
+const snap = () => ({ rows: ROWS, players: $('players').value, loot: RES.map(k => document.querySelector(`[data-loot=${k}]`).value), mine: $('mine').value, theirs: $('theirs').value });
+const save = () => { ST[MODE] = snap(); try { localStorage.setItem('dls-raid-state', JSON.stringify(ST)); localStorage.setItem('dls-raid-mode', MODE); } catch (e) {} };
+function showMode() {
+  $('mtabs').innerHTML = MODES.map(([k, l]) => `<button type="button" role="tab" data-mode="${k}" aria-selected="${k === MODE}">${l}</button>`).join('');
+  const st = ST[MODE] || {};
+  ROWS = st.rows && st.rows.length ? st.rows : [blankRow()];
+  $('players').value = MODE === 'solo' ? '1' : (st.players || '1');
+  $('playersWrap').style.display = MODE === 'solo' ? 'none' : 'grid';
+  RES.forEach((k, i) => { document.querySelector(`[data-loot=${k}]`).value = (st.loot || [])[i] || ''; });
+  $('mine').value = st.mine || ''; $('theirs').value = st.theirs || '';
+  drawRows();
+  DONE = false; $('stale').textContent = ''; $('verdict').innerHTML = ''; $('facts').innerHTML = ''; $('mark').style.left = '0'; $('riskTxt').textContent = 'Enter both numbers';
+  $('tbl').innerHTML = `<tr><td style="text-align:left;font-family:inherit;color:var(--muted)">${MODE === 'solo' ? 'Your own march: everything counts in full.' : 'A rally: the report\'s totals are shared equally by its players.'} Fill in your losses and all four loot amounts, then press Calculate.</td></tr>`;
+  if (window.dlsRouteSub) dlsRouteSub(MODE === 'raid' ? '' : MODE);
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (!b || b.dataset.mode === MODE) return; save(); MODE = b.dataset.mode; try { localStorage.setItem('dls-raid-mode', MODE); } catch (er) {} showMode(); });
+window.dlsOnRoute = r => { if (!MODES.some(m => m[0] === r)) return false; if (r !== MODE) { save(); MODE = r; try { localStorage.setItem('dls-raid-mode', MODE); } catch (er) {} showMode(); } return true; };   // #raids/solo
 
 function drawRows() {
   $('rows').innerHTML = ROWS.map((r, i) => `<div class="lrow" data-i="${i}">
@@ -164,7 +189,6 @@ function calc() {
   if (!empty.length) $('verdict').innerHTML = sum3 + (v ? `<div class="verdict ${v[0]}">${v[1]}<small>${v[2]}</small></div>` : '');   // facts and the risk check still update
   $('facts').innerHTML = [[`Troops dead`, fmt(dead)], [`Troops to heal`, fmt(hurt)], [`Power lost`, fmt(power)], [`Training time`, dur(tTime)], [`Healing time`, dur(hTime)]]
     .map(([k, x]) => `<span class="fact">${k}: <b>${x}</b></span>`).join('') + `<span class="fact">Time is for one queue, before speed-ups and buffs</span>`;
-  try { localStorage.setItem('dls-raid-players', String(P)); } catch (e) {}
   const mine = num($('mine').value), theirs = num($('theirs').value);
   if (mine && theirs) { const r = theirs / mine, pos = Math.min(100, Math.log10(Math.max(r, 0.1) * 10) / 2 * 100);
     $('mark').style.left = `calc(${pos}% - 2px)`;
@@ -172,8 +196,8 @@ function calc() {
   } else { $('mark').style.left = '0'; $('riskTxt').textContent = 'Enter both numbers'; }
   save();
 }
-let DONE = false;
-const changed = () => { save(); if (DONE) $('stale').textContent = 'Changed since the last result: press Calculate again.'; };
+var DONE = false;
+const changed = () => { setTimeout(save, 0); if (DONE) $('stale').textContent = 'Changed since the last result: press Calculate again.'; };
 $('rows').addEventListener('input', e => { const row = e.target.closest('[data-i]'), f = e.target.dataset.f; if (!row || !f) return; ROWS[+row.dataset.i][f] = e.target.value; changed(); });
 $('rows').addEventListener('change', e => { const row = e.target.closest('[data-i]'), f = e.target.dataset.f; if (!row || !f) return; ROWS[+row.dataset.i][f] = e.target.value; changed(); });
 $('rows').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (!b || ROWS.length < 2) return; ROWS.splice(+b.dataset.del, 1); drawRows(); changed(); });
@@ -194,9 +218,7 @@ $('fillall').onclick = () => {
   $('fillhint').textContent = `All four set to ${src.value}M.`; changed();
 };
 $('go').onclick = () => { DONE = true; $('stale').textContent = ''; calc(); };
-try { const p0 = localStorage.getItem('dls-raid-players'); if (p0) $('players').value = p0; } catch (e) {}
-drawRows();
-$('tbl').innerHTML = `<tr><td style="text-align:left;font-family:inherit;color:var(--muted)">Fill in your losses and all four loot amounts, then press Calculate.</td></tr>`;
+showMode();
 </script>
 </body>
 </html>
