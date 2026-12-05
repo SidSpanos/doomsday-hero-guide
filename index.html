@@ -8731,6 +8731,10 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   .v-good { border-color: var(--good); background: color-mix(in srgb, var(--good) 10%, transparent); }
   .v-even { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 10%, transparent); }
   .v-bad { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, transparent); }
+  .sum3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+  .sum3 div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .sum3 span { display: block; font: 700 .7rem/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .sum3 b { font: 800 1.6rem/1.2 var(--mono); }
   .verdict small { display: block; font-weight: 400; font-size: .85rem; color: var(--muted); margin-top: 4px; }
   .facts { display: flex; flex-wrap: wrap; gap: 8px; } .fact { background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: .85rem; } .fact b { font-family: var(--mono); }
   .risk { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
@@ -9261,7 +9265,12 @@ function calc() {
   const v = !C &amp;&amp; !L ? null : N &gt; C * 0.15 ? [&#x27;v-good&#x27;, `Worth it: ${mil(N)} resources ahead`, &#x27;The loot covers the cost of your losses with room to spare.&#x27;]
     : N &gt;= -C * 0.15 ? [&#x27;v-even&#x27;, `About break-even (${mil(N)})`, &#x27;You traded troops for roughly what they cost. Fine if the target had to be hit anyway.&#x27;]
     : [&#x27;v-bad&#x27;, `Not worth it: ${mil(-N)} resources behind`, L ? &#x27;The losses cost more than the loot. Hit weaker targets, or make sure your hospital has room.&#x27; : &#x27;No loot entered yet.&#x27;];
-  if (!empty.length) $(&#x27;verdict&#x27;).innerHTML = v ? `&lt;div class=&quot;verdict ${v[0]}&quot;&gt;${v[1]}&lt;small&gt;${v[2]}&lt;/small&gt;&lt;/div&gt;` : &#x27;&#x27;;   // facts and the risk check still update
+  // [RAIDS CHANGE 6] the three numbers behind the verdict, up front
+  const who = P &gt; 1 ? `your share, 1 of ${P}` : `the whole attack`;
+  const sum3 = `&lt;div class=&quot;sum3&quot;&gt;&lt;div&gt;&lt;span&gt;Your loot (${who})&lt;/span&gt;&lt;b&gt;${mil(L)}&lt;/b&gt;&lt;/div&gt;
+    &lt;div&gt;&lt;span&gt;Your cost (${who}): retrain ${mil(sum(cost.train))} + heal ${mil(sum(cost.heal))}&lt;/span&gt;&lt;b&gt;${mil(C)}&lt;/b&gt;&lt;/div&gt;
+    &lt;div&gt;&lt;span&gt;Net = loot − cost&lt;/span&gt;&lt;b class=&quot;${N &gt; 0 ? &#x27;pos&#x27; : N &lt; 0 ? &#x27;neg&#x27; : &#x27;&#x27;}&quot;&gt;${N &gt; 0 ? &#x27;+&#x27; : N &lt; 0 ? &#x27;−&#x27; : &#x27;&#x27;}${mil(Math.abs(N))}&lt;/b&gt;&lt;/div&gt;&lt;/div&gt;`;
+  if (!empty.length) $(&#x27;verdict&#x27;).innerHTML = sum3 + (v ? `&lt;div class=&quot;verdict ${v[0]}&quot;&gt;${v[1]}&lt;small&gt;${v[2]}&lt;/small&gt;&lt;/div&gt;` : &#x27;&#x27;);   // facts and the risk check still update
   $(&#x27;facts&#x27;).innerHTML = [[`Troops dead`, fmt(dead)], [`Troops to heal`, fmt(hurt)], [`Power lost`, fmt(power)], [`Training time`, dur(tTime)], [`Healing time`, dur(hTime)]]
     .map(([k, x]) =&gt; `&lt;span class=&quot;fact&quot;&gt;${k}: &lt;b&gt;${x}&lt;/b&gt;&lt;/span&gt;`).join(&#x27;&#x27;) + `&lt;span class=&quot;fact&quot;&gt;Time is for one queue, before speed-ups and buffs&lt;/span&gt;`;
   try { localStorage.setItem(&#x27;dls-raid-players&#x27;, String(P)); } catch (e) {}
