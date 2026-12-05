@@ -52,7 +52,9 @@
 
   <section>
     <header><h2><span class="num">01</span> Your losses</h2><p class="muted small">From the battle report. One row per troop type and tier: add rows for a mixed squad.</p></header>
-    <div class="card"><div class="rows" id="rows"></div>
+    <div class="card">
+      <label class="small" style="display:grid;gap:4px;color:var(--muted);max-width:320px">Players in the raid (losses and loot are shared equally)<input type="text" id="players" value="1" inputmode="numeric"></label>  <!-- [RAIDS CHANGE 1] rally share -->
+      <div class="rows" id="rows"></div>
       <div><button type="button" id="add">+ Add troop type</button></div>
       <div class="grid2">
         <label>Training cost discount % (research, buffs)<input type="text" id="dtrain" value="0" inputmode="decimal"></label>
@@ -117,17 +119,18 @@ function drawRows() {
     <button type="button" data-del="${i}" title="Remove this row" aria-label="Remove this row" ${ROWS.length < 2 ? 'disabled' : ''}>✕</button></div>`).join('');
 }
 function calc() {
+  const P = Math.max(1, num($('players').value) || 1), share = 1 / P;   // a rally: each player carries 1/P of the losses and the loot
   const dT = Math.min(100, num($('dtrain').value)) / 100, dH = Math.min(100, num($('dheal').value)) / 100, light = $('light').checked;
-  const cost = { train: {}, heal: {} }, loot = {}; RES.forEach(k => { cost.train[k] = 0; cost.heal[k] = 0; loot[k] = num(document.querySelector(`[data-loot=${k}]`).value); });
+  const cost = { train: {}, heal: {} }, loot = {}; RES.forEach(k => { cost.train[k] = 0; cost.heal[k] = 0; loot[k] = num(document.querySelector(`[data-loot=${k}]`).value) * share; });
   let power = 0, tTime = 0, hTime = 0, dead = 0, hurt = 0;
   ROWS.forEach(r => { const u = ((TROOPS.types || {})[r.type] || {})[r.tier]; if (!u) return;
-    const d = num(r.dead), h = num(r.heavy) + (light ? num(r.light) : 0);
+    const d = num(r.dead) * share, h = (num(r.heavy) + (light ? num(r.light) : 0)) * share;
     dead += d; hurt += h; power += d * u.power; tTime += d * u.time; hTime += h * u.healTime;
     RES.forEach(k => { cost.train[k] += d * (u.train[k] || 0) * (1 - dT); cost.heal[k] += h * (u.heal[k] || 0) * (1 - dH); }); });
   const tot = {}, net = {}; RES.forEach(k => { tot[k] = cost.train[k] + cost.heal[k]; net[k] = loot[k] - tot[k]; });
   const sum = o => RES.reduce((a, k) => a + o[k], 0);
   const cell = v => `<td class="${v > 0 ? 'pos' : v < 0 ? 'neg' : ''}">${v ? (v > 0 ? '+' : '') + fmt(v) : '0'}</td>`;
-  $('tbl').innerHTML = `<tr><th></th>${RES.map(k => `<th class="res-${k}">${k}</th>`).join('')}<th>Total</th></tr>
+  $('tbl').innerHTML = (P > 1 ? `<caption style="text-align:left;padding:0 8px 8px;color:var(--muted);font-size:.85rem">Your share: 1 of ${P} players (the report's totals ÷ ${P})</caption>` : ``) + `<tr><th></th>${RES.map(k => `<th class="res-${k}">${k}</th>`).join('')}<th>Total</th></tr>
     <tr><td>Retrain the dead</td>${RES.map(k => `<td>${fmt(cost.train[k])}</td>`).join('')}<td>${fmt(sum(cost.train))}</td></tr>
     <tr><td>Heal the wounded</td>${RES.map(k => `<td>${fmt(cost.heal[k])}</td>`).join('')}<td>${fmt(sum(cost.heal))}</td></tr>
     <tr><td>Loot</td>${RES.map(k => `<td>${fmt(loot[k])}</td>`).join('')}<td>${fmt(sum(loot))}</td></tr>
@@ -139,6 +142,7 @@ function calc() {
   $('verdict').innerHTML = v ? `<div class="verdict ${v[0]}">${v[1]}<small>${v[2]}</small></div>` : '';
   $('facts').innerHTML = [[`Troops dead`, fmt(dead)], [`Troops to heal`, fmt(hurt)], [`Power lost`, fmt(power)], [`Training time`, dur(tTime)], [`Healing time`, dur(hTime)]]
     .map(([k, x]) => `<span class="fact">${k}: <b>${x}</b></span>`).join('') + `<span class="fact">Time is for one queue, before speed-ups and buffs</span>`;
+  try { localStorage.setItem('dls-raid-players', String(P)); } catch (e) {}
   const mine = num($('mine').value), theirs = num($('theirs').value);
   if (mine && theirs) { const r = theirs / mine, pos = Math.min(100, Math.log10(Math.max(r, 0.1) * 10) / 2 * 100);
     $('mark').style.left = `calc(${pos}% - 2px)`;
@@ -151,6 +155,7 @@ $('rows').addEventListener('change', e => { const row = e.target.closest('[data-
 $('rows').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (!b || ROWS.length < 2) return; ROWS.splice(+b.dataset.del, 1); drawRows(); calc(); });
 $('add').onclick = () => { ROWS.push({ type: 'Infantry', tier: 'T5', dead: '', heavy: '', light: '' }); drawRows(); calc(); };
 document.querySelectorAll('input:not([data-f])').forEach(el => el.addEventListener('input', calc));
+try { const p0 = localStorage.getItem('dls-raid-players'); if (p0) $('players').value = p0; } catch (e) {}
 drawRows(); calc();
 </script>
 </body>

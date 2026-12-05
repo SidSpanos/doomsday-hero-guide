@@ -8749,7 +8749,9 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
 
   &lt;section&gt;
     &lt;header&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;01&lt;/span&gt; Your losses&lt;/h2&gt;&lt;p class=&quot;muted small&quot;&gt;From the battle report. One row per troop type and tier: add rows for a mixed squad.&lt;/p&gt;&lt;/header&gt;
-    &lt;div class=&quot;card&quot;&gt;&lt;div class=&quot;rows&quot; id=&quot;rows&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;card&quot;&gt;
+      &lt;label class=&quot;small&quot; style=&quot;display:grid;gap:4px;color:var(--muted);max-width:320px&quot;&gt;Players in the raid (losses and loot are shared equally)&lt;input type=&quot;text&quot; id=&quot;players&quot; value=&quot;1&quot; inputmode=&quot;numeric&quot;&gt;&lt;/label&gt;  &lt;!-- [RAIDS CHANGE 1] rally share --&gt;
+      &lt;div class=&quot;rows&quot; id=&quot;rows&quot;&gt;&lt;/div&gt;
       &lt;div&gt;&lt;button type=&quot;button&quot; id=&quot;add&quot;&gt;+ Add troop type&lt;/button&gt;&lt;/div&gt;
       &lt;div class=&quot;grid2&quot;&gt;
         &lt;label&gt;Training cost discount % (research, buffs)&lt;input type=&quot;text&quot; id=&quot;dtrain&quot; value=&quot;0&quot; inputmode=&quot;decimal&quot;&gt;&lt;/label&gt;
@@ -9228,17 +9230,18 @@ function drawRows() {
     &lt;button type=&quot;button&quot; data-del=&quot;${i}&quot; title=&quot;Remove this row&quot; aria-label=&quot;Remove this row&quot; ${ROWS.length &lt; 2 ? &#x27;disabled&#x27; : &#x27;&#x27;}&gt;✕&lt;/button&gt;&lt;/div&gt;`).join(&#x27;&#x27;);
 }
 function calc() {
+  const P = Math.max(1, num($(&#x27;players&#x27;).value) || 1), share = 1 / P;   // a rally: each player carries 1/P of the losses and the loot
   const dT = Math.min(100, num($(&#x27;dtrain&#x27;).value)) / 100, dH = Math.min(100, num($(&#x27;dheal&#x27;).value)) / 100, light = $(&#x27;light&#x27;).checked;
-  const cost = { train: {}, heal: {} }, loot = {}; RES.forEach(k =&gt; { cost.train[k] = 0; cost.heal[k] = 0; loot[k] = num(document.querySelector(`[data-loot=${k}]`).value); });
+  const cost = { train: {}, heal: {} }, loot = {}; RES.forEach(k =&gt; { cost.train[k] = 0; cost.heal[k] = 0; loot[k] = num(document.querySelector(`[data-loot=${k}]`).value) * share; });
   let power = 0, tTime = 0, hTime = 0, dead = 0, hurt = 0;
   ROWS.forEach(r =&gt; { const u = ((TROOPS.types || {})[r.type] || {})[r.tier]; if (!u) return;
-    const d = num(r.dead), h = num(r.heavy) + (light ? num(r.light) : 0);
+    const d = num(r.dead) * share, h = (num(r.heavy) + (light ? num(r.light) : 0)) * share;
     dead += d; hurt += h; power += d * u.power; tTime += d * u.time; hTime += h * u.healTime;
     RES.forEach(k =&gt; { cost.train[k] += d * (u.train[k] || 0) * (1 - dT); cost.heal[k] += h * (u.heal[k] || 0) * (1 - dH); }); });
   const tot = {}, net = {}; RES.forEach(k =&gt; { tot[k] = cost.train[k] + cost.heal[k]; net[k] = loot[k] - tot[k]; });
   const sum = o =&gt; RES.reduce((a, k) =&gt; a + o[k], 0);
   const cell = v =&gt; `&lt;td class=&quot;${v &gt; 0 ? &#x27;pos&#x27; : v &lt; 0 ? &#x27;neg&#x27; : &#x27;&#x27;}&quot;&gt;${v ? (v &gt; 0 ? &#x27;+&#x27; : &#x27;&#x27;) + fmt(v) : &#x27;0&#x27;}&lt;/td&gt;`;
-  $(&#x27;tbl&#x27;).innerHTML = `&lt;tr&gt;&lt;th&gt;&lt;/th&gt;${RES.map(k =&gt; `&lt;th class=&quot;res-${k}&quot;&gt;${k}&lt;/th&gt;`).join(&#x27;&#x27;)}&lt;th&gt;Total&lt;/th&gt;&lt;/tr&gt;
+  $(&#x27;tbl&#x27;).innerHTML = (P &gt; 1 ? `&lt;caption style=&quot;text-align:left;padding:0 8px 8px;color:var(--muted);font-size:.85rem&quot;&gt;Your share: 1 of ${P} players (the report&#x27;s totals ÷ ${P})&lt;/caption&gt;` : ``) + `&lt;tr&gt;&lt;th&gt;&lt;/th&gt;${RES.map(k =&gt; `&lt;th class=&quot;res-${k}&quot;&gt;${k}&lt;/th&gt;`).join(&#x27;&#x27;)}&lt;th&gt;Total&lt;/th&gt;&lt;/tr&gt;
     &lt;tr&gt;&lt;td&gt;Retrain the dead&lt;/td&gt;${RES.map(k =&gt; `&lt;td&gt;${fmt(cost.train[k])}&lt;/td&gt;`).join(&#x27;&#x27;)}&lt;td&gt;${fmt(sum(cost.train))}&lt;/td&gt;&lt;/tr&gt;
     &lt;tr&gt;&lt;td&gt;Heal the wounded&lt;/td&gt;${RES.map(k =&gt; `&lt;td&gt;${fmt(cost.heal[k])}&lt;/td&gt;`).join(&#x27;&#x27;)}&lt;td&gt;${fmt(sum(cost.heal))}&lt;/td&gt;&lt;/tr&gt;
     &lt;tr&gt;&lt;td&gt;Loot&lt;/td&gt;${RES.map(k =&gt; `&lt;td&gt;${fmt(loot[k])}&lt;/td&gt;`).join(&#x27;&#x27;)}&lt;td&gt;${fmt(sum(loot))}&lt;/td&gt;&lt;/tr&gt;
@@ -9250,6 +9253,7 @@ function calc() {
   $(&#x27;verdict&#x27;).innerHTML = v ? `&lt;div class=&quot;verdict ${v[0]}&quot;&gt;${v[1]}&lt;small&gt;${v[2]}&lt;/small&gt;&lt;/div&gt;` : &#x27;&#x27;;
   $(&#x27;facts&#x27;).innerHTML = [[`Troops dead`, fmt(dead)], [`Troops to heal`, fmt(hurt)], [`Power lost`, fmt(power)], [`Training time`, dur(tTime)], [`Healing time`, dur(hTime)]]
     .map(([k, x]) =&gt; `&lt;span class=&quot;fact&quot;&gt;${k}: &lt;b&gt;${x}&lt;/b&gt;&lt;/span&gt;`).join(&#x27;&#x27;) + `&lt;span class=&quot;fact&quot;&gt;Time is for one queue, before speed-ups and buffs&lt;/span&gt;`;
+  try { localStorage.setItem(&#x27;dls-raid-players&#x27;, String(P)); } catch (e) {}
   const mine = num($(&#x27;mine&#x27;).value), theirs = num($(&#x27;theirs&#x27;).value);
   if (mine &amp;&amp; theirs) { const r = theirs / mine, pos = Math.min(100, Math.log10(Math.max(r, 0.1) * 10) / 2 * 100);
     $(&#x27;mark&#x27;).style.left = `calc(${pos}% - 2px)`;
@@ -9262,6 +9266,7 @@ $(&#x27;rows&#x27;).addEventListener(&#x27;change&#x27;, e =&gt; { const row = e
 $(&#x27;rows&#x27;).addEventListener(&#x27;click&#x27;, e =&gt; { const b = e.target.closest(&#x27;[data-del]&#x27;); if (!b || ROWS.length &lt; 2) return; ROWS.splice(+b.dataset.del, 1); drawRows(); calc(); });
 $(&#x27;add&#x27;).onclick = () =&gt; { ROWS.push({ type: &#x27;Infantry&#x27;, tier: &#x27;T5&#x27;, dead: &#x27;&#x27;, heavy: &#x27;&#x27;, light: &#x27;&#x27; }); drawRows(); calc(); };
 document.querySelectorAll(&#x27;input:not([data-f])&#x27;).forEach(el =&gt; el.addEventListener(&#x27;input&#x27;, calc));
+try { const p0 = localStorage.getItem(&#x27;dls-raid-players&#x27;); if (p0) $(&#x27;players&#x27;).value = p0; } catch (e) {}
 drawRows(); calc();
 &lt;/script&gt;
 &lt;script&gt;/* [COMBINED] click any hero name -&gt; character sheet */
