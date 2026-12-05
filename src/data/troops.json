@@ -1,0 +1,415 @@
+{
+ "source": "gameconfig_troop (game data), per 1 unit, before research and buffs",
+ "types": {
+  "Infantry": {
+   "T1": {
+    "name": "Ruffian",
+    "train": {
+     "food": 50,
+     "wood": 50
+    },
+    "heal": {
+     "food": 20,
+     "wood": 20
+    },
+    "time": 15,
+    "healTime": 0,
+    "power": 1,
+    "load": 8
+   },
+   "T2": {
+    "name": "Looter",
+    "train": {
+     "food": 100,
+     "wood": 100
+    },
+    "heal": {
+     "food": 40,
+     "wood": 40
+    },
+    "time": 30,
+    "healTime": 1,
+    "power": 2,
+    "load": 10
+   },
+   "T3": {
+    "name": "Assaulter",
+    "train": {
+     "food": 150,
+     "wood": 150,
+     "oil": 5
+    },
+    "heal": {
+     "food": 60,
+     "wood": 60,
+     "oil": 2
+    },
+    "time": 60,
+    "healTime": 2,
+    "power": 3,
+    "load": 12
+   },
+   "T4": {
+    "name": "Elite Destroyer",
+    "train": {
+     "food": 360,
+     "wood": 360,
+     "oil": 15
+    },
+    "heal": {
+     "food": 144,
+     "wood": 144,
+     "oil": 6
+    },
+    "time": 80,
+    "healTime": 3,
+    "power": 5,
+    "load": 13
+   },
+   "T5": {
+    "name": "Armored Destroyer",
+    "train": {
+     "food": 500,
+     "wood": 500,
+     "oil": 100
+    },
+    "heal": {
+     "food": 200,
+     "wood": 200,
+     "oil": 40
+    },
+    "time": 100,
+    "healTime": 4,
+    "power": 9,
+    "load": 14
+   },
+   "T6": {
+    "name": "Ace Destroyer",
+    "train": {
+     "food": 900,
+     "wood": 900,
+     "oil": 180
+    },
+    "heal": {
+     "food": 360,
+     "wood": 360,
+     "oil": 72
+    },
+    "time": 120,
+    "healTime": 5,
+    "power": 15,
+    "load": 16
+   }
+  },
+  "Rider": {
+   "T1": {
+    "name": "Iron Cavalry",
+    "train": {
+     "food": 30,
+     "wood": 70
+    },
+    "heal": {
+     "food": 12,
+     "wood": 28
+    },
+    "time": 15,
+    "healTime": 0,
+    "power": 1,
+    "load": 6
+   },
+   "T2": {
+    "name": "Exile",
+    "train": {
+     "wood": 100,
+     "steel": 50
+    },
+    "heal": {
+     "wood": 40,
+     "steel": 20
+    },
+    "time": 30,
+    "healTime": 1,
+    "power": 2,
+    "load": 8
+   },
+   "T3": {
+    "name": "Biker",
+    "train": {
+     "wood": 150,
+     "steel": 75,
+     "oil": 5
+    },
+    "heal": {
+     "wood": 60,
+     "steel": 30,
+     "oil": 2
+    },
+    "time": 60,
+    "healTime": 2,
+    "power": 3,
+    "load": 9
+   },
+   "T4": {
+    "name": "Elite Trailblazer",
+    "train": {
+     "wood": 360,
+     "steel": 180,
+     "oil": 15
+    },
+    "heal": {
+     "wood": 144,
+     "steel": 72,
+     "oil": 6
+    },
+    "time": 80,
+    "healTime": 3,
+    "power": 5,
+    "load": 10
+   },
+   "T5": {
+    "name": "Armored Trailblazer",
+    "train": {
+     "wood": 500,
+     "steel": 250,
+     "oil": 100
+    },
+    "heal": {
+     "wood": 200,
+     "steel": 100,
+     "oil": 40
+    },
+    "time": 100,
+    "healTime": 4,
+    "power": 9,
+    "load": 11
+   },
+   "T6": {
+    "name": "Ace Trailblazer",
+    "train": {
+     "wood": 900,
+     "steel": 450,
+     "oil": 180
+    },
+    "heal": {
+     "wood": 360,
+     "steel": 180,
+     "oil": 72
+    },
+    "time": 120,
+    "healTime": 5,
+    "power": 15,
+    "load": 13
+   }
+  },
+  "Ranged": {
+   "T1": {
+    "name": "Ranger",
+    "train": {
+     "food": 70,
+     "wood": 30
+    },
+    "heal": {
+     "food": 28,
+     "wood": 12
+    },
+    "time": 15,
+    "healTime": 0,
+    "power": 1,
+    "load": 7
+   },
+   "T2": {
+    "name": "Rogue",
+    "train": {
+     "food": 100,
+     "steel": 50
+    },
+    "heal": {
+     "food": 40,
+     "steel": 20
+    },
+    "time": 30,
+    "healTime": 1,
+    "power": 2,
+    "load": 9
+   },
+   "T3": {
+    "name": "Archer",
+    "train": {
+     "food": 150,
+     "steel": 75,
+     "oil": 5
+    },
+    "heal": {
+     "food": 60,
+     "steel": 30,
+     "oil": 2
+    },
+    "time": 60,
+    "healTime": 2,
+    "power": 3,
+    "load": 10
+   },
+   "T4": {
+    "name": "Elite Heart Piercer",
+    "train": {
+     "food": 360,
+     "steel": 180,
+     "oil": 15
+    },
+    "heal": {
+     "food": 144,
+     "steel": 72,
+     "oil": 6
+    },
+    "time": 80,
+    "healTime": 3,
+    "power": 5,
+    "load": 11
+   },
+   "T5": {
+    "name": "Armored Heart Piercer",
+    "train": {
+     "food": 500,
+     "steel": 250,
+     "oil": 100
+    },
+    "heal": {
+     "food": 200,
+     "steel": 100,
+     "oil": 40
+    },
+    "time": 100,
+    "healTime": 4,
+    "power": 9,
+    "load": 12
+   },
+   "T6": {
+    "name": "Freedom",
+    "train": {
+     "food": 900,
+     "steel": 450,
+     "oil": 180
+    },
+    "heal": {
+     "food": 360,
+     "steel": 180,
+     "oil": 72
+    },
+    "time": 120,
+    "healTime": 5,
+    "power": 15,
+    "load": 14
+   }
+  },
+  "Engine": {
+   "T1": {
+    "name": "Rover",
+    "train": {
+     "food": 60,
+     "wood": 60
+    },
+    "heal": {
+     "food": 24,
+     "wood": 24
+    },
+    "time": 15,
+    "healTime": 0,
+    "power": 1,
+    "load": 18
+   },
+   "T2": {
+    "name": "Crasher",
+    "train": {
+     "food": 70,
+     "wood": 70,
+     "steel": 50
+    },
+    "heal": {
+     "food": 28,
+     "wood": 28,
+     "steel": 20
+    },
+    "time": 30,
+    "healTime": 1,
+    "power": 2,
+    "load": 21
+   },
+   "T3": {
+    "name": "Crusher",
+    "train": {
+     "food": 100,
+     "wood": 100,
+     "steel": 75,
+     "oil": 5
+    },
+    "heal": {
+     "food": 38,
+     "wood": 38,
+     "steel": 29,
+     "oil": 2
+    },
+    "time": 60,
+    "healTime": 2,
+    "power": 3,
+    "load": 23
+   },
+   "T4": {
+    "name": "Elite Large Pickup",
+    "train": {
+     "food": 240,
+     "wood": 240,
+     "steel": 100,
+     "oil": 15
+    },
+    "heal": {
+     "food": 89,
+     "wood": 89,
+     "steel": 37,
+     "oil": 6
+    },
+    "time": 80,
+    "healTime": 3,
+    "power": 5,
+    "load": 25
+   },
+   "T5": {
+    "name": "Armored Hummer",
+    "train": {
+     "food": 360,
+     "wood": 360,
+     "steel": 150,
+     "oil": 100
+    },
+    "heal": {
+     "food": 130,
+     "wood": 130,
+     "steel": 54,
+     "oil": 36
+    },
+    "time": 100,
+    "healTime": 4,
+    "power": 9,
+    "load": 27
+   },
+   "T6": {
+    "name": "Ace Armored Vehicle",
+    "train": {
+     "food": 600,
+     "wood": 600,
+     "steel": 300,
+     "oil": 180
+    },
+    "heal": {
+     "food": 210,
+     "wood": 210,
+     "steel": 105,
+     "oil": 63
+    },
+    "time": 120,
+    "healTime": 5,
+    "power": 15,
+    "load": 32
+   }
+  }
+ }
+}
