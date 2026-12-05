@@ -8762,17 +8762,19 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   &lt;/section&gt;
 
   &lt;section&gt;
-    &lt;header&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;02&lt;/span&gt; Your loot&lt;/h2&gt;&lt;p class=&quot;muted small&quot;&gt;From the Victory mail.&lt;/p&gt;&lt;/header&gt;
+    &lt;header&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;02&lt;/span&gt; Your loot&lt;/h2&gt;&lt;p class=&quot;muted small&quot;&gt;From the Victory mail. Fill in all four (0 if none): the result waits until they are.&lt;/p&gt;&lt;/header&gt;
     &lt;div class=&quot;card grid4&quot;&gt;
-      &lt;label&gt;&lt;span class=&quot;res-food&quot;&gt;Food&lt;/span&gt;&lt;input type=&quot;text&quot; data-loot=&quot;food&quot; value=&quot;0&quot; inputmode=&quot;numeric&quot;&gt;&lt;/label&gt;
-      &lt;label&gt;&lt;span class=&quot;res-wood&quot;&gt;Wood&lt;/span&gt;&lt;input type=&quot;text&quot; data-loot=&quot;wood&quot; value=&quot;0&quot; inputmode=&quot;numeric&quot;&gt;&lt;/label&gt;
-      &lt;label&gt;&lt;span class=&quot;res-steel&quot;&gt;Steel&lt;/span&gt;&lt;input type=&quot;text&quot; data-loot=&quot;steel&quot; value=&quot;0&quot; inputmode=&quot;numeric&quot;&gt;&lt;/label&gt;
-      &lt;label&gt;&lt;span class=&quot;res-oil&quot;&gt;Oil&lt;/span&gt;&lt;input type=&quot;text&quot; data-loot=&quot;oil&quot; value=&quot;0&quot; inputmode=&quot;numeric&quot;&gt;&lt;/label&gt;
+      &lt;label&gt;&lt;span class=&quot;res-food&quot;&gt;Food&lt;/span&gt;&lt;input type=&quot;text&quot; data-loot=&quot;food&quot; value=&quot;&quot; placeholder=&quot;enter (0 if none)&quot; inputmode=&quot;numeric&quot;&gt;&lt;/label&gt;
+      &lt;label&gt;&lt;span class=&quot;res-wood&quot;&gt;Wood&lt;/span&gt;&lt;input type=&quot;text&quot; data-loot=&quot;wood&quot; value=&quot;&quot; placeholder=&quot;enter (0 if none)&quot; inputmode=&quot;numeric&quot;&gt;&lt;/label&gt;
+      &lt;label&gt;&lt;span class=&quot;res-steel&quot;&gt;Steel&lt;/span&gt;&lt;input type=&quot;text&quot; data-loot=&quot;steel&quot; value=&quot;&quot; placeholder=&quot;enter (0 if none)&quot; inputmode=&quot;numeric&quot;&gt;&lt;/label&gt;
+      &lt;label&gt;&lt;span class=&quot;res-oil&quot;&gt;Oil&lt;/span&gt;&lt;input type=&quot;text&quot; data-loot=&quot;oil&quot; value=&quot;&quot; placeholder=&quot;enter (0 if none)&quot; inputmode=&quot;numeric&quot;&gt;&lt;/label&gt;
     &lt;/div&gt;
   &lt;/section&gt;
 
   &lt;section&gt;
     &lt;header&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;03&lt;/span&gt; The result&lt;/h2&gt;&lt;/header&gt;
+    &lt;div&gt;&lt;button type=&quot;button&quot; id=&quot;go&quot; style=&quot;font-size:.95rem;padding:11px 22px;border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,transparent)&quot;&gt;Calculate&lt;/button&gt;  &lt;!-- [RAIDS CHANGE 4] nothing is worked out until this is pressed --&gt;
+      &lt;span class=&quot;muted small&quot; id=&quot;stale&quot; style=&quot;margin-left:10px&quot;&gt;&lt;/span&gt;&lt;/div&gt;
     &lt;div id=&quot;verdict&quot;&gt;&lt;/div&gt;
     &lt;div class=&quot;card&quot; style=&quot;overflow-x:auto&quot;&gt;&lt;table id=&quot;tbl&quot;&gt;&lt;/table&gt;&lt;/div&gt;
     &lt;div class=&quot;facts&quot; id=&quot;facts&quot;&gt;&lt;/div&gt;
@@ -9247,11 +9249,17 @@ function calc() {
     &lt;tr&gt;&lt;td&gt;Heal the wounded&lt;/td&gt;${RES.map(k =&gt; `&lt;td&gt;${mil(cost.heal[k])}&lt;/td&gt;`).join(&#x27;&#x27;)}&lt;td&gt;${mil(sum(cost.heal))}&lt;/td&gt;&lt;/tr&gt;
     &lt;tr&gt;&lt;td&gt;Loot&lt;/td&gt;${RES.map(k =&gt; `&lt;td&gt;${mil(loot[k])}&lt;/td&gt;`).join(&#x27;&#x27;)}&lt;td&gt;${mil(sum(loot))}&lt;/td&gt;&lt;/tr&gt;
     &lt;tr class=&quot;net&quot;&gt;&lt;td&gt;Net&lt;/td&gt;${RES.map(k =&gt; cell(net[k])).join(&#x27;&#x27;)}${cell(sum(net))}&lt;/tr&gt;`;
+  // [RAIDS CHANGE 3] no result until every loot field has a value: one filled field must not stand in for the others
+  const empty = RES.filter(k =&gt; document.querySelector(`[data-loot=${k}]`).value.trim() === &#x27;&#x27;);
+  if (empty.length) {
+    $(&#x27;tbl&#x27;).innerHTML = `&lt;tr&gt;&lt;td style=&quot;text-align:left;font-family:inherit;color:var(--muted)&quot;&gt;Fill in the loot for ${empty.map(k =&gt; k[0].toUpperCase() + k.slice(1)).join(&#x27;, &#x27;)} (0 if none) to see the result.&lt;/td&gt;&lt;/tr&gt;`;
+    $(&#x27;verdict&#x27;).innerHTML = &#x27;&#x27;;
+  }
   const N = sum(net), C = sum(tot), L = sum(loot);
   const v = !C &amp;&amp; !L ? null : N &gt; C * 0.15 ? [&#x27;v-good&#x27;, `Worth it: ${mil(N)} resources ahead`, &#x27;The loot covers the cost of your losses with room to spare.&#x27;]
     : N &gt;= -C * 0.15 ? [&#x27;v-even&#x27;, `About break-even (${mil(N)})`, &#x27;You traded troops for roughly what they cost. Fine if the target had to be hit anyway.&#x27;]
     : [&#x27;v-bad&#x27;, `Not worth it: ${mil(-N)} resources behind`, L ? &#x27;The losses cost more than the loot. Hit weaker targets, or make sure your hospital has room.&#x27; : &#x27;No loot entered yet.&#x27;];
-  $(&#x27;verdict&#x27;).innerHTML = v ? `&lt;div class=&quot;verdict ${v[0]}&quot;&gt;${v[1]}&lt;small&gt;${v[2]}&lt;/small&gt;&lt;/div&gt;` : &#x27;&#x27;;
+  if (!empty.length) $(&#x27;verdict&#x27;).innerHTML = v ? `&lt;div class=&quot;verdict ${v[0]}&quot;&gt;${v[1]}&lt;small&gt;${v[2]}&lt;/small&gt;&lt;/div&gt;` : &#x27;&#x27;;   // facts and the risk check still update
   $(&#x27;facts&#x27;).innerHTML = [[`Troops dead`, fmt(dead)], [`Troops to heal`, fmt(hurt)], [`Power lost`, fmt(power)], [`Training time`, dur(tTime)], [`Healing time`, dur(hTime)]]
     .map(([k, x]) =&gt; `&lt;span class=&quot;fact&quot;&gt;${k}: &lt;b&gt;${x}&lt;/b&gt;&lt;/span&gt;`).join(&#x27;&#x27;) + `&lt;span class=&quot;fact&quot;&gt;Time is for one queue, before speed-ups and buffs&lt;/span&gt;`;
   try { localStorage.setItem(&#x27;dls-raid-players&#x27;, String(P)); } catch (e) {}
@@ -9262,13 +9270,17 @@ function calc() {
   } else { $(&#x27;mark&#x27;).style.left = &#x27;0&#x27;; $(&#x27;riskTxt&#x27;).textContent = &#x27;Enter both numbers&#x27;; }
   save();
 }
-$(&#x27;rows&#x27;).addEventListener(&#x27;input&#x27;, e =&gt; { const row = e.target.closest(&#x27;[data-i]&#x27;), f = e.target.dataset.f; if (!row || !f) return; ROWS[+row.dataset.i][f] = e.target.value; calc(); });
-$(&#x27;rows&#x27;).addEventListener(&#x27;change&#x27;, e =&gt; { const row = e.target.closest(&#x27;[data-i]&#x27;), f = e.target.dataset.f; if (!row || !f) return; ROWS[+row.dataset.i][f] = e.target.value; calc(); });
-$(&#x27;rows&#x27;).addEventListener(&#x27;click&#x27;, e =&gt; { const b = e.target.closest(&#x27;[data-del]&#x27;); if (!b || ROWS.length &lt; 2) return; ROWS.splice(+b.dataset.del, 1); drawRows(); calc(); });
-$(&#x27;add&#x27;).onclick = () =&gt; { ROWS.push({ type: &#x27;Infantry&#x27;, tier: &#x27;T5&#x27;, dead: &#x27;&#x27;, heavy: &#x27;&#x27;, light: &#x27;&#x27; }); drawRows(); calc(); };
-document.querySelectorAll(&#x27;input:not([data-f])&#x27;).forEach(el =&gt; el.addEventListener(&#x27;input&#x27;, calc));
+let DONE = false;
+const changed = () =&gt; { save(); if (DONE) $(&#x27;stale&#x27;).textContent = &#x27;Changed since the last result: press Calculate again.&#x27;; };
+$(&#x27;rows&#x27;).addEventListener(&#x27;input&#x27;, e =&gt; { const row = e.target.closest(&#x27;[data-i]&#x27;), f = e.target.dataset.f; if (!row || !f) return; ROWS[+row.dataset.i][f] = e.target.value; changed(); });
+$(&#x27;rows&#x27;).addEventListener(&#x27;change&#x27;, e =&gt; { const row = e.target.closest(&#x27;[data-i]&#x27;), f = e.target.dataset.f; if (!row || !f) return; ROWS[+row.dataset.i][f] = e.target.value; changed(); });
+$(&#x27;rows&#x27;).addEventListener(&#x27;click&#x27;, e =&gt; { const b = e.target.closest(&#x27;[data-del]&#x27;); if (!b || ROWS.length &lt; 2) return; ROWS.splice(+b.dataset.del, 1); drawRows(); changed(); });
+$(&#x27;add&#x27;).onclick = () =&gt; { ROWS.push({ type: &#x27;Infantry&#x27;, tier: &#x27;T5&#x27;, dead: &#x27;&#x27;, heavy: &#x27;&#x27;, light: &#x27;&#x27; }); drawRows(); changed(); };
+document.querySelectorAll(&#x27;input:not([data-f])&#x27;).forEach(el =&gt; el.addEventListener(&#x27;input&#x27;, changed));
+$(&#x27;go&#x27;).onclick = () =&gt; { DONE = true; $(&#x27;stale&#x27;).textContent = &#x27;&#x27;; calc(); };
 try { const p0 = localStorage.getItem(&#x27;dls-raid-players&#x27;); if (p0) $(&#x27;players&#x27;).value = p0; } catch (e) {}
-drawRows(); calc();
+drawRows();
+$(&#x27;tbl&#x27;).innerHTML = `&lt;tr&gt;&lt;td style=&quot;text-align:left;font-family:inherit;color:var(--muted)&quot;&gt;Fill in your losses and all four loot amounts, then press Calculate.&lt;/td&gt;&lt;/tr&gt;`;
 &lt;/script&gt;
 &lt;script&gt;/* [COMBINED] click any hero name -&gt; character sheet */
 (function () {
