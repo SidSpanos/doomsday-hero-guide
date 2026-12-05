@@ -165,6 +165,16 @@ def _theory():
     t = json.load(open(srcf('data/tiers.json'), encoding='utf-8'))
     tal = json.load(open(srcf('data/talents.json'), encoding='utf-8'))['heroTrees']
     ids = _ids(); out = {}
+    # top-10 proof: each player once per capture day; rank-weighted share of top-10 lineups (#1 = 1.0 ... #10 = 0.55)
+    t10, tw, n10 = {}, {}, 0
+    for d, m in _meta_days().items():
+        for pl in m['players']:
+            if not pl.get('lineup') or not pl.get('rank') or pl['rank'] > 10: continue
+            n10 += 1; w = 1 - (pl['rank'] - 1) * 0.05
+            for gid in set(pl['lineup']):
+                sl = ids.get(str(gid))
+                if sl: t10[sl] = t10.get(sl, 0) + 1; tw[sl] = tw.get(sl, 0) + w
+    twmax = max(tw.values()) if tw else 1
     for h in c:
         g = ids.get(str((h.get('icons') or {}).get('iconId')), h['id'])
         tiers = [x for x in (h.get('tier'), t['published'].get(h['id']), (t['player'].get(h['id']) or {}).get('base')) if x in TIER_PTS]
@@ -179,11 +189,14 @@ def _theory():
         if core < 1 and 'Zombie Hunter' in tr: U = max(U, 4)
         if 'Gather' in tr and core < 1: U = min(U, 2.5)
         U = round(min(10, U), 1)
-        A = 2.0 if h['id'] in COLLAB else {'Legendary': 6.0, 'Elite': 9.0}.get(h['rarity'], 10.0)
+        if t10.get(g):  # proven in the top 10 = proven PvP hero: at least two core modes' worth of Utility
+            U = max(U, 7.0)
+        U = round(min(10, U), 1)
+        A = 5.0 if h['id'] in COLLAB else {'Legendary': 8.0, 'Elite': 9.0}.get(h['rarity'], 10.0)  # tie-breaker range only
         tp = t['player'].get(h['id']) or {}
         jump = tp.get('transcended') if tp.get('transcended') in TIER_PTS and TIER_PTS[tp['transcended']] - TIER_PTS.get(tp.get('base'), 0) >= 1 else None
         modes = [m for m, v in (('Rally', rally), ('Garrison', garr), ('Field', field)) if v >= 1] + [m + '?' for m, v in (('Rally', rally), ('Garrison', garr), ('Field', field)) if v == 0.5] + (['Support'] if 'Support' in tr else []) + niche
-        out[g] = {'P': P, 'U': U, 'A': A, 'tiers': tiers, 'modes': modes, 'squad': h.get('squadType', ''), 'rarity': h['rarity'],
+        out[g] = {'P': P, 'U': U, 'A': A, 't10': t10.get(g, 0), 'tw': round(tw.get(g, 0) / twmax, 3), 'n10': n10, 'tiers': tiers, 'modes': modes, 'squad': h.get('squadType', ''), 'rarity': h['rarity'],
                   'jump': [tp.get('base'), jump] if jump else None, 'note': THEORY_NOTES.get(h['id']), 'collab': h['id'] in COLLAB}
     return out
 def theory_js(): return '<script>window.DLS_THEORY = ' + json.dumps(_theory(), ensure_ascii=False, separators=(',', ':')) + ';</script>'

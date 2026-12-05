@@ -64,7 +64,7 @@
 <main class="wrap">
   <header style="display:grid;gap:8px">
     <h1>Tier List</h1>
-    <p class="muted">Every hero scored out of 100: <b>Power ×5</b> (how strong: tier lists plus arena use), <b>Utility ×3</b> (how many modes it's good in) and <b>Availability ×2</b> (how easy to get and max). Arena captures count as proof inside Power, so heroes the top players actually run get a lift.</p>
+    <p class="muted">Every hero scored out of 100: <b>Power ×5</b> (how strong: tier lists plus arena use), <b>Utility ×3</b> (how many modes it's good in) and <b>Availability ×2</b> (how easy to get and max). Top-10 arena captures count for half of Power, and <b>any hero the top 10 run is at least A</b>.</p>
   </header>
 
   <section>
@@ -86,9 +86,10 @@
     <details open><summary>The formula</summary><ul>
       <li><b>Total = Power × 5 + Utility × 3 + Availability × 2</b> (each 1–10, so 100 max).</li>
       <li><b>Then the best hero is set to 100</b> and everyone else in proportion. <b>Tiers:</b> S+ 95+, S 85–94, A 70–84, B 55–69, C 40–54, Niche below 40.</li>
-      <li><b>Power:</b> average of the guide tier, the published tier list and the player tier list (base, not transcended), mixed 60/40 with arena use (the most-used arena hero counts as 10). Then stretched so the strongest hero scores 10 and the weakest 1.</li>
+      <li><b>Power:</b> average of the guide tier, the published tier list and the player tier list (base, not transcended), mixed 50/50 with <b>top-10 arena use</b> (rank-weighted, the hero the top 10 use most counts as 10). Then stretched so the strongest hero scores 10 and the weakest 1.</li>
       <li><b>Utility:</b> Rally, Garrison and Field. A hero built for a mode (its talent tree) counts full, a hero whose skills only help there counts half. 3 modes ≈ 9.5, 2 ≈ 7, 1 ≈ 4.5. Support adds a little. Zombie-only heroes get 4, gathering-only heroes 2.5 at most. Also stretched so the most versatile hero scores 10.</li>
-      <li><b>Availability:</b> Rare/Uncommon 10, Elite 9, Legendary 6, collab heroes 2.</li>
+      <li><b>Availability:</b> a tie-breaker only: Rare/Uncommon 10, Elite 9, Legendary 8, collab 5.</li>
+      <li><b>Top-10 rule:</b> any hero the top 10 run is <b>at least A</b>, and counts as a proven PvP hero for Utility (at least 7).</li>
     </ul></details>
     <details><summary>Still missing (will make it sharper)</summary><ul>
       <li><b>Where each hero comes from</b> (Police Station, Top Commander, Super Weapon). For now Availability only uses rarity and collab.</li>
@@ -110,13 +111,15 @@
   const TIERS = [['S+', 95, '#ff4d6d'], ['S', 85, '#ff7f7f'], ['A', 70, '#ffbf7f'], ['B', 55, '#ffdf7f'], ['C', 40, '#7fff7f'], ['Niche', 0, '#7fffff']];
   const SQ = [['All', 'All'], ['Infantry', 'Infantry'], ['Rider', 'Rider'], ['Ranged', 'Ranged'], ['Leader', 'Leader'], ['Universal', 'Overall']];
   // Power = 60% tier lists + 40% arena use (most-used = 10), then Power and Utility are stretched to 1-10 (best hero = 10)
-  const RAW = Object.entries(T).map(([sl, t]) => { const ar = ((AR.use || {})[sl] || 0) / maxUse; return { sl, ...t, ar, Praw: 0.6 * t.P + 0.4 * 10 * ar }; });
+  // Arena proof = rank-weighted share of TOP-10 lineups (t.tw, most-used top-10 hero = 1), not everyone's use
+  const RAW = Object.entries(T).map(([sl, t]) => { const ar = t.tw || 0; return { sl, ...t, ar, Praw: 0.5 * t.P + 0.5 * 10 * ar }; });
   const span = k => { const v = RAW.map(h => h[k]); return [Math.min(...v), Math.max(...v)]; }, [pa, pb] = span('Praw'), [ua, ub] = span('U');
   const fit = (x, a, b) => Math.round((1 + 9 * (x - a) / ((b - a) || 1)) * 10) / 10;
   const HEROES = RAW.map(h => { const Pf = fit(h.Praw, pa, pb), U = fit(h.U, ua, ub); return { ...h, Pf, Ut: h.U, U, raw: Pf * 5 + U * 3 + h.A * 2 }; });
   // the best hero = 100, everyone else in proportion, then the tier cut-offs
   const TOP = Math.max(...HEROES.map(h => h.raw)) || 1;
-  HEROES.forEach(h => { h.total = Math.round(h.raw / TOP * 100); h.tier = TIERS.findIndex(x => h.total >= x[1]); });
+  // anything the top 10 run is at least A
+  HEROES.forEach(h => { h.total = Math.round(h.raw / TOP * 100); h.tier = TIERS.findIndex(x => h.total >= x[1]); if (h.t10 && h.tier > 2) { h.tier = 2; h.floor = 1; } });
   const flags = h => (h.note ? { skin: '⭐', trans: '🔓', mode: '⛔' }[h.note[0]] : '') + (h.jump ? '⬆' : '');
   let SQV = (() => { try { return localStorage.getItem('dls-tiers-sq') || 'All'; } catch (e) { return 'All'; } })(), SORT = ['total', -1], OPEN = null;
   function detail(sl) {
@@ -124,8 +127,8 @@
     OPEN = sl; const h = HEROES.find(x => x.sl === sl);
     const row = (k, v, m = 10) => `<span>${k}</span><div class="bar"><i style="width:${Math.min(100, v / m * 100)}%"></i></div><b>${v}</b>`;
     d.innerHTML = `<h3 data-hero="${sl}">${esc(name(sl))} · <span style="color:${TIERS[h.tier][2]}">${TIERS[h.tier][0]}</span> · ${h.total}/100</h3>
-      <div class="bars">${row('Power (×5)', h.Pf)}${row('Utility (×3)', h.U)}${row('Availability (×2)', h.A)}${row('Arena proof', Math.round(h.ar * 100), 100)}</div>
-      <p class="muted" style="font-size:.84rem">Power from tier lists: ${h.tiers.length ? h.tiers.map(esc).join(' · ') : 'none found, set to 5'}${h.ar ? `, mixed 60/40 with arena use (${Math.round(h.ar * 100)}% of the top arena hero)` : ''}. ${esc(h.squad)} · ${esc(h.rarity)}${h.collab ? ' · collab' : ''}.</p>
+      <div class="bars">${row('Power (×5)', h.Pf)}${row('Utility (×3)', h.U)}${row('Availability (×2)', h.A)}${row('Top-10 proof', Math.round(h.ar * 100), 100)}</div>
+      <p class="muted" style="font-size:.84rem">Power from tier lists: ${h.tiers.length ? h.tiers.map(esc).join(' · ') : 'none found, set to 5'}${h.ar ? `, mixed 50/50 with top-10 arena use: seen in ${h.t10} top-10 lineups` : ', never seen in a top-10 lineup yet'}${h.floor ? '. <b>Raised to A: the top 10 run this hero.</b>' : ''}. ${esc(h.squad)} · ${esc(h.rarity)}${h.collab ? ' · collab' : ''}.</p>
       <div class="chips">${h.modes.map(m => `<span class="chip${m.endsWith('?') ? ' soft' : ''}">${esc(m.replace('?', ' (skills only)'))}</span>`).join('')}
         ${h.note ? `<span class="chip warn">${flags({ note: h.note })} ${esc(h.note[1])}</span>` : ''}${h.jump ? `<span class="chip warn">⬆ ${esc(h.jump[0])} → ${esc(h.jump[1])} when transcended</span>` : ''}</div>`;
     d.hidden = false; d.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -137,12 +140,12 @@
     document.getElementById('tl').innerHTML = TIERS.map(([n, min, c], i) => { const r = list.filter(h => h.tier === i);
       return `<div class="tlr${r.length ? '' : ' empty'}"><b style="background:${c}">${n}<small>${i === TIERS.length - 1 ? '&lt;40' : min + '+'}</small></b><div>${
         r.map(h => `<button type="button" class="th" data-sl="${h.sl}" title="${esc(name(h.sl))}: ${h.total}/100"><span class="sc">${h.total}</span>${pic(h.sl)}${flags(h) ? `<span class="fl">${flags(h)}</span>` : ''}${esc(name(h.sl))}</button>`).join('')}</div></div>`; }).join('');
-    const cols = [['name', 'Hero'], ['tier', 'Tier'], ['total', 'Total'], ['Pf', 'Power'], ['U', 'Utility'], ['A', 'Avail.'], ['ar', 'Arena'], ['modes', 'Good in']];
+    const cols = [['name', 'Hero'], ['tier', 'Tier'], ['total', 'Total'], ['Pf', 'Power'], ['U', 'Utility'], ['A', 'Avail.'], ['ar', 'Top 10'], ['modes', 'Good in']];
     const val = (h, k) => k === 'name' ? name(h.sl) : k === 'tier' ? -h.tier : k === 'modes' ? h.modes.length : h[k];
     const rows = [...list].sort((a, b) => { const x = val(a, SORT[0]), y = val(b, SORT[0]); return (x > y ? 1 : x < y ? -1 : 0) * SORT[1]; });
     document.getElementById('tbl').innerHTML = `<thead><tr>${cols.map(([k, l]) => `<th data-k="${k}">${l}${SORT[0] === k ? (SORT[1] > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead><tbody>${
       rows.map(h => `<tr><td><span data-hero="${h.sl}">${esc(name(h.sl))}</span> ${flags(h)}</td><td><span class="tg" style="background:${TIERS[h.tier][2]}">${TIERS[h.tier][0]}</span></td>
-        <td class="n"><b>${h.total}</b></td><td class="n">${h.Pf}</td><td class="n">${h.U}</td><td class="n">${h.A}</td><td class="n">${h.ar ? Math.round(h.ar * 100) + '%' : '–'}</td>
+        <td class="n"><b>${h.total}</b>${h.floor ? ' <span title="Raised to A: the top 10 run this hero">↑A</span>' : ''}</td><td class="n">${h.Pf}</td><td class="n">${h.U}</td><td class="n">${h.A}</td><td class="n">${h.ar ? Math.round(h.ar * 100) + '%' : '–'}</td>
         <td>${h.modes.filter(m => !m.endsWith('?')).map(esc).join(', ') || '<span class="muted">niche</span>'}</td></tr>`).join('')}</tbody>`;
   }
   document.addEventListener('click', e => {
