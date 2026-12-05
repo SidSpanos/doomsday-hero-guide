@@ -12324,6 +12324,11 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   .ucol &gt; h3 { margin: 0 0 8px; font: 700 .75rem/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; display: flex; gap: 6px; align-items: center; }
   .ucol &gt; h3 img { width: 15px; height: 15px; object-fit: contain; } .ucol &gt; .usage { grid-template-columns: 1fr; gap: 6px; }
   @media (max-width: 700px) { .urow { grid-template-columns: 1fr; } .urow &gt; .lab { padding-top: 0; } }
+  .t10h { margin: 6px 0 0; font-size: 1rem; } .t10h small { font: .72rem var(--mono); color: var(--muted); font-weight: 400; margin-left: 6px; }
+  .gap2 { grid-column: 1 / -1; display: grid; grid-template-columns: 64px 1fr 40px; gap: 4px 8px; align-items: center; font: .7rem/1 var(--mono); color: var(--muted); }
+  .gap2 .bar { height: 5px; background: var(--surface-3); border-radius: 3px; overflow: hidden; } .gap2 .bar i { display: block; height: 100%; }
+  .gap2 .bar.t i { background: var(--legendary); } .gap2 .bar.r i { background: var(--line-2); } .gap2 b { color: var(--text); text-align: right; }
+  .only { font: 700 .6rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 3px 5px; border-radius: 3px; background: var(--legendary); color: #1a1205; margin-left: 6px; }
   .meter { grid-column: 1 / -1; height: 4px; background: var(--surface-3); border-radius: 2px; overflow: hidden; }
   .meter i { display: block; height: 100%; background: var(--ranged); }
   .up { color: var(--ok); } .down { color: var(--bad); }
@@ -12367,20 +12372,31 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     &lt;div class=&quot;usage&quot; id=&quot;usage&quot;&gt;&lt;/div&gt;
   &lt;/section&gt;
 
+  &lt;section&gt;  &lt;!-- [META CHANGE] what the top 10 run: heroes by the gap between top-10 and everyone else --&gt;
+    &lt;header&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;02&lt;/span&gt;What the top 10 run&lt;/h2&gt;
+      &lt;p class=&quot;muted&quot;&gt;Most used heroes counts every player, so heroes many lower-ranked players own look strongest. This compares the &lt;b&gt;top 10&lt;/b&gt; with &lt;b&gt;everyone ranked 11 and below&lt;/b&gt;: the gap shows what the leaders own that others don&#x27;t.&lt;/p&gt;&lt;/header&gt;
+    &lt;p class=&quot;muted&quot; id=&quot;t10ctx&quot;&gt;&lt;/p&gt;
+    &lt;h3 class=&quot;t10h&quot;&gt;Top-10 signature heroes &lt;small&gt;used far more at the top&lt;/small&gt;&lt;/h3&gt;
+    &lt;div class=&quot;usage&quot; id=&quot;t10sig&quot;&gt;&lt;/div&gt;
+    &lt;h3 class=&quot;t10h&quot;&gt;Left behind at the top &lt;small&gt;popular lower down, rare in the top 10&lt;/small&gt;&lt;/h3&gt;
+    &lt;div class=&quot;usage&quot; id=&quot;t10drop&quot;&gt;&lt;/div&gt;
+    &lt;p class=&quot;note&quot; id=&quot;t10note&quot;&gt;&lt;/p&gt;
+  &lt;/section&gt;
+
   &lt;section&gt;
-    &lt;header&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;02&lt;/span&gt;Most common squads&lt;/h2&gt;
+    &lt;header&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;03&lt;/span&gt;Most common squads&lt;/h2&gt;
       &lt;p class=&quot;muted&quot;&gt;Leader + assistant pairs as they sit in the squads, most frequent first.&lt;/p&gt;&lt;/header&gt;
     &lt;div class=&quot;pairs&quot; id=&quot;pairs&quot;&gt;&lt;/div&gt;
   &lt;/section&gt;
 
   &lt;section&gt;
-    &lt;header&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;03&lt;/span&gt;Most common full lineups&lt;/h2&gt;
+    &lt;header&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;04&lt;/span&gt;Most common full lineups&lt;/h2&gt;
       &lt;p class=&quot;muted&quot;&gt;Whole rosters seen more than once. With only a few captures every lineup is unique, so the top players&#x27; lineups are listed instead.&lt;/p&gt;&lt;/header&gt;
     &lt;div id=&quot;combos&quot; style=&quot;display:grid; gap:8px&quot;&gt;&lt;/div&gt;
   &lt;/section&gt;
 
   &lt;section&gt;
-    &lt;header&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;04&lt;/span&gt;Players&lt;/h2&gt;&lt;/header&gt;
+    &lt;header&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;05&lt;/span&gt;Players&lt;/h2&gt;&lt;/header&gt;
     &lt;div class=&quot;scroll&quot;&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Rank&lt;/th&gt;&lt;th&gt;Player&lt;/th&gt;&lt;th&gt;Power&lt;/th&gt;&lt;th&gt;Squads&lt;/th&gt;&lt;th&gt;Capture&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody id=&quot;players&quot;&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;
   &lt;/section&gt;
 &lt;/main&gt;
@@ -12436,6 +12452,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
       return `&lt;div class=&quot;u&quot;&gt;${pic(u.id)}&lt;div&gt;&lt;div class=&quot;nm&quot;&gt;${nameL(u.id)}&lt;/div&gt;&lt;div class=&quot;sub&quot;&gt;${troop(u.id)} ${arrow}&lt;/div&gt;&lt;/div&gt;
         &lt;div class=&quot;pct&quot;&gt;${Math.round(u.s * 100)}%&lt;small&gt;${u.c} of ${S.N}&lt;/small&gt;&lt;/div&gt;&lt;div class=&quot;meter&quot;&gt;&lt;i style=&quot;width:${Math.round(u.s * 100)}%&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;/div&gt;`; };
     renderUsage(S, card);
+    renderTop10(S);
     document.getElementById(`pairs`).innerHTML = S.pair.slice(0, 24).map(p =&gt; `&lt;div class=&quot;pr&quot;&gt;${pic(p.ids[0])}&lt;span class=&quot;plus&quot;&gt;+&lt;/span&gt;${pic(p.ids[1])}
       &lt;div class=&quot;names&quot;&gt;&lt;small&gt;Leader + assistant&lt;/small&gt;${nameL(p.ids[0])} + ${nameL(p.ids[1])}&lt;/div&gt;&lt;span class=&quot;cnt&quot;&gt;×${p.c}&lt;/span&gt;&lt;/div&gt;`).join(``) || `&lt;p class=&quot;muted&quot;&gt;No two-hero squads in this capture.&lt;/p&gt;`;
     const repeated = S.combo.filter(c =&gt; c.n &gt; 1), list = repeated.length ? repeated : S.combo.slice(0, 5);
@@ -12447,8 +12464,35 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
       &lt;td&gt;&lt;div class=&quot;squads&quot;&gt;${(p.squads || []).map((sq, i) =&gt; `&lt;span class=&quot;sq&quot;&gt;&lt;b&gt;${(p.squad_numbers || [])[i] ?? i + 1}&lt;/b&gt;${sq.map(pic).join(``)}&lt;/span&gt;`).join(``)}&lt;/div&gt;&lt;/td&gt;
       &lt;td class=&quot;note&quot;&gt;${p.screenshot ? `&lt;span title=&quot;Screenshots are kept on the PC that captured them, not on the site&quot;&gt;on PC only&lt;/span&gt;` : `–`}&lt;/td&gt;&lt;/tr&gt;`).join(``);  /* [META CHANGE] screenshots aren&#x27;t pushed */
   }
+  /* [META CHANGE] 02 What the top 10 run: share among the top 10 vs ranks 11+, sorted by the gap */
+  function renderTop10(S) {
+    const top = S.ps.filter(p =&gt; p.rank &amp;&amp; p.rank &lt;= 10), rest = S.ps.filter(p =&gt; p.rank &amp;&amp; p.rank &gt; 10);
+    const med = a =&gt; { a = a.filter(Boolean).sort((x, y) =&gt; x - y); return a.length ? a[Math.floor(a.length / 2)] : null; };
+    const pm = v =&gt; v ? (v / 1e6).toFixed(0) + &#x27;M&#x27; : &#x27;?&#x27;;
+    if (top.length &lt; 3 || rest.length &lt; 3) {
+      [`t10sig`, `t10drop`].forEach(id =&gt; document.getElementById(id).innerHTML = ``);
+      document.getElementById(`t10ctx`).textContent = `Not enough captured players in this view (top 10: ${top.length}, below: ${rest.length}). Pick All days.`;
+      document.getElementById(`t10note`).textContent = ``; return;
+    }
+    const cnt = g =&gt; { const c = {}; g.forEach(p =&gt; new Set(p.lineup).forEach(id =&gt; c[id] = (c[id] || 0) + 1)); return c; };
+    const T = cnt(top), R = cnt(rest);
+    const rows = [...new Set([...Object.keys(T), ...Object.keys(R)])].map(id =&gt; { const t = (T[id] || 0) / top.length, r = (R[id] || 0) / rest.length;
+      return { id: +id, t, r, g: t - r, tc: T[id] || 0, rc: R[id] || 0 }; });
+    const pct = x =&gt; Math.round(x * 100);
+    const gcard = u =&gt; `&lt;div class=&quot;u&quot;&gt;${pic(u.id)}&lt;div&gt;&lt;div class=&quot;nm&quot;&gt;${nameL(u.id)}${!u.rc ? `&lt;span class=&quot;only&quot;&gt;Top 10 only&lt;/span&gt;` : ``}&lt;/div&gt;&lt;div class=&quot;sub&quot;&gt;${troop(u.id)}&lt;/div&gt;&lt;/div&gt;
+      &lt;div class=&quot;pct ${u.g &gt; 0 ? &#x27;up&#x27; : &#x27;down&#x27;}&quot;&gt;${u.g &gt; 0 ? &#x27;+&#x27; : &#x27;−&#x27;}${Math.abs(pct(u.g))}&lt;small&gt;gap (pts)&lt;/small&gt;&lt;/div&gt;
+      &lt;div class=&quot;gap2&quot;&gt;&lt;span&gt;Top 10&lt;/span&gt;&lt;div class=&quot;bar t&quot;&gt;&lt;i style=&quot;width:${pct(u.t)}%&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;b&gt;${pct(u.t)}%&lt;/b&gt;
+        &lt;span&gt;Rank 11+&lt;/span&gt;&lt;div class=&quot;bar r&quot;&gt;&lt;i style=&quot;width:${pct(u.r)}%&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;b&gt;${pct(u.r)}%&lt;/b&gt;
+        ${u.tc &lt; 3 &amp;&amp; u.g &gt; 0 ? `&lt;span style=&quot;grid-column:1/-1&quot;&gt;only ${u.tc} top-10 player${u.tc &gt; 1 ? &#x27;s&#x27; : &#x27;&#x27;}: small sample&lt;/span&gt;` : ``}&lt;/div&gt;&lt;/div&gt;`;
+    const sig = rows.filter(u =&gt; u.g &gt;= 0.08 &amp;&amp; u.t &gt;= 0.1).sort((a, b) =&gt; b.g - a.g).slice(0, 16);
+    const drop = rows.filter(u =&gt; u.g &lt;= -0.08).sort((a, b) =&gt; a.g - b.g).slice(0, 8);
+    document.getElementById(`t10sig`).innerHTML = sig.map(gcard).join(``) || `&lt;p class=&quot;muted&quot;&gt;No hero stands out at the top in this view.&lt;/p&gt;`;
+    document.getElementById(`t10drop`).innerHTML = drop.map(gcard).join(``) || `&lt;p class=&quot;muted&quot;&gt;Nothing the top 10 clearly avoid.&lt;/p&gt;`;
+    document.getElementById(`t10ctx`).innerHTML = `Compared: &lt;b&gt;${top.length}&lt;/b&gt; top-10 lineups with &lt;b&gt;${rest.length}&lt;/b&gt; from rank 11 and below. Median power: top 10 &lt;b&gt;${pm(med(top.map(p =&gt; p.power)))}&lt;/b&gt;, rank 11+ &lt;b&gt;${pm(med(rest.map(p =&gt; p.power)))}&lt;/b&gt;. Part of the gap is how far the leaders have invested, not hero choice alone.`;
+    document.getElementById(`t10note`).textContent = `Gap = share of top-10 lineups with the hero minus share of rank 11+ lineups with it, in percentage points. Signature: at least +8 points and in 10% of top-10 lineups.`;
+  }
   /* [META CHANGE] Most used heroes: Share (as before) / By rarity (then troop type) / By troop type (columns) */
-  const UTABS = [[`share`, `By share`], [`rarity`, `By rarity`], [`type`, `By troop type`]];
+  const UTABS = [[`share`, `By share`], [`weighted`, `Weighted by rank`], [`rarity`, `By rarity`], [`type`, `By troop type`]];
   let UVIEW = `share`; try { UVIEW = localStorage.getItem(`dls-meta-usage-view`) || `share`; } catch (e) {}
   const RAR = [[4, `Legendary`, `var(--legendary)`], [3, `Epic`, `var(--elite)`], [2, `Rare`, `#3ddc84`], [0, `Other`, `var(--line-2)`]];
   const TYPES = [`Infantry`, `Rider`, `Ranged`, `Leader`, `Overall`];
@@ -12457,7 +12501,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   function renderUsage(S, card) {
     document.getElementById(`utabs`).innerHTML = UTABS.map(([k, l]) =&gt; `&lt;button type=&quot;button&quot; role=&quot;tab&quot; data-uview=&quot;${k}&quot; aria-selected=&quot;${k === UVIEW}&quot;&gt;${l}&lt;/button&gt;`).join(``);
     const box = document.getElementById(`usage`), all = S.use;
-    box.classList.toggle(`grp`, UVIEW !== `share`);
+    box.classList.toggle(`grp`, UVIEW === `rarity` || UVIEW === `type`);
     if (UVIEW === `rarity`) {
       box.innerHTML = RAR.map(([q, label, col]) =&gt; {
         const inR = all.filter(u =&gt; ((NAMES[u.id] || {}).q || 0) === q || (q === 0 &amp;&amp; ![2, 3, 4].includes((NAMES[u.id] || {}).q)));
@@ -12468,6 +12512,13 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     } else if (UVIEW === `type`) {
       box.innerHTML = `&lt;div class=&quot;ucols&quot;&gt;` + [...TYPES, `Other`].map(t =&gt; { const r = all.filter(u =&gt; typeOf(u.id) === t);
         return r.length ? `&lt;div class=&quot;ucol&quot;&gt;&lt;h3&gt;${typeIcon(t)}${t} &lt;span class=&quot;muted&quot;&gt;${r.length}&lt;/span&gt;&lt;/h3&gt;&lt;div class=&quot;usage&quot;&gt;${r.map(card).join(``)}&lt;/div&gt;&lt;/div&gt;` : ``; }).join(``) + `&lt;/div&gt;`;
+    } else if (UVIEW === `weighted`) {
+      // a player counts more the higher they rank: #1 = 1.0 down to 0.1 from #28 on (unranked 0.1)
+      const w = p =&gt; p.rank ? Math.max(0.1, (31 - p.rank) / 30) : 0.1, W = S.ps.reduce((a, p) =&gt; a + w(p), 0) || 1, ws = {};
+      S.ps.forEach(p =&gt; new Set(p.lineup).forEach(id =&gt; ws[id] = (ws[id] || 0) + w(p)));
+      const byId = Object.fromEntries(all.map(u =&gt; [u.id, u]));
+      box.innerHTML = `&lt;p class=&quot;muted&quot; style=&quot;grid-column:1/-1;margin:0 0 4px&quot;&gt;Each player counts by rank: #1 counts 1.0, #10 counts 0.7, #20 counts 0.37, #28 and below 0.1.&lt;/p&gt;` +
+        Object.entries(ws).map(([id, v]) =&gt; ({ ...byId[id], id: +id, s: v / W })).sort((a, b) =&gt; b.s - a.s).slice(0, 30).map(card).join(``);
     } else {
       box.innerHTML = all.slice(0, 30).map(card).join(``);
     }
