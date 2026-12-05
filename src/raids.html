@@ -75,6 +75,7 @@
       <label><span class="res-wood">Wood (millions)</span><input type="text" data-loot="wood" value="" placeholder="type 91 for 9.1" inputmode="numeric"></label>
       <label><span class="res-steel">Steel (millions)</span><input type="text" data-loot="steel" value="" placeholder="type 91 for 9.1" inputmode="numeric"></label>
       <label><span class="res-oil">Oil (millions)</span><input type="text" data-loot="oil" value="" placeholder="type 91 for 9.1" inputmode="numeric"></label>
+      <div style="grid-column:1/-1"><button type="button" id="fillall">Fill all 4 with the same amount</button> <span class="muted small" id="fillhint">Type one amount, then press this.</span></div>  <!-- [RAIDS CHANGE 8] -->
     </div>
   </section>
 
@@ -182,6 +183,15 @@ document.querySelectorAll('[data-loot]').forEach(el => el.addEventListener('inpu
   const d = el.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
   el.value = d === '' ? '' : (Number(d) / 10).toFixed(1);
 }));
+// fill all four loot fields with the amount typed last (or the first one filled in)
+let LASTLOOT = null;
+document.querySelectorAll('[data-loot]').forEach(el => el.addEventListener('input', () => { LASTLOOT = el; }));
+$('fillall').onclick = () => {
+  const src = (LASTLOOT && LASTLOOT.value) ? LASTLOOT : [...document.querySelectorAll('[data-loot]')].find(el => el.value);
+  if (!src) { $('fillhint').textContent = 'Type an amount in one of the fields first.'; return; }
+  document.querySelectorAll('[data-loot]').forEach(el => { el.value = src.value; });
+  $('fillhint').textContent = `All four set to ${src.value}M.`; changed();
+};
 $('go').onclick = () => { DONE = true; $('stale').textContent = ''; calc(); };
 try { const p0 = localStorage.getItem('dls-raid-players'); if (p0) $('players').value = p0; } catch (e) {}
 drawRows();

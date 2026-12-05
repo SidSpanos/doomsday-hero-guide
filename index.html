@@ -8772,6 +8772,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
       &lt;label&gt;&lt;span class=&quot;res-wood&quot;&gt;Wood (millions)&lt;/span&gt;&lt;input type=&quot;text&quot; data-loot=&quot;wood&quot; value=&quot;&quot; placeholder=&quot;type 91 for 9.1&quot; inputmode=&quot;numeric&quot;&gt;&lt;/label&gt;
       &lt;label&gt;&lt;span class=&quot;res-steel&quot;&gt;Steel (millions)&lt;/span&gt;&lt;input type=&quot;text&quot; data-loot=&quot;steel&quot; value=&quot;&quot; placeholder=&quot;type 91 for 9.1&quot; inputmode=&quot;numeric&quot;&gt;&lt;/label&gt;
       &lt;label&gt;&lt;span class=&quot;res-oil&quot;&gt;Oil (millions)&lt;/span&gt;&lt;input type=&quot;text&quot; data-loot=&quot;oil&quot; value=&quot;&quot; placeholder=&quot;type 91 for 9.1&quot; inputmode=&quot;numeric&quot;&gt;&lt;/label&gt;
+      &lt;div style=&quot;grid-column:1/-1&quot;&gt;&lt;button type=&quot;button&quot; id=&quot;fillall&quot;&gt;Fill all 4 with the same amount&lt;/button&gt; &lt;span class=&quot;muted small&quot; id=&quot;fillhint&quot;&gt;Type one amount, then press this.&lt;/span&gt;&lt;/div&gt;  &lt;!-- [RAIDS CHANGE 8] --&gt;
     &lt;/div&gt;
   &lt;/section&gt;
 
@@ -9293,6 +9294,15 @@ document.querySelectorAll(&#x27;[data-loot]&#x27;).forEach(el =&gt; el.addEventL
   const d = el.value.replace(/\D/g, &#x27;&#x27;).replace(/^0+(?=\d)/, &#x27;&#x27;);
   el.value = d === &#x27;&#x27; ? &#x27;&#x27; : (Number(d) / 10).toFixed(1);
 }));
+// fill all four loot fields with the amount typed last (or the first one filled in)
+let LASTLOOT = null;
+document.querySelectorAll(&#x27;[data-loot]&#x27;).forEach(el =&gt; el.addEventListener(&#x27;input&#x27;, () =&gt; { LASTLOOT = el; }));
+$(&#x27;fillall&#x27;).onclick = () =&gt; {
+  const src = (LASTLOOT &amp;&amp; LASTLOOT.value) ? LASTLOOT : [...document.querySelectorAll(&#x27;[data-loot]&#x27;)].find(el =&gt; el.value);
+  if (!src) { $(&#x27;fillhint&#x27;).textContent = &#x27;Type an amount in one of the fields first.&#x27;; return; }
+  document.querySelectorAll(&#x27;[data-loot]&#x27;).forEach(el =&gt; { el.value = src.value; });
+  $(&#x27;fillhint&#x27;).textContent = `All four set to ${src.value}M.`; changed();
+};
 $(&#x27;go&#x27;).onclick = () =&gt; { DONE = true; $(&#x27;stale&#x27;).textContent = &#x27;&#x27;; calc(); };
 try { const p0 = localStorage.getItem(&#x27;dls-raid-players&#x27;); if (p0) $(&#x27;players&#x27;).value = p0; } catch (e) {}
 drawRows();
