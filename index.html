@@ -13169,7 +13169,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
       const order = tierScores(days, TLVIEW).map(u =&gt; u.id); rows.forEach(r =&gt; r.sort((a, b) =&gt; order.indexOf(a) - order.indexOf(b))); }
     const cpic = k =&gt; unk(k) ? `&lt;span class=&quot;pic&quot;&gt;&lt;img src=&quot;${CREATOR_UNK[k]}&quot; alt=&quot;&quot;&gt;&lt;/span&gt;` : pic(+k);
     // skin versions the creator ranked on their own (Sid named them); the rest are still pending
-    const SKIN = { u4: [1011, `Catherine Calamity (skin)`], u5: [1034, `Cynthia Calamity (skin)`] };
+    const SKIN = { u1: [1034, `Cynthia Calamity (skin)`], u2: [1095, `Miyamoto Doichi (skin)`], u3: [1039, `Louis (skin)`], u4: [1011, `Catherine Calamity (skin)`], u5: [1034, `Cynthia Calamity (skin)`] };
     const cname = k =&gt; SKIN[k] ? `&lt;span data-hero=&quot;${slugOf(SKIN[k][0])}&quot;&gt;${esc(SKIN[k][1])}&lt;/span&gt;` : unk(k) ? `&lt;span class=&quot;muted&quot; title=&quot;Not identified yet&quot;&gt;Pending&lt;/span&gt;` : nameL(+k);
     // [META CHANGE] your own layout (drag heroes between rows), saved per tab
     const own = dlsTierOwn(`dls-tl-own-${TLVIEW}`), mine = new Set(own.moved());

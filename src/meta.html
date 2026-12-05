@@ -285,7 +285,7 @@
       const order = tierScores(days, TLVIEW).map(u => u.id); rows.forEach(r => r.sort((a, b) => order.indexOf(a) - order.indexOf(b))); }
     const cpic = k => unk(k) ? `<span class="pic"><img src="${CREATOR_UNK[k]}" alt=""></span>` : pic(+k);
     // skin versions the creator ranked on their own (Sid named them); the rest are still pending
-    const SKIN = { u4: [1011, `Catherine Calamity (skin)`], u5: [1034, `Cynthia Calamity (skin)`] };
+    const SKIN = { u1: [1034, `Cynthia Calamity (skin)`], u2: [1095, `Miyamoto Doichi (skin)`], u3: [1039, `Louis (skin)`], u4: [1011, `Catherine Calamity (skin)`], u5: [1034, `Cynthia Calamity (skin)`] };
     const cname = k => SKIN[k] ? `<span data-hero="${slugOf(SKIN[k][0])}">${esc(SKIN[k][1])}</span>` : unk(k) ? `<span class="muted" title="Not identified yet">Pending</span>` : nameL(+k);
     // [META CHANGE] your own layout (drag heroes between rows), saved per tab
     const own = dlsTierOwn(`dls-tl-own-${TLVIEW}`), mine = new Set(own.moved());
