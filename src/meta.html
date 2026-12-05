@@ -231,7 +231,7 @@
      S+ = in 60%+ of top-10 lineups, ahead at the top, seen on 70%+ of days. Then S 3, A 4, B 5, C 6, D 8 by score.
      Fewer than 3 top-10 sightings caps a hero at C. Roles: lead = first hero of a squad, deputy = second. */
   const TIERS = [[`S+`, `#ff4d6d`], [`S`, `#ff7f7f`], [`A`, `#ffbf7f`], [`B`, `#ffdf7f`], [`C`, `#7fff7f`], [`D`, `#7fffff`]];
-  const TLTABS = [[`all`, `All heroes`], [`lead`, `Leads`], [`dep`, `Deputies`], [`creator`, `Creator Showcase`]];
+  const TLTABS = [[`all`, `All heroes`], [`lead`, `Leads`], [`dep`, `Deputies`], [`creator`, `Creator Showcase`], [`yours`, `Your Picks`]];
   /* [META CHANGE] Creator Showcase: a content creator's tier list, copied from Sid's screenshot of their video (fixed, not from captures).
      uN = heroes not in our game data yet (picture cut from the screenshot). */
   const CREATOR = [["S", "#ff7f7f", [1202, 1121, 1091, 1103, 1099, 1100, 1102, 1106, 1104, 1109, 1110, 1114, 1112, 1115, 1120, 1119, 1116, 1118]], ["A", "#ffbf7f", ["u1", "u2", "u3", 1201, 1204, 1122, 1092, 1096, 1098, 1101, 1107, 1113, 1117]], ["B", "#ffdf7f", ["u4", 1095, 1039, 1203, 1063, 1085, 1086, 1089, 1097, 1105, 1111]], ["C", "#ffff7f", [1036, 1009, 1083, 1031, 1081, 1080, 1040, 1090]], ["Bounty / WW / Campaign", "#7fff7f", [1002, 1012, 1034, 1020, "u5"]], ["Farmer", "#7f7fff", [1005, 1004, 1025, 1021, 1069, 1022, 1062, 1094, 1003, 1015, 1061, 1043, 1064, 1070, 1014]], ["Trash", "#7fff9f", [1008, 1007, 1001, 1018, "u6", 1019, 1013, 1011, 1023, 1082, 1084]]];
@@ -270,13 +270,19 @@
     const tabs = document.getElementById(`tltabs`);
     tabs.innerHTML = TLTABS.map(([k, l]) => `<button type="button" role="tab" data-tl="${k}" aria-selected="${k === TLVIEW}">${l}</button>`).join(``);
     tabs.onclick = e => { const b = e.target.closest(`[data-tl]`); if (!b) return; TLVIEW = b.dataset.tl; try { localStorage.setItem(`dls-tl-view`, TLVIEW); } catch (x) {} renderTiers(); };
-    const CR = TLVIEW === `creator`, TT = CR ? CREATOR.map(([n, c]) => [n, c]) : TIERS;
+    // [META CHANGE] Your Picks: Creator Showcase rows + an Unranked pool with every hero, to build your own list
+    const unk = k => String(k)[0] === `u`;
+    const YO = TLVIEW === `yours`, CR = TLVIEW === `creator` || YO;
+    const TT = YO ? [...CREATOR.map(([n, c]) => [n, c]), [`Unranked`, `#8a80a0`]] : CR ? CREATOR.map(([n, c]) => [n, c]) : TIERS;
     const days = Object.keys(DAYS).sort(), now = CR ? {} : tierOf(tierScores(days, TLVIEW)), was = !CR && days.length > 1 ? tierOf(tierScores(days.slice(0, -1), TLVIEW)) : null;
     const rows = TT.map(() => []);
-    if (CR) CREATOR.forEach((r, i) => rows[i].push(...r[2]));
+    if (YO) {   // every hero once: the creator's list, then any other hero we have art for (one id per hero, higher rarity first)
+      const pool = [].concat(...CREATOR.map(r => r[2])), seen = new Set(pool.filter(k => !unk(k)).map(k => slugOf(k))), best = {};
+      Object.entries(window.DLS_ID || {}).forEach(([id, sl]) => { if (!seen.has(sl) && (window.DLS_HERO || {})[sl] && (!best[sl] || +id > best[sl])) best[sl] = +id; });
+      rows[rows.length - 1].push(...pool, ...Object.values(best).sort((a, b) => nm(a).localeCompare(nm(b))));
+    } else if (CR) CREATOR.forEach((r, i) => rows[i].push(...r[2]));
     else { Object.entries(now).forEach(([id, t]) => rows[t].push(+id));
       const order = tierScores(days, TLVIEW).map(u => u.id); rows.forEach(r => r.sort((a, b) => order.indexOf(a) - order.indexOf(b))); }
-    const unk = k => String(k)[0] === `u`;
     const cpic = k => unk(k) ? `<span class="pic"><img src="${CREATOR_UNK[k]}" alt=""></span>` : pic(+k);
     const cname = k => unk(k) ? `<span class="muted" title="This hero isn't in our game data yet">Not in our data yet</span>` : nameL(+k);
     // [META CHANGE] your own layout (drag heroes between rows), saved per tab
@@ -289,11 +295,12 @@
       lay[i].map(id => `<div class="th" data-k="${id}">${mine.has(String(id)) ? `<span class="dls-own" title="Moved by you">✋</span>` : CR ? `` : mv(+id)}${cpic(id)}${cname(id)}</div>`).join(``)}</div></div>`).join(``);
     dlsTierDrag(tlEl, (k, t, o) => { own.save(k, t, o); renderTiers(); });
     const rb = document.getElementById(`tlreset`);
-    rb.hidden = !mine.size; rb.textContent = `↺ Reset to auto (${mine.size} moved)`;
+    rb.hidden = !mine.size; rb.textContent = YO ? `↺ Start over (${mine.size} placed)` : `↺ Reset to auto (${mine.size} moved)`;
     rb.onclick = () => { own.reset(); renderTiers(); };
     dlsTierIO({ bar: document.getElementById(`tlio`), store: `dls-tl-own-${TLVIEW}`, label: `Arena Meta ${(TLTABS.find(t => t[0] === TLVIEW) || [, TLVIEW])[1]}`,
       tiers: TT.map(t => t[0]), rows: () => lay.map(r => r.map(String)), name: k => unk(k) ? `Not in our data yet (${k})` : nm(+k), onChange: renderTiers });
     const top = days.reduce((a, d) => a + DAYS[d].players.filter(p => p.lineup && p.lineup.length && p.rank && p.rank <= 10).length, 0);
+    if (YO) { document.getElementById(`tldisc`).innerHTML = `🛠 <b>Your Picks:</b> build your own tier list. Every hero starts in <b>Unranked</b> at the bottom: drag them up into the rows. It's saved on this device; use <b>Export</b> to keep or share it and <b>Import</b> to load one.`; return; }
     if (CR) { document.getElementById(`tldisc`).innerHTML = `📺 <b>Creator Showcase:</b> a content creator's tier list, copied from a screenshot of their video. It doesn't change with our captures. Heroes marked <i>Not in our data yet</i> are newer heroes we can't name yet. The bottom row was cut off in the screenshot, so it may be incomplete.`; return; }
     document.getElementById(`tldisc`).innerHTML = `⚠ <b>This list changes as new days are captured.</b> Right now it's built from <b>${days.length} capture days</b> (${top} top-10 lineups). A missed player or a new capture can move heroes up or down.`;
   }
