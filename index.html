@@ -8766,12 +8766,12 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   &lt;/section&gt;
 
   &lt;section&gt;
-    &lt;header&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;02&lt;/span&gt; Your loot&lt;/h2&gt;&lt;p class=&quot;muted small&quot;&gt;From the Victory mail, in millions: 9.1 = 9.1M (as the mail shows it). Fill in all four (0 if none).&lt;/p&gt;&lt;/header&gt;
+    &lt;header&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;02&lt;/span&gt; Your loot&lt;/h2&gt;&lt;p class=&quot;muted small&quot;&gt;From the Victory mail, in millions. Type the digits and the dot goes in by itself: 91 = 9.1M, 125 = 12.5M, 0 = none. Fill in all four.&lt;/p&gt;&lt;/header&gt;
     &lt;div class=&quot;card grid4&quot;&gt;
-      &lt;label&gt;&lt;span class=&quot;res-food&quot;&gt;Food (millions)&lt;/span&gt;&lt;input type=&quot;text&quot; data-loot=&quot;food&quot; value=&quot;&quot; placeholder=&quot;e.g. 9.1&quot; inputmode=&quot;decimal&quot;&gt;&lt;/label&gt;
-      &lt;label&gt;&lt;span class=&quot;res-wood&quot;&gt;Wood (millions)&lt;/span&gt;&lt;input type=&quot;text&quot; data-loot=&quot;wood&quot; value=&quot;&quot; placeholder=&quot;e.g. 9.1&quot; inputmode=&quot;decimal&quot;&gt;&lt;/label&gt;
-      &lt;label&gt;&lt;span class=&quot;res-steel&quot;&gt;Steel (millions)&lt;/span&gt;&lt;input type=&quot;text&quot; data-loot=&quot;steel&quot; value=&quot;&quot; placeholder=&quot;e.g. 9.1&quot; inputmode=&quot;decimal&quot;&gt;&lt;/label&gt;
-      &lt;label&gt;&lt;span class=&quot;res-oil&quot;&gt;Oil (millions)&lt;/span&gt;&lt;input type=&quot;text&quot; data-loot=&quot;oil&quot; value=&quot;&quot; placeholder=&quot;e.g. 9.1&quot; inputmode=&quot;decimal&quot;&gt;&lt;/label&gt;
+      &lt;label&gt;&lt;span class=&quot;res-food&quot;&gt;Food (millions)&lt;/span&gt;&lt;input type=&quot;text&quot; data-loot=&quot;food&quot; value=&quot;&quot; placeholder=&quot;type 91 for 9.1&quot; inputmode=&quot;numeric&quot;&gt;&lt;/label&gt;
+      &lt;label&gt;&lt;span class=&quot;res-wood&quot;&gt;Wood (millions)&lt;/span&gt;&lt;input type=&quot;text&quot; data-loot=&quot;wood&quot; value=&quot;&quot; placeholder=&quot;type 91 for 9.1&quot; inputmode=&quot;numeric&quot;&gt;&lt;/label&gt;
+      &lt;label&gt;&lt;span class=&quot;res-steel&quot;&gt;Steel (millions)&lt;/span&gt;&lt;input type=&quot;text&quot; data-loot=&quot;steel&quot; value=&quot;&quot; placeholder=&quot;type 91 for 9.1&quot; inputmode=&quot;numeric&quot;&gt;&lt;/label&gt;
+      &lt;label&gt;&lt;span class=&quot;res-oil&quot;&gt;Oil (millions)&lt;/span&gt;&lt;input type=&quot;text&quot; data-loot=&quot;oil&quot; value=&quot;&quot; placeholder=&quot;type 91 for 9.1&quot; inputmode=&quot;numeric&quot;&gt;&lt;/label&gt;
     &lt;/div&gt;
   &lt;/section&gt;
 
@@ -9221,7 +9221,7 @@ const TYPES = [&#x27;Infantry&#x27;, &#x27;Rider&#x27;, &#x27;Ranged&#x27;, &#x2
 const num = v =&gt; { const t = String(v || &#x27;&#x27;).replace(/[\s,]/g, &#x27;&#x27;).toLowerCase(), m = /^(\d+(?:\.\d+)?)(k|m)?$/.exec(t); return m ? Math.round(Number(m[1]) * (m[2] === &#x27;m&#x27; ? 1e6 : m[2] === &#x27;k&#x27; ? 1e3 : 1)) : 0; };
 const fmt = v =&gt; Math.round(v).toLocaleString(&#x27;en-US&#x27;);
 // [RAIDS CHANGE 5] loot is typed in millions, as the Victory mail shows it: 9.1 = 9,100,000 (a full number like 9100000 still works)
-const millions = v =&gt; { const t = String(v || &#x27;&#x27;).replace(/[\s,]/g, &#x27;&#x27;).toLowerCase(); if (/[km]$/.test(t)) return num(t); const x = Number(t); return !isFinite(x) ? 0 : x &gt;= 100000 ? Math.round(x) : Math.round(x * 1e6); };
+const millions = v =&gt; { const x = Number(String(v || &#x27;&#x27;).replace(/[^\d.]/g, &#x27;&#x27;)); return isFinite(x) ? Math.round(x * 1e6) : 0; };
 const mil = v =&gt; { const m = Math.round(v / 1e5) / 10; return (m === 0 ? &#x27;0&#x27; : m.toFixed(1)) + &#x27;M&#x27;; };   // [RAIDS CHANGE 2] resources in millions, one decimal
 const short = v =&gt; { const a = Math.abs(v), s = v &lt; 0 ? &#x27;−&#x27; : &#x27;&#x27;; return a &gt;= 1e6 ? s + (a / 1e6).toFixed(1) + &#x27;M&#x27; : a &gt;= 1e3 ? s + Math.round(a / 1e3) + &#x27;k&#x27; : s + Math.round(a); };
 const dur = s =&gt; { s = Math.round(s); const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`; };
@@ -9288,6 +9288,11 @@ $(&#x27;rows&#x27;).addEventListener(&#x27;change&#x27;, e =&gt; { const row = e
 $(&#x27;rows&#x27;).addEventListener(&#x27;click&#x27;, e =&gt; { const b = e.target.closest(&#x27;[data-del]&#x27;); if (!b || ROWS.length &lt; 2) return; ROWS.splice(+b.dataset.del, 1); drawRows(); changed(); });
 $(&#x27;add&#x27;).onclick = () =&gt; { ROWS.push({ type: &#x27;Infantry&#x27;, tier: &#x27;T5&#x27;, dead: &#x27;&#x27;, heavy: &#x27;&#x27;, light: &#x27;&#x27; }); drawRows(); changed(); };
 document.querySelectorAll(&#x27;input:not([data-f])&#x27;).forEach(el =&gt; el.addEventListener(&#x27;input&#x27;, changed));
+// [RAIDS CHANGE 7] loot fields: digits only, the last digit is the decimal (91 -&gt; 9.1)
+document.querySelectorAll(&#x27;[data-loot]&#x27;).forEach(el =&gt; el.addEventListener(&#x27;input&#x27;, () =&gt; {
+  const d = el.value.replace(/\D/g, &#x27;&#x27;).replace(/^0+(?=\d)/, &#x27;&#x27;);
+  el.value = d === &#x27;&#x27; ? &#x27;&#x27; : (Number(d) / 10).toFixed(1);
+}));
 $(&#x27;go&#x27;).onclick = () =&gt; { DONE = true; $(&#x27;stale&#x27;).textContent = &#x27;&#x27;; calc(); };
 try { const p0 = localStorage.getItem(&#x27;dls-raid-players&#x27;); if (p0) $(&#x27;players&#x27;).value = p0; } catch (e) {}
 drawRows();

@@ -69,12 +69,12 @@
   </section>
 
   <section>
-    <header><h2><span class="num">02</span> Your loot</h2><p class="muted small">From the Victory mail, in millions: 9.1 = 9.1M (as the mail shows it). Fill in all four (0 if none).</p></header>
+    <header><h2><span class="num">02</span> Your loot</h2><p class="muted small">From the Victory mail, in millions. Type the digits and the dot goes in by itself: 91 = 9.1M, 125 = 12.5M, 0 = none. Fill in all four.</p></header>
     <div class="card grid4">
-      <label><span class="res-food">Food (millions)</span><input type="text" data-loot="food" value="" placeholder="e.g. 9.1" inputmode="decimal"></label>
-      <label><span class="res-wood">Wood (millions)</span><input type="text" data-loot="wood" value="" placeholder="e.g. 9.1" inputmode="decimal"></label>
-      <label><span class="res-steel">Steel (millions)</span><input type="text" data-loot="steel" value="" placeholder="e.g. 9.1" inputmode="decimal"></label>
-      <label><span class="res-oil">Oil (millions)</span><input type="text" data-loot="oil" value="" placeholder="e.g. 9.1" inputmode="decimal"></label>
+      <label><span class="res-food">Food (millions)</span><input type="text" data-loot="food" value="" placeholder="type 91 for 9.1" inputmode="numeric"></label>
+      <label><span class="res-wood">Wood (millions)</span><input type="text" data-loot="wood" value="" placeholder="type 91 for 9.1" inputmode="numeric"></label>
+      <label><span class="res-steel">Steel (millions)</span><input type="text" data-loot="steel" value="" placeholder="type 91 for 9.1" inputmode="numeric"></label>
+      <label><span class="res-oil">Oil (millions)</span><input type="text" data-loot="oil" value="" placeholder="type 91 for 9.1" inputmode="numeric"></label>
     </div>
   </section>
 
@@ -110,7 +110,7 @@ const TYPES = ['Infantry', 'Rider', 'Ranged', 'Engine'];
 const num = v => { const t = String(v || '').replace(/[\s,]/g, '').toLowerCase(), m = /^(\d+(?:\.\d+)?)(k|m)?$/.exec(t); return m ? Math.round(Number(m[1]) * (m[2] === 'm' ? 1e6 : m[2] === 'k' ? 1e3 : 1)) : 0; };
 const fmt = v => Math.round(v).toLocaleString('en-US');
 // [RAIDS CHANGE 5] loot is typed in millions, as the Victory mail shows it: 9.1 = 9,100,000 (a full number like 9100000 still works)
-const millions = v => { const t = String(v || '').replace(/[\s,]/g, '').toLowerCase(); if (/[km]$/.test(t)) return num(t); const x = Number(t); return !isFinite(x) ? 0 : x >= 100000 ? Math.round(x) : Math.round(x * 1e6); };
+const millions = v => { const x = Number(String(v || '').replace(/[^\d.]/g, '')); return isFinite(x) ? Math.round(x * 1e6) : 0; };
 const mil = v => { const m = Math.round(v / 1e5) / 10; return (m === 0 ? '0' : m.toFixed(1)) + 'M'; };   // [RAIDS CHANGE 2] resources in millions, one decimal
 const short = v => { const a = Math.abs(v), s = v < 0 ? '−' : ''; return a >= 1e6 ? s + (a / 1e6).toFixed(1) + 'M' : a >= 1e3 ? s + Math.round(a / 1e3) + 'k' : s + Math.round(a); };
 const dur = s => { s = Math.round(s); const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`; };
@@ -177,6 +177,11 @@ $('rows').addEventListener('change', e => { const row = e.target.closest('[data-
 $('rows').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (!b || ROWS.length < 2) return; ROWS.splice(+b.dataset.del, 1); drawRows(); changed(); });
 $('add').onclick = () => { ROWS.push({ type: 'Infantry', tier: 'T5', dead: '', heavy: '', light: '' }); drawRows(); changed(); };
 document.querySelectorAll('input:not([data-f])').forEach(el => el.addEventListener('input', changed));
+// [RAIDS CHANGE 7] loot fields: digits only, the last digit is the decimal (91 -> 9.1)
+document.querySelectorAll('[data-loot]').forEach(el => el.addEventListener('input', () => {
+  const d = el.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+  el.value = d === '' ? '' : (Number(d) / 10).toFixed(1);
+}));
 $('go').onclick = () => { DONE = true; $('stale').textContent = ''; calc(); };
 try { const p0 = localStorage.getItem('dls-raid-players'); if (p0) $('players').value = p0; } catch (e) {}
 drawRows();
