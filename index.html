@@ -498,6 +498,14 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
       b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
       h.appendChild(b);
     });
+    // any heading marked data-share=&quot;id&quot; gets its own link too (e.g. meta #top10)
+    document.querySelectorAll(&#x27;[data-share]&#x27;).forEach(h =&gt; {
+      if (h.querySelector(&#x27;.dls-share&#x27;)) return; const id = h.dataset.share; h.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this part&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
   }
   function go(r) {
     if (!r) return;
@@ -2836,6 +2844,14 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
       b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
       h.appendChild(b);
     });
+    // any heading marked data-share=&quot;id&quot; gets its own link too (e.g. meta #top10)
+    document.querySelectorAll(&#x27;[data-share]&#x27;).forEach(h =&gt; {
+      if (h.querySelector(&#x27;.dls-share&#x27;)) return; const id = h.dataset.share; h.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this part&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
   }
   function go(r) {
     if (!r) return;
@@ -3189,6 +3205,14 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
       sec.dataset.sid = id;
       const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
       b.title = &#x27;Copy a link to this section&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
+    // any heading marked data-share=&quot;id&quot; gets its own link too (e.g. meta #top10)
+    document.querySelectorAll(&#x27;[data-share]&#x27;).forEach(h =&gt; {
+      if (h.querySelector(&#x27;.dls-share&#x27;)) return; const id = h.dataset.share; h.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this part&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
       b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
       h.appendChild(b);
     });
@@ -3694,6 +3718,14 @@ render();
       b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
       h.appendChild(b);
     });
+    // any heading marked data-share=&quot;id&quot; gets its own link too (e.g. meta #top10)
+    document.querySelectorAll(&#x27;[data-share]&#x27;).forEach(h =&gt; {
+      if (h.querySelector(&#x27;.dls-share&#x27;)) return; const id = h.dataset.share; h.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this part&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
   }
   function go(r) {
     if (!r) return;
@@ -4127,6 +4159,14 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
       sec.dataset.sid = id;
       const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
       b.title = &#x27;Copy a link to this section&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
+    // any heading marked data-share=&quot;id&quot; gets its own link too (e.g. meta #top10)
+    document.querySelectorAll(&#x27;[data-share]&#x27;).forEach(h =&gt; {
+      if (h.querySelector(&#x27;.dls-share&#x27;)) return; const id = h.dataset.share; h.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this part&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
       b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
       h.appendChild(b);
     });
@@ -4655,6 +4695,14 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
       b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
       h.appendChild(b);
     });
+    // any heading marked data-share=&quot;id&quot; gets its own link too (e.g. meta #top10)
+    document.querySelectorAll(&#x27;[data-share]&#x27;).forEach(h =&gt; {
+      if (h.querySelector(&#x27;.dls-share&#x27;)) return; const id = h.dataset.share; h.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this part&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
   }
   function go(r) {
     if (!r) return;
@@ -4968,6 +5016,14 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
       sec.dataset.sid = id;
       const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
       b.title = &#x27;Copy a link to this section&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
+    // any heading marked data-share=&quot;id&quot; gets its own link too (e.g. meta #top10)
+    document.querySelectorAll(&#x27;[data-share]&#x27;).forEach(h =&gt; {
+      if (h.querySelector(&#x27;.dls-share&#x27;)) return; const id = h.dataset.share; h.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this part&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
       b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
       h.appendChild(b);
     });
@@ -5458,6 +5514,14 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
       sec.dataset.sid = id;
       const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
       b.title = &#x27;Copy a link to this section&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
+    // any heading marked data-share=&quot;id&quot; gets its own link too (e.g. meta #top10)
+    document.querySelectorAll(&#x27;[data-share]&#x27;).forEach(h =&gt; {
+      if (h.querySelector(&#x27;.dls-share&#x27;)) return; const id = h.dataset.share; h.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this part&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
       b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
       h.appendChild(b);
     });
@@ -6170,6 +6234,14 @@ window.addEventListener(&#x27;storage&#x27;, e =&gt; { if (e.key === &#x27;dls-o
       b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
       h.appendChild(b);
     });
+    // any heading marked data-share=&quot;id&quot; gets its own link too (e.g. meta #top10)
+    document.querySelectorAll(&#x27;[data-share]&#x27;).forEach(h =&gt; {
+      if (h.querySelector(&#x27;.dls-share&#x27;)) return; const id = h.dataset.share; h.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this part&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
   }
   function go(r) {
     if (!r) return;
@@ -6845,6 +6917,14 @@ window.addEventListener(&#x27;storage&#x27;, e =&gt; { if (e.key === &#x27;dls-o
       sec.dataset.sid = id;
       const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
       b.title = &#x27;Copy a link to this section&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
+    // any heading marked data-share=&quot;id&quot; gets its own link too (e.g. meta #top10)
+    document.querySelectorAll(&#x27;[data-share]&#x27;).forEach(h =&gt; {
+      if (h.querySelector(&#x27;.dls-share&#x27;)) return; const id = h.dataset.share; h.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this part&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
       b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
       h.appendChild(b);
     });
@@ -7579,6 +7659,14 @@ window.addEventListener(&#x27;storage&#x27;, e =&gt; { if (e.key === &#x27;dls-o
       sec.dataset.sid = id;
       const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
       b.title = &#x27;Copy a link to this section&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
+    // any heading marked data-share=&quot;id&quot; gets its own link too (e.g. meta #top10)
+    document.querySelectorAll(&#x27;[data-share]&#x27;).forEach(h =&gt; {
+      if (h.querySelector(&#x27;.dls-share&#x27;)) return; const id = h.dataset.share; h.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this part&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
       b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
       h.appendChild(b);
     });
@@ -8319,6 +8407,14 @@ window.addEventListener(&#x27;storage&#x27;, e =&gt; { if (e.key === &#x27;dls-o
       b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
       h.appendChild(b);
     });
+    // any heading marked data-share=&quot;id&quot; gets its own link too (e.g. meta #top10)
+    document.querySelectorAll(&#x27;[data-share]&#x27;).forEach(h =&gt; {
+      if (h.querySelector(&#x27;.dls-share&#x27;)) return; const id = h.dataset.share; h.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this part&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
   }
   function go(r) {
     if (!r) return;
@@ -8656,6 +8752,14 @@ show(TABS.some(x =&gt; x[0] === TAB) ? TAB : &#x27;skills&#x27;);
       sec.dataset.sid = id;
       const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
       b.title = &#x27;Copy a link to this section&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
+    // any heading marked data-share=&quot;id&quot; gets its own link too (e.g. meta #top10)
+    document.querySelectorAll(&#x27;[data-share]&#x27;).forEach(h =&gt; {
+      if (h.querySelector(&#x27;.dls-share&#x27;)) return; const id = h.dataset.share; h.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this part&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
       b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
       h.appendChild(b);
     });
@@ -9385,6 +9489,14 @@ showMode();
       b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
       h.appendChild(b);
     });
+    // any heading marked data-share=&quot;id&quot; gets its own link too (e.g. meta #top10)
+    document.querySelectorAll(&#x27;[data-share]&#x27;).forEach(h =&gt; {
+      if (h.querySelector(&#x27;.dls-share&#x27;)) return; const id = h.dataset.share; h.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this part&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
   }
   function go(r) {
     if (!r) return;
@@ -9619,6 +9731,14 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
       sec.dataset.sid = id;
       const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
       b.title = &#x27;Copy a link to this section&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
+    // any heading marked data-share=&quot;id&quot; gets its own link too (e.g. meta #top10)
+    document.querySelectorAll(&#x27;[data-share]&#x27;).forEach(h =&gt; {
+      if (h.querySelector(&#x27;.dls-share&#x27;)) return; const id = h.dataset.share; h.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this part&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
       b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
       h.appendChild(b);
     });
@@ -12000,6 +12120,14 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
       b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
       h.appendChild(b);
     });
+    // any heading marked data-share=&quot;id&quot; gets its own link too (e.g. meta #top10)
+    document.querySelectorAll(&#x27;[data-share]&#x27;).forEach(h =&gt; {
+      if (h.querySelector(&#x27;.dls-share&#x27;)) return; const id = h.dataset.share; h.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this part&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
   }
   function go(r) {
     if (!r) return;
@@ -12227,6 +12355,14 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
       b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
       h.appendChild(b);
     });
+    // any heading marked data-share=&quot;id&quot; gets its own link too (e.g. meta #top10)
+    document.querySelectorAll(&#x27;[data-share]&#x27;).forEach(h =&gt; {
+      if (h.querySelector(&#x27;.dls-share&#x27;)) return; const id = h.dataset.share; h.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this part&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
   }
   function go(r) {
     if (!r) return;
@@ -12376,7 +12512,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     &lt;header&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;02&lt;/span&gt;What the top 10 use that others don&#x27;t&lt;/h2&gt;
       &lt;p class=&quot;muted&quot;&gt;The list above counts everyone, so heroes that lots of weaker players own float to the top. This section looks at the &lt;b&gt;top 10 only&lt;/b&gt; and asks: &lt;b&gt;which heroes do they use way more than everyone else?&lt;/b&gt; Want to climb? Build these.&lt;/p&gt;&lt;/header&gt;
     &lt;p class=&quot;muted&quot; id=&quot;t10ctx&quot;&gt;&lt;/p&gt;
-    &lt;h3 class=&quot;t10h&quot;&gt;✅ The top 10 use these way more &lt;small&gt;build these&lt;/small&gt;&lt;/h3&gt;
+    &lt;h3 class=&quot;t10h&quot; data-share=&quot;top10&quot;&gt;✅ The top 10 use these way more &lt;small&gt;build these&lt;/small&gt;&lt;/h3&gt;
     &lt;div class=&quot;usage&quot; id=&quot;t10sig&quot;&gt;&lt;/div&gt;
     &lt;h3 class=&quot;t10h&quot;&gt;❌ Everyone else uses these, the top 10 mostly don&#x27;t &lt;small&gt;popular, not winning&lt;/small&gt;&lt;/h3&gt;
     &lt;div class=&quot;usage&quot; id=&quot;t10drop&quot;&gt;&lt;/div&gt;
@@ -12571,6 +12707,14 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
       sec.dataset.sid = id;
       const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
       b.title = &#x27;Copy a link to this section&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
+    // any heading marked data-share=&quot;id&quot; gets its own link too (e.g. meta #top10)
+    document.querySelectorAll(&#x27;[data-share]&#x27;).forEach(h =&gt; {
+      if (h.querySelector(&#x27;.dls-share&#x27;)) return; const id = h.dataset.share; h.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this part&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
       b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
       h.appendChild(b);
     });
@@ -13363,6 +13507,14 @@ render();
       b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
       h.appendChild(b);
     });
+    // any heading marked data-share=&quot;id&quot; gets its own link too (e.g. meta #top10)
+    document.querySelectorAll(&#x27;[data-share]&#x27;).forEach(h =&gt; {
+      if (h.querySelector(&#x27;.dls-share&#x27;)) return; const id = h.dataset.share; h.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this part&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
   }
   function go(r) {
     if (!r) return;
@@ -14073,6 +14225,14 @@ window.addEventListener(&#x27;storage&#x27;, e =&gt; { if ([&#x27;dls-owned&#x27
       sec.dataset.sid = id;
       const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
       b.title = &#x27;Copy a link to this section&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
+    // any heading marked data-share=&quot;id&quot; gets its own link too (e.g. meta #top10)
+    document.querySelectorAll(&#x27;[data-share]&#x27;).forEach(h =&gt; {
+      if (h.querySelector(&#x27;.dls-share&#x27;)) return; const id = h.dataset.share; h.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this part&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
       b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
       h.appendChild(b);
     });
@@ -16449,6 +16609,14 @@ window.dlsTalentTree = function (cfg) {
       sec.dataset.sid = id;
       const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
       b.title = &#x27;Copy a link to this section&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
+      b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
+      h.appendChild(b);
+    });
+    // any heading marked data-share=&quot;id&quot; gets its own link too (e.g. meta #top10)
+    document.querySelectorAll(&#x27;[data-share]&#x27;).forEach(h =&gt; {
+      if (h.querySelector(&#x27;.dls-share&#x27;)) return; const id = h.dataset.share; h.dataset.sid = id;
+      const b = document.createElement(&#x27;button&#x27;); b.type = &#x27;button&#x27;; b.className = &#x27;dls-share&#x27;; b.textContent = &#x27;🔗&#x27;;
+      b.title = &#x27;Copy a link to this part&#x27;; b.setAttribute(&#x27;aria-label&#x27;, b.title);
       b.onclick = e =&gt; { e.stopPropagation(); window.top.postMessage({ dlsShare: id }, &#x27;*&#x27;); };
       h.appendChild(b);
     });
