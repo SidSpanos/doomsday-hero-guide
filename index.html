@@ -12758,7 +12758,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
 
   &lt;section&gt;  &lt;!-- [META CHANGE] auto tier list: rebuilt from every capture day --&gt;
     &lt;header&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;02&lt;/span&gt;Tier list&lt;/h2&gt;
-      &lt;p class=&quot;muted&quot;&gt;Builds itself from every capture day. A hero ranks higher when &lt;b&gt;high-ranked players use it&lt;/b&gt;, when &lt;b&gt;the top 10 use it more than everyone else&lt;/b&gt;, and when it &lt;b&gt;shows up day after day&lt;/b&gt;, with a smaller boost for the hero&#x27;s own &lt;b&gt;Power&lt;/b&gt; (from the overall Tier List in Deep Dive). S+ is only for heroes most of the top 10 run, almost every day.&lt;/p&gt;&lt;/header&gt;
+      &lt;p class=&quot;muted&quot;&gt;Builds itself from every capture day. A hero ranks higher when &lt;b&gt;high-ranked players use it&lt;/b&gt;, when &lt;b&gt;the top 10 use it more than everyone else&lt;/b&gt;, and when it &lt;b&gt;shows up day after day&lt;/b&gt;, with a smaller boost for the hero&#x27;s own &lt;b&gt;Power&lt;/b&gt; (from the overall Tier List in Deep Dive). S+ is only for heroes most of the top 10 run, almost every day. &lt;b&gt;Anything the top 10 run is at least A&lt;/b&gt;; B, C and D are heroes the top 10 don&#x27;t run.&lt;/p&gt;&lt;/header&gt;
     &lt;div class=&quot;utabs&quot; id=&quot;tltabs&quot; role=&quot;tablist&quot; aria-label=&quot;Tier list&quot;&gt;&lt;/div&gt;
     &lt;p class=&quot;t10disc&quot; id=&quot;tldisc&quot;&gt;&lt;/p&gt;
     &lt;div class=&quot;tl&quot; id=&quot;tl&quot;&gt;&lt;/div&gt;
@@ -12887,8 +12887,11 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   function tierOf(list) {
     const out = {}, plus = list.filter(u =&gt; u.t &gt;= 0.6 &amp;&amp; u.t &gt; u.r &amp;&amp; u.c &gt;= 0.7);
     plus.forEach(u =&gt; out[u.id] = 0);
-    const rest = list.filter(u =&gt; !(u.id in out)), size = [3, 4, 5, 6, 8]; let k = 0;
-    size.forEach((n, ti) =&gt; { for (let j = 0; j &lt; n &amp;&amp; k &lt; rest.length; j++, k++) out[rest[k].id] = rest[k].tc &lt; 3 ? Math.max(ti + 1, 4) : ti + 1; });
+    // [META CHANGE] anything the top 10 run is at least A: top-10 heroes fill S (best 3) then A;
+    // B / C / D are only heroes the top 10 never run (5, 6, 8 by score)
+    const top = list.filter(u =&gt; !(u.id in out) &amp;&amp; u.tc &gt; 0), low = list.filter(u =&gt; !(u.id in out) &amp;&amp; !u.tc);
+    top.forEach((u, i) =&gt; out[u.id] = i &lt; 3 ? 1 : 2);
+    let k = 0; [5, 6, 8].forEach((n, ti) =&gt; { for (let j = 0; j &lt; n &amp;&amp; k &lt; low.length; j++, k++) out[low[k].id] = ti + 3; });
     return out;
   }
   function renderTiers() {
