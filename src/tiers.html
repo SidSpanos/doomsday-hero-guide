@@ -27,6 +27,8 @@
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
   .tabs button { font: 700 .72rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--surface); color: var(--muted); cursor: pointer; }
   .tabs button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #0a0a12; }
+  .tlreset { margin-left: 8px; font: 700 .7rem/1 var(--mono); padding: 6px 10px; border-radius: 6px; border: 1px solid var(--warn); background: transparent; color: var(--warn); cursor: pointer; }
+  .th[data-k] { cursor: grab; }
   .tl { display: grid; gap: 3px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--surface); }
   .tlr { display: grid; grid-template-columns: 70px 1fr; min-height: 96px; }
   .tlr > b { display: grid; place-items: center; text-align: center; font: 900 1.6rem/1 system-ui; color: #111; }
@@ -71,6 +73,7 @@
     <header><h2><span class="num">01</span>Overall tiers</h2></header>
     <div class="tabs" id="tabs" role="tablist" aria-label="Troop type"></div>
     <p class="disc">⚠ <b>Estimate, not gospel.</b> Built from published tier lists, the game's talent trees and skill text, and live arena captures. Scores move as the arena data grows and as tier lists change. Tap a hero to see how it scored.</p>
+    <p class="muted" style="font-size:.82rem">✋ Drag heroes to move them (phone: press and hold, then drag). Your layout is saved on this device only; the table below keeps the auto tiers. <button type="button" id="tlreset" class="tlreset" hidden></button></p>
     <div class="det" id="det" hidden></div>
     <div class="tl" id="tl"></div>
   </section>
@@ -137,9 +140,15 @@
     const tabs = document.getElementById('tabs');
     tabs.innerHTML = SQ.map(([k, l]) => `<button type="button" role="tab" data-sq="${k}" aria-selected="${k === SQV}">${l}</button>`).join('');
     const list = HEROES.filter(h => SQV === 'All' || h.squad === SQV).sort((a, b) => b.total - a.total);
-    document.getElementById('tl').innerHTML = TIERS.map(([n, min, c], i) => { const r = list.filter(h => h.tier === i);
+    // your own layout (drag heroes between rows), saved per troop tab
+    const own = dlsTierOwn('dls-tiers-own-' + SQV), mine = new Set(own.moved()), by = Object.fromEntries(list.map(h => [h.sl, h]));
+    const lay = own.apply(TIERS.map((_, i) => list.filter(h => h.tier === i).map(h => h.sl)));
+    const tlEl = document.getElementById('tl');
+    tlEl.innerHTML = TIERS.map(([n, min, c], i) => { const r = lay[i].map(k => by[k]);
       return `<div class="tlr${r.length ? '' : ' empty'}"><b style="background:${c}">${n}<small>${i === TIERS.length - 1 ? '&lt;40' : min + '+'}</small></b><div>${
-        r.map(h => `<button type="button" class="th" data-sl="${h.sl}" title="${esc(name(h.sl))}: ${h.total}/100"><span class="sc">${h.total}</span>${pic(h.sl)}${flags(h) ? `<span class="fl">${flags(h)}</span>` : ''}${esc(name(h.sl))}</button>`).join('')}</div></div>`; }).join('');
+        r.map(h => `<button type="button" class="th" data-k="${h.sl}" data-sl="${h.sl}" title="${esc(name(h.sl))}: ${h.total}/100"><span class="sc">${mine.has(h.sl) ? '✋ ' : ''}${h.total}</span>${pic(h.sl)}${flags(h) ? `<span class="fl">${flags(h)}</span>` : ''}${esc(name(h.sl))}</button>`).join('')}</div></div>`; }).join('');
+    dlsTierDrag(tlEl, (k, t, o) => { own.save(k, t, o); render(); });
+    const rb = document.getElementById('tlreset'); rb.hidden = !mine.size; rb.textContent = `↺ Reset to auto (${mine.size} moved)`; rb.onclick = () => { own.reset(); render(); };
     const cols = [['name', 'Hero'], ['tier', 'Tier'], ['total', 'Total'], ['Pf', 'Power'], ['U', 'Utility'], ['A', 'Avail.'], ['ar', 'Top 10'], ['modes', 'Good in']];
     const val = (h, k) => k === 'name' ? name(h.sl) : k === 'tier' ? -h.tier : k === 'modes' ? h.modes.length : h[k];
     const rows = [...list].sort((a, b) => { const x = val(a, SORT[0]), y = val(b, SORT[0]); return (x > y ? 1 : x < y ? -1 : 0) * SORT[1]; });

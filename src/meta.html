@@ -59,6 +59,8 @@
   .ucol > h3 { margin: 0 0 8px; font: 700 .75rem/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; display: flex; gap: 6px; align-items: center; }
   .ucol > h3 img { width: 15px; height: 15px; object-fit: contain; } .ucol > .usage { grid-template-columns: 1fr; gap: 6px; }
   @media (max-width: 700px) { .urow { grid-template-columns: 1fr; } .urow > .lab { padding-top: 0; } }
+  .tlreset { margin-left: 8px; font: 700 .7rem/1 var(--mono); padding: 6px 10px; border-radius: 6px; border: 1px solid var(--warn); background: transparent; color: var(--warn); cursor: pointer; }
+  .th[data-k] { cursor: grab; }
   .tl { display: grid; gap: 3px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--surface); }
   .tlr { display: grid; grid-template-columns: 64px 1fr; min-height: 92px; }
   .tlr > b { display: grid; place-items: center; font: 900 1.7rem/1 system-ui; color: #111; }
@@ -122,6 +124,7 @@
     <header><h2><span class="num">02</span>Tier list</h2>
       <p class="muted">Builds itself from every capture day. A hero ranks higher when <b>high-ranked players use it</b>, when <b>the top 10 use it more than everyone else</b>, and when it <b>shows up day after day</b>, with a smaller boost for the hero's own <b>Power</b> (from the overall Tier List in Deep Dive). S+ is only for heroes most of the top 10 run, almost every day. <b>Anything the top 10 run is at least A</b>; B, C and D are heroes the top 10 don't run.</p></header>
     <div class="utabs" id="tltabs" role="tablist" aria-label="Tier list"></div>
+    <p class="muted" style="font-size:.82rem;margin:-4px 0 0">✋ Drag heroes to move them (phone: press and hold, then drag). Your layout is saved on this device only. <button type="button" id="tlreset" class="tlreset" hidden></button></p>
     <p class="t10disc" id="tldisc"></p>
     <div class="tl" id="tl"></div>
     <p class="note">▲ / ▼ = moved up or down a tier since the previous capture day. ★ new on the list.</p>
@@ -264,10 +267,18 @@
     const rows = TIERS.map(() => []);
     Object.entries(now).forEach(([id, t]) => rows[t].push(+id));
     const order = tierScores(days, TLVIEW).map(u => u.id); rows.forEach(r => r.sort((a, b) => order.indexOf(a) - order.indexOf(b)));
+    // [META CHANGE] your own layout (drag heroes between rows), saved per tab
+    const own = dlsTierOwn(`dls-tl-own-${TLVIEW}`), mine = new Set(own.moved());
+    const lay = own.apply(rows.map(r => r.map(String))).map(r => r.map(Number));
     const mv = id => { if (!was) return ``; if (!(id in was)) return `<span class="mv nw">★</span>`; const d = was[id] - now[id];
       return d > 0 ? `<span class="mv up">▲</span>` : d < 0 ? `<span class="mv dn">▼</span>` : ``; };
-    document.getElementById(`tl`).innerHTML = TIERS.map(([n, c], i) => `<div class="tlr${rows[i].length ? `` : ` empty`}"><b style="background:${c}">${n}</b><div>${
-      rows[i].map(id => `<div class="th">${mv(id)}${pic(id)}${nameL(id)}</div>`).join(``)}</div></div>`).join(``);
+    const tlEl = document.getElementById(`tl`);
+    tlEl.innerHTML = TIERS.map(([n, c], i) => `<div class="tlr${lay[i].length ? `` : ` empty`}"><b style="background:${c}">${n}</b><div>${
+      lay[i].map(id => `<div class="th" data-k="${id}">${mine.has(String(id)) ? `<span class="dls-own" title="Moved by you">✋</span>` : mv(id)}${pic(id)}${nameL(id)}</div>`).join(``)}</div></div>`).join(``);
+    dlsTierDrag(tlEl, (k, t, o) => { own.save(k, t, o); renderTiers(); });
+    const rb = document.getElementById(`tlreset`);
+    rb.hidden = !mine.size; rb.textContent = `↺ Reset to auto (${mine.size} moved)`;
+    rb.onclick = () => { own.reset(); renderTiers(); };
     const top = days.reduce((a, d) => a + DAYS[d].players.filter(p => p.lineup && p.lineup.length && p.rank && p.rank <= 10).length, 0);
     document.getElementById(`tldisc`).innerHTML = `⚠ <b>This list changes as new days are captured.</b> Right now it's built from <b>${days.length} capture days</b> (${top} top-10 lineups). A missed player or a new capture can move heroes up or down.`;
   }
