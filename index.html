@@ -12522,7 +12522,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
 
   &lt;section&gt;  &lt;!-- [META CHANGE] auto tier list: rebuilt from every capture day --&gt;
     &lt;header&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;02&lt;/span&gt;Tier list&lt;/h2&gt;
-      &lt;p class=&quot;muted&quot;&gt;Builds itself from every capture day. &lt;b&gt;S+ to B are what the top 10 run&lt;/b&gt;, &lt;b&gt;C to F are what ranks 11 to 20 run&lt;/b&gt; (heroes not already up top). Same scale for both: the top letter = 6 in 10 lineups or more and almost every day, then 4 in 10, 2.5 in 10, 1.5 in 10. On the Leads and Deputies tabs the bar is half that, since a hero only takes that seat in about half its lineups.&lt;/p&gt;&lt;/header&gt;
+      &lt;p class=&quot;muted&quot;&gt;Builds itself from every capture day. &lt;b&gt;S+ to B are what the top 10 run&lt;/b&gt;, &lt;b&gt;C to F are what ranks 11 to 20 run&lt;/b&gt;, so a hero can show up in both. Same scale for both: the top letter = 6 in 10 lineups or more and almost every day, then 4 in 10, 2.5 in 10, 1.5 in 10. On the Leads and Deputies tabs the bar is half that, since a hero only takes that seat in about half its lineups.&lt;/p&gt;&lt;/header&gt;
     &lt;div class=&quot;utabs&quot; id=&quot;tltabs&quot; role=&quot;tablist&quot; aria-label=&quot;Tier list&quot;&gt;&lt;/div&gt;
     &lt;p class=&quot;t10disc&quot; id=&quot;tldisc&quot;&gt;&lt;/p&gt;
     &lt;div class=&quot;tl&quot; id=&quot;tl&quot;&gt;&lt;/div&gt;
@@ -12650,9 +12650,9 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     // Leads / Deputies: a hero fills that seat in about half its lineups, so the cut-offs are halved
     const out = {}, f = role === `all` ? 1 : 0.5;
     const grade = (t, c, n) =&gt; n &lt; 3 ? -1 : t &gt;= 0.6 * f &amp;&amp; c &gt;= 0.7 ? 0 : t &gt;= 0.4 * f ? 1 : t &gt;= 0.25 * f ? 2 : t &gt;= 0.15 * f ? 3 : -1;
-    list.forEach(u =&gt; { const a = grade(u.t, u.c, u.tc);           // top 10 -&gt; S+ / S / A / B
-      if (a &gt;= 0) { out[u.id] = a; return; }
-      const b = grade(u.t2, u.c2, u.tc2); if (b &gt;= 0) out[u.id] = 4 + b; });   // ranks 11-20 -&gt; C / D / E / F
+    // keys: &quot;id&quot; = top 10 (S+ / S / A / B), &quot;n&lt;id&gt;&quot; = ranks 11-20 (C / D / E / F); a hero can sit in both
+    list.forEach(u =&gt; { const a = grade(u.t, u.c, u.tc), b = grade(u.t2, u.c2, u.tc2);
+      if (a &gt;= 0) out[u.id] = a; if (b &gt;= 0) out[`n` + u.id] = 4 + b; });
     return out;
   }
   function renderTiers() {
@@ -12661,12 +12661,13 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     tabs.onclick = e =&gt; { const b = e.target.closest(`[data-tl]`); if (!b) return; TLVIEW = b.dataset.tl; try { localStorage.setItem(`dls-tl-view`, TLVIEW); } catch (x) {} renderTiers(); };
     const days = Object.keys(DAYS).sort(), now = tierOf(tierScores(days, TLVIEW), TLVIEW), was = days.length &gt; 1 ? tierOf(tierScores(days.slice(0, -1), TLVIEW), TLVIEW) : null;
     const rows = TIERS.map(() =&gt; []);
-    Object.entries(now).forEach(([id, t]) =&gt; rows[t].push(+id));
-    const order = tierScores(days, TLVIEW).sort((a, b) =&gt; b.t - a.t || b.t2 - a.t2).map(u =&gt; u.id); rows.forEach(r =&gt; r.sort((a, b) =&gt; order.indexOf(a) - order.indexOf(b)));
-    const mv = id =&gt; { if (!was) return ``; if (!(id in was)) return `&lt;span class=&quot;mv nw&quot;&gt;★&lt;/span&gt;`; const d = was[id] - now[id];
+    Object.entries(now).forEach(([k, t]) =&gt; rows[t].push(k));
+    const sc = Object.fromEntries(tierScores(days, TLVIEW).map(u =&gt; [u.id, u]));
+    rows.forEach((r, i) =&gt; r.sort((a, b) =&gt; { const x = sc[String(a).replace(`n`, ``)], y = sc[String(b).replace(`n`, ``)]; return i &lt; 4 ? y.t - x.t : y.t2 - x.t2; }));
+    const mv = k =&gt; { if (!was) return ``; if (!(k in was)) return `&lt;span class=&quot;mv nw&quot;&gt;★&lt;/span&gt;`; const d = was[k] - now[k];
       return d &gt; 0 ? `&lt;span class=&quot;mv up&quot;&gt;▲&lt;/span&gt;` : d &lt; 0 ? `&lt;span class=&quot;mv dn&quot;&gt;▼&lt;/span&gt;` : ``; };
     document.getElementById(`tl`).innerHTML = TIERS.map(([n, c], i) =&gt; (i === 0 ? `&lt;div class=&quot;tlsep&quot;&gt;What the top 10 run&lt;/div&gt;` : i === 4 ? `&lt;div class=&quot;tlsep&quot;&gt;What ranks 11 to 20 run&lt;/div&gt;` : ``) + `&lt;div class=&quot;tlr${rows[i].length ? `` : ` empty`}&quot;&gt;&lt;b style=&quot;background:${c}&quot;&gt;${n}&lt;/b&gt;&lt;div&gt;${
-      rows[i].map(id =&gt; `&lt;div class=&quot;th&quot;&gt;${mv(id)}${pic(id)}${nameL(id)}&lt;/div&gt;`).join(``)}&lt;/div&gt;&lt;/div&gt;`).join(``);
+      rows[i].map(k =&gt; { const id = +String(k).replace(`n`, ``); return `&lt;div class=&quot;th&quot;&gt;${mv(k)}${pic(id)}${nameL(id)}&lt;/div&gt;`; }).join(``)}&lt;/div&gt;&lt;/div&gt;`).join(``);
     const top = days.reduce((a, d) =&gt; a + DAYS[d].players.filter(p =&gt; p.lineup &amp;&amp; p.lineup.length &amp;&amp; p.rank &amp;&amp; p.rank &lt;= 10).length, 0);
     document.getElementById(`tldisc`).innerHTML = `⚠ &lt;b&gt;This list changes as new days are captured.&lt;/b&gt; Right now it&#x27;s built from &lt;b&gt;${days.length} capture days&lt;/b&gt; (${top} top-10 lineups). A missed player or a new capture can move heroes up or down.`;
   }
