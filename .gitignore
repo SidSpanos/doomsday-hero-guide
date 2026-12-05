@@ -7,3 +7,5 @@ desktop.ini
 
 # Cloudflare Pages build output
 dist/
+meta/**/*.png
+meta/**/arena_raw.json
