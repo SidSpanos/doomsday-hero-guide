@@ -539,7 +539,7 @@ page = f'''<!DOCTYPE html>
     if (f.contentDocument && f.contentDocument.readyState === 'complete') post(); else f.addEventListener('load', post, {{ once: true }});
   }}
   function routeFromHash() {{
-    const m = location.hash.match(/^#([a-z0-9-]+)(?:\/(.+))?$/i); if (!m || !TABS.includes(m[1])) return false;
+    const m = location.hash.match(/^#([a-z0-9-]+)(?:\\/(.+))?$/i); if (!m || !TABS.includes(m[1])) return false;
     const sub = m[2] ? decodeURIComponent(m[2]) : '';
     show(m[1], {{ route: true, sub }}); SUB = sub; sendRoute(m[1], sub); return true;
   }}
