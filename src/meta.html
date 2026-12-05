@@ -120,7 +120,7 @@
 
   <section>  <!-- [META CHANGE] auto tier list: rebuilt from every capture day -->
     <header><h2><span class="num">02</span>Tier list</h2>
-      <p class="muted">Builds itself from every capture day. A hero ranks higher when <b>high-ranked players use it</b>, when <b>the top 10 use it more than everyone else</b>, and when it <b>shows up day after day</b>. S+ is only for heroes most of the top 10 run, almost every day.</p></header>
+      <p class="muted">Builds itself from every capture day. A hero ranks higher when <b>high-ranked players use it</b>, when <b>the top 10 use it more than everyone else</b>, and when it <b>shows up day after day</b>, with a smaller boost for the hero's own <b>Power</b> (from the overall Tier List in Deep Dive). S+ is only for heroes most of the top 10 run, almost every day.</p></header>
     <div class="utabs" id="tltabs" role="tablist" aria-label="Tier list"></div>
     <p class="t10disc" id="tldisc"></p>
     <div class="tl" id="tl"></div>
@@ -240,7 +240,11 @@
     }));
     if (!nt || !nr) return [];
     return Object.keys(ws).map(i => { const w = ws[i] / W, t = (T[i] || 0) / nt, r = (R[i] || 0) / nr, c = (seen[i] ? seen[i].size : 0) / days.length;
-      return { id: +i, sc: 0.45 * w + 0.35 * Math.max(0, t - r) + 0.2 * c * t, t, r, c, tc: T[i] || 0 }; }).sort((a, b) => b.sc - a.sc);
+      return { id: +i, sc: 0.45 * w + 0.35 * Math.max(0, t - r) + 0.2 * c * t, t, r, c, tc: T[i] || 0 }; })
+      // [META CHANGE] Power boost: arena evidence 75% + hero Power from the overall tier list (window.DLS_THEORY, 1-10) 25%
+      .map((u, _, a) => { const mx = Math.max(...a.map(x => x.sc)) || 1, P = ((window.DLS_THEORY || {})[slugOf(u.id)] || {}).P ?? 6;
+        return { ...u, sc: 0.75 * u.sc / mx + 0.25 * P / 10 }; })
+      .sort((a, b) => b.sc - a.sc);
   }
   function tierOf(list) {
     const out = {}, plus = list.filter(u => u.t >= 0.6 && u.t > u.r && u.c >= 0.7);

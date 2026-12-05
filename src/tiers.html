@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tier List — overall hero tiers</title>
+<!-- [TIERS] Overall tier list: Power x5 + Utility x3 + Availability x2 (0-100). Data: window.DLS_THEORY (build.py _theory), window.DLS_ARENA (captures). -->
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0a0a12; --surface: #111118; --surface-2: #161624; --surface-3: #1e1e30;
+    --text: #e8e0f0; --muted: #a098b0; --line: #302840; --line-2: #5a5068;
+    --legendary: #ffb020; --elite: #b388ff; --ok: #3ddc84; --warn: #ffe04a; --bad: #ff6b4a; --accent: #ff4d6d;
+    --mono: ui-monospace, "Space Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 system-ui, "Inter", sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 24px; display: grid; gap: 32px; }
+  h1 { margin: 0; font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem); letter-spacing: -0.02em; line-height: 1.1; }
+  h2 { margin: 0; font-size: 1.3rem; display: flex; align-items: center; gap: 10px; }
+  p { margin: 0; max-width: 78ch; }
+  .muted { color: var(--muted); }
+  .num { font: 700 .75rem/1 var(--mono); padding: 5px 7px; border-radius: 3px; border: 1px solid var(--line-2); color: var(--muted); }
+  section { display: grid; gap: 14px; }
+  section > header { border-bottom: 1px solid var(--line); padding-bottom: 10px; display: grid; gap: 6px; }
+  .disc { padding: 8px 12px; border-left: 3px solid var(--legendary); background: var(--surface-2); border-radius: 4px; font-size: .85rem; color: var(--muted); }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tabs button { font: 700 .72rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--surface); color: var(--muted); cursor: pointer; }
+  .tabs button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #0a0a12; }
+  .tl { display: grid; gap: 3px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--surface); }
+  .tlr { display: grid; grid-template-columns: 70px 1fr; min-height: 96px; }
+  .tlr > b { display: grid; place-items: center; text-align: center; font: 900 1.6rem/1 system-ui; color: #111; }
+  .tlr > b small { display: block; font: 700 .6rem/1.2 var(--mono); margin-top: 4px; }
+  .tlr > div { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; align-content: flex-start; background: #15161a; }
+  .tlr.empty > div::after { content: '—'; color: var(--muted); padding: 30px 8px; font-size: .8rem; }
+  .th { position: relative; width: 80px; text-align: center; font-size: .68rem; line-height: 1.15; color: var(--text); cursor: pointer; background: none; border: 0; padding: 0; font-family: inherit; }
+  .th .sc { position: absolute; top: -2px; right: 4px; font: 700 .62rem/1 var(--mono); padding: 2px 3px; border-radius: 3px; background: #000c; color: var(--text); }
+  .th .fl { position: absolute; top: 44px; left: 6px; font-size: .7rem; }
+  .pic { position: relative; width: 60px; height: 60px; margin: 0 auto 3px; border-radius: 6px; overflow: hidden; background: var(--surface-3); border: 1px solid var(--line-2);
+         display: grid; place-items: center; font: 700 .7rem/1 var(--mono); color: var(--muted); }
+  .pic.q4 { border-color: var(--legendary); } .pic.q3 { border-color: var(--elite); } .pic.q2 { border-color: #3ddc84; }
+  .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .det { background: var(--surface); border: 1px solid var(--line-2); border-radius: 8px; padding: 14px; display: grid; gap: 10px; }
+  .det[hidden] { display: none; }
+  .det h3 { margin: 0; font-size: 1.1rem; }
+  .bars { display: grid; grid-template-columns: 130px 1fr 44px; gap: 6px 10px; align-items: center; font: .78rem/1.2 var(--mono); color: var(--muted); }
+  .bars .bar { height: 7px; background: var(--surface-3); border-radius: 4px; overflow: hidden; } .bars .bar i { display: block; height: 100%; background: var(--accent); }
+  .bars b { color: var(--text); text-align: right; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip { font: 700 .66rem/1 var(--mono); letter-spacing: .04em; padding: 4px 7px; border-radius: 3px; background: var(--surface-3); color: var(--text); }
+  .chip.soft { color: var(--muted); } .chip.warn { background: #3a2a05; color: var(--warn); }
+  table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font: 700 .66rem/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); cursor: pointer; white-space: nowrap; }
+  td.n { font-family: var(--mono); text-align: right; } td .tg { font: 800 .8rem/1 system-ui; padding: 3px 6px; border-radius: 3px; color: #111; }
+  .tw { overflow-x: auto; }
+  details { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px 14px; }
+  summary { cursor: pointer; font-weight: 700; }
+  details ul { margin: 8px 0 0; padding-left: 20px; } details li { margin: 4px 0; }
+  @media (max-width: 560px) { .wrap { padding: 14px; } .tlr { grid-template-columns: 48px 1fr; } .tlr > b { font-size: 1.2rem; } .th { width: 66px; } .pic { width: 50px; height: 50px; } .th .fl { top: 36px; } .bars { grid-template-columns: 96px 1fr 36px; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header style="display:grid;gap:8px">
+    <h1>Tier List</h1>
+    <p class="muted">Every hero scored out of 100: <b>Power ×5</b> (how strong: tier lists plus arena use), <b>Utility ×3</b> (how many modes it's good in) and <b>Availability ×2</b> (how easy to get and max). Arena captures count as proof inside Power, so heroes the top players actually run get a lift.</p>
+  </header>
+
+  <section>
+    <header><h2><span class="num">01</span>Overall tiers</h2></header>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Troop type"></div>
+    <p class="disc">⚠ <b>Estimate, not gospel.</b> Built from published tier lists, the game's talent trees and skill text, and live arena captures. Scores move as the arena data grows and as tier lists change. Tap a hero to see how it scored.</p>
+    <div class="det" id="det" hidden></div>
+    <div class="tl" id="tl"></div>
+  </section>
+
+  <section>
+    <header><h2><span class="num">02</span>Every hero, scored</h2>
+      <p class="muted">Tap a column to sort. ⭐ skin jumps a tier · 🔓 needs transcending first · ⛔ skill limited in some modes · ⬆ big jump when transcended.</p></header>
+    <div class="tw"><table id="tbl"></table></div>
+  </section>
+
+  <section>
+    <header><h2><span class="num">03</span>How it's scored</h2></header>
+    <details open><summary>The formula</summary><ul>
+      <li><b>Total = Power × 5 + Utility × 3 + Availability × 2</b> (each 1–10, so 100 max).</li>
+      <li><b>Then the best hero is set to 100</b> and everyone else in proportion. <b>Tiers:</b> S+ 95+, S 85–94, A 70–84, B 55–69, C 40–54, Niche below 40.</li>
+      <li><b>Power:</b> average of the guide tier, the published tier list and the player tier list (base, not transcended), mixed 60/40 with arena use (the most-used arena hero counts as 10). Then stretched so the strongest hero scores 10 and the weakest 1.</li>
+      <li><b>Utility:</b> Rally, Garrison and Field. A hero built for a mode (its talent tree) counts full, a hero whose skills only help there counts half. 3 modes ≈ 9.5, 2 ≈ 7, 1 ≈ 4.5. Support adds a little. Zombie-only heroes get 4, gathering-only heroes 2.5 at most. Also stretched so the most versatile hero scores 10.</li>
+      <li><b>Availability:</b> Rare/Uncommon 10, Elite 9, Legendary 6, collab heroes 2.</li>
+    </ul></details>
+    <details><summary>Still missing (will make it sharper)</summary><ul>
+      <li><b>Where each hero comes from</b> (Police Station, Top Commander, Super Weapon). For now Availability only uses rarity and collab.</li>
+      <li><b>Full skin list</b>: only Miyamoto, Louis, Cynthia and Catherine are flagged.</li>
+      <li><b>Full "needs transcending first" list</b>: only Boyd and Stella so far.</li>
+      <li><b>Movement speed</b> for Field.</li>
+      <li><b>Mode restrictions</b>: only Julien's debuff so far.</li>
+    </ul></details>
+  </section>
+</main>
+<script>
+/* [TIERS] Overall tier list. DLS_THEORY[slug] = {P,U,A,tiers,modes,squad,rarity,jump,note,collab} */
+(function () {
+  const T = window.DLS_THEORY || {}, AR = window.DLS_ARENA || {}, H = window.DLS_HERO || {};
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const name = sl => (H[sl] || [sl])[0], q = sl => (H[sl] || [])[1] || '';
+  const pic = sl => `<span class="pic q${q(sl)}">${esc(name(sl).split(' ').map(w => w[0]).join('').slice(0, 2))}${window.dlsImg ? dlsImg(sl, '') : ''}</span>`;
+  const maxUse = Math.max(1, ...Object.values(AR.use || {}));
+  const TIERS = [['S+', 95, '#ff4d6d'], ['S', 85, '#ff7f7f'], ['A', 70, '#ffbf7f'], ['B', 55, '#ffdf7f'], ['C', 40, '#7fff7f'], ['Niche', 0, '#7fffff']];
+  const SQ = [['All', 'All'], ['Infantry', 'Infantry'], ['Rider', 'Rider'], ['Ranged', 'Ranged'], ['Leader', 'Leader'], ['Universal', 'Overall']];
+  // Power = 60% tier lists + 40% arena use (most-used = 10), then Power and Utility are stretched to 1-10 (best hero = 10)
+  const RAW = Object.entries(T).map(([sl, t]) => { const ar = ((AR.use || {})[sl] || 0) / maxUse; return { sl, ...t, ar, Praw: 0.6 * t.P + 0.4 * 10 * ar }; });
+  const span = k => { const v = RAW.map(h => h[k]); return [Math.min(...v), Math.max(...v)]; }, [pa, pb] = span('Praw'), [ua, ub] = span('U');
+  const fit = (x, a, b) => Math.round((1 + 9 * (x - a) / ((b - a) || 1)) * 10) / 10;
+  const HEROES = RAW.map(h => { const Pf = fit(h.Praw, pa, pb), U = fit(h.U, ua, ub); return { ...h, Pf, Ut: h.U, U, raw: Pf * 5 + U * 3 + h.A * 2 }; });
+  // the best hero = 100, everyone else in proportion, then the tier cut-offs
+  const TOP = Math.max(...HEROES.map(h => h.raw)) || 1;
+  HEROES.forEach(h => { h.total = Math.round(h.raw / TOP * 100); h.tier = TIERS.findIndex(x => h.total >= x[1]); });
+  const flags = h => (h.note ? { skin: '⭐', trans: '🔓', mode: '⛔' }[h.note[0]] : '') + (h.jump ? '⬆' : '');
+  let SQV = (() => { try { return localStorage.getItem('dls-tiers-sq') || 'All'; } catch (e) { return 'All'; } })(), SORT = ['total', -1], OPEN = null;
+  function detail(sl) {
+    const d = document.getElementById('det'); if (!sl || OPEN === sl) { OPEN = null; d.hidden = true; return; }
+    OPEN = sl; const h = HEROES.find(x => x.sl === sl);
+    const row = (k, v, m = 10) => `<span>${k}</span><div class="bar"><i style="width:${Math.min(100, v / m * 100)}%"></i></div><b>${v}</b>`;
+    d.innerHTML = `<h3 data-hero="${sl}">${esc(name(sl))} · <span style="color:${TIERS[h.tier][2]}">${TIERS[h.tier][0]}</span> · ${h.total}/100</h3>
+      <div class="bars">${row('Power (×5)', h.Pf)}${row('Utility (×3)', h.U)}${row('Availability (×2)', h.A)}${row('Arena proof', Math.round(h.ar * 100), 100)}</div>
+      <p class="muted" style="font-size:.84rem">Power from tier lists: ${h.tiers.length ? h.tiers.map(esc).join(' · ') : 'none found, set to 5'}${h.ar ? `, mixed 60/40 with arena use (${Math.round(h.ar * 100)}% of the top arena hero)` : ''}. ${esc(h.squad)} · ${esc(h.rarity)}${h.collab ? ' · collab' : ''}.</p>
+      <div class="chips">${h.modes.map(m => `<span class="chip${m.endsWith('?') ? ' soft' : ''}">${esc(m.replace('?', ' (skills only)'))}</span>`).join('')}
+        ${h.note ? `<span class="chip warn">${flags({ note: h.note })} ${esc(h.note[1])}</span>` : ''}${h.jump ? `<span class="chip warn">⬆ ${esc(h.jump[0])} → ${esc(h.jump[1])} when transcended</span>` : ''}</div>`;
+    d.hidden = false; d.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  function render() {
+    const tabs = document.getElementById('tabs');
+    tabs.innerHTML = SQ.map(([k, l]) => `<button type="button" role="tab" data-sq="${k}" aria-selected="${k === SQV}">${l}</button>`).join('');
+    const list = HEROES.filter(h => SQV === 'All' || h.squad === SQV).sort((a, b) => b.total - a.total);
+    document.getElementById('tl').innerHTML = TIERS.map(([n, min, c], i) => { const r = list.filter(h => h.tier === i);
+      return `<div class="tlr${r.length ? '' : ' empty'}"><b style="background:${c}">${n}<small>${i === TIERS.length - 1 ? '&lt;40' : min + '+'}</small></b><div>${
+        r.map(h => `<button type="button" class="th" data-sl="${h.sl}" title="${esc(name(h.sl))}: ${h.total}/100"><span class="sc">${h.total}</span>${pic(h.sl)}${flags(h) ? `<span class="fl">${flags(h)}</span>` : ''}${esc(name(h.sl))}</button>`).join('')}</div></div>`; }).join('');
+    const cols = [['name', 'Hero'], ['tier', 'Tier'], ['total', 'Total'], ['Pf', 'Power'], ['U', 'Utility'], ['A', 'Avail.'], ['ar', 'Arena'], ['modes', 'Good in']];
+    const val = (h, k) => k === 'name' ? name(h.sl) : k === 'tier' ? -h.tier : k === 'modes' ? h.modes.length : h[k];
+    const rows = [...list].sort((a, b) => { const x = val(a, SORT[0]), y = val(b, SORT[0]); return (x > y ? 1 : x < y ? -1 : 0) * SORT[1]; });
+    document.getElementById('tbl').innerHTML = `<thead><tr>${cols.map(([k, l]) => `<th data-k="${k}">${l}${SORT[0] === k ? (SORT[1] > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead><tbody>${
+      rows.map(h => `<tr><td><span data-hero="${h.sl}">${esc(name(h.sl))}</span> ${flags(h)}</td><td><span class="tg" style="background:${TIERS[h.tier][2]}">${TIERS[h.tier][0]}</span></td>
+        <td class="n"><b>${h.total}</b></td><td class="n">${h.Pf}</td><td class="n">${h.U}</td><td class="n">${h.A}</td><td class="n">${h.ar ? Math.round(h.ar * 100) + '%' : '–'}</td>
+        <td>${h.modes.filter(m => !m.endsWith('?')).map(esc).join(', ') || '<span class="muted">niche</span>'}</td></tr>`).join('')}</tbody>`;
+  }
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-sq]'); if (t) { SQV = t.dataset.sq; try { localStorage.setItem('dls-tiers-sq', SQV); } catch (x) {} render(); return; }
+    const b = e.target.closest('.th[data-sl]'); if (b) { detail(b.dataset.sl); return; }
+    const c = e.target.closest('th[data-k]'); if (c) { SORT = [c.dataset.k, SORT[0] === c.dataset.k ? -SORT[1] : (c.dataset.k === 'name' ? 1 : -1)]; render(); }
+  });
+  render();
+})();
+</script>
+</body>
+</html>
