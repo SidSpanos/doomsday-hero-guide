@@ -9214,6 +9214,7 @@ const RES = [&#x27;food&#x27;, &#x27;wood&#x27;, &#x27;steel&#x27;, &#x27;oil&#x
 const TYPES = [&#x27;Infantry&#x27;, &#x27;Rider&#x27;, &#x27;Ranged&#x27;, &#x27;Engine&#x27;];
 const num = v =&gt; { const t = String(v || &#x27;&#x27;).replace(/[\s,]/g, &#x27;&#x27;).toLowerCase(), m = /^(\d+(?:\.\d+)?)(k|m)?$/.exec(t); return m ? Math.round(Number(m[1]) * (m[2] === &#x27;m&#x27; ? 1e6 : m[2] === &#x27;k&#x27; ? 1e3 : 1)) : 0; };
 const fmt = v =&gt; Math.round(v).toLocaleString(&#x27;en-US&#x27;);
+const mil = v =&gt; { const m = Math.round(v / 1e5) / 10; return (m === 0 ? &#x27;0&#x27; : m.toFixed(1)) + &#x27;M&#x27;; };   // [RAIDS CHANGE 2] resources in millions, one decimal
 const short = v =&gt; { const a = Math.abs(v), s = v &lt; 0 ? &#x27;−&#x27; : &#x27;&#x27;; return a &gt;= 1e6 ? s + (a / 1e6).toFixed(1) + &#x27;M&#x27; : a &gt;= 1e3 ? s + Math.round(a / 1e3) + &#x27;k&#x27; : s + Math.round(a); };
 const dur = s =&gt; { s = Math.round(s); const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`; };
 let ROWS = []; try { ROWS = JSON.parse(localStorage.getItem(&#x27;dls-raid-rows&#x27;) || &#x27;[]&#x27;); } catch (e) {}
@@ -9240,16 +9241,16 @@ function calc() {
     RES.forEach(k =&gt; { cost.train[k] += d * (u.train[k] || 0) * (1 - dT); cost.heal[k] += h * (u.heal[k] || 0) * (1 - dH); }); });
   const tot = {}, net = {}; RES.forEach(k =&gt; { tot[k] = cost.train[k] + cost.heal[k]; net[k] = loot[k] - tot[k]; });
   const sum = o =&gt; RES.reduce((a, k) =&gt; a + o[k], 0);
-  const cell = v =&gt; `&lt;td class=&quot;${v &gt; 0 ? &#x27;pos&#x27; : v &lt; 0 ? &#x27;neg&#x27; : &#x27;&#x27;}&quot;&gt;${v ? (v &gt; 0 ? &#x27;+&#x27; : &#x27;&#x27;) + fmt(v) : &#x27;0&#x27;}&lt;/td&gt;`;
+  const cell = v =&gt; { const m = Math.round(v / 1e5) / 10; return `&lt;td class=&quot;${m &gt; 0 ? &#x27;pos&#x27; : m &lt; 0 ? &#x27;neg&#x27; : &#x27;&#x27;}&quot;&gt;${m &gt; 0 ? &#x27;+&#x27; : &#x27;&#x27;}${mil(v)}&lt;/td&gt;`; };
   $(&#x27;tbl&#x27;).innerHTML = (P &gt; 1 ? `&lt;caption style=&quot;text-align:left;padding:0 8px 8px;color:var(--muted);font-size:.85rem&quot;&gt;Your share: 1 of ${P} players (the report&#x27;s totals ÷ ${P})&lt;/caption&gt;` : ``) + `&lt;tr&gt;&lt;th&gt;&lt;/th&gt;${RES.map(k =&gt; `&lt;th class=&quot;res-${k}&quot;&gt;${k}&lt;/th&gt;`).join(&#x27;&#x27;)}&lt;th&gt;Total&lt;/th&gt;&lt;/tr&gt;
-    &lt;tr&gt;&lt;td&gt;Retrain the dead&lt;/td&gt;${RES.map(k =&gt; `&lt;td&gt;${fmt(cost.train[k])}&lt;/td&gt;`).join(&#x27;&#x27;)}&lt;td&gt;${fmt(sum(cost.train))}&lt;/td&gt;&lt;/tr&gt;
-    &lt;tr&gt;&lt;td&gt;Heal the wounded&lt;/td&gt;${RES.map(k =&gt; `&lt;td&gt;${fmt(cost.heal[k])}&lt;/td&gt;`).join(&#x27;&#x27;)}&lt;td&gt;${fmt(sum(cost.heal))}&lt;/td&gt;&lt;/tr&gt;
-    &lt;tr&gt;&lt;td&gt;Loot&lt;/td&gt;${RES.map(k =&gt; `&lt;td&gt;${fmt(loot[k])}&lt;/td&gt;`).join(&#x27;&#x27;)}&lt;td&gt;${fmt(sum(loot))}&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td&gt;Retrain the dead&lt;/td&gt;${RES.map(k =&gt; `&lt;td&gt;${mil(cost.train[k])}&lt;/td&gt;`).join(&#x27;&#x27;)}&lt;td&gt;${mil(sum(cost.train))}&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td&gt;Heal the wounded&lt;/td&gt;${RES.map(k =&gt; `&lt;td&gt;${mil(cost.heal[k])}&lt;/td&gt;`).join(&#x27;&#x27;)}&lt;td&gt;${mil(sum(cost.heal))}&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td&gt;Loot&lt;/td&gt;${RES.map(k =&gt; `&lt;td&gt;${mil(loot[k])}&lt;/td&gt;`).join(&#x27;&#x27;)}&lt;td&gt;${mil(sum(loot))}&lt;/td&gt;&lt;/tr&gt;
     &lt;tr class=&quot;net&quot;&gt;&lt;td&gt;Net&lt;/td&gt;${RES.map(k =&gt; cell(net[k])).join(&#x27;&#x27;)}${cell(sum(net))}&lt;/tr&gt;`;
   const N = sum(net), C = sum(tot), L = sum(loot);
-  const v = !C &amp;&amp; !L ? null : N &gt; C * 0.15 ? [&#x27;v-good&#x27;, `Worth it: ${short(N)} resources ahead`, &#x27;The loot covers the cost of your losses with room to spare.&#x27;]
-    : N &gt;= -C * 0.15 ? [&#x27;v-even&#x27;, `About break-even (${short(N)})`, &#x27;You traded troops for roughly what they cost. Fine if the target had to be hit anyway.&#x27;]
-    : [&#x27;v-bad&#x27;, `Not worth it: ${short(-N)} resources behind`, L ? &#x27;The losses cost more than the loot. Hit weaker targets, or make sure your hospital has room.&#x27; : &#x27;No loot entered yet.&#x27;];
+  const v = !C &amp;&amp; !L ? null : N &gt; C * 0.15 ? [&#x27;v-good&#x27;, `Worth it: ${mil(N)} resources ahead`, &#x27;The loot covers the cost of your losses with room to spare.&#x27;]
+    : N &gt;= -C * 0.15 ? [&#x27;v-even&#x27;, `About break-even (${mil(N)})`, &#x27;You traded troops for roughly what they cost. Fine if the target had to be hit anyway.&#x27;]
+    : [&#x27;v-bad&#x27;, `Not worth it: ${mil(-N)} resources behind`, L ? &#x27;The losses cost more than the loot. Hit weaker targets, or make sure your hospital has room.&#x27; : &#x27;No loot entered yet.&#x27;];
   $(&#x27;verdict&#x27;).innerHTML = v ? `&lt;div class=&quot;verdict ${v[0]}&quot;&gt;${v[1]}&lt;small&gt;${v[2]}&lt;/small&gt;&lt;/div&gt;` : &#x27;&#x27;;
   $(&#x27;facts&#x27;).innerHTML = [[`Troops dead`, fmt(dead)], [`Troops to heal`, fmt(hurt)], [`Power lost`, fmt(power)], [`Training time`, dur(tTime)], [`Healing time`, dur(hTime)]]
     .map(([k, x]) =&gt; `&lt;span class=&quot;fact&quot;&gt;${k}: &lt;b&gt;${x}&lt;/b&gt;&lt;/span&gt;`).join(&#x27;&#x27;) + `&lt;span class=&quot;fact&quot;&gt;Time is for one queue, before speed-ups and buffs&lt;/span&gt;`;

@@ -103,6 +103,7 @@ const RES = ['food', 'wood', 'steel', 'oil'];
 const TYPES = ['Infantry', 'Rider', 'Ranged', 'Engine'];
 const num = v => { const t = String(v || '').replace(/[\s,]/g, '').toLowerCase(), m = /^(\d+(?:\.\d+)?)(k|m)?$/.exec(t); return m ? Math.round(Number(m[1]) * (m[2] === 'm' ? 1e6 : m[2] === 'k' ? 1e3 : 1)) : 0; };
 const fmt = v => Math.round(v).toLocaleString('en-US');
+const mil = v => { const m = Math.round(v / 1e5) / 10; return (m === 0 ? '0' : m.toFixed(1)) + 'M'; };   // [RAIDS CHANGE 2] resources in millions, one decimal
 const short = v => { const a = Math.abs(v), s = v < 0 ? '−' : ''; return a >= 1e6 ? s + (a / 1e6).toFixed(1) + 'M' : a >= 1e3 ? s + Math.round(a / 1e3) + 'k' : s + Math.round(a); };
 const dur = s => { s = Math.round(s); const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`; };
 let ROWS = []; try { ROWS = JSON.parse(localStorage.getItem('dls-raid-rows') || '[]'); } catch (e) {}
@@ -129,16 +130,16 @@ function calc() {
     RES.forEach(k => { cost.train[k] += d * (u.train[k] || 0) * (1 - dT); cost.heal[k] += h * (u.heal[k] || 0) * (1 - dH); }); });
   const tot = {}, net = {}; RES.forEach(k => { tot[k] = cost.train[k] + cost.heal[k]; net[k] = loot[k] - tot[k]; });
   const sum = o => RES.reduce((a, k) => a + o[k], 0);
-  const cell = v => `<td class="${v > 0 ? 'pos' : v < 0 ? 'neg' : ''}">${v ? (v > 0 ? '+' : '') + fmt(v) : '0'}</td>`;
+  const cell = v => { const m = Math.round(v / 1e5) / 10; return `<td class="${m > 0 ? 'pos' : m < 0 ? 'neg' : ''}">${m > 0 ? '+' : ''}${mil(v)}</td>`; };
   $('tbl').innerHTML = (P > 1 ? `<caption style="text-align:left;padding:0 8px 8px;color:var(--muted);font-size:.85rem">Your share: 1 of ${P} players (the report's totals ÷ ${P})</caption>` : ``) + `<tr><th></th>${RES.map(k => `<th class="res-${k}">${k}</th>`).join('')}<th>Total</th></tr>
-    <tr><td>Retrain the dead</td>${RES.map(k => `<td>${fmt(cost.train[k])}</td>`).join('')}<td>${fmt(sum(cost.train))}</td></tr>
-    <tr><td>Heal the wounded</td>${RES.map(k => `<td>${fmt(cost.heal[k])}</td>`).join('')}<td>${fmt(sum(cost.heal))}</td></tr>
-    <tr><td>Loot</td>${RES.map(k => `<td>${fmt(loot[k])}</td>`).join('')}<td>${fmt(sum(loot))}</td></tr>
+    <tr><td>Retrain the dead</td>${RES.map(k => `<td>${mil(cost.train[k])}</td>`).join('')}<td>${mil(sum(cost.train))}</td></tr>
+    <tr><td>Heal the wounded</td>${RES.map(k => `<td>${mil(cost.heal[k])}</td>`).join('')}<td>${mil(sum(cost.heal))}</td></tr>
+    <tr><td>Loot</td>${RES.map(k => `<td>${mil(loot[k])}</td>`).join('')}<td>${mil(sum(loot))}</td></tr>
     <tr class="net"><td>Net</td>${RES.map(k => cell(net[k])).join('')}${cell(sum(net))}</tr>`;
   const N = sum(net), C = sum(tot), L = sum(loot);
-  const v = !C && !L ? null : N > C * 0.15 ? ['v-good', `Worth it: ${short(N)} resources ahead`, 'The loot covers the cost of your losses with room to spare.']
-    : N >= -C * 0.15 ? ['v-even', `About break-even (${short(N)})`, 'You traded troops for roughly what they cost. Fine if the target had to be hit anyway.']
-    : ['v-bad', `Not worth it: ${short(-N)} resources behind`, L ? 'The losses cost more than the loot. Hit weaker targets, or make sure your hospital has room.' : 'No loot entered yet.'];
+  const v = !C && !L ? null : N > C * 0.15 ? ['v-good', `Worth it: ${mil(N)} resources ahead`, 'The loot covers the cost of your losses with room to spare.']
+    : N >= -C * 0.15 ? ['v-even', `About break-even (${mil(N)})`, 'You traded troops for roughly what they cost. Fine if the target had to be hit anyway.']
+    : ['v-bad', `Not worth it: ${mil(-N)} resources behind`, L ? 'The losses cost more than the loot. Hit weaker targets, or make sure your hospital has room.' : 'No loot entered yet.'];
   $('verdict').innerHTML = v ? `<div class="verdict ${v[0]}">${v[1]}<small>${v[2]}</small></div>` : '';
   $('facts').innerHTML = [[`Troops dead`, fmt(dead)], [`Troops to heal`, fmt(hurt)], [`Power lost`, fmt(power)], [`Training time`, dur(tTime)], [`Healing time`, dur(hTime)]]
     .map(([k, x]) => `<span class="fact">${k}: <b>${x}</b></span>`).join('') + `<span class="fact">Time is for one queue, before speed-ups and buffs</span>`;
