@@ -13168,7 +13168,9 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     else { Object.entries(now).forEach(([id, t]) =&gt; rows[t].push(+id));
       const order = tierScores(days, TLVIEW).map(u =&gt; u.id); rows.forEach(r =&gt; r.sort((a, b) =&gt; order.indexOf(a) - order.indexOf(b))); }
     const cpic = k =&gt; unk(k) ? `&lt;span class=&quot;pic&quot;&gt;&lt;img src=&quot;${CREATOR_UNK[k]}&quot; alt=&quot;&quot;&gt;&lt;/span&gt;` : pic(+k);
-    const cname = k =&gt; unk(k) ? `&lt;span class=&quot;muted&quot; title=&quot;This hero isn&#x27;t in our game data yet&quot;&gt;Not in our data yet&lt;/span&gt;` : nameL(+k);
+    // skin versions the creator ranked on their own (Sid named them); the rest are still pending
+    const SKIN = { u4: [1011, `Catherine Calamity (skin)`], u5: [1034, `Cynthia Calamity (skin)`] };
+    const cname = k =&gt; SKIN[k] ? `&lt;span data-hero=&quot;${slugOf(SKIN[k][0])}&quot;&gt;${esc(SKIN[k][1])}&lt;/span&gt;` : unk(k) ? `&lt;span class=&quot;muted&quot; title=&quot;Not identified yet&quot;&gt;Pending&lt;/span&gt;` : nameL(+k);
     // [META CHANGE] your own layout (drag heroes between rows), saved per tab
     const own = dlsTierOwn(`dls-tl-own-${TLVIEW}`), mine = new Set(own.moved());
     const lay = own.apply(rows.map(r =&gt; r.map(String)));
@@ -13182,10 +13184,10 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     rb.hidden = !mine.size; rb.textContent = YO ? `↺ Start over (${mine.size} placed)` : `↺ Reset to auto (${mine.size} moved)`;
     rb.onclick = () =&gt; { own.reset(); renderTiers(); };
     dlsTierIO({ bar: document.getElementById(`tlio`), store: `dls-tl-own-${TLVIEW}`, label: `Arena Meta ${(TLTABS.find(t =&gt; t[0] === TLVIEW) || [, TLVIEW])[1]}`,
-      tiers: TT.map(t =&gt; t[0]), rows: () =&gt; lay.map(r =&gt; r.map(String)), name: k =&gt; unk(k) ? `Not in our data yet (${k})` : nm(+k), onChange: renderTiers });
+      tiers: TT.map(t =&gt; t[0]), rows: () =&gt; lay.map(r =&gt; r.map(String)), name: k =&gt; SKIN[k] ? SKIN[k][1] : unk(k) ? `Pending (${k})` : nm(+k), onChange: renderTiers });
     const top = days.reduce((a, d) =&gt; a + DAYS[d].players.filter(p =&gt; p.lineup &amp;&amp; p.lineup.length &amp;&amp; p.rank &amp;&amp; p.rank &lt;= 10).length, 0);
     if (YO) { document.getElementById(`tldisc`).innerHTML = `🛠 &lt;b&gt;Your Picks:&lt;/b&gt; build your own tier list. Every hero starts in &lt;b&gt;Unranked&lt;/b&gt; at the bottom: drag them up into the rows. It&#x27;s saved on this device; use &lt;b&gt;Export&lt;/b&gt; to keep or share it and &lt;b&gt;Import&lt;/b&gt; to load one.`; return; }
-    if (CR) { document.getElementById(`tldisc`).innerHTML = `📺 &lt;b&gt;Creator Showcase:&lt;/b&gt; a content creator&#x27;s tier list, copied from a screenshot of their video. It doesn&#x27;t change with our captures. Heroes marked &lt;i&gt;Not in our data yet&lt;/i&gt; are newer heroes we can&#x27;t name yet. The bottom row was cut off in the screenshot, so it may be incomplete.`; return; }
+    if (CR) { document.getElementById(`tldisc`).innerHTML = `📺 &lt;b&gt;Creator Showcase:&lt;/b&gt; a content creator&#x27;s tier list, copied from a screenshot of their video. It doesn&#x27;t change with our captures. Heroes marked &lt;i&gt;Pending&lt;/i&gt; haven&#x27;t been identified yet. &quot;(skin)&quot; entries are the skin versions the creator ranked on their own. The bottom row was cut off in the screenshot, so it may be incomplete.`; return; }
     document.getElementById(`tldisc`).innerHTML = `⚠ &lt;b&gt;This list changes as new days are captured.&lt;/b&gt; Right now it&#x27;s built from &lt;b&gt;${days.length} capture days&lt;/b&gt; (${top} top-10 lineups). A missed player or a new capture can move heroes up or down.`;
   }
   /* [META CHANGE] 02 What the top 10 run: share among the top 10 vs ranks 11+, sorted by the gap */
