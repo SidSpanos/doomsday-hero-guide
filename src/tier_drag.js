@@ -4,7 +4,7 @@
   const css = document.createElement('style');
   css.textContent = '.dls-drag-ghost{position:fixed;z-index:9999;pointer-events:none;opacity:.85;transform:translate(-50%,-50%) scale(1.08);filter:drop-shadow(0 6px 14px #000c)}'
     + '.dls-dragging{opacity:.25}.dls-drop{outline:2px dashed #ffe04a;outline-offset:-3px}.dls-own{position:absolute;bottom:22px;left:4px;font-size:.62rem}'
-    + '[data-k]{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}';
+    + '[data-k]{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}[data-k] img{-webkit-user-drag:none;user-drag:none;pointer-events:none}';
   document.head.appendChild(css);
 
   /* layout store: { t: {key: tier}, o: {tier: [keys in order]} } */
@@ -55,7 +55,8 @@
           let at = items.findIndex(e => { const b = e.getBoundingClientRect(); return st.y < b.top || (st.y <= b.bottom && st.x < b.left + b.width / 2); });
           if (at < 0) at = items.length;
           const order = items.map(e => e.dataset.k); order.splice(at, 0, key);
-          box._onDrop(key, tier, order);
+          const before = [...r.querySelectorAll('[data-k]')].map(e => e.dataset.k);   // nothing changed: don't mark as moved
+          if (!(before.includes(key) && before.join() === order.join())) box._onDrop(key, tier, order);
         }
         justDragged = Date.now();
       }
@@ -75,7 +76,8 @@
     });
     window.addEventListener('touchmove', e => { if (st && st.on) e.preventDefault(); }, { passive: false });
     window.addEventListener('pointerup', () => end(false));
-    window.addEventListener('pointercancel', () => end(!st || !st.on));
+    window.addEventListener('pointercancel', () => end(!(st && st.on && st.touch)));   // a cancelled mouse drag never drops
+    box.addEventListener('dragstart', e => e.preventDefault());   // stop the browser's own image drag
     window.addEventListener('contextmenu', e => { if (st) e.preventDefault(); });
     window.addEventListener('click', e => { if (Date.now() - justDragged < 350) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   };

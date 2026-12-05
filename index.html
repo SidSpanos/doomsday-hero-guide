@@ -9543,7 +9543,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   const css = document.createElement(&#x27;style&#x27;);
   css.textContent = &#x27;.dls-drag-ghost{position:fixed;z-index:9999;pointer-events:none;opacity:.85;transform:translate(-50%,-50%) scale(1.08);filter:drop-shadow(0 6px 14px #000c)}&#x27;
     + &#x27;.dls-dragging{opacity:.25}.dls-drop{outline:2px dashed #ffe04a;outline-offset:-3px}.dls-own{position:absolute;bottom:22px;left:4px;font-size:.62rem}&#x27;
-    + &#x27;[data-k]{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}&#x27;;
+    + &#x27;[data-k]{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}[data-k] img{-webkit-user-drag:none;user-drag:none;pointer-events:none}&#x27;;
   document.head.appendChild(css);
 
   /* layout store: { t: {key: tier}, o: {tier: [keys in order]} } */
@@ -9594,7 +9594,8 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
           let at = items.findIndex(e =&gt; { const b = e.getBoundingClientRect(); return st.y &lt; b.top || (st.y &lt;= b.bottom &amp;&amp; st.x &lt; b.left + b.width / 2); });
           if (at &lt; 0) at = items.length;
           const order = items.map(e =&gt; e.dataset.k); order.splice(at, 0, key);
-          box._onDrop(key, tier, order);
+          const before = [...r.querySelectorAll(&#x27;[data-k]&#x27;)].map(e =&gt; e.dataset.k);   // nothing changed: don&#x27;t mark as moved
+          if (!(before.includes(key) &amp;&amp; before.join() === order.join())) box._onDrop(key, tier, order);
         }
         justDragged = Date.now();
       }
@@ -9614,7 +9615,8 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     });
     window.addEventListener(&#x27;touchmove&#x27;, e =&gt; { if (st &amp;&amp; st.on) e.preventDefault(); }, { passive: false });
     window.addEventListener(&#x27;pointerup&#x27;, () =&gt; end(false));
-    window.addEventListener(&#x27;pointercancel&#x27;, () =&gt; end(!st || !st.on));
+    window.addEventListener(&#x27;pointercancel&#x27;, () =&gt; end(!(st &amp;&amp; st.on &amp;&amp; st.touch)));   // a cancelled mouse drag never drops
+    box.addEventListener(&#x27;dragstart&#x27;, e =&gt; e.preventDefault());   // stop the browser&#x27;s own image drag
     window.addEventListener(&#x27;contextmenu&#x27;, e =&gt; { if (st) e.preventDefault(); });
     window.addEventListener(&#x27;click&#x27;, e =&gt; { if (Date.now() - justDragged &lt; 350) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   };
@@ -12735,7 +12737,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   const css = document.createElement(&#x27;style&#x27;);
   css.textContent = &#x27;.dls-drag-ghost{position:fixed;z-index:9999;pointer-events:none;opacity:.85;transform:translate(-50%,-50%) scale(1.08);filter:drop-shadow(0 6px 14px #000c)}&#x27;
     + &#x27;.dls-dragging{opacity:.25}.dls-drop{outline:2px dashed #ffe04a;outline-offset:-3px}.dls-own{position:absolute;bottom:22px;left:4px;font-size:.62rem}&#x27;
-    + &#x27;[data-k]{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}&#x27;;
+    + &#x27;[data-k]{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}[data-k] img{-webkit-user-drag:none;user-drag:none;pointer-events:none}&#x27;;
   document.head.appendChild(css);
 
   /* layout store: { t: {key: tier}, o: {tier: [keys in order]} } */
@@ -12786,7 +12788,8 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
           let at = items.findIndex(e =&gt; { const b = e.getBoundingClientRect(); return st.y &lt; b.top || (st.y &lt;= b.bottom &amp;&amp; st.x &lt; b.left + b.width / 2); });
           if (at &lt; 0) at = items.length;
           const order = items.map(e =&gt; e.dataset.k); order.splice(at, 0, key);
-          box._onDrop(key, tier, order);
+          const before = [...r.querySelectorAll(&#x27;[data-k]&#x27;)].map(e =&gt; e.dataset.k);   // nothing changed: don&#x27;t mark as moved
+          if (!(before.includes(key) &amp;&amp; before.join() === order.join())) box._onDrop(key, tier, order);
         }
         justDragged = Date.now();
       }
@@ -12806,7 +12809,8 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     });
     window.addEventListener(&#x27;touchmove&#x27;, e =&gt; { if (st &amp;&amp; st.on) e.preventDefault(); }, { passive: false });
     window.addEventListener(&#x27;pointerup&#x27;, () =&gt; end(false));
-    window.addEventListener(&#x27;pointercancel&#x27;, () =&gt; end(!st || !st.on));
+    window.addEventListener(&#x27;pointercancel&#x27;, () =&gt; end(!(st &amp;&amp; st.on &amp;&amp; st.touch)));   // a cancelled mouse drag never drops
+    box.addEventListener(&#x27;dragstart&#x27;, e =&gt; e.preventDefault());   // stop the browser&#x27;s own image drag
     window.addEventListener(&#x27;contextmenu&#x27;, e =&gt; { if (st) e.preventDefault(); });
     window.addEventListener(&#x27;click&#x27;, e =&gt; { if (Date.now() - justDragged &lt; 350) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   };
