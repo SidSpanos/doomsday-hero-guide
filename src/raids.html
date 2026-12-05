@@ -65,12 +65,12 @@
   </section>
 
   <section>
-    <header><h2><span class="num">02</span> Your loot</h2><p class="muted small">From the Victory mail. Fill in all four (0 if none): the result waits until they are.</p></header>
+    <header><h2><span class="num">02</span> Your loot</h2><p class="muted small">From the Victory mail, in millions: 9.1 = 9.1M (as the mail shows it). Fill in all four (0 if none).</p></header>
     <div class="card grid4">
-      <label><span class="res-food">Food</span><input type="text" data-loot="food" value="" placeholder="enter (0 if none)" inputmode="numeric"></label>
-      <label><span class="res-wood">Wood</span><input type="text" data-loot="wood" value="" placeholder="enter (0 if none)" inputmode="numeric"></label>
-      <label><span class="res-steel">Steel</span><input type="text" data-loot="steel" value="" placeholder="enter (0 if none)" inputmode="numeric"></label>
-      <label><span class="res-oil">Oil</span><input type="text" data-loot="oil" value="" placeholder="enter (0 if none)" inputmode="numeric"></label>
+      <label><span class="res-food">Food (millions)</span><input type="text" data-loot="food" value="" placeholder="e.g. 9.1" inputmode="decimal"></label>
+      <label><span class="res-wood">Wood (millions)</span><input type="text" data-loot="wood" value="" placeholder="e.g. 9.1" inputmode="decimal"></label>
+      <label><span class="res-steel">Steel (millions)</span><input type="text" data-loot="steel" value="" placeholder="e.g. 9.1" inputmode="decimal"></label>
+      <label><span class="res-oil">Oil (millions)</span><input type="text" data-loot="oil" value="" placeholder="e.g. 9.1" inputmode="decimal"></label>
     </div>
   </section>
 
@@ -105,6 +105,8 @@ const RES = ['food', 'wood', 'steel', 'oil'];
 const TYPES = ['Infantry', 'Rider', 'Ranged', 'Engine'];
 const num = v => { const t = String(v || '').replace(/[\s,]/g, '').toLowerCase(), m = /^(\d+(?:\.\d+)?)(k|m)?$/.exec(t); return m ? Math.round(Number(m[1]) * (m[2] === 'm' ? 1e6 : m[2] === 'k' ? 1e3 : 1)) : 0; };
 const fmt = v => Math.round(v).toLocaleString('en-US');
+// [RAIDS CHANGE 5] loot is typed in millions, as the Victory mail shows it: 9.1 = 9,100,000 (a full number like 9100000 still works)
+const millions = v => { const t = String(v || '').replace(/[\s,]/g, '').toLowerCase(); if (/[km]$/.test(t)) return num(t); const x = Number(t); return !isFinite(x) ? 0 : x >= 100000 ? Math.round(x) : Math.round(x * 1e6); };
 const mil = v => { const m = Math.round(v / 1e5) / 10; return (m === 0 ? '0' : m.toFixed(1)) + 'M'; };   // [RAIDS CHANGE 2] resources in millions, one decimal
 const short = v => { const a = Math.abs(v), s = v < 0 ? '−' : ''; return a >= 1e6 ? s + (a / 1e6).toFixed(1) + 'M' : a >= 1e3 ? s + Math.round(a / 1e3) + 'k' : s + Math.round(a); };
 const dur = s => { s = Math.round(s); const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`; };
@@ -124,7 +126,7 @@ function drawRows() {
 function calc() {
   const P = Math.max(1, num($('players').value) || 1), share = 1 / P;   // a rally: each player carries 1/P of the losses and the loot
   const dT = Math.min(100, num($('dtrain').value)) / 100, dH = Math.min(100, num($('dheal').value)) / 100, light = $('light').checked;
-  const cost = { train: {}, heal: {} }, loot = {}; RES.forEach(k => { cost.train[k] = 0; cost.heal[k] = 0; loot[k] = num(document.querySelector(`[data-loot=${k}]`).value) * share; });
+  const cost = { train: {}, heal: {} }, loot = {}; RES.forEach(k => { cost.train[k] = 0; cost.heal[k] = 0; loot[k] = millions(document.querySelector(`[data-loot=${k}]`).value) * share; });
   let power = 0, tTime = 0, hTime = 0, dead = 0, hurt = 0;
   ROWS.forEach(r => { const u = ((TROOPS.types || {})[r.type] || {})[r.tier]; if (!u) return;
     const d = num(r.dead) * share, h = (num(r.heavy) + (light ? num(r.light) : 0)) * share;

@@ -8762,12 +8762,12 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   &lt;/section&gt;
 
   &lt;section&gt;
-    &lt;header&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;02&lt;/span&gt; Your loot&lt;/h2&gt;&lt;p class=&quot;muted small&quot;&gt;From the Victory mail. Fill in all four (0 if none): the result waits until they are.&lt;/p&gt;&lt;/header&gt;
+    &lt;header&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;02&lt;/span&gt; Your loot&lt;/h2&gt;&lt;p class=&quot;muted small&quot;&gt;From the Victory mail, in millions: 9.1 = 9.1M (as the mail shows it). Fill in all four (0 if none).&lt;/p&gt;&lt;/header&gt;
     &lt;div class=&quot;card grid4&quot;&gt;
-      &lt;label&gt;&lt;span class=&quot;res-food&quot;&gt;Food&lt;/span&gt;&lt;input type=&quot;text&quot; data-loot=&quot;food&quot; value=&quot;&quot; placeholder=&quot;enter (0 if none)&quot; inputmode=&quot;numeric&quot;&gt;&lt;/label&gt;
-      &lt;label&gt;&lt;span class=&quot;res-wood&quot;&gt;Wood&lt;/span&gt;&lt;input type=&quot;text&quot; data-loot=&quot;wood&quot; value=&quot;&quot; placeholder=&quot;enter (0 if none)&quot; inputmode=&quot;numeric&quot;&gt;&lt;/label&gt;
-      &lt;label&gt;&lt;span class=&quot;res-steel&quot;&gt;Steel&lt;/span&gt;&lt;input type=&quot;text&quot; data-loot=&quot;steel&quot; value=&quot;&quot; placeholder=&quot;enter (0 if none)&quot; inputmode=&quot;numeric&quot;&gt;&lt;/label&gt;
-      &lt;label&gt;&lt;span class=&quot;res-oil&quot;&gt;Oil&lt;/span&gt;&lt;input type=&quot;text&quot; data-loot=&quot;oil&quot; value=&quot;&quot; placeholder=&quot;enter (0 if none)&quot; inputmode=&quot;numeric&quot;&gt;&lt;/label&gt;
+      &lt;label&gt;&lt;span class=&quot;res-food&quot;&gt;Food (millions)&lt;/span&gt;&lt;input type=&quot;text&quot; data-loot=&quot;food&quot; value=&quot;&quot; placeholder=&quot;e.g. 9.1&quot; inputmode=&quot;decimal&quot;&gt;&lt;/label&gt;
+      &lt;label&gt;&lt;span class=&quot;res-wood&quot;&gt;Wood (millions)&lt;/span&gt;&lt;input type=&quot;text&quot; data-loot=&quot;wood&quot; value=&quot;&quot; placeholder=&quot;e.g. 9.1&quot; inputmode=&quot;decimal&quot;&gt;&lt;/label&gt;
+      &lt;label&gt;&lt;span class=&quot;res-steel&quot;&gt;Steel (millions)&lt;/span&gt;&lt;input type=&quot;text&quot; data-loot=&quot;steel&quot; value=&quot;&quot; placeholder=&quot;e.g. 9.1&quot; inputmode=&quot;decimal&quot;&gt;&lt;/label&gt;
+      &lt;label&gt;&lt;span class=&quot;res-oil&quot;&gt;Oil (millions)&lt;/span&gt;&lt;input type=&quot;text&quot; data-loot=&quot;oil&quot; value=&quot;&quot; placeholder=&quot;e.g. 9.1&quot; inputmode=&quot;decimal&quot;&gt;&lt;/label&gt;
     &lt;/div&gt;
   &lt;/section&gt;
 
@@ -9216,6 +9216,8 @@ const RES = [&#x27;food&#x27;, &#x27;wood&#x27;, &#x27;steel&#x27;, &#x27;oil&#x
 const TYPES = [&#x27;Infantry&#x27;, &#x27;Rider&#x27;, &#x27;Ranged&#x27;, &#x27;Engine&#x27;];
 const num = v =&gt; { const t = String(v || &#x27;&#x27;).replace(/[\s,]/g, &#x27;&#x27;).toLowerCase(), m = /^(\d+(?:\.\d+)?)(k|m)?$/.exec(t); return m ? Math.round(Number(m[1]) * (m[2] === &#x27;m&#x27; ? 1e6 : m[2] === &#x27;k&#x27; ? 1e3 : 1)) : 0; };
 const fmt = v =&gt; Math.round(v).toLocaleString(&#x27;en-US&#x27;);
+// [RAIDS CHANGE 5] loot is typed in millions, as the Victory mail shows it: 9.1 = 9,100,000 (a full number like 9100000 still works)
+const millions = v =&gt; { const t = String(v || &#x27;&#x27;).replace(/[\s,]/g, &#x27;&#x27;).toLowerCase(); if (/[km]$/.test(t)) return num(t); const x = Number(t); return !isFinite(x) ? 0 : x &gt;= 100000 ? Math.round(x) : Math.round(x * 1e6); };
 const mil = v =&gt; { const m = Math.round(v / 1e5) / 10; return (m === 0 ? &#x27;0&#x27; : m.toFixed(1)) + &#x27;M&#x27;; };   // [RAIDS CHANGE 2] resources in millions, one decimal
 const short = v =&gt; { const a = Math.abs(v), s = v &lt; 0 ? &#x27;−&#x27; : &#x27;&#x27;; return a &gt;= 1e6 ? s + (a / 1e6).toFixed(1) + &#x27;M&#x27; : a &gt;= 1e3 ? s + Math.round(a / 1e3) + &#x27;k&#x27; : s + Math.round(a); };
 const dur = s =&gt; { s = Math.round(s); const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`; };
@@ -9235,7 +9237,7 @@ function drawRows() {
 function calc() {
   const P = Math.max(1, num($(&#x27;players&#x27;).value) || 1), share = 1 / P;   // a rally: each player carries 1/P of the losses and the loot
   const dT = Math.min(100, num($(&#x27;dtrain&#x27;).value)) / 100, dH = Math.min(100, num($(&#x27;dheal&#x27;).value)) / 100, light = $(&#x27;light&#x27;).checked;
-  const cost = { train: {}, heal: {} }, loot = {}; RES.forEach(k =&gt; { cost.train[k] = 0; cost.heal[k] = 0; loot[k] = num(document.querySelector(`[data-loot=${k}]`).value) * share; });
+  const cost = { train: {}, heal: {} }, loot = {}; RES.forEach(k =&gt; { cost.train[k] = 0; cost.heal[k] = 0; loot[k] = millions(document.querySelector(`[data-loot=${k}]`).value) * share; });
   let power = 0, tTime = 0, hTime = 0, dead = 0, hurt = 0;
   ROWS.forEach(r =&gt; { const u = ((TROOPS.types || {})[r.type] || {})[r.tier]; if (!u) return;
     const d = num(r.dead) * share, h = (num(r.heavy) + (light ? num(r.light) : 0)) * share;
