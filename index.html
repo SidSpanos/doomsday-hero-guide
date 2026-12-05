@@ -12460,6 +12460,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   .ucol &gt; h3 { margin: 0 0 8px; font: 700 .75rem/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; display: flex; gap: 6px; align-items: center; }
   .ucol &gt; h3 img { width: 15px; height: 15px; object-fit: contain; } .ucol &gt; .usage { grid-template-columns: 1fr; gap: 6px; }
   @media (max-width: 700px) { .urow { grid-template-columns: 1fr; } .urow &gt; .lab { padding-top: 0; } }
+  .t10disc { margin: 4px 0 2px; padding: 8px 12px; border-left: 3px solid var(--legendary); background: var(--surface-2); border-radius: 4px; font-size: .85rem; color: var(--muted); }
   .t10h { margin: 6px 0 0; font-size: 1rem; } .t10h small { font: .72rem var(--mono); color: var(--muted); font-weight: 400; margin-left: 6px; }
   .gap2 { grid-column: 1 / -1; display: grid; grid-template-columns: 92px 1fr 52px; gap: 4px 8px; align-items: center; font: .7rem/1 var(--mono); color: var(--muted); }
   .gap2 .bar { height: 5px; background: var(--surface-3); border-radius: 3px; overflow: hidden; } .gap2 .bar i { display: block; height: 100%; }
@@ -12513,6 +12514,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
       &lt;p class=&quot;muted&quot;&gt;The list above counts everyone, so heroes that lots of weaker players own float to the top. This section looks at the &lt;b&gt;top 10 only&lt;/b&gt; and asks: &lt;b&gt;which heroes do they use way more than everyone else?&lt;/b&gt; Want to climb? Build these.&lt;/p&gt;&lt;/header&gt;
     &lt;p class=&quot;muted&quot; id=&quot;t10ctx&quot;&gt;&lt;/p&gt;
     &lt;h3 class=&quot;t10h&quot; data-share=&quot;top10&quot;&gt;✅ The top 10 use these way more &lt;small&gt;build these&lt;/small&gt;&lt;/h3&gt;
+    &lt;p class=&quot;t10disc&quot; id=&quot;t10disc&quot;&gt;&lt;/p&gt;
     &lt;div class=&quot;usage&quot; id=&quot;t10sig&quot;&gt;&lt;/div&gt;
     &lt;h3 class=&quot;t10h&quot;&gt;❌ Everyone else uses these, the top 10 mostly don&#x27;t &lt;small&gt;popular, not winning&lt;/small&gt;&lt;/h3&gt;
     &lt;div class=&quot;usage&quot; id=&quot;t10drop&quot;&gt;&lt;/div&gt;
@@ -12606,7 +12608,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     const med = a =&gt; { a = a.filter(Boolean).sort((x, y) =&gt; x - y); return a.length ? a[Math.floor(a.length / 2)] : null; };
     const pm = v =&gt; v ? (v / 1e6).toFixed(0) + &#x27;M&#x27; : &#x27;?&#x27;;
     if (top.length &lt; 3 || rest.length &lt; 3) {
-      [`t10sig`, `t10drop`].forEach(id =&gt; document.getElementById(id).innerHTML = ``);
+      [`t10sig`, `t10drop`, `t10disc`].forEach(id =&gt; document.getElementById(id).innerHTML = ``);
       document.getElementById(`t10ctx`).textContent = `Not enough captured players in this view (top 10: ${top.length}, below: ${rest.length}). Pick All days.`;
       document.getElementById(`t10note`).textContent = ``; return;
     }
@@ -12625,6 +12627,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     document.getElementById(`t10sig`).innerHTML = sig.map(gcard).join(``) || `&lt;p class=&quot;muted&quot;&gt;No hero stands out at the top in this view.&lt;/p&gt;`;
     document.getElementById(`t10drop`).innerHTML = drop.map(gcard).join(``) || `&lt;p class=&quot;muted&quot;&gt;Nothing the top 10 clearly avoid.&lt;/p&gt;`;
     document.getElementById(`t10ctx`).innerHTML = `Heads up: the top 10 are also way stronger, about &lt;b&gt;${pm(med(top.map(p =&gt; p.power)))}&lt;/b&gt; power against &lt;b&gt;${pm(med(rest.map(p =&gt; p.power)))}&lt;/b&gt; for everyone else. So it&#x27;s not only which heroes they picked, it&#x27;s how much they&#x27;ve built them.`;
+    document.getElementById(`t10disc`).innerHTML = `⚠ &lt;b&gt;These rankings change day to day.&lt;/b&gt; They&#x27;re worked out only from the lineups captured for the day picked above (${top.length} top-10 and ${rest.length} other lineups). A missed player or a new capture can move heroes up or down a lot.`;
     document.getElementById(`t10note`).textContent = `How to read it: &quot;5 of 10&quot; means 5 out of every 10 players use that hero. +30% means 30 more out of every 100 top players use it than everyone else. Based on ${top.length} top-10 and ${rest.length} other lineups.`;
   }
   /* [META CHANGE] Most used heroes: Share (as before) / By rarity (then troop type) / By troop type (columns) */

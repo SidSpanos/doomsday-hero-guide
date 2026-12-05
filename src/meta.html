@@ -59,6 +59,7 @@
   .ucol > h3 { margin: 0 0 8px; font: 700 .75rem/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; display: flex; gap: 6px; align-items: center; }
   .ucol > h3 img { width: 15px; height: 15px; object-fit: contain; } .ucol > .usage { grid-template-columns: 1fr; gap: 6px; }
   @media (max-width: 700px) { .urow { grid-template-columns: 1fr; } .urow > .lab { padding-top: 0; } }
+  .t10disc { margin: 4px 0 2px; padding: 8px 12px; border-left: 3px solid var(--legendary); background: var(--surface-2); border-radius: 4px; font-size: .85rem; color: var(--muted); }
   .t10h { margin: 6px 0 0; font-size: 1rem; } .t10h small { font: .72rem var(--mono); color: var(--muted); font-weight: 400; margin-left: 6px; }
   .gap2 { grid-column: 1 / -1; display: grid; grid-template-columns: 92px 1fr 52px; gap: 4px 8px; align-items: center; font: .7rem/1 var(--mono); color: var(--muted); }
   .gap2 .bar { height: 5px; background: var(--surface-3); border-radius: 3px; overflow: hidden; } .gap2 .bar i { display: block; height: 100%; }
@@ -112,6 +113,7 @@
       <p class="muted">The list above counts everyone, so heroes that lots of weaker players own float to the top. This section looks at the <b>top 10 only</b> and asks: <b>which heroes do they use way more than everyone else?</b> Want to climb? Build these.</p></header>
     <p class="muted" id="t10ctx"></p>
     <h3 class="t10h" data-share="top10">✅ The top 10 use these way more <small>build these</small></h3>
+    <p class="t10disc" id="t10disc"></p>
     <div class="usage" id="t10sig"></div>
     <h3 class="t10h">❌ Everyone else uses these, the top 10 mostly don't <small>popular, not winning</small></h3>
     <div class="usage" id="t10drop"></div>
@@ -205,7 +207,7 @@
     const med = a => { a = a.filter(Boolean).sort((x, y) => x - y); return a.length ? a[Math.floor(a.length / 2)] : null; };
     const pm = v => v ? (v / 1e6).toFixed(0) + 'M' : '?';
     if (top.length < 3 || rest.length < 3) {
-      [`t10sig`, `t10drop`].forEach(id => document.getElementById(id).innerHTML = ``);
+      [`t10sig`, `t10drop`, `t10disc`].forEach(id => document.getElementById(id).innerHTML = ``);
       document.getElementById(`t10ctx`).textContent = `Not enough captured players in this view (top 10: ${top.length}, below: ${rest.length}). Pick All days.`;
       document.getElementById(`t10note`).textContent = ``; return;
     }
@@ -224,6 +226,7 @@
     document.getElementById(`t10sig`).innerHTML = sig.map(gcard).join(``) || `<p class="muted">No hero stands out at the top in this view.</p>`;
     document.getElementById(`t10drop`).innerHTML = drop.map(gcard).join(``) || `<p class="muted">Nothing the top 10 clearly avoid.</p>`;
     document.getElementById(`t10ctx`).innerHTML = `Heads up: the top 10 are also way stronger, about <b>${pm(med(top.map(p => p.power)))}</b> power against <b>${pm(med(rest.map(p => p.power)))}</b> for everyone else. So it's not only which heroes they picked, it's how much they've built them.`;
+    document.getElementById(`t10disc`).innerHTML = `⚠ <b>These rankings change day to day.</b> They're worked out only from the lineups captured for the day picked above (${top.length} top-10 and ${rest.length} other lineups). A missed player or a new capture can move heroes up or down a lot.`;
     document.getElementById(`t10note`).textContent = `How to read it: "5 of 10" means 5 out of every 10 players use that hero. +30% means 30 more out of every 100 top players use it than everyone else. Based on ${top.length} top-10 and ${rest.length} other lineups.`;
   }
   /* [META CHANGE] Most used heroes: Share (as before) / By rarity (then troop type) / By troop type (columns) */
