@@ -37,6 +37,8 @@
   .mtabs { display: flex; gap: 6px; }
   .mtabs button { font-size: .9rem; padding: 10px 18px; }
   .mtabs button[aria-selected="true"] { background: var(--acc); border-color: var(--acc); color: #1a0a05; }
+  .speed { display: grid; gap: 6px; border-top: 1px solid var(--line); padding-top: 10px; }
+  .sp-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .88rem; }
   .sum3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
   .sum3 div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
   .sum3 span { display: block; font: 700 .7rem/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
@@ -70,6 +72,11 @@
         <label>Healing cost discount % (research, buffs)<input type="text" id="dheal" value="0" inputmode="decimal"></label>
       </div>
       <label class="small" style="display:flex;gap:8px;align-items:center;color:var(--muted)"><input type="checkbox" id="light"> Count healing for lightly wounded too (off: they recover on their own)</label>
+      <div class="speed"><b>Your training speed</b> <span class="muted small">(from any training queue in the game; shared by both tabs)</span>  <!-- [RAIDS CHANGE 11] retrain time at your own speed -->
+        <div class="sp-row"><input type="text" id="spN" placeholder="11400" inputmode="numeric" style="width:110px"> troops of
+          <select id="spT"><option>T1</option><option>T2</option><option>T3</option><option>T4</option><option selected>T5</option><option>T6</option></select> take
+          <input type="text" id="spD" placeholder="7" inputmode="numeric" style="width:56px"> d <input type="text" id="spH" placeholder="14" inputmode="numeric" style="width:56px"> h <input type="text" id="spM" placeholder="46" inputmode="numeric" style="width:56px"> m
+          <span id="spOut" class="muted small"></span></div></div>
     </div>
   </section>
 
@@ -125,6 +132,20 @@ const MODES = [['raid', 'Raid (rally)'], ['solo', 'Solo march']];
 let MODE = 'raid', ST = {};
 try { MODE = localStorage.getItem('dls-raid-mode') || 'raid'; ST = JSON.parse(localStorage.getItem('dls-raid-state') || '{}') || {}; } catch (e) {}
 if (!ST.raid) { try { ST.raid = { rows: JSON.parse(localStorage.getItem('dls-raid-rows') || '[]'), players: localStorage.getItem('dls-raid-players') || '1' }; } catch (e) { ST.raid = {}; } }
+// your training speed: N troops of tier T take d/h/m in the game -> how much faster than the base time you train
+const SPK = ['spN', 'spT', 'spD', 'spH', 'spM'];
+try { const sp = JSON.parse(localStorage.getItem('dls-raid-speed') || '{}'); SPK.forEach(k => { if (sp[k] != null) $(k).value = sp[k]; }); } catch (e) {}
+function speed() {
+  const n = num($('spN').value), secs = (num($('spD').value) * 86400) + (num($('spH').value) * 3600) + (num($('spM').value) * 60);
+  const base = (((TROOPS.types || {}).Infantry || {})[$('spT').value] || {}).time;
+  if (!n || !secs || !base) { $('spOut').textContent = 'Fill this in to get retrain times at your speed (otherwise the base time is used).'; return 1; }
+  const f = base * n / secs;
+  $('spOut').textContent = `= ${(secs / n).toFixed(1)} s per troop, ${f.toFixed(2)}× the base speed`;
+  return f;
+}
+SPK.forEach(k => $(k).addEventListener('input', () => { const o = {}; SPK.forEach(x => o[x] = $(x).value); try { localStorage.setItem('dls-raid-speed', JSON.stringify(o)); } catch (e) {} speed(); }));
+$('spT').addEventListener('change', () => { const o = {}; SPK.forEach(x => o[x] = $(x).value); try { localStorage.setItem('dls-raid-speed', JSON.stringify(o)); } catch (e) {} speed(); });
+speed();
 const blankRow = () => ({ type: 'Infantry', tier: 'T5', dead: '', heavy: '', light: '' });
 let ROWS = (ST[MODE] && ST[MODE].rows && ST[MODE].rows.length) ? ST[MODE].rows : [blankRow()];
 const snap = () => ({ rows: ROWS, players: $('players').value, loot: RES.map(k => document.querySelector(`[data-loot=${k}]`).value), mine: $('mine').value, theirs: $('theirs').value });
@@ -158,7 +179,7 @@ function calc() {
   const P = Math.max(1, num($('players').value) || 1), share = 1 / P;   // a rally: each player carries 1/P of the losses and the loot
   const dT = Math.min(100, num($('dtrain').value)) / 100, dH = Math.min(100, num($('dheal').value)) / 100, light = $('light').checked;
   const cost = { train: {}, heal: {} }, loot = {}; RES.forEach(k => { cost.train[k] = 0; cost.heal[k] = 0; loot[k] = millions(document.querySelector(`[data-loot=${k}]`).value) * share; });
-  let power = 0, tTime = 0, hTime = 0, dead = 0, hurt = 0;
+  let power = 0, tTime = 0, hTime = 0, dead = 0, hurt = 0; const SPD = speed();
   ROWS.forEach(r => { const u = ((TROOPS.types || {})[r.type] || {})[r.tier]; if (!u) return;
     const d = num(r.dead) * share, h = (num(r.heavy) + (light ? num(r.light) : 0)) * share;
     dead += d; hurt += h; power += d * u.power; tTime += d * u.time; hTime += h * u.healTime;
@@ -184,11 +205,11 @@ function calc() {
   // [RAIDS CHANGE 6] the three numbers behind the verdict, up front
   const who = P > 1 ? `your share, 1 of ${P}` : `the whole attack`;
   const sum3 = `<div class="sum3"><div><span>Your loot (${who})</span><b>${mil(L)}</b><small class="per">${RES.map(k => `<i class="res-${k}">${k[0].toUpperCase() + k.slice(1)} ${mil(loot[k])}</i>`).join('')}</small></div>
-    <div><span>Your cost (${who}): retrain ${mil(sum(cost.train))} + heal ${mil(sum(cost.heal))}</span><b>${mil(C)}</b></div>
+    <div><span>Your cost (${who}): retrain ${mil(sum(cost.train))} + heal ${mil(sum(cost.heal))}</span><b>${mil(C)}</b><small class="per"><i>Retrain time ${dur(tTime / SPD)}${SPD === 1 ? ' (base speed)' : ''}</i></small></div>
     <div><span>Net = loot − cost</span><b class="${N > 0 ? 'pos' : N < 0 ? 'neg' : ''}">${N > 0 ? '+' : N < 0 ? '−' : ''}${mil(Math.abs(N))}</b></div></div>`;
   if (!empty.length) $('verdict').innerHTML = sum3 + (v ? `<div class="verdict ${v[0]}">${v[1]}<small>${v[2]}</small></div>` : '');   // facts and the risk check still update
-  $('facts').innerHTML = [[`Troops dead`, fmt(dead)], [`Troops to heal`, fmt(hurt)], [`Power lost`, fmt(power)], [`Training time`, dur(tTime)], [`Healing time`, dur(hTime)]]
-    .map(([k, x]) => `<span class="fact">${k}: <b>${x}</b></span>`).join('') + `<span class="fact">Time is for one queue, before speed-ups and buffs</span>`;
+  $('facts').innerHTML = [[`Troops dead`, fmt(dead)], [`Troops to heal`, fmt(hurt)], [`Power lost`, fmt(power)], [SPD !== 1 ? `Retrain time (your speed)` : `Retrain time (base speed)`, dur(tTime / SPD)], [`Healing time`, dur(hTime)]]
+    .map(([k, x]) => `<span class="fact">${k}: <b>${x}</b></span>`).join('') + `<span class="fact">${SPD !== 1 ? 'Times are for one queue at your speed, before speed-up items' : 'Times are for one queue at base speed: set your training speed above'}</span>`;
   const mine = num($('mine').value), theirs = num($('theirs').value);
   if (mine && theirs) { const r = theirs / mine, pos = Math.min(100, Math.log10(Math.max(r, 0.1) * 10) / 2 * 100);
     $('mark').style.left = `calc(${pos}% - 2px)`;
