@@ -4,6 +4,7 @@
   const css = document.createElement('style');
   css.textContent = '.dls-drag-ghost{position:fixed;z-index:9999;pointer-events:none;opacity:.85;transform:translate(-50%,-50%) scale(1.08);filter:drop-shadow(0 6px 14px #000c)}'
     + '.dls-dragging{opacity:.25}.dls-drop{outline:2px dashed #ffe04a;outline-offset:-3px}.dls-own{position:absolute;bottom:22px;left:4px;font-size:.62rem}'
+    + '.tlio{margin:0 6px 0 0;font:700 .7rem/1 ui-monospace,Consolas,monospace;padding:6px 10px;border-radius:6px;border:1px solid #5a5068;background:transparent;color:#e8e0f0;cursor:pointer}.tlio:hover{border-color:#e8e0f0}.tlmsg{font:.78rem system-ui;color:#3ddc84;margin-left:4px}'
     + '[data-k]{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}[data-k] img{-webkit-user-drag:none;user-drag:none;pointer-events:none}';
   document.head.appendChild(css);
 
@@ -25,6 +26,38 @@
         Object.keys(v.o).forEach(t => { if (+t !== tier) v.o[t] = v.o[t].filter(k => k !== key); }); write(v); },
       reset() { try { localStorage.removeItem(store); } catch (e) {} },
     };
+  };
+
+  /* Export / import a whole layout as a .json file.
+     opt: { bar (element for the buttons), store, label, tiers: ['S+',...], rows: () => [[key,...],...], name: key => name, onChange } */
+  window.dlsTierIO = function (opt) {
+    const bar = opt.bar; if (!bar) return;
+    bar.innerHTML = `<button type="button" class="tlio" data-io="exp">⬇ Export tier list</button><button type="button" class="tlio" data-io="imp">⬆ Import tier list</button><input type="file" accept=".json,application/json" hidden>`;
+    const input = bar.querySelector('input');
+    const M = window._dlsTierMsg; if (M && Date.now() < M.until) alertBox(M.txt, M.until - Date.now());   // message survives the re-render
+    bar.querySelector('[data-io=exp]').onclick = () => {
+      const rows = opt.rows(), data = { app: 'doomsday-hero-guide tier list', list: opt.store, label: opt.label, saved: new Date().toISOString(),
+        tiers: opt.tiers.map((t, i) => ({ tier: t, heroes: rows[i].map(k => ({ key: k, name: opt.name(k) })) })) };
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+      a.download = `tier-list-${String(opt.label).toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${data.saved.slice(0, 10)}.json`;
+      document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    };
+    bar.querySelector('[data-io=imp]').onclick = () => { input.value = ''; input.click(); };
+    input.onchange = () => {
+      const f = input.files && input.files[0]; if (!f) return;
+      f.text().then(txt => {
+        let d; try { d = JSON.parse(txt); } catch (e) { alertBox('That file is not a tier list (.json).'); return; }
+        if (!d || !Array.isArray(d.tiers)) { alertBox('That file is not a tier list from this site.'); return; }
+        const have = new Set([].concat(...opt.rows())), v = { t: {}, o: {} }; let n = 0;
+        d.tiers.forEach((row, i) => { const t = opt.tiers.indexOf(row.tier) >= 0 ? opt.tiers.indexOf(row.tier) : i < opt.tiers.length ? i : opt.tiers.length - 1;
+          const keys = (row.heroes || []).map(h => String(h.key)).filter(k => have.has(k));
+          keys.forEach(k => { v.t[k] = t; n++; }); v.o[t] = (v.o[t] || []).concat(keys); });
+        try { localStorage.setItem(opt.store, JSON.stringify(v)); } catch (e) {}
+        window._dlsTierMsg = { txt: `✓ Imported ${n} heroes${d.label && d.label !== opt.label ? ` (file was made on "${d.label}")` : ''}.`, until: Date.now() + 5000 };
+        opt.onChange();
+      });
+    };
+    function alertBox(msg, ms = 5000) { let m = bar.querySelector('.tlmsg'); if (!m) { m = document.createElement('span'); m.className = 'tlmsg'; bar.appendChild(m); } m.textContent = msg; setTimeout(() => m.remove(), ms); }
   };
 
   /* box: the .tl element (rows = box.querySelectorAll('.tlr'), items = [data-k]); onDrop(key, tier, orderedKeys) */

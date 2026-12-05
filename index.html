@@ -9543,6 +9543,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   const css = document.createElement(&#x27;style&#x27;);
   css.textContent = &#x27;.dls-drag-ghost{position:fixed;z-index:9999;pointer-events:none;opacity:.85;transform:translate(-50%,-50%) scale(1.08);filter:drop-shadow(0 6px 14px #000c)}&#x27;
     + &#x27;.dls-dragging{opacity:.25}.dls-drop{outline:2px dashed #ffe04a;outline-offset:-3px}.dls-own{position:absolute;bottom:22px;left:4px;font-size:.62rem}&#x27;
+    + &#x27;.tlio{margin:0 6px 0 0;font:700 .7rem/1 ui-monospace,Consolas,monospace;padding:6px 10px;border-radius:6px;border:1px solid #5a5068;background:transparent;color:#e8e0f0;cursor:pointer}.tlio:hover{border-color:#e8e0f0}.tlmsg{font:.78rem system-ui;color:#3ddc84;margin-left:4px}&#x27;
     + &#x27;[data-k]{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}[data-k] img{-webkit-user-drag:none;user-drag:none;pointer-events:none}&#x27;;
   document.head.appendChild(css);
 
@@ -9564,6 +9565,38 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
         Object.keys(v.o).forEach(t =&gt; { if (+t !== tier) v.o[t] = v.o[t].filter(k =&gt; k !== key); }); write(v); },
       reset() { try { localStorage.removeItem(store); } catch (e) {} },
     };
+  };
+
+  /* Export / import a whole layout as a .json file.
+     opt: { bar (element for the buttons), store, label, tiers: [&#x27;S+&#x27;,...], rows: () =&gt; [[key,...],...], name: key =&gt; name, onChange } */
+  window.dlsTierIO = function (opt) {
+    const bar = opt.bar; if (!bar) return;
+    bar.innerHTML = `&lt;button type=&quot;button&quot; class=&quot;tlio&quot; data-io=&quot;exp&quot;&gt;⬇ Export tier list&lt;/button&gt;&lt;button type=&quot;button&quot; class=&quot;tlio&quot; data-io=&quot;imp&quot;&gt;⬆ Import tier list&lt;/button&gt;&lt;input type=&quot;file&quot; accept=&quot;.json,application/json&quot; hidden&gt;`;
+    const input = bar.querySelector(&#x27;input&#x27;);
+    const M = window._dlsTierMsg; if (M &amp;&amp; Date.now() &lt; M.until) alertBox(M.txt, M.until - Date.now());   // message survives the re-render
+    bar.querySelector(&#x27;[data-io=exp]&#x27;).onclick = () =&gt; {
+      const rows = opt.rows(), data = { app: &#x27;doomsday-hero-guide tier list&#x27;, list: opt.store, label: opt.label, saved: new Date().toISOString(),
+        tiers: opt.tiers.map((t, i) =&gt; ({ tier: t, heroes: rows[i].map(k =&gt; ({ key: k, name: opt.name(k) })) })) };
+      const a = document.createElement(&#x27;a&#x27;); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: &#x27;application/json&#x27; }));
+      a.download = `tier-list-${String(opt.label).toLowerCase().replace(/[^a-z0-9]+/g, &#x27;-&#x27;)}-${data.saved.slice(0, 10)}.json`;
+      document.body.appendChild(a); a.click(); setTimeout(() =&gt; { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    };
+    bar.querySelector(&#x27;[data-io=imp]&#x27;).onclick = () =&gt; { input.value = &#x27;&#x27;; input.click(); };
+    input.onchange = () =&gt; {
+      const f = input.files &amp;&amp; input.files[0]; if (!f) return;
+      f.text().then(txt =&gt; {
+        let d; try { d = JSON.parse(txt); } catch (e) { alertBox(&#x27;That file is not a tier list (.json).&#x27;); return; }
+        if (!d || !Array.isArray(d.tiers)) { alertBox(&#x27;That file is not a tier list from this site.&#x27;); return; }
+        const have = new Set([].concat(...opt.rows())), v = { t: {}, o: {} }; let n = 0;
+        d.tiers.forEach((row, i) =&gt; { const t = opt.tiers.indexOf(row.tier) &gt;= 0 ? opt.tiers.indexOf(row.tier) : i &lt; opt.tiers.length ? i : opt.tiers.length - 1;
+          const keys = (row.heroes || []).map(h =&gt; String(h.key)).filter(k =&gt; have.has(k));
+          keys.forEach(k =&gt; { v.t[k] = t; n++; }); v.o[t] = (v.o[t] || []).concat(keys); });
+        try { localStorage.setItem(opt.store, JSON.stringify(v)); } catch (e) {}
+        window._dlsTierMsg = { txt: `✓ Imported ${n} heroes${d.label &amp;&amp; d.label !== opt.label ? ` (file was made on &quot;${d.label}&quot;)` : &#x27;&#x27;}.`, until: Date.now() + 5000 };
+        opt.onChange();
+      });
+    };
+    function alertBox(msg, ms = 5000) { let m = bar.querySelector(&#x27;.tlmsg&#x27;); if (!m) { m = document.createElement(&#x27;span&#x27;); m.className = &#x27;tlmsg&#x27;; bar.appendChild(m); } m.textContent = msg; setTimeout(() =&gt; m.remove(), ms); }
   };
 
   /* box: the .tl element (rows = box.querySelectorAll(&#x27;.tlr&#x27;), items = [data-k]); onDrop(key, tier, orderedKeys) */
@@ -9695,6 +9728,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     &lt;div class=&quot;tabs&quot; id=&quot;tabs&quot; role=&quot;tablist&quot; aria-label=&quot;Troop type&quot;&gt;&lt;/div&gt;
     &lt;p class=&quot;disc&quot;&gt;⚠ &lt;b&gt;Estimate, not gospel.&lt;/b&gt; Built from published tier lists, the game&#x27;s talent trees and skill text, and live arena captures. Scores move as the arena data grows and as tier lists change. Tap a hero to see how it scored.&lt;/p&gt;
     &lt;p class=&quot;muted&quot; style=&quot;font-size:.82rem&quot;&gt;✋ Drag heroes to move them (phone: press and hold, then drag). Your layout is saved on this device only; the table below keeps the auto tiers. &lt;button type=&quot;button&quot; id=&quot;tlreset&quot; class=&quot;tlreset&quot; hidden&gt;&lt;/button&gt;&lt;/p&gt;
+    &lt;div id=&quot;tlio&quot;&gt;&lt;/div&gt;
     &lt;div class=&quot;det&quot; id=&quot;det&quot; hidden&gt;&lt;/div&gt;
     &lt;div class=&quot;tl&quot; id=&quot;tl&quot;&gt;&lt;/div&gt;
   &lt;/section&gt;
@@ -9770,6 +9804,8 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
         r.map(h =&gt; `&lt;button type=&quot;button&quot; class=&quot;th&quot; data-k=&quot;${h.sl}&quot; data-sl=&quot;${h.sl}&quot; title=&quot;${esc(name(h.sl))}: ${h.total}/100&quot;&gt;&lt;span class=&quot;sc&quot;&gt;${mine.has(h.sl) ? &#x27;✋ &#x27; : &#x27;&#x27;}${h.total}&lt;/span&gt;${pic(h.sl)}${flags(h) ? `&lt;span class=&quot;fl&quot;&gt;${flags(h)}&lt;/span&gt;` : &#x27;&#x27;}${esc(name(h.sl))}&lt;/button&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;&lt;/div&gt;`; }).join(&#x27;&#x27;);
     dlsTierDrag(tlEl, (k, t, o) =&gt; { own.save(k, t, o); render(); });
     const rb = document.getElementById(&#x27;tlreset&#x27;); rb.hidden = !mine.size; rb.textContent = `↺ Reset to auto (${mine.size} moved)`; rb.onclick = () =&gt; { own.reset(); render(); };
+    dlsTierIO({ bar: document.getElementById(&#x27;tlio&#x27;), store: &#x27;dls-tiers-own-&#x27; + SQV, label: &#x27;Deep Dive &#x27; + (SQ.find(x =&gt; x[0] === SQV) || [, SQV])[1],
+      tiers: TIERS.map(t =&gt; t[0]), rows: () =&gt; lay, name: k =&gt; name(k), onChange: render });
     const cols = [[&#x27;name&#x27;, &#x27;Hero&#x27;], [&#x27;tier&#x27;, &#x27;Tier&#x27;], [&#x27;total&#x27;, &#x27;Total&#x27;], [&#x27;Pf&#x27;, &#x27;Power&#x27;], [&#x27;U&#x27;, &#x27;Utility&#x27;], [&#x27;A&#x27;, &#x27;Avail.&#x27;], [&#x27;ar&#x27;, &#x27;Top 10&#x27;], [&#x27;modes&#x27;, &#x27;Good in&#x27;]];
     const val = (h, k) =&gt; k === &#x27;name&#x27; ? name(h.sl) : k === &#x27;tier&#x27; ? -h.tier : k === &#x27;modes&#x27; ? h.modes.length : h[k];
     const rows = [...list].sort((a, b) =&gt; { const x = val(a, SORT[0]), y = val(b, SORT[0]); return (x &gt; y ? 1 : x &lt; y ? -1 : 0) * SORT[1]; });
@@ -12737,6 +12773,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   const css = document.createElement(&#x27;style&#x27;);
   css.textContent = &#x27;.dls-drag-ghost{position:fixed;z-index:9999;pointer-events:none;opacity:.85;transform:translate(-50%,-50%) scale(1.08);filter:drop-shadow(0 6px 14px #000c)}&#x27;
     + &#x27;.dls-dragging{opacity:.25}.dls-drop{outline:2px dashed #ffe04a;outline-offset:-3px}.dls-own{position:absolute;bottom:22px;left:4px;font-size:.62rem}&#x27;
+    + &#x27;.tlio{margin:0 6px 0 0;font:700 .7rem/1 ui-monospace,Consolas,monospace;padding:6px 10px;border-radius:6px;border:1px solid #5a5068;background:transparent;color:#e8e0f0;cursor:pointer}.tlio:hover{border-color:#e8e0f0}.tlmsg{font:.78rem system-ui;color:#3ddc84;margin-left:4px}&#x27;
     + &#x27;[data-k]{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}[data-k] img{-webkit-user-drag:none;user-drag:none;pointer-events:none}&#x27;;
   document.head.appendChild(css);
 
@@ -12758,6 +12795,38 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
         Object.keys(v.o).forEach(t =&gt; { if (+t !== tier) v.o[t] = v.o[t].filter(k =&gt; k !== key); }); write(v); },
       reset() { try { localStorage.removeItem(store); } catch (e) {} },
     };
+  };
+
+  /* Export / import a whole layout as a .json file.
+     opt: { bar (element for the buttons), store, label, tiers: [&#x27;S+&#x27;,...], rows: () =&gt; [[key,...],...], name: key =&gt; name, onChange } */
+  window.dlsTierIO = function (opt) {
+    const bar = opt.bar; if (!bar) return;
+    bar.innerHTML = `&lt;button type=&quot;button&quot; class=&quot;tlio&quot; data-io=&quot;exp&quot;&gt;⬇ Export tier list&lt;/button&gt;&lt;button type=&quot;button&quot; class=&quot;tlio&quot; data-io=&quot;imp&quot;&gt;⬆ Import tier list&lt;/button&gt;&lt;input type=&quot;file&quot; accept=&quot;.json,application/json&quot; hidden&gt;`;
+    const input = bar.querySelector(&#x27;input&#x27;);
+    const M = window._dlsTierMsg; if (M &amp;&amp; Date.now() &lt; M.until) alertBox(M.txt, M.until - Date.now());   // message survives the re-render
+    bar.querySelector(&#x27;[data-io=exp]&#x27;).onclick = () =&gt; {
+      const rows = opt.rows(), data = { app: &#x27;doomsday-hero-guide tier list&#x27;, list: opt.store, label: opt.label, saved: new Date().toISOString(),
+        tiers: opt.tiers.map((t, i) =&gt; ({ tier: t, heroes: rows[i].map(k =&gt; ({ key: k, name: opt.name(k) })) })) };
+      const a = document.createElement(&#x27;a&#x27;); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: &#x27;application/json&#x27; }));
+      a.download = `tier-list-${String(opt.label).toLowerCase().replace(/[^a-z0-9]+/g, &#x27;-&#x27;)}-${data.saved.slice(0, 10)}.json`;
+      document.body.appendChild(a); a.click(); setTimeout(() =&gt; { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    };
+    bar.querySelector(&#x27;[data-io=imp]&#x27;).onclick = () =&gt; { input.value = &#x27;&#x27;; input.click(); };
+    input.onchange = () =&gt; {
+      const f = input.files &amp;&amp; input.files[0]; if (!f) return;
+      f.text().then(txt =&gt; {
+        let d; try { d = JSON.parse(txt); } catch (e) { alertBox(&#x27;That file is not a tier list (.json).&#x27;); return; }
+        if (!d || !Array.isArray(d.tiers)) { alertBox(&#x27;That file is not a tier list from this site.&#x27;); return; }
+        const have = new Set([].concat(...opt.rows())), v = { t: {}, o: {} }; let n = 0;
+        d.tiers.forEach((row, i) =&gt; { const t = opt.tiers.indexOf(row.tier) &gt;= 0 ? opt.tiers.indexOf(row.tier) : i &lt; opt.tiers.length ? i : opt.tiers.length - 1;
+          const keys = (row.heroes || []).map(h =&gt; String(h.key)).filter(k =&gt; have.has(k));
+          keys.forEach(k =&gt; { v.t[k] = t; n++; }); v.o[t] = (v.o[t] || []).concat(keys); });
+        try { localStorage.setItem(opt.store, JSON.stringify(v)); } catch (e) {}
+        window._dlsTierMsg = { txt: `✓ Imported ${n} heroes${d.label &amp;&amp; d.label !== opt.label ? ` (file was made on &quot;${d.label}&quot;)` : &#x27;&#x27;}.`, until: Date.now() + 5000 };
+        opt.onChange();
+      });
+    };
+    function alertBox(msg, ms = 5000) { let m = bar.querySelector(&#x27;.tlmsg&#x27;); if (!m) { m = document.createElement(&#x27;span&#x27;); m.className = &#x27;tlmsg&#x27;; bar.appendChild(m); } m.textContent = msg; setTimeout(() =&gt; m.remove(), ms); }
   };
 
   /* box: the .tl element (rows = box.querySelectorAll(&#x27;.tlr&#x27;), items = [data-k]); onDrop(key, tier, orderedKeys) */
@@ -12940,6 +13009,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
       &lt;p class=&quot;muted&quot;&gt;Builds itself from every capture day. A hero ranks higher when &lt;b&gt;high-ranked players use it&lt;/b&gt;, when &lt;b&gt;the top 10 use it more than everyone else&lt;/b&gt;, and when it &lt;b&gt;shows up day after day&lt;/b&gt;, with a smaller boost for the hero&#x27;s own &lt;b&gt;Power&lt;/b&gt; (from the overall Tier List in Deep Dive). S+ is only for heroes most of the top 10 run, almost every day. &lt;b&gt;Anything the top 10 run is at least A&lt;/b&gt;; B, C and D are heroes the top 10 don&#x27;t run.&lt;/p&gt;&lt;/header&gt;
     &lt;div class=&quot;utabs&quot; id=&quot;tltabs&quot; role=&quot;tablist&quot; aria-label=&quot;Tier list&quot;&gt;&lt;/div&gt;
     &lt;p class=&quot;muted&quot; style=&quot;font-size:.82rem;margin:-4px 0 0&quot;&gt;✋ Drag heroes to move them (phone: press and hold, then drag). Your layout is saved on this device only. &lt;button type=&quot;button&quot; id=&quot;tlreset&quot; class=&quot;tlreset&quot; hidden&gt;&lt;/button&gt;&lt;/p&gt;
+    &lt;div id=&quot;tlio&quot;&gt;&lt;/div&gt;
     &lt;p class=&quot;t10disc&quot; id=&quot;tldisc&quot;&gt;&lt;/p&gt;
     &lt;div class=&quot;tl&quot; id=&quot;tl&quot;&gt;&lt;/div&gt;
     &lt;p class=&quot;note&quot;&gt;▲ / ▼ = moved up or down a tier since the previous capture day. ★ new on the list.&lt;/p&gt;
@@ -13094,6 +13164,8 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     const rb = document.getElementById(`tlreset`);
     rb.hidden = !mine.size; rb.textContent = `↺ Reset to auto (${mine.size} moved)`;
     rb.onclick = () =&gt; { own.reset(); renderTiers(); };
+    dlsTierIO({ bar: document.getElementById(`tlio`), store: `dls-tl-own-${TLVIEW}`, label: `Arena Meta ${(TLTABS.find(t =&gt; t[0] === TLVIEW) || [, TLVIEW])[1]}`,
+      tiers: TIERS.map(t =&gt; t[0]), rows: () =&gt; lay.map(r =&gt; r.map(String)), name: k =&gt; nm(+k), onChange: renderTiers });
     const top = days.reduce((a, d) =&gt; a + DAYS[d].players.filter(p =&gt; p.lineup &amp;&amp; p.lineup.length &amp;&amp; p.rank &amp;&amp; p.rank &lt;= 10).length, 0);
     document.getElementById(`tldisc`).innerHTML = `⚠ &lt;b&gt;This list changes as new days are captured.&lt;/b&gt; Right now it&#x27;s built from &lt;b&gt;${days.length} capture days&lt;/b&gt; (${top} top-10 lineups). A missed player or a new capture can move heroes up or down.`;
   }
