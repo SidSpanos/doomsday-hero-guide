@@ -46,6 +46,19 @@
   .gtabs button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
   #gv-ws:not([hidden]) { display: grid; gap: 12px; } .ws-why p { margin: 0; color: var(--muted); } .ws-why b { color: var(--text); }
   .ws-h { margin: 6px 0 0; }
+  .ws-map { position: relative; aspect-ratio: 16 / 9; max-height: 460px; width: 100%; }
+  .ws-car { position: absolute; left: 50%; top: 52%; width: 44%; transform: translate(-50%, -50%); fill: none; stroke: var(--all); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 7 5; opacity: .75; }
+  .ws-mid { position: absolute; left: 50%; top: 86%; transform: translate(-50%, -50%); text-align: center; display: grid; gap: 2px; }
+  .ws-mid b { color: var(--all); } .ws-mid span { font: 700 .62rem/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .ws-slot { position: absolute; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 4px; text-align: center; transition: opacity 220ms; width: 150px; }
+  .ws-slot .ring { width: 66px; height: 66px; }
+  .slot .ring .wsic img, .slot .ring img.troop-ic { width: 30px; height: 30px; object-fit: contain; }
+  .ws-slot .ring img { width: 34px; height: 34px; object-fit: contain; } .ws-slot .ring .em { font-size: 1.6rem; }
+  .ws-slot .lbl { font-weight: 700; font-size: .85rem; } .ws-slot .role { font: 700 .62rem/1 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+  .ws-slot.dim { opacity: .28; }
+  .ws-slot.focus .ring { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent), 0 0 22px color-mix(in srgb, var(--accent) 45%, transparent); }
+  .ws-slot.focus .role { color: var(--accent); }
+  @media (max-width: 640px) { .ws-slot { width: 96px; } .ws-slot .ring { width: 46px; height: 46px; } .ws-slot .ring img { width: 24px; height: 24px; } .ws-slot .lbl { font-size: .7rem; } .ws-map { aspect-ratio: 4 / 5; max-height: none; } .ws-car { width: 70%; } }
   .ws-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   .ws-col { border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: 8px; padding: 12px; background: var(--surface-2); display: grid; gap: 8px; align-content: start; }
   .ws-col.off { opacity: .45; } .ws-col .k { font: 700 .7rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--c); }
@@ -133,6 +146,28 @@
   <div id="gv-ws" hidden>
     <div class="panel ws-why"><h2 style="margin:0 0 6px">Stick with one troop type</h2>
       <p>Every Workshop device and most vehicle parts boost <b>one troop type</b>, and some boost one type while <b>cutting another</b>. Upgrading all three spreads the same materials three ways, and boosting a type your heroes and gear aren't built for wastes them. Pick your main troop above, max its two devices, and fit vehicle parts that help it.</p></div>
+    <!-- [GEAR CHANGE 4] Workshop: same layout as the Squad gear map (Ranged top, Infantry + vehicle middle, Rider bottom).
+         data-slot reuses the gear keys so picking a troop type lights up its 2 devices the same way. -->
+    <div class="panel"><div class="slots">
+        <!-- Row 1: Ranged -->
+        <div class="slot r1a" data-slot="helmet"><div class="ring"><span class="badge">DEF</span><span class="tic wsic" data-troopic="Ranged">🎯</span></div>
+          <span class="lbl">Light Protection</span><span class="role">Ranged DEF</span></div>
+        <div class="slot r1b" data-slot="pistol"><div class="ring"><span class="badge">ATK</span><span class="tic wsic" data-troopic="Ranged">🎯</span></div>
+          <span class="lbl">Light Fire-Control</span><span class="role">Ranged ATK</span></div>
+        <!-- Row 2: Infantry + vehicle -->
+        <div class="slot" data-slot="shirt"><div class="ring"><span class="badge">DEF</span><span class="tic wsic" data-troopic="Infantry">🛡️</span></div>
+          <span class="lbl">Light Armor Kit</span><span class="role">Infantry DEF</span></div>
+        <div class="slot" data-slot="pouch"><div class="ring"><span class="badge">ALL</span><svg viewBox="0 0 48 48"><path d="M4 32v-6l4-1 6-9h16l6 8 6 1 2 3v4z"/><path d="M15 17l-4 7h22l-4-7z"/><circle cx="14" cy="33" r="4"/><circle cx="35" cy="33" r="4"/></svg></div>
+          <span class="lbl">Vehicle</span><span class="role">Check its parts</span></div>
+        <div class="slot" data-slot="knife"><div class="ring"><span class="badge">ATK</span><span class="tic wsic" data-troopic="Infantry">🛡️</span></div>
+          <span class="lbl">Engine Mod Kit</span><span class="role">Infantry ATK</span></div>
+        <!-- Row 3: Rider -->
+        <div class="slot r3a" data-slot="jeans"><div class="ring"><span class="badge">DEF</span><span class="tic wsic" data-troopic="Rider">🏍️</span></div>
+          <span class="lbl">Power Mod Tech</span><span class="role">Rider DEF</span></div>
+        <div class="slot r3b" data-slot="sneakers"><div class="ring"><span class="badge">ATK</span><span class="tic wsic" data-troopic="Rider">🏍️</span></div>
+          <span class="lbl">Light Weapon Kit</span><span class="role">Rider ATK</span></div>
+      </div>
+      <div class="legend"><span><i style="border-color: var(--accent);"></i>Your troop type: upgrade these</span><span><i style="border-color: var(--all); border-style: dashed;"></i>Vehicle: check its parts</span><span><i style="border-color: var(--line-2); opacity: .4;"></i>Other troop types: later</span></div></div>
     <h3 class="ws-h">Workshop devices</h3>
     <div class="ws-cols" id="ws-dev"></div>
     <h3 class="ws-h">Vehicle parts</h3>
@@ -251,6 +286,18 @@
     [`Armor`, `Monolith Body Armor`, [], [], `All squads: protection, heal speed`],
     [`Chassis`, `Northpointer Chassis`, [], [], `Load and gathering (no troop type)`],
   ];
+  // device positions as on the game's Workshop screen (% of the map), troop type, ATK or DEF
+  const WS_MAP = [[`Light Armor Kit`, `infantry`, `DEF`, 34, 12], [`Engine Mod Kit`, `infantry`, `ATK`, 12, 40], [`Light Fire-Control`, `ranged`, `ATK`, 20, 80],
+                  [`Light Weapon Kit`, `rider`, `ATK`, 66, 16], [`Light Protection`, `ranged`, `DEF`, 88, 48], [`Power Mod Tech`, `rider`, `DEF`, 82, 84]];
+  const WS_EM = { infantry: `🛡️`, rider: `🏍️`, ranged: `🎯` };
+  function wsMap(t) {
+    const box = document.getElementById(`ws-map`); if (!box) return;
+    box.querySelectorAll(`.ws-slot`).forEach(e => e.remove());
+    const N = { infantry: `Infantry`, rider: `Rider`, ranged: `Ranged` };
+    box.insertAdjacentHTML(`beforeend`, WS_MAP.map(([n, k, st, x, y]) => `<div class="ws-slot ${k === t ? `focus` : `dim`}" style="left:${x}%;top:${y}%">
+      <div class="ring"><span class="badge">${st}</span>${window.dlsTroop ? dlsTroop(N[k]) || `<span class="em">${WS_EM[k]}</span>` : `<span class="em">${WS_EM[k]}</span>`}</div>
+      <span class="lbl">${n}</span><span class="role">${N[k]} ${st}</span></div>`).join(``));
+  }
   function wsRender(t) {
     const N = { infantry: `Infantry`, rider: `Rider`, ranged: `Ranged` };
     document.getElementById(`ws-dev`).innerHTML = Object.keys(WS_DEV).map(k => `<div class="ws-col${k === t ? `` : ` off`}" style="--c:${WS_COL[k]}">
