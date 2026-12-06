@@ -146,26 +146,24 @@
   <div id="gv-ws" hidden>
     <div class="panel ws-why"><h2 style="margin:0 0 6px">Stick with one troop type</h2>
       <p>Every Workshop device and most vehicle parts boost <b>one troop type</b>, and some boost one type while <b>cutting another</b>. Upgrading all three spreads the same materials three ways, and boosting a type your heroes and gear aren't built for wastes them. Pick your main troop above, max its two devices, and fit vehicle parts that help it.</p></div>
-    <!-- [GEAR CHANGE 4] Workshop: same layout as the Squad gear map (Ranged top, Infantry + vehicle middle, Rider bottom).
-         data-slot reuses the gear keys so picking a troop type lights up its 2 devices the same way. -->
+    <!-- [GEAR CHANGE 4] Workshop: positions as on the game's Workshop screen (Sid's screenshot):
+         top: Light Armor Kit (Inf) · Light Weapon Kit (Rider); middle: Engine Mod Kit (Inf) · Vehicle · Light Protection (Ranged);
+         bottom: Light Fire-Control (Ranged) · Power Mod Tech (Rider). data-slot reuses the gear keys so the picked troop lights up. -->
     <div class="panel"><div class="slots">
-        <!-- Row 1: Ranged -->
-        <div class="slot r1a" data-slot="helmet"><div class="ring"><span class="badge">DEF</span><span class="tic wsic" data-troopic="Ranged">🎯</span></div>
-          <span class="lbl">Light Protection</span><span class="role">Ranged DEF</span></div>
-        <div class="slot r1b" data-slot="pistol"><div class="ring"><span class="badge">ATK</span><span class="tic wsic" data-troopic="Ranged">🎯</span></div>
-          <span class="lbl">Light Fire-Control</span><span class="role">Ranged ATK</span></div>
-        <!-- Row 2: Infantry + vehicle -->
-        <div class="slot" data-slot="shirt"><div class="ring"><span class="badge">DEF</span><span class="tic wsic" data-troopic="Infantry">🛡️</span></div>
+        <div class="slot r1a" data-slot="shirt"><div class="ring"><span class="badge">DEF</span><span class="tic wsic" data-troopic="Infantry">🛡️</span></div>
           <span class="lbl">Light Armor Kit</span><span class="role">Infantry DEF</span></div>
-        <div class="slot" data-slot="pouch"><div class="ring"><span class="badge">ALL</span><svg viewBox="0 0 48 48"><path d="M4 32v-6l4-1 6-9h16l6 8 6 1 2 3v4z"/><path d="M15 17l-4 7h22l-4-7z"/><circle cx="14" cy="33" r="4"/><circle cx="35" cy="33" r="4"/></svg></div>
-          <span class="lbl">Vehicle</span><span class="role">Check its parts</span></div>
+        <div class="slot r1b" data-slot="sneakers"><div class="ring"><span class="badge">ATK</span><span class="tic wsic" data-troopic="Rider">🏍️</span></div>
+          <span class="lbl">Light Weapon Kit</span><span class="role">Rider ATK</span></div>
         <div class="slot" data-slot="knife"><div class="ring"><span class="badge">ATK</span><span class="tic wsic" data-troopic="Infantry">🛡️</span></div>
           <span class="lbl">Engine Mod Kit</span><span class="role">Infantry ATK</span></div>
-        <!-- Row 3: Rider -->
-        <div class="slot r3a" data-slot="jeans"><div class="ring"><span class="badge">DEF</span><span class="tic wsic" data-troopic="Rider">🏍️</span></div>
+        <div class="slot" data-slot="pouch"><div class="ring"><span class="badge">ALL</span><svg viewBox="0 0 48 48"><path d="M4 32v-6l4-1 6-9h16l6 8 6 1 2 3v4z"/><path d="M15 17l-4 7h22l-4-7z"/><circle cx="14" cy="33" r="4"/><circle cx="35" cy="33" r="4"/></svg></div>
+          <span class="lbl">Vehicle</span><span class="role">Check its parts</span></div>
+        <div class="slot" data-slot="helmet"><div class="ring"><span class="badge">DEF</span><span class="tic wsic" data-troopic="Ranged">🎯</span></div>
+          <span class="lbl">Light Protection</span><span class="role">Ranged DEF</span></div>
+        <div class="slot r3a" data-slot="pistol"><div class="ring"><span class="badge">ATK</span><span class="tic wsic" data-troopic="Ranged">🎯</span></div>
+          <span class="lbl">Light Fire-Control</span><span class="role">Ranged ATK</span></div>
+        <div class="slot r3b" data-slot="jeans"><div class="ring"><span class="badge">DEF</span><span class="tic wsic" data-troopic="Rider">🏍️</span></div>
           <span class="lbl">Power Mod Tech</span><span class="role">Rider DEF</span></div>
-        <div class="slot r3b" data-slot="sneakers"><div class="ring"><span class="badge">ATK</span><span class="tic wsic" data-troopic="Rider">🏍️</span></div>
-          <span class="lbl">Light Weapon Kit</span><span class="role">Rider ATK</span></div>
       </div>
       <div class="legend"><span><i style="border-color: var(--accent);"></i>Your troop type: upgrade these</span><span><i style="border-color: var(--all); border-style: dashed;"></i>Vehicle: check its parts</span><span><i style="border-color: var(--line-2); opacity: .4;"></i>Other troop types: later</span></div></div>
     <h3 class="ws-h">Workshop devices</h3>
