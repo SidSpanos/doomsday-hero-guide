@@ -16035,11 +16035,10 @@ window.dlsTalentTree = function (cfg) {
       &lt;div class=&quot;lb-tray&quot; id=&quot;lb-tray&quot;&gt;&lt;/div&gt;
     &lt;/div&gt;
     &lt;details class=&quot;lb-how&quot;&gt;&lt;summary&gt;How the value score works&lt;/summary&gt;
-      &lt;p&gt;Each squad scores up to &lt;b&gt;20&lt;/b&gt;, so 5 squads make &lt;b&gt;100&lt;/b&gt;:&lt;/p&gt;
+      &lt;p&gt;Each squad scores up to about &lt;b&gt;20&lt;/b&gt;, so 5 squads make about &lt;b&gt;100&lt;/b&gt;:&lt;/p&gt;
       &lt;ul&gt;
-        &lt;li&gt;&lt;b&gt;Meta heroes, up to 8:&lt;/b&gt; rank-weighted arena use: a top-10 player counts 1, rank 11–20 counts ½, rank 21–30 counts ¼, compared with the most-used hero.&lt;/li&gt;
-        &lt;li&gt;&lt;b&gt;Pairing, up to 8:&lt;/b&gt; an arena pair gives 4–8 (same rank weights, −1 if leader and assistant are swapped). A game lineup from strategy.json gives 5. An old guide pair gives 4. Anything else gives 0.&lt;/li&gt;
-        &lt;li&gt;&lt;b&gt;Tier, up to 2:&lt;/b&gt; the hero&#x27;s Deep Dive tier score (top-10 heroes are at least A), averaged over both heroes. Rarity is only used if a hero has no tier score.&lt;/li&gt;
+        &lt;li&gt;&lt;b&gt;Strength, up to 14:&lt;/b&gt; the two heroes&#x27; Deep Dive tier score (0–100, already counts top-10 arena use; top-10 heroes are at least A), leader 60%, assistant 40%. Rarity is only used if a hero has no tier score.&lt;/li&gt;
+        &lt;li&gt;&lt;b&gt;Pair bonus, up to 3:&lt;/b&gt; top players field that exact pair (rank-weighted: top 10 = 1, 11–20 = ½, 21–30 = ¼; −0.5 if leader and assistant are swapped). A game lineup gives 1.5, an old guide pair 1.&lt;/li&gt;
         &lt;li&gt;&lt;b&gt;Troop match, up to 2:&lt;/b&gt; leader and assistant share a troop type.&lt;/li&gt;
         &lt;li&gt;&lt;b&gt;Role, −1 per slot:&lt;/b&gt; a hero that usually leads placed as assistant, or one that usually assists placed as leader (orange slots).&lt;/li&gt;
       &lt;/ul&gt;
@@ -16995,17 +16994,31 @@ window.dlsTalentTree = function (cfg) {
   }
   // [ROSTER CHANGE 40] Suggested lineups come from the arena captures (rank-weighted); the old guide PAIRS are only a fallback with no captures
   let ACTIVE = PAIRS, ACTIVE_META = false;
-  function activePairs() {
+  // [ROSTER CHANGE 42] Squad score = hero strength first. 80% = average Deep Dive tier of the two heroes (top-10 use is already in it),
+  // + up to 15 if top players field that exact pair (rank-weighted), + 5 same troop, -4 per hero placed in the role top players don&#x27;t use it in.
+  function scoreCtx() {
     let M; try { M = metaStats(); } catch (e) { return null; } if (!M || !M.N) return null;
     const P = {};
     Object.entries(M.wpairs).forEach(([k, w]) =&gt; { const [a, b] = k.split(`|`), key = [a, b].sort().join(`|`);
       const o = P[key] = P[key] || { w: 0, best: -1, L: a, A: b, n: 0, n10: 0 }; o.w += w; o.n += M.pairs[k] || 0; o.n10 += M.p10[k] || 0; if (w &gt; o.best) { o.best = w; o.L = a; o.A = b; } });
-    const list = Object.values(P); if (!list.length) return null;
-    const maxw = Math.max(...list.map(o =&gt; o.w)) || 1, tr = f =&gt; (BY_FILE[f] || {}).troop;
-    return list.map(o =&gt; { const t = [tierSc(o.L), tierSc(o.A)].filter(x =&gt; x != null), tavg = t.length ? t.reduce((a, b) =&gt; a + b, 0) / t.length : 50;
-      return { a: [o.L], b: [o.A], troop: [`Infantry`, `Rider`, `Ranged`].includes(tr(o.L)) ? tr(o.L) : tr(o.A) || `Infantry`, w: o.w, maxw, n: o.n, n10: o.n10, tavg,
-        score: Math.round(60 * o.w / maxw + 0.4 * tavg), src: `Arena · ${o.n10} top-10 squad${o.n10 === 1 ? `` : `s`} · ${o.n} in top 30` }; })
-      .sort((x, y) =&gt; y.score - x.score);
+    return { M, P, maxw: Math.max(1, ...Object.values(P).map(o =&gt; o.w)) };
+  }
+  function pairScore(CX, L, A) {
+    const tr = f =&gt; (BY_FILE[f] || {}).troop, o = CX.P[[L, A].sort().join(`|`)] || { w: 0, n: 0, n10: 0 };
+    const tl = tierSc(L), ta = tierSc(A), tavg = 0.6 * (tl ?? 50) + 0.4 * (ta ?? 50); // leader counts 60%, assistant 40%
+    const strength = 0.8 * tavg, pairPts = 15 * o.w / CX.maxw, troopPts = tr(L) &amp;&amp; tr(L) === tr(A) &amp;&amp; tr(L) !== `Unknown` ? 5 : 0;
+    const RL = typeof lbRole === `function` ? lbRole(CX.M, L) : { kind: `na` }, RA = typeof lbRole === `function` ? lbRole(CX.M, A) : { kind: `na` };
+    const rolePts = -4 * ((RL.kind === `asst` ? 1 : 0) + (RA.kind === `lead` ? 1 : 0));
+    const troop = [`Infantry`, `Rider`, `Ranged`].includes(tr(L)) ? tr(L) : tr(A) || `Infantry`;
+    return { L, A, troop, tl, ta, tavg, w: o.w, maxw: CX.maxw, n: o.n, n10: o.n10, strength, pairPts, troopPts, rolePts, score: Math.round(strength + pairPts + troopPts + rolePts),
+      src: `Tier ${tl ?? `–`} + ${ta ?? `–`}${o.n ? ` · fielded as a pair ${o.n10} top-10 / ${o.n} top-30` : ``}` };
+  }
+  const asPair = r =&gt; ({ a: [r.L], b: [r.A], troop: r.troop, score: r.score, src: r.src });
+  // captured pairs (any owner), rescored: used for &quot;next heroes&quot; and the save-for target
+  function activePairs() {
+    const CX = scoreCtx(); if (!CX) return null;
+    const list = Object.values(CX.P); if (!list.length) return null;
+    return list.map(o =&gt; asPair(pairScore(CX, o.L, o.A))).sort((x, y) =&gt; y.score - x.score);
   }
   const UNLOCK_NAME = { transBard: `Bard transcended`, transChasey: `Chasey transcended`, skins: `Calamity skins` };
   const BY_FILE = Object.fromEntries(HEROES.map(h =&gt; [h.file, h]));
@@ -17028,8 +17041,11 @@ window.dlsTalentTree = function (cfg) {
       return;
     }
     const AP = activePairs(); ACTIVE = AP || PAIRS; ACTIVE_META = !!AP;
-    const bonus = p =&gt; (mainClass !== `any` &amp;&amp; p.troop.toLowerCase() === mainClass) ? 20 : 0;
-    const ranked = [...ACTIVE].sort((x, y) =&gt; (y.score + bonus(y)) - (x.score + bonus(x)));
+    const bonus = p =&gt; (mainClass !== `any` &amp;&amp; p.troop.toLowerCase() === mainClass) ? (ACTIVE_META ? 10 : 20) : 0;
+    // with captures: every owned leader + assistant combination, scored by pairScore
+    let CAND = ACTIVE;
+    if (ACTIVE_META) { const CX = scoreCtx(), own = [...owned]; CAND = []; own.forEach(L =&gt; own.forEach(A =&gt; { if (L !== A) CAND.push(asPair(pairScore(CX, L, A))); })); }
+    const ranked = [...CAND].sort((x, y) =&gt; (y.score + bonus(y)) - (x.score + bonus(x)));
 
     // Greedy: best pairs first, never reuse a hero across marches
     const used = new Set(), marches = [], held = [];
@@ -17038,7 +17054,16 @@ window.dlsTalentTree = function (cfg) {
       const L = pickOwned(p.a, tmp); if (!L) continue; tmp.add(L);
       const A = pickOwned(p.b, tmp); if (!A) continue;
       if (p.req &amp;&amp; !unlocks[p.req]) { held.push({ p, L, A }); continue; }
-      if (marches.length &lt; 4) { marches.push({ p, L, A }); used.add(L); used.add(A); }
+      if (marches.length &lt; (ACTIVE_META ? 5 : 4)) { marches.push({ p, L, A }); used.add(L); used.add(A); }
+    }
+    // [ROSTER CHANGE 42] with captures: best TOTAL over 5 marches (beam search), not best-first, so strong heroes end up leading separate marches
+    if (ACTIVE_META &amp;&amp; ranked.length) {
+      let beam = [{ sq: [], u: new Set(), v: 0, last: -1 }];
+      for (let lvl = 0; lvl &lt; 5; lvl++) { const nx = [];
+        beam.forEach(st =&gt; { let k = 0; for (let i = st.last + 1; i &lt; ranked.length &amp;&amp; k &lt; 40; i++) { const c = ranked[i], L = c.a[0], A = c.b[0];
+          if (st.u.has(L) || st.u.has(A)) continue; k++; const u = new Set(st.u); u.add(L); u.add(A); nx.push({ sq: st.sq.concat([c]), u, v: st.v + c.score + bonus(c), last: i }); } });
+        if (!nx.length) break; nx.sort((a, b) =&gt; b.v - a.v); beam = nx.slice(0, 200); }
+      if (beam[0].sq.length) { marches.length = 0; used.clear(); beam[0].sq.sort((a, b) =&gt; (b.score + bonus(b)) - (a.score + bonus(a))).forEach(c =&gt; { marches.push({ p: c, L: c.a[0], A: c.b[0] }); used.add(c.a[0]); used.add(c.b[0]); }); }
     }
 
     // One hero away: one slot filled, the other slot has no owned option
@@ -17097,33 +17122,27 @@ window.dlsTalentTree = function (cfg) {
 
   // [ROSTER CHANGE 41] Suggested lineup export / import + side-by-side calculation
   var SG_LAST = [], SG_MINE = null;
-  function sgCalc(L, A) {
-    const AP = activePairs() || [], maxw = AP.length ? AP[0].maxw : 1;
-    const hit = AP.find(p =&gt; (p.a[0] === L &amp;&amp; p.b[0] === A) || (p.a[0] === A &amp;&amp; p.b[0] === L));
-    const tl = tierSc(L), ta = tierSc(A), t = [tl, ta].filter(x =&gt; x != null), tavg = t.length ? t.reduce((a, b) =&gt; a + b, 0) / t.length : 50;
-    const w = hit ? hit.w : 0, pairPts = 60 * w / (maxw || 1), tierPts = 0.4 * tavg;
-    return { L, A, troop: (BY_FILE[L] || {}).troop || ``, w, maxw, n: hit ? hit.n : 0, n10: hit ? hit.n10 : 0, tl, ta, pairPts, tierPts, score: Math.round(pairPts + tierPts) };
-  }
+  function sgCalc(L, A) { const CX = scoreCtx(); return CX ? pairScore(CX, L, A) : { L, A, troop: ``, tl: null, ta: null, w: 0, maxw: 1, n: 0, n10: 0, strength: 0, pairPts: 0, troopPts: 0, rolePts: 0, score: 0 }; }
   function sgTable(title, list) {
     const rows = list.map(q =&gt; sgCalc(q[0], q[1])), tot = rows.reduce((s, r) =&gt; s + r.score, 0), r1 = x =&gt; Math.round(x * 10) / 10;
-    return `&lt;h3&gt;${title} · total ${tot}&lt;/h3&gt;&lt;table&gt;&lt;tr&gt;&lt;th&gt;#&lt;/th&gt;&lt;th&gt;Leader + Assistant&lt;/th&gt;&lt;th&gt;Troop&lt;/th&gt;&lt;th&gt;Pair weight&lt;/th&gt;&lt;th&gt;Top-10 / top-30 squads&lt;/th&gt;&lt;th&gt;Pair pts (60 × w ÷ ${r1(rows[0] ? rows[0].maxw : 0)})&lt;/th&gt;&lt;th&gt;Tier L / A&lt;/th&gt;&lt;th&gt;Tier pts (0.4 × avg)&lt;/th&gt;&lt;th&gt;Score&lt;/th&gt;&lt;/tr&gt;${rows.map((r, i) =&gt;
-      `&lt;tr&gt;&lt;td&gt;${i + 1}&lt;/td&gt;&lt;td&gt;${nmL(r.L)} + ${nmL(r.A)}&lt;/td&gt;&lt;td&gt;${r.troop}&lt;/td&gt;&lt;td&gt;${r1(r.w)}&lt;/td&gt;&lt;td&gt;${r.n10} / ${r.n}&lt;/td&gt;&lt;td&gt;${r1(r.pairPts)}&lt;/td&gt;&lt;td&gt;${r.tl ?? `–`} / ${r.ta ?? `–`}&lt;/td&gt;&lt;td&gt;${r1(r.tierPts)}&lt;/td&gt;&lt;td&gt;&lt;b&gt;${r.score}&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;`).join(``)}&lt;tr class=&quot;tot&quot;&gt;&lt;td&gt;&lt;/td&gt;&lt;td colspan=&quot;7&quot;&gt;Total&lt;/td&gt;&lt;td&gt;${tot}&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;`;
+    return `&lt;h3&gt;${title} · total ${tot}&lt;/h3&gt;&lt;table&gt;&lt;tr&gt;&lt;th&gt;#&lt;/th&gt;&lt;th&gt;Leader + Assistant&lt;/th&gt;&lt;th&gt;Troop&lt;/th&gt;&lt;th&gt;Tier L / A&lt;/th&gt;&lt;th&gt;Strength (0.8 × (0.6 L + 0.4 A))&lt;/th&gt;&lt;th&gt;Pair seen top-10 / top-30&lt;/th&gt;&lt;th&gt;Pair pts (max 15)&lt;/th&gt;&lt;th&gt;Troop&lt;/th&gt;&lt;th&gt;Role&lt;/th&gt;&lt;th&gt;Score&lt;/th&gt;&lt;/tr&gt;${rows.map((r, i) =&gt;
+      `&lt;tr&gt;&lt;td&gt;${i + 1}&lt;/td&gt;&lt;td&gt;${nmL(r.L)} + ${nmL(r.A)}&lt;/td&gt;&lt;td&gt;${r.troop}&lt;/td&gt;&lt;td&gt;${r.tl ?? `–`} / ${r.ta ?? `–`}&lt;/td&gt;&lt;td&gt;${r1(r.strength)}&lt;/td&gt;&lt;td&gt;${r.n10} / ${r.n}&lt;/td&gt;&lt;td&gt;${r1(r.pairPts)}&lt;/td&gt;&lt;td&gt;+${r.troopPts}&lt;/td&gt;&lt;td&gt;${r.rolePts}&lt;/td&gt;&lt;td&gt;&lt;b&gt;${r.score}&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;`).join(``)}&lt;tr class=&quot;tot&quot;&gt;&lt;td&gt;&lt;/td&gt;&lt;td colspan=&quot;9&quot;&gt;Total&lt;/td&gt;&lt;td&gt;${tot}&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;`;
   }
   function sgCompare() {
     const box = document.getElementById(`sg-cmp`); if (!box) return;
     if (!SG_MINE) { box.innerHTML = ``; return; }
     box.innerHTML = sgTable(`Your imported lineup`, SG_MINE) + sgTable(`Suggested lineup`, SG_LAST) +
-      `&lt;p class=&quot;f&quot;&gt;Pair weight = arena uses of that leader + assistant pair (either order), each player weighted by rank: top 10 = 1, 11–20 = ½, 21–30 = ¼. Tier = Deep Dive tier score (0–100). Score = 60 × pair weight ÷ best pair weight + 0.4 × average tier.&lt;/p&gt;`;
+      `&lt;p class=&quot;f&quot;&gt;Score = &lt;b&gt;0.8 × Deep Dive tier&lt;/b&gt; of the two heroes, leader 60% and assistant 40%, (tier already counts top-10 use; top-10 heroes are at least A) &lt;b&gt;+ up to 15&lt;/b&gt; if top players field that exact pair (rank-weighted: top 10 = 1, 11–20 = ½, 21–30 = ¼) &lt;b&gt;+ 5&lt;/b&gt; same troop &lt;b&gt;− 4&lt;/b&gt; per hero in the slot top players rarely use it in.&lt;/p&gt;`;
   }
   document.addEventListener(`click`, e =&gt; {
     const ex = e.target.closest(`[data-sgexp]`);
     if (ex) { if (!SG_LAST.length) { toast(`No suggested lineup yet`); return; }
       const rows = SG_LAST.map(q =&gt; sgCalc(q[0], q[1])), csvMode = ex.dataset.sgexp === `csv`;
-      const body = csvMode ? `\ufeff` + [`March,Leader,Assistant,Leader slug,Assistant slug,Troop,Pair weight,Top-10 squads,Top-30 squads,Tier leader,Tier assistant,Score`,
-          ...rows.map((r, i) =&gt; [i + 1, nm(r.L), nm(r.A), r.L, r.A, r.troop, Math.round(r.w * 100) / 100, r.n10, r.n, r.tl ?? ``, r.ta ?? ``, r.score].map(String).map(csvQ).join(`,`))].join(`\r\n`)
+      const body = csvMode ? `\ufeff` + [`March,Leader,Assistant,Leader slug,Assistant slug,Troop,Tier leader,Tier assistant,Strength,Pair top-10,Pair top-30,Pair pts,Troop pts,Role pts,Score`,
+          ...rows.map((r, i) =&gt; [i + 1, nm(r.L), nm(r.A), r.L, r.A, r.troop, r.tl ?? ``, r.ta ?? ``, Math.round(r.strength * 10) / 10, r.n10, r.n, Math.round(r.pairPts * 10) / 10, r.troopPts, r.rolePts, r.score].map(String).map(csvQ).join(`,`))].join(`\r\n`)
         : JSON.stringify({ app: `doomsday-hero-guide`, kind: `suggested-lineup`, mainClass, exported: new Date().toISOString(),
-          formula: `score = 60 * pairWeight / bestPairWeight + 0.4 * avgTier; rank weights top10=1, 11-20=0.5, 21-30=0.25`,
-          squads: rows.map(r =&gt; ({ leader: { slug: r.L, name: nm(r.L) }, assistant: { slug: r.A, name: nm(r.A) }, troop: r.troop, pairWeight: Math.round(r.w * 100) / 100, top10Squads: r.n10, top30Squads: r.n, tierLeader: r.tl, tierAssistant: r.ta, score: r.score })) }, null, 1);
+          formula: `score = 0.8 * (0.6 * leaderTier + 0.4 * assistantTier) + 15 * pairWeight / bestPairWeight + 5 sameTroop - 4 per wrong role; rank weights top10=1, 11-20=0.5, 21-30=0.25`,
+          squads: rows.map(r =&gt; ({ leader: { slug: r.L, name: nm(r.L) }, assistant: { slug: r.A, name: nm(r.A) }, troop: r.troop, tierLeader: r.tl, tierAssistant: r.ta, strength: Math.round(r.strength * 10) / 10, pairTop10: r.n10, pairTop30: r.n, pairPts: Math.round(r.pairPts * 10) / 10, troopPts: r.troopPts, rolePts: r.rolePts, score: r.score })) }, null, 1);
       const a = document.createElement(`a`); a.href = URL.createObjectURL(new Blob([body], { type: csvMode ? `text/csv` : `application/json` }));
       a.download = `doomsday-suggested-lineup-${new Date().toISOString().slice(0, 10)}.${csvMode ? `csv` : `json`}`; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() =&gt; URL.revokeObjectURL(a.href), 1000); toast(`Suggested lineup exported`); return; }
@@ -17354,13 +17373,14 @@ window.dlsTalentTree = function (cfg) {
     return (L, A) =&gt; {
       const r = { heroes: 0, pair: 0, rar: 0, troop: 0, role: 0, why: `` };
       const hs = [L, A].filter(Boolean); if (!hs.length) return Object.assign(r, { total: 0 });
-      r.heroes = 8 * [L, A].reduce((s, f) =&gt; s + (f ? (M.wcnt[f] || 0) / maxU : 0), 0) / 2;
-      r.rar = [L, A].reduce((s, f) =&gt; s + (f ? (tierSc(f) != null ? 2 * tierSc(f) / 100 : LB_RAR[lbHero(f).rarity] || 0) : 0), 0) / 2; // [ROSTER CHANGE 40] tier score, rarity fallback
+      // [ROSTER CHANGE 42] strength = Deep Dive tier (rarity only if no tier), up to 14; pair is a bonus, up to 3
+      { const hs = f =&gt; f ? (tierSc(f) != null ? tierSc(f) / 100 : (LB_RAR[lbHero(f).rarity] || 0) / 2) : 0; r.heroes = 14 * (0.6 * hs(L) + 0.4 * hs(A)); } // leader 60%, assistant 40%
+      r.rar = 0;
       if (L &amp;&amp; A) {
         const fw = P[L + `|` + A] || 0, bw = P[A + `|` + L] || 0, n = fw + bw;
-        if (n) { const rn = (M.pairs[L + `|` + A] || 0) + (M.pairs[A + `|` + L] || 0); r.pair = Math.min(8, 4 + 4 * n / maxP) - (bw &gt; fw ? 1 : 0); r.why = `arena pair ×${rn}${bw &gt; fw ? ` · usually ${lbHero(A).name} leads` : ``}`; }
-        else if (GP[L + `|` + A] || GP[A + `|` + L]) { r.pair = 5; r.why = `game lineup: ${(GP[L + `|` + A] || GP[A + `|` + L])[0]}`; }
-        else if (PAIRS.some(p =&gt; (p.a.includes(L) &amp;&amp; p.b.includes(A)) || (p.a.includes(A) &amp;&amp; p.b.includes(L)))) { r.pair = 4; r.why = `guide pair`; }
+        if (n) { const rn = (M.pairs[L + `|` + A] || 0) + (M.pairs[A + `|` + L] || 0); r.pair = Math.min(3, 1 + 2 * n / maxP) - (bw &gt; fw ? 0.5 : 0); r.why = `arena pair ×${rn}${bw &gt; fw ? ` · usually ${lbHero(A).name} leads` : ``}`; }
+        else if (GP[L + `|` + A] || GP[A + `|` + L]) { r.pair = 1.5; r.why = `game lineup: ${(GP[L + `|` + A] || GP[A + `|` + L])[0]}`; }
+        else if (PAIRS.some(p =&gt; (p.a.includes(L) &amp;&amp; p.b.includes(A)) || (p.a.includes(A) &amp;&amp; p.b.includes(L)))) { r.pair = 1; r.why = `guide pair`; }
         else r.why = `no known pairing`;
         const tl = lbHero(L).troop, ta = lbHero(A).troop; if (tl &amp;&amp; tl === ta &amp;&amp; TROOPS.includes(tl) &amp;&amp; tl !== `Unknown`) r.troop = 2;
         { const RL = lbRole(M, L), RA = lbRole(M, A); r.role = -((RL.kind === `asst` ? 1 : 0) + (RA.kind === `lead` ? 1 : 0)); }
@@ -17380,7 +17400,7 @@ window.dlsTalentTree = function (cfg) {
       };
       const seg = (lab, v, max) =&gt; `&lt;span class=&quot;${v &gt; 0 ? `hit` : ``}&quot;&gt;${lab} ${v.toFixed(1)}/${max}&lt;/span&gt;`;
       return `&lt;div class=&quot;lb-sq t-${t}&quot;&gt;&lt;div class=&quot;top&quot;&gt;&lt;span&gt;Squad ${i + 1}${t ? ` · ${t}` : ``}&lt;/span&gt;&lt;b&gt;${r.total.toFixed(1)}&lt;/b&gt;&lt;/div&gt;${slot(q[0], 0)}${slot(q[1], 1)}
-        &lt;div class=&quot;lb-bd&quot;&gt;${seg(`Meta`, r.heroes, 8)}${seg(`Pair`, r.pair, 8)}${seg(`Tier`, r.rar, 2)}${seg(`Troop`, r.troop, 2)}${r.role ? `&lt;span class=&quot;neg&quot; title=&quot;hero in the slot top players rarely use it in&quot;&gt;Role ${r.role}&lt;/span&gt;` : ``}&lt;/div&gt;
+        &lt;div class=&quot;lb-bd&quot;&gt;${seg(`Strength`, r.heroes, 14)}${seg(`Pair`, r.pair, 3)}${seg(`Troop`, r.troop, 2)}${r.role ? `&lt;span class=&quot;neg&quot; title=&quot;hero in the slot top players rarely use it in&quot;&gt;Role ${r.role}&lt;/span&gt;` : ``}&lt;/div&gt;
         ${r.why ? `&lt;div class=&quot;why&quot;&gt;${r.why}&lt;/div&gt;` : ``}${mine &amp;&amp; q[0] &amp;&amp; q[1] ? `&lt;button type=&quot;button&quot; class=&quot;swap&quot; data-lbswap=&quot;${i}&quot;&gt;⇄ Swap leader / assistant&lt;/button&gt;` : ``}&lt;/div&gt;`;
     }).join(``);
   }
