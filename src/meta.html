@@ -72,6 +72,16 @@
   .th .mv.up { color: #3ddc84; } .th .mv.dn { color: #ff6b6b; } .th .mv.nw { color: var(--legendary); }
   .tlr.empty > div::after { content: '—'; color: var(--muted); padding: 30px 8px; font-size: .8rem; }
   @media (max-width: 560px) { .tlr { grid-template-columns: 44px 1fr; } .tlr > b { font-size: 1.25rem; } .th { width: 64px; } .th .pic { width: 50px; height: 50px; } }
+  .mv-wrap { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); margin-bottom: 6px; }
+  .mv-hd { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; } .mv-hd > b { font-size: 1rem; }
+  .mv-tag { font: 700 .6rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; padding: 4px 6px; border-radius: 3px; background: var(--surface-3); color: var(--warn); }
+  .mv-tabs { margin: 0 0 0 auto; }
+  .mv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+  .mvr { position: relative; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 6px 8px; text-align: center; }
+  .mvr svg { display: block; width: 100%; height: 64px; overflow: visible; }
+  .mvr .pic { position: absolute; width: 34px; height: 34px; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 0 2px var(--c); }
+  .mvr .nm { font-size: .74rem; font-weight: 700; line-height: 1.2; margin-top: 4px; }
+  .mvr .dl { font: 800 .8rem/1 var(--mono); color: var(--c); margin-top: 3px; } .mvr .dl small { font: 600 .62rem var(--mono); color: var(--muted); margin-left: 3px; }
   .t10disc { margin: 4px 0 2px; padding: 8px 12px; border-left: 3px solid var(--legendary); background: var(--surface-2); border-radius: 4px; font-size: .85rem; color: var(--muted); }
   .t10h { margin: 6px 0 0; font-size: 1rem; } .t10h small { font: .72rem var(--mono); color: var(--muted); font-weight: 400; margin-left: 6px; }
   .gap2 { grid-column: 1 / -1; display: grid; grid-template-columns: 92px 1fr 52px; gap: 4px 8px; align-items: center; font: .7rem/1 var(--mono); color: var(--muted); }
@@ -117,6 +127,11 @@
   <section>
     <header><h2><span class="num">01</span>Most used heroes</h2>
       <p class="muted">Share = players with this hero anywhere in their lineup. The arrow compares with the previous saved day.</p></header>
+    <!-- [META CHANGE] Top 10 movers: usage trend over the good capture days (15+ lineups), icon at the end of its trail -->
+    <div class="mv-wrap"><div class="mv-hd"><b data-share="movers">📈 Top 10 movers</b><span class="mv-tag">early trend</span>
+      <span class="utabs mv-tabs"><button type="button" data-mv="up" aria-selected="true">▲ Climbing</button><button type="button" data-mv="down" aria-selected="false">▼ Falling</button></span></div>
+      <p class="muted" id="mv-note" style="font-size:.8rem;margin:0"></p>
+      <div class="mv-grid" id="movers"></div></div>
     <div class="utabs" id="utabs" role="tablist" aria-label="Sort most used heroes"></div>  <!-- [META CHANGE] Share / By rarity / By troop type -->
     <div class="usage" id="usage"></div>
   </section>
@@ -215,6 +230,7 @@
     renderUsage(S, card);
     renderTop10(S);
     renderTiers();
+    renderMovers();
     document.getElementById(`pairs`).innerHTML = S.pair.slice(0, 24).map(p => `<div class="pr">${pic(p.ids[0])}<span class="plus">+</span>${pic(p.ids[1])}
       <div class="names"><small>Leader + assistant</small>${nameL(p.ids[0])} + ${nameL(p.ids[1])}</div><span class="cnt">×${p.c}</span></div>`).join(``) || `<p class="muted">No two-hero squads in this capture.</p>`;
     const repeated = S.combo.filter(c => c.n > 1), list = repeated.length ? repeated : S.combo.slice(0, 5);
@@ -308,6 +324,33 @@
     if (CR) { document.getElementById(`tldisc`).innerHTML = `📺 <b>Creator Showcase:</b> a content creator's tier list, copied from a screenshot of their video. It doesn't change with our captures. Heroes marked <i>Pending</i> haven't been identified yet. "(skin)" entries are the skin versions the creator ranked on their own. The bottom row was cut off in the screenshot, so it may be incomplete.`; return; }
     document.getElementById(`tldisc`).innerHTML = `⚠ <b>This list changes as new days are captured.</b> Right now it's built from <b>${days.length} capture days</b> (${top} top-10 lineups). A missed player or a new capture can move heroes up or down.`;
   }
+  /* [META CHANGE] Top 10 movers: share of lineups with the hero on each capture day with 15+ lineups (small days skipped: one player can read as 100%).
+     Change = average of the last 3 good days minus the average of the good days before them. Icon sits at the end of its trail. */
+  let MVDIR = `up`;
+  function renderMovers() {
+    const box = document.getElementById(`movers`); if (!box) return;
+    const good = Object.keys(DAYS).sort().filter(d => DAYS[d].players.filter(p => p.lineup && p.lineup.length).length >= 15);
+    const note = document.getElementById(`mv-note`);
+    if (good.length < 4) { box.innerHTML = ``; note.textContent = `Needs at least 4 capture days with 15+ lineups (${good.length} so far).`; return; }
+    const sh = {};
+    good.forEach((d, k) => { const ps = DAYS[d].players.filter(p => p.lineup && p.lineup.length); ps.forEach(p => new Set(p.lineup).forEach(id => { (sh[id] = sh[id] || good.map(() => 0))[k] += 1 / ps.length; })); });
+    const avg = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
+    const rows = Object.entries(sh).map(([id, ser]) => ({ id: +id, ser, d: avg(ser.slice(-3)) - avg(ser.slice(0, -3)) }))
+      .filter(r => MVDIR === `up` ? r.d > 0.02 : r.d < -0.02).sort((a, b) => MVDIR === `up` ? b.d - a.d : a.d - b.d).slice(0, 10);
+    const W = 110, H = 60, mx = Math.max(.01, ...rows.flatMap(r => r.ser));
+    box.innerHTML = rows.map(r => {
+      const c = MVDIR === `up` ? `var(--ok)` : `var(--bad)`, pts = r.ser.map((v, k) => [6 + k * (W - 22) / (r.ser.length - 1), H - 4 - v / mx * (H - 14)]);
+      const [lx, ly] = pts[pts.length - 1], path = pts.map(p => p.map(v => v.toFixed(1)).join(`,`)).join(` `);
+      return `<div class="mvr" style="--c:${c}" title="${esc(nm(r.id))}: ${r.ser.map(v => Math.round(v * 100) + `%`).join(` → `)}">
+        <div style="position:relative"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+          <polyline points="${path}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+          ${pts.slice(0, -1).map(([x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2" fill="${c}" opacity=".55"/>`).join(``)}</svg>
+          <span style="position:absolute;left:${(lx / W * 100).toFixed(1)}%;top:${(ly / H * 100).toFixed(1)}%">${pic(r.id).replace(`class="pic`, `class="pic mvp`)}</span></div>
+        <div class="nm">${nameL(r.id)}</div><div class="dl">${r.d > 0 ? `▲ +` : `▼ −`}${Math.abs(Math.round(r.d * 100))}<small>pts</small></div></div>`; }).join(``) || `<p class="muted">No clear ${MVDIR === `up` ? `climbers` : `fallers`} yet.</p>`;
+    note.innerHTML = `Share of lineups on each capture day with 15+ lineups (<b>${good.length}</b> days: ${good.map(d => d.slice(5)).join(`, `)}). ▲/▼ = last 3 days against the days before. Gets more reliable with every capture day.`;
+  }
+  document.addEventListener(`click`, e => { const b = e.target.closest(`[data-mv]`); if (!b) return; MVDIR = b.dataset.mv;
+    document.querySelectorAll(`[data-mv]`).forEach(x => x.setAttribute(`aria-selected`, x === b)); renderMovers(); });
   /* [META CHANGE] 02 What the top 10 run: share among the top 10 vs ranks 11+, sorted by the gap */
   function renderTop10(S) {
     const top = S.ps.filter(p => p.rank && p.rank <= 10), rest = S.ps.filter(p => p.rank && p.rank > 10);
