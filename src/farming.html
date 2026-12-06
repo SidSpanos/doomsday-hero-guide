@@ -122,6 +122,30 @@
   .myfarm .slot { padding: 6px 12px 6px 6px; font-size: 1rem; }
   .myfarm .slot .pic { width: 56px; height: 56px; }
   .myfarm #my-farm-note { color: var(--text); background: color-mix(in srgb, var(--zh) 8%, transparent); border-left: 3px solid var(--zh); padding: 8px 12px; border-radius: 4px; }
+  /* [FARMING CHANGE 5] Farming marches */
+  .fmk { display: grid; gap: 12px; }
+  .fmk-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .fmk-bar button { font: 700 .78rem/1 var(--mono); padding: 10px 16px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--surface); color: var(--muted); cursor: pointer; }
+  .fmk-bar button[aria-pressed="true"] { background: var(--zh); border-color: var(--zh); color: #1a1205; }
+  .fmk-in { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .fmk-in label { display: grid; gap: 4px; font: 700 .66rem/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .fmk-in label span { display: flex; gap: 6px; align-items: center; } .fmk-in i { width: 9px; height: 9px; border-radius: 50%; }
+  .fmk-in input { font: 600 1rem system-ui; padding: 9px 10px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--text); width: 100%; }
+  .fmk-ms { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+  .fmk-m { background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--c); border-radius: 10px; padding: 12px; display: grid; gap: 10px; align-content: start; }
+  .fmk-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .fmk-tt { font: 700 .66rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 5px 8px; border-radius: 4px; color: #0a0a12; background: var(--c); }
+  .fmk-tr { font: 800 1.35rem/1 system-ui; } .fmk-tr small { font: 600 .68rem var(--mono); color: var(--muted); margin-left: 4px; }
+  .fmk-hero { display: grid; grid-template-columns: 50px 1fr; gap: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .fmk-hero > .pic { width: 50px; height: 50px; }
+  .fmk-hn { font-weight: 700; } .fmk-role { font: 700 .6rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-left: 6px; }
+  .fmk-ab { display: grid; grid-template-columns: 34px 1fr; gap: 8px; align-items: start; margin-top: 7px; }
+  .fmk-ab img { width: 34px; height: 34px; border-radius: 6px; background: #2a2318; padding: 2px; }
+  .fmk-ab.t img { background: #3a2e12; border: 1px solid #806322; border-radius: 50%; }
+  .fmk-ab .n { font-size: .82rem; font-weight: 700; } .fmk-ab .n em { font: 700 .58rem/1 var(--mono); font-style: normal; letter-spacing: .06em; text-transform: uppercase; padding: 2px 5px; border-radius: 3px; margin-left: 6px; }
+  .fmk-ab .n em.sk { background: #2c2440; color: #c9b8ff; } .fmk-ab .n em.tl { background: #3a2e12; color: var(--zh); }
+  .fmk-ab .d { font-size: .8rem; color: var(--muted); line-height: 1.4; } .fmk-ab .d b { color: var(--good); }
+  .fmk-warn { font-size: .82rem; color: var(--zh); }
 </style>
 </head>
 <body>
@@ -137,6 +161,23 @@
       <p class="sub" style="margin:0;">Zombie Hunter leaders in front (their talent tree only works when leading), the heroes you want levelled behind. Uses your <b>Owned</b> heroes and your <b>🎯 Arena focus</b> from Roster.</p></header>
     <div class="squads" id="my-farm"></div>
     <p class="sub" id="my-farm-note" style="margin:10px 0 0;"></p>
+  </section>
+
+  <!-- [FARMING CHANGE 5] Farming marches (preview): 3 or 5 marches, troops split evenly by type, each hero's farming talents and skills -->
+  <section class="fmk" aria-label="Farming marches">
+    <header><span class="mf-pill" style="background:var(--zh);color:#1a1205">Preview · example heroes</span><h2>Farming marches</h2>
+      <p class="sub" style="margin:0;">Pick 3 or 5 farming marches and enter how many troops you have of each type: every march gets an even share. Each hero shows the talents and skills that matter for farming.</p></header>
+    <div class="fmk-bar"><span class="sub" style="margin:0 6px 0 0">Farming marches</span><button type="button" data-fmn="3" aria-pressed="true">3 marches</button><button type="button" data-fmn="5" aria-pressed="false">5 marches</button></div>
+    <div class="fmk-in">
+      <label><span><i style="background:var(--infantry)"></i>Infantry</span><input type="number" id="fmk-Infantry" value="60000" step="1000" min="0"></label>
+      <label><span><i style="background:var(--rider)"></i>Rider</span><input type="number" id="fmk-Rider" value="45000" step="1000" min="0"></label>
+      <label><span><i style="background:var(--ranged)"></i>Ranged</span><input type="number" id="fmk-Ranged" value="50000" step="1000" min="0"></label>
+      <label><span><i style="background:var(--warn)"></i>Engine</span><input type="number" id="fmk-Engine" value="0" step="1000" min="0"></label>
+      <label><span>Max march size</span><input type="number" id="fmk-cap" value="92111" step="1000" min="1"></label>
+    </div>
+    <p class="sub" id="fmk-sum" style="margin:0"></p>
+    <p class="sub" style="margin:0;font-size:.8rem"><b style="color:var(--zh)">Talent</b> = Zombie Hunter tree, counts only when the hero leads · <b style="color:#c9b8ff">Skill</b> = hero skill at max level</p>
+    <div class="fmk-ms" id="fmk-ms"></div>
   </section>
 
   <!-- [FARMING CHANGE 1] 00 Quick guide -->
@@ -261,6 +302,45 @@
 </div>
 
 <script>
+/*__FARMMARCH__*/
+/* [FARMING CHANGE 5] Farming marches: fixed-type heroes (Rider, Ranged...) keep their type if you have those troops;
+   Leader / Universal heroes go where the most troops per march are left. Each type is split evenly, capped at max march size. */
+(function () {
+  const TYPES = ['Infantry', 'Rider', 'Ranged', 'Engine'], COL = { Infantry: 'var(--infantry)', Rider: 'var(--rider)', Ranged: 'var(--ranged)', Engine: 'var(--warn)' };
+  const fmt = v => Math.round(v).toLocaleString();
+  const hpic = h => `<span class="pic">${esc0(h.name.slice(0, 1))}${window.dlsImg && window.DLS_ID && DLS_ID[h.id] ? dlsImg(DLS_ID[h.id], '') : ''}</span>`;
+  const esc0 = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let N = 3;
+  function plan(tot) {
+    const have = TYPES.filter(t => tot[t] > 0), cnt = {}, ms = FARM.L.slice(0, N), types = ms.map(() => null);
+    ms.forEach((m, i) => { const f = m.map(h => h.type).find(t => TYPES.includes(t) && tot[t] > 0); if (f) { types[i] = f; cnt[f] = (cnt[f] || 0) + 1; } });
+    const free = ms.map((m, i) => i).filter(i => !types[i]);   // every type you entered gets at least one march, biggest totals first
+    have.filter(t => !cnt[t]).sort((a, b) => tot[b] - tot[a]).forEach(t => { const i = free.shift(); if (i !== undefined) { types[i] = t; cnt[t] = 1; } });
+    ms.forEach((m, i) => { if (types[i]) return; const t = have.slice().sort((a, b) => tot[b] / ((cnt[b] || 0) + 1) - tot[a] / ((cnt[a] || 0) + 1))[0] || null; types[i] = t; if (t) cnt[t] = (cnt[t] || 0) + 1; });
+    return { types, cnt };
+  }
+  const ab = (icon, name, tag, text, t) => `<div class="fmk-ab${t ? ' t' : ''}"><img src="${icon}" alt="" onerror="this.style.visibility='hidden'"><div><div class="n">${esc0(name)}<em class="${t ? 'tl' : 'sk'}">${tag}</em></div><div class="d">${esc0(text).replace(/(\d+(?:\.\d+)?%|\d+ bonus|\d+ less)/g, '<b>$1</b>')}</div></div></div>`;
+  function draw() {
+    const cap = Math.max(1, +document.getElementById('fmk-cap').value || 0), tot = {};
+    TYPES.forEach(t => tot[t] = Math.max(0, +document.getElementById('fmk-' + t).value || 0));
+    const { types, cnt } = plan(tot); let sent = 0;
+    document.getElementById('fmk-ms').innerHTML = FARM.L.slice(0, N).map((m, i) => {
+      const t = types[i], raw = t ? Math.floor(tot[t] / cnt[t]) : 0, tr = Math.min(cap, raw), left = raw - tr; sent += tr;
+      return `<article class="fmk-m" style="--c:${t ? COL[t] : 'var(--line-2)'}"><div class="fmk-h"><b>March ${i + 1}</b><span class="fmk-tt">${t || 'No troops'}</span><span class="fmk-tr">${fmt(tr)}<small>troops</small></span></div>
+        ${left > 0 ? `<div class="fmk-warn">${fmt(left)} ${t} left over: the march is full.</div>` : ''}
+        ${m.map((h, j) => `<div class="fmk-hero">${hpic(h)}<div><div class="fmk-hn" data-hero="${(window.DLS_ID || {})[h.id] || ''}">${esc0(h.name)}<span class="fmk-role">${j ? 'Assistant' : 'Leader'}</span></div>
+          ${j === 0 && h.zh ? FARM.T.map(x => ab(x.icon, x.name, 'Talent', x.text, 1)).join('') : ''}
+          ${h.skills.map(sk => ab(sk.icon, sk.name, 'Skill', sk.text)).join('')}
+          ${j === 1 && h.zh ? `<div class="sub" style="font-size:.74rem;margin:6px 0 0">Zombie Hunter talents don't count from the assistant seat.</div>` : ''}</div></div>`).join('')}</article>`;
+    }).join('');
+    const all = TYPES.reduce((a, t) => a + tot[t], 0), skip = TYPES.filter(t => !tot[t]);
+    document.getElementById('fmk-sum').innerHTML = `Each troop type is split evenly over the marches using it, up to your max march size. <b>${fmt(sent)}</b> of ${fmt(all)} troops sent.${skip.length ? ` No ${skip.join(' or ')} troops entered, so no march uses ${skip.length > 1 ? 'them' : 'it'}.` : ''}${(() => { const out = TYPES.filter(t => tot[t] && !cnt[t]);
+      return out.length ? ` <b style="color:var(--zh)">${out.map(t => fmt(tot[t]) + ' ' + t).join(' and ')} not sent: not enough marches for every troop type${N === 3 ? ', pick 5 marches' : ''}.</b>` : ''; })()}`;
+  }
+  document.querySelectorAll('[data-fmn]').forEach(b => b.onclick = () => { N = +b.dataset.fmn; document.querySelectorAll('[data-fmn]').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); });
+  document.querySelectorAll('.fmk-in input').forEach(i => i.oninput = draw);
+  draw();
+})();
   const ini = n => { const p = n.replace(/&/g, ` `).split(/\s+/).filter(Boolean); return ((p[0] || `?`)[0] + (p[1] ? p[1][0] : ``)).toUpperCase(); };
   // [FARMING CHANGE 3] game art first (heroes.json round → portrait → icons/), click opens the sheet. co-assist keeps your icons/co-assist.png
   const SHEET = f => f === `co-assist` ? `akemi` : f;

@@ -200,6 +200,29 @@ def _theory():
                   'jump': [tp.get('base'), jump] if jump else None, 'note': THEORY_NOTES.get(h['id']), 'collab': h['id'] in COLLAB}
     return out
 TIER_DRAG_JS = '<script>' + open(srcf('tier_drag.js'), encoding='utf-8').read() + '</script>'  # [BUILD CHANGE 31]
+# [BUILD CHANGE 32] Farming marches preview: example lineups with each hero's farming skills (icons + max values) and the Zombie Hunter talents
+FARM_LINEUP = [[('lee', ['2']), ('martin', ['3'])], [('jaden', ['2']), ('russell', ['3', '2'])], [('peggy', ['3']), ('kris', ['4'])],
+               [('cynthia', ['4']), ('park-dong-wook', ['2'])], [('catherine-calamity', ['3']), ('akemi', ['3'])]]
+FARM_TALENTS = [('Practical Experience', 'exp', 'Squad EXP from killing zombies +18%'), ('Perfect Policy', 'ps', '−8 stamina when attacking zombies'),
+                ('Spoils of Battle', 'resource', '15 bonus Random Resource Pack III when spending stamina on zombies'), ('Post-War Aid', 'zombie2', 'Heals some lightly wounded after killing zombies')]
+def _farm_marches():
+    c = {h['id']: h for h in json.load(open(srcf('data/compare-data.json'), encoding='utf-8'))['heroes']}
+    tal = json.load(open(srcf('data/talents.json'), encoding='utf-8'))['heroTrees']
+    files = {'1': 'skill_1_active', '2': 'skill_2_passive', '3': 'skill_3_passive', '4': 'skill_4_passive', 'awakened': 'skill_5_awakening'}
+    def fill(sk):
+        e = sk['effect']
+        for comp in sk.get('components') or []:
+            if comp.get('values'): v = abs(comp['values'][-1]); e = e.replace('X%', f'{v:g}%', 1) if comp.get('pct') else e.replace('X', f'{v:g}', 1)
+        return e.split(' Unlocks at')[0]
+    out = []
+    for m in FARM_LINEUP:
+        row = []
+        for cid, keys in m:
+            h = c[cid]; gid = h['icons']['iconId']
+            row.append({'name': h['name'], 'type': h['squadType'], 'id': gid, 'zh': 'Zombie Hunter' in tal.get(cid, {}).get('trees', []),
+                        'skills': [{'name': h['skills'][k]['name'], 'icon': f'heroes/{gid}/{files[k]}.png', 'text': fill(h['skills'][k])} for k in keys]})
+        out.append(row)
+    return {'L': out, 'T': [{'name': n, 'icon': f'talents/icon_talent_{i}_2.png', 'text': t} for n, i, t in FARM_TALENTS]}
 def theory_js(): return '<script>window.DLS_THEORY = ' + json.dumps(_theory(), ensure_ascii=False, separators=(',', ':')) + ';</script>'
 def hero_edit_js():  # built on first use (needs the game data loaded below)
     global _HE
@@ -486,6 +509,8 @@ def page_src(fn):
         tal = json.load(open(srcf('data/talents.json'), encoding='utf-8'))['heroTrees']
         wep = json.load(open(srcf('data/weapons.json'), encoding='utf-8'))
         src = src.replace('/*__ROLES__*/', 'const TREES = ' + json.dumps(tal, ensure_ascii=False, separators=(',', ':')) + ';\nconst WEAPONS = ' + json.dumps(wep, ensure_ascii=False, separators=(',', ':')) + ';')
+    if '/*__FARMMARCH__*/' in src:  # [BUILD CHANGE 32]
+        src = src.replace('/*__FARMMARCH__*/', 'const FARM = ' + json.dumps(_farm_marches(), ensure_ascii=False, separators=(',', ':')) + ';')
     if '/*__TROOPS__*/' in src:  # [BUILD CHANGE 29] per-unit troop costs (doomsday-2 troops_export.py)
         src = src.replace('/*__TROOPS__*/', 'const TROOPS = ' + open(srcf('data/troops.json'), encoding='utf-8').read() + ';')
     if '/*__PVE__*/' in src:  # [BUILD CHANGE 17] PvE Rally: talent trees, hero trees, the game's talent plans

@@ -5189,6 +5189,30 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   .myfarm .slot { padding: 6px 12px 6px 6px; font-size: 1rem; }
   .myfarm .slot .pic { width: 56px; height: 56px; }
   .myfarm #my-farm-note { color: var(--text); background: color-mix(in srgb, var(--zh) 8%, transparent); border-left: 3px solid var(--zh); padding: 8px 12px; border-radius: 4px; }
+  /* [FARMING CHANGE 5] Farming marches */
+  .fmk { display: grid; gap: 12px; }
+  .fmk-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .fmk-bar button { font: 700 .78rem/1 var(--mono); padding: 10px 16px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--surface); color: var(--muted); cursor: pointer; }
+  .fmk-bar button[aria-pressed=&quot;true&quot;] { background: var(--zh); border-color: var(--zh); color: #1a1205; }
+  .fmk-in { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .fmk-in label { display: grid; gap: 4px; font: 700 .66rem/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .fmk-in label span { display: flex; gap: 6px; align-items: center; } .fmk-in i { width: 9px; height: 9px; border-radius: 50%; }
+  .fmk-in input { font: 600 1rem system-ui; padding: 9px 10px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--text); width: 100%; }
+  .fmk-ms { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+  .fmk-m { background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--c); border-radius: 10px; padding: 12px; display: grid; gap: 10px; align-content: start; }
+  .fmk-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .fmk-tt { font: 700 .66rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 5px 8px; border-radius: 4px; color: #0a0a12; background: var(--c); }
+  .fmk-tr { font: 800 1.35rem/1 system-ui; } .fmk-tr small { font: 600 .68rem var(--mono); color: var(--muted); margin-left: 4px; }
+  .fmk-hero { display: grid; grid-template-columns: 50px 1fr; gap: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .fmk-hero &gt; .pic { width: 50px; height: 50px; }
+  .fmk-hn { font-weight: 700; } .fmk-role { font: 700 .6rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-left: 6px; }
+  .fmk-ab { display: grid; grid-template-columns: 34px 1fr; gap: 8px; align-items: start; margin-top: 7px; }
+  .fmk-ab img { width: 34px; height: 34px; border-radius: 6px; background: #2a2318; padding: 2px; }
+  .fmk-ab.t img { background: #3a2e12; border: 1px solid #806322; border-radius: 50%; }
+  .fmk-ab .n { font-size: .82rem; font-weight: 700; } .fmk-ab .n em { font: 700 .58rem/1 var(--mono); font-style: normal; letter-spacing: .06em; text-transform: uppercase; padding: 2px 5px; border-radius: 3px; margin-left: 6px; }
+  .fmk-ab .n em.sk { background: #2c2440; color: #c9b8ff; } .fmk-ab .n em.tl { background: #3a2e12; color: var(--zh); }
+  .fmk-ab .d { font-size: .8rem; color: var(--muted); line-height: 1.4; } .fmk-ab .d b { color: var(--good); }
+  .fmk-warn { font-size: .82rem; color: var(--zh); }
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
@@ -5204,6 +5228,23 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
       &lt;p class=&quot;sub&quot; style=&quot;margin:0;&quot;&gt;Zombie Hunter leaders in front (their talent tree only works when leading), the heroes you want levelled behind. Uses your &lt;b&gt;Owned&lt;/b&gt; heroes and your &lt;b&gt;🎯 Arena focus&lt;/b&gt; from Roster.&lt;/p&gt;&lt;/header&gt;
     &lt;div class=&quot;squads&quot; id=&quot;my-farm&quot;&gt;&lt;/div&gt;
     &lt;p class=&quot;sub&quot; id=&quot;my-farm-note&quot; style=&quot;margin:10px 0 0;&quot;&gt;&lt;/p&gt;
+  &lt;/section&gt;
+
+  &lt;!-- [FARMING CHANGE 5] Farming marches (preview): 3 or 5 marches, troops split evenly by type, each hero&#x27;s farming talents and skills --&gt;
+  &lt;section class=&quot;fmk&quot; aria-label=&quot;Farming marches&quot;&gt;
+    &lt;header&gt;&lt;span class=&quot;mf-pill&quot; style=&quot;background:var(--zh);color:#1a1205&quot;&gt;Preview · example heroes&lt;/span&gt;&lt;h2&gt;Farming marches&lt;/h2&gt;
+      &lt;p class=&quot;sub&quot; style=&quot;margin:0;&quot;&gt;Pick 3 or 5 farming marches and enter how many troops you have of each type: every march gets an even share. Each hero shows the talents and skills that matter for farming.&lt;/p&gt;&lt;/header&gt;
+    &lt;div class=&quot;fmk-bar&quot;&gt;&lt;span class=&quot;sub&quot; style=&quot;margin:0 6px 0 0&quot;&gt;Farming marches&lt;/span&gt;&lt;button type=&quot;button&quot; data-fmn=&quot;3&quot; aria-pressed=&quot;true&quot;&gt;3 marches&lt;/button&gt;&lt;button type=&quot;button&quot; data-fmn=&quot;5&quot; aria-pressed=&quot;false&quot;&gt;5 marches&lt;/button&gt;&lt;/div&gt;
+    &lt;div class=&quot;fmk-in&quot;&gt;
+      &lt;label&gt;&lt;span&gt;&lt;i style=&quot;background:var(--infantry)&quot;&gt;&lt;/i&gt;Infantry&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;fmk-Infantry&quot; value=&quot;60000&quot; step=&quot;1000&quot; min=&quot;0&quot;&gt;&lt;/label&gt;
+      &lt;label&gt;&lt;span&gt;&lt;i style=&quot;background:var(--rider)&quot;&gt;&lt;/i&gt;Rider&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;fmk-Rider&quot; value=&quot;45000&quot; step=&quot;1000&quot; min=&quot;0&quot;&gt;&lt;/label&gt;
+      &lt;label&gt;&lt;span&gt;&lt;i style=&quot;background:var(--ranged)&quot;&gt;&lt;/i&gt;Ranged&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;fmk-Ranged&quot; value=&quot;50000&quot; step=&quot;1000&quot; min=&quot;0&quot;&gt;&lt;/label&gt;
+      &lt;label&gt;&lt;span&gt;&lt;i style=&quot;background:var(--warn)&quot;&gt;&lt;/i&gt;Engine&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;fmk-Engine&quot; value=&quot;0&quot; step=&quot;1000&quot; min=&quot;0&quot;&gt;&lt;/label&gt;
+      &lt;label&gt;&lt;span&gt;Max march size&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;fmk-cap&quot; value=&quot;92111&quot; step=&quot;1000&quot; min=&quot;1&quot;&gt;&lt;/label&gt;
+    &lt;/div&gt;
+    &lt;p class=&quot;sub&quot; id=&quot;fmk-sum&quot; style=&quot;margin:0&quot;&gt;&lt;/p&gt;
+    &lt;p class=&quot;sub&quot; style=&quot;margin:0;font-size:.8rem&quot;&gt;&lt;b style=&quot;color:var(--zh)&quot;&gt;Talent&lt;/b&gt; = Zombie Hunter tree, counts only when the hero leads · &lt;b style=&quot;color:#c9b8ff&quot;&gt;Skill&lt;/b&gt; = hero skill at max level&lt;/p&gt;
+    &lt;div class=&quot;fmk-ms&quot; id=&quot;fmk-ms&quot;&gt;&lt;/div&gt;
   &lt;/section&gt;
 
   &lt;!-- [FARMING CHANGE 1] 00 Quick guide --&gt;
@@ -5328,6 +5369,45 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
 &lt;/div&gt;
 
 &lt;script&gt;
+const FARM = {&quot;L&quot;:[[{&quot;name&quot;:&quot;Lee Seung-won&quot;,&quot;type&quot;:&quot;Leader&quot;,&quot;id&quot;:1036,&quot;zh&quot;:true,&quot;skills&quot;:[{&quot;name&quot;:&quot;Energized&quot;,&quot;icon&quot;:&quot;heroes/1036/skill_2_passive.png&quot;,&quot;text&quot;:&quot;Increases DMG to Zombies by 25%, and heals some Lightly Wounded units after killing Zombies (Heal Factor: 3800).&quot;}]},{&quot;name&quot;:&quot;Martin&quot;,&quot;type&quot;:&quot;Universal&quot;,&quot;id&quot;:1070,&quot;zh&quot;:true,&quot;skills&quot;:[{&quot;name&quot;:&quot;Holy Protection&quot;,&quot;icon&quot;:&quot;heroes/1070/skill_3_passive.png&quot;,&quot;text&quot;:&quot;Increases EXP gained by the Squad Leader and Assistant by 50% and their HP by 12%.&quot;}]}],[{&quot;name&quot;:&quot;Jaden&quot;,&quot;type&quot;:&quot;Leader&quot;,&quot;id&quot;:1061,&quot;zh&quot;:true,&quot;skills&quot;:[{&quot;name&quot;:&quot;Desperate Escape&quot;,&quot;icon&quot;:&quot;heroes/1061/skill_2_passive.png&quot;,&quot;text&quot;:&quot;Increases DMG dealt to Zombies by 25%. When attacking a Zombie, 10% chance to heal Lightly Wounded Squads (Heal Factor: 1500).&quot;}]},{&quot;name&quot;:&quot;Russell&quot;,&quot;type&quot;:&quot;Universal&quot;,&quot;id&quot;:1014,&quot;zh&quot;:true,&quot;skills&quot;:[{&quot;name&quot;:&quot;War Rhythms&quot;,&quot;icon&quot;:&quot;heroes/1014/skill_3_passive.png&quot;,&quot;text&quot;:&quot;Increases EXP gained by the Squad Leader and Assistant by 35%.&quot;},{&quot;name&quot;:&quot;Beyond Death&quot;,&quot;icon&quot;:&quot;heroes/1014/skill_2_passive.png&quot;,&quot;text&quot;:&quot;Increases Squads&#x27; DMG dealt to Zombies by 30%.&quot;}]}],[{&quot;name&quot;:&quot;Peggy&quot;,&quot;type&quot;:&quot;Universal&quot;,&quot;id&quot;:1065,&quot;zh&quot;:true,&quot;skills&quot;:[{&quot;name&quot;:&quot;Serenity&quot;,&quot;icon&quot;:&quot;heroes/1065/skill_3_passive.png&quot;,&quot;text&quot;:&quot;When attacking a Zombie or Hivemind, uses 5 less Stamina, and gives 10 bonus Random Resource Pack III per Zombie killed.&quot;}]},{&quot;name&quot;:&quot;Kris&quot;,&quot;type&quot;:&quot;Universal&quot;,&quot;id&quot;:1004,&quot;zh&quot;:false,&quot;skills&quot;:[{&quot;name&quot;:&quot;Combat Training&quot;,&quot;icon&quot;:&quot;heroes/1004/skill_4_passive.png&quot;,&quot;text&quot;:&quot;Increases EXP gained by the Squad Leader and Assistant by 20%.&quot;}]}],[{&quot;name&quot;:&quot;Cynthia Calamity&quot;,&quot;type&quot;:&quot;Rider&quot;,&quot;id&quot;:1034,&quot;zh&quot;:true,&quot;skills&quot;:[{&quot;name&quot;:&quot;Embers of Revenge&quot;,&quot;icon&quot;:&quot;heroes/1034/skill_4_passive.png&quot;,&quot;text&quot;:&quot;Increases Rider Squad HP by 15% and DMG dealt to Zombies by 30%.&quot;}]},{&quot;name&quot;:&quot;Park Dong-wook&quot;,&quot;type&quot;:&quot;Rider&quot;,&quot;id&quot;:1020,&quot;zh&quot;:true,&quot;skills&quot;:[{&quot;name&quot;:&quot;Clear Path&quot;,&quot;icon&quot;:&quot;heroes/1020/skill_2_passive.png&quot;,&quot;text&quot;:&quot;Increases Squads&#x27; DMG dealt to Zombies by 30%.&quot;}]}],[{&quot;name&quot;:&quot;Catherine Calamity&quot;,&quot;type&quot;:&quot;Rider&quot;,&quot;id&quot;:1011,&quot;zh&quot;:true,&quot;skills&quot;:[{&quot;name&quot;:&quot;Crazy Obsession&quot;,&quot;icon&quot;:&quot;heroes/1011/skill_3_passive.png&quot;,&quot;text&quot;:&quot;Increases Rider Squad Travel Speed by 15% and DMG dealt to Zombies by 40%.&quot;}]},{&quot;name&quot;:&quot;Akemi&quot;,&quot;type&quot;:&quot;Ranged&quot;,&quot;id&quot;:1043,&quot;zh&quot;:true,&quot;skills&quot;:[{&quot;name&quot;:&quot;Purgatory Shot&quot;,&quot;icon&quot;:&quot;heroes/1043/skill_3_passive.png&quot;,&quot;text&quot;:&quot;Increases Squads&#x27; DMG dealt to Zombies by 30%.&quot;}]}]],&quot;T&quot;:[{&quot;name&quot;:&quot;Practical Experience&quot;,&quot;icon&quot;:&quot;talents/icon_talent_exp_2.png&quot;,&quot;text&quot;:&quot;Squad EXP from killing zombies +18%&quot;},{&quot;name&quot;:&quot;Perfect Policy&quot;,&quot;icon&quot;:&quot;talents/icon_talent_ps_2.png&quot;,&quot;text&quot;:&quot;−8 stamina when attacking zombies&quot;},{&quot;name&quot;:&quot;Spoils of Battle&quot;,&quot;icon&quot;:&quot;talents/icon_talent_resource_2.png&quot;,&quot;text&quot;:&quot;15 bonus Random Resource Pack III when spending stamina on zombies&quot;},{&quot;name&quot;:&quot;Post-War Aid&quot;,&quot;icon&quot;:&quot;talents/icon_talent_zombie2_2.png&quot;,&quot;text&quot;:&quot;Heals some lightly wounded after killing zombies&quot;}]};
+/* [FARMING CHANGE 5] Farming marches: fixed-type heroes (Rider, Ranged...) keep their type if you have those troops;
+   Leader / Universal heroes go where the most troops per march are left. Each type is split evenly, capped at max march size. */
+(function () {
+  const TYPES = [&#x27;Infantry&#x27;, &#x27;Rider&#x27;, &#x27;Ranged&#x27;, &#x27;Engine&#x27;], COL = { Infantry: &#x27;var(--infantry)&#x27;, Rider: &#x27;var(--rider)&#x27;, Ranged: &#x27;var(--ranged)&#x27;, Engine: &#x27;var(--warn)&#x27; };
+  const fmt = v =&gt; Math.round(v).toLocaleString();
+  const hpic = h =&gt; `&lt;span class=&quot;pic&quot;&gt;${esc0(h.name.slice(0, 1))}${window.dlsImg &amp;&amp; window.DLS_ID &amp;&amp; DLS_ID[h.id] ? dlsImg(DLS_ID[h.id], &#x27;&#x27;) : &#x27;&#x27;}&lt;/span&gt;`;
+  const esc0 = x =&gt; String(x).replace(/[&amp;&lt;&gt;&quot;]/g, c =&gt; ({ &#x27;&amp;&#x27;: &#x27;&amp;amp;&#x27;, &#x27;&lt;&#x27;: &#x27;&amp;lt;&#x27;, &#x27;&gt;&#x27;: &#x27;&amp;gt;&#x27;, &#x27;&quot;&#x27;: &#x27;&amp;quot;&#x27; }[c]));
+  let N = 3;
+  function plan(tot) {
+    const have = TYPES.filter(t =&gt; tot[t] &gt; 0), cnt = {}, ms = FARM.L.slice(0, N), types = ms.map(() =&gt; null);
+    ms.forEach((m, i) =&gt; { const f = m.map(h =&gt; h.type).find(t =&gt; TYPES.includes(t) &amp;&amp; tot[t] &gt; 0); if (f) { types[i] = f; cnt[f] = (cnt[f] || 0) + 1; } });
+    const free = ms.map((m, i) =&gt; i).filter(i =&gt; !types[i]);   // every type you entered gets at least one march, biggest totals first
+    have.filter(t =&gt; !cnt[t]).sort((a, b) =&gt; tot[b] - tot[a]).forEach(t =&gt; { const i = free.shift(); if (i !== undefined) { types[i] = t; cnt[t] = 1; } });
+    ms.forEach((m, i) =&gt; { if (types[i]) return; const t = have.slice().sort((a, b) =&gt; tot[b] / ((cnt[b] || 0) + 1) - tot[a] / ((cnt[a] || 0) + 1))[0] || null; types[i] = t; if (t) cnt[t] = (cnt[t] || 0) + 1; });
+    return { types, cnt };
+  }
+  const ab = (icon, name, tag, text, t) =&gt; `&lt;div class=&quot;fmk-ab${t ? &#x27; t&#x27; : &#x27;&#x27;}&quot;&gt;&lt;img src=&quot;${icon}&quot; alt=&quot;&quot; onerror=&quot;this.style.visibility=&#x27;hidden&#x27;&quot;&gt;&lt;div&gt;&lt;div class=&quot;n&quot;&gt;${esc0(name)}&lt;em class=&quot;${t ? &#x27;tl&#x27; : &#x27;sk&#x27;}&quot;&gt;${tag}&lt;/em&gt;&lt;/div&gt;&lt;div class=&quot;d&quot;&gt;${esc0(text).replace(/(\d+(?:\.\d+)?%|\d+ bonus|\d+ less)/g, &#x27;&lt;b&gt;$1&lt;/b&gt;&#x27;)}&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;`;
+  function draw() {
+    const cap = Math.max(1, +document.getElementById(&#x27;fmk-cap&#x27;).value || 0), tot = {};
+    TYPES.forEach(t =&gt; tot[t] = Math.max(0, +document.getElementById(&#x27;fmk-&#x27; + t).value || 0));
+    const { types, cnt } = plan(tot); let sent = 0;
+    document.getElementById(&#x27;fmk-ms&#x27;).innerHTML = FARM.L.slice(0, N).map((m, i) =&gt; {
+      const t = types[i], raw = t ? Math.floor(tot[t] / cnt[t]) : 0, tr = Math.min(cap, raw), left = raw - tr; sent += tr;
+      return `&lt;article class=&quot;fmk-m&quot; style=&quot;--c:${t ? COL[t] : &#x27;var(--line-2)&#x27;}&quot;&gt;&lt;div class=&quot;fmk-h&quot;&gt;&lt;b&gt;March ${i + 1}&lt;/b&gt;&lt;span class=&quot;fmk-tt&quot;&gt;${t || &#x27;No troops&#x27;}&lt;/span&gt;&lt;span class=&quot;fmk-tr&quot;&gt;${fmt(tr)}&lt;small&gt;troops&lt;/small&gt;&lt;/span&gt;&lt;/div&gt;
+        ${left &gt; 0 ? `&lt;div class=&quot;fmk-warn&quot;&gt;${fmt(left)} ${t} left over: the march is full.&lt;/div&gt;` : &#x27;&#x27;}
+        ${m.map((h, j) =&gt; `&lt;div class=&quot;fmk-hero&quot;&gt;${hpic(h)}&lt;div&gt;&lt;div class=&quot;fmk-hn&quot; data-hero=&quot;${(window.DLS_ID || {})[h.id] || &#x27;&#x27;}&quot;&gt;${esc0(h.name)}&lt;span class=&quot;fmk-role&quot;&gt;${j ? &#x27;Assistant&#x27; : &#x27;Leader&#x27;}&lt;/span&gt;&lt;/div&gt;
+          ${j === 0 &amp;&amp; h.zh ? FARM.T.map(x =&gt; ab(x.icon, x.name, &#x27;Talent&#x27;, x.text, 1)).join(&#x27;&#x27;) : &#x27;&#x27;}
+          ${h.skills.map(sk =&gt; ab(sk.icon, sk.name, &#x27;Skill&#x27;, sk.text)).join(&#x27;&#x27;)}
+          ${j === 1 &amp;&amp; h.zh ? `&lt;div class=&quot;sub&quot; style=&quot;font-size:.74rem;margin:6px 0 0&quot;&gt;Zombie Hunter talents don&#x27;t count from the assistant seat.&lt;/div&gt;` : &#x27;&#x27;}&lt;/div&gt;&lt;/div&gt;`).join(&#x27;&#x27;)}&lt;/article&gt;`;
+    }).join(&#x27;&#x27;);
+    const all = TYPES.reduce((a, t) =&gt; a + tot[t], 0), skip = TYPES.filter(t =&gt; !tot[t]);
+    document.getElementById(&#x27;fmk-sum&#x27;).innerHTML = `Each troop type is split evenly over the marches using it, up to your max march size. &lt;b&gt;${fmt(sent)}&lt;/b&gt; of ${fmt(all)} troops sent.${skip.length ? ` No ${skip.join(&#x27; or &#x27;)} troops entered, so no march uses ${skip.length &gt; 1 ? &#x27;them&#x27; : &#x27;it&#x27;}.` : &#x27;&#x27;}${(() =&gt; { const out = TYPES.filter(t =&gt; tot[t] &amp;&amp; !cnt[t]);
+      return out.length ? ` &lt;b style=&quot;color:var(--zh)&quot;&gt;${out.map(t =&gt; fmt(tot[t]) + &#x27; &#x27; + t).join(&#x27; and &#x27;)} not sent: not enough marches for every troop type${N === 3 ? &#x27;, pick 5 marches&#x27; : &#x27;&#x27;}.&lt;/b&gt;` : &#x27;&#x27;; })()}`;
+  }
+  document.querySelectorAll(&#x27;[data-fmn]&#x27;).forEach(b =&gt; b.onclick = () =&gt; { N = +b.dataset.fmn; document.querySelectorAll(&#x27;[data-fmn]&#x27;).forEach(x =&gt; x.setAttribute(&#x27;aria-pressed&#x27;, x === b)); draw(); });
+  document.querySelectorAll(&#x27;.fmk-in input&#x27;).forEach(i =&gt; i.oninput = draw);
+  draw();
+})();
   const ini = n =&gt; { const p = n.replace(/&amp;/g, ` `).split(/\s+/).filter(Boolean); return ((p[0] || `?`)[0] + (p[1] ? p[1][0] : ``)).toUpperCase(); };
   // [FARMING CHANGE 3] game art first (heroes.json round → portrait → icons/), click opens the sheet. co-assist keeps your icons/co-assist.png
   const SHEET = f =&gt; f === `co-assist` ? `akemi` : f;
