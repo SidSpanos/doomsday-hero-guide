@@ -294,6 +294,12 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   .ws-part .slotn { font: 700 .66rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
   .ws-part .v { font: 700 .8rem/1.3 system-ui; } .ws-part .up { color: #3ddc84; } .ws-part .dn { color: #ff6b6b; } .ws-part .nt { color: var(--muted); }
   @media (max-width: 640px) { .ws-cols { grid-template-columns: 1fr; } }
+  /* [GEAR CHANGE 5] Armament map */
+  .arm-map { position: relative; width: 100%; max-width: 620px; aspect-ratio: 1 / 0.86; margin: 0 auto; }
+  .arm-ring { position: absolute; left: 50%; top: 47%; width: 66%; aspect-ratio: 1; transform: translate(-50%, -50%); border: 2px solid var(--line-2); border-radius: 50%; opacity: .5; }
+  .aslot { position: absolute; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 6px; }
+  .aslot .ring { width: 74px; height: 74px; } .aslot .lbl { font-weight: 700; font-size: .85rem; }
+  @media (max-width: 560px) { .aslot .ring { width: 52px; height: 52px; } .aslot .ring svg { width: 32px; height: 32px; } .aslot .lbl { font-size: .72rem; } }
   .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px; }
 
   /* Slot layout mirrors the in-game equipment screen */
@@ -367,7 +373,21 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   &lt;div class=&quot;lean&quot; id=&quot;lean&quot; hidden&gt;&lt;/div&gt;
 
   &lt;!-- [GEAR CHANGE 3] views: squad gear | workshop (same main troop type) --&gt;
-  &lt;nav class=&quot;gtabs&quot; role=&quot;tablist&quot; aria-label=&quot;Gear views&quot;&gt;&lt;button type=&quot;button&quot; data-gv=&quot;gear&quot; aria-selected=&quot;true&quot;&gt;🎒 Main gear&lt;/button&gt;&lt;button type=&quot;button&quot; data-gv=&quot;ws&quot; aria-selected=&quot;false&quot;&gt;🔧 Workshop&lt;/button&gt;&lt;/nav&gt;
+  &lt;nav class=&quot;gtabs&quot; role=&quot;tablist&quot; aria-label=&quot;Gear views&quot;&gt;&lt;button type=&quot;button&quot; data-gv=&quot;gear&quot; aria-selected=&quot;true&quot;&gt;🎒 Main gear&lt;/button&gt;&lt;button type=&quot;button&quot; data-gv=&quot;ws&quot; aria-selected=&quot;false&quot;&gt;🔧 Workshop&lt;/button&gt;&lt;button type=&quot;button&quot; data-gv=&quot;arm&quot; aria-selected=&quot;false&quot;&gt;⚔ Armament&lt;/button&gt;&lt;/nav&gt;
+  &lt;!-- [GEAR CHANGE 5] Armament: the 8 Hero Armament slots, placed as on the game screen (no hero) --&gt;
+  &lt;div id=&quot;gv-arm&quot; hidden&gt;
+    &lt;div class=&quot;panel&quot;&gt;&lt;div class=&quot;arm-map&quot;&gt;
+      &lt;div class=&quot;arm-ring&quot;&gt;&lt;/div&gt;
+      &lt;div class=&quot;aslot&quot; style=&quot;left:27%;top:16%&quot;&gt;&lt;div class=&quot;ring&quot;&gt;&lt;svg viewBox=&quot;0 0 48 48&quot;&gt;&lt;path d=&quot;M10 28c0-10 6-18 14-18s14 8 14 18v6c0 3-3 5-6 5H16c-3 0-6-2-6-5z&quot;/&gt;&lt;path d=&quot;M12 24h24v6c0 2-2 3-4 3H16c-2 0-4-1-4-3z&quot;/&gt;&lt;/svg&gt;&lt;/div&gt;&lt;span class=&quot;lbl&quot;&gt;Helmet&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;aslot&quot; style=&quot;left:76%;top:16%&quot;&gt;&lt;div class=&quot;ring&quot;&gt;&lt;svg viewBox=&quot;0 0 48 48&quot;&gt;&lt;path d=&quot;M16 8l-6 5v27h28V13l-6-5-4 5h-8z&quot;/&gt;&lt;path d=&quot;M14 22h20M14 28h20M14 34h20&quot;/&gt;&lt;/svg&gt;&lt;/div&gt;&lt;span class=&quot;lbl&quot;&gt;Vest&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;aslot&quot; style=&quot;left:20%;top:43%&quot;&gt;&lt;div class=&quot;ring&quot;&gt;&lt;svg viewBox=&quot;0 0 48 48&quot;&gt;&lt;path d=&quot;M6 18h32v7H22l-3 11h-7l2-11H6z&quot;/&gt;&lt;path d=&quot;M38 20h4&quot;/&gt;&lt;path d=&quot;M22 25c1 3 3 4 6 4&quot;/&gt;&lt;/svg&gt;&lt;/div&gt;&lt;span class=&quot;lbl&quot;&gt;Pistol&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;aslot&quot; style=&quot;left:82%;top:43%&quot;&gt;&lt;div class=&quot;ring&quot;&gt;&lt;svg viewBox=&quot;0 0 48 48&quot;&gt;&lt;path d=&quot;M14 14c0-4 4-6 10-6s10 2 10 6v24c0 2-1 3-3 3H17c-2 0-3-1-3-3z&quot;/&gt;&lt;path d=&quot;M18 22h12v8H18z&quot;/&gt;&lt;path d=&quot;M20 8v-2h8v2&quot;/&gt;&lt;/svg&gt;&lt;/div&gt;&lt;span class=&quot;lbl&quot;&gt;Backpack&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;aslot&quot; style=&quot;left:41%;top:57%&quot;&gt;&lt;div class=&quot;ring&quot;&gt;&lt;svg viewBox=&quot;0 0 48 48&quot;&gt;&lt;path d=&quot;M14 10h20l4 6v22H10V16z&quot;/&gt;&lt;circle cx=&quot;24&quot; cy=&quot;24&quot; r=&quot;6&quot;/&gt;&lt;path d=&quot;M21 31h6M22 22h.5M26 22h.5&quot;/&gt;&lt;/svg&gt;&lt;/div&gt;&lt;span class=&quot;lbl&quot;&gt;Tag&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;aslot&quot; style=&quot;left:61%;top:57%&quot;&gt;&lt;div class=&quot;ring&quot;&gt;&lt;svg viewBox=&quot;0 0 48 48&quot;&gt;&lt;path d=&quot;M14 10h20l4 6v22H10V16z&quot;/&gt;&lt;circle cx=&quot;24&quot; cy=&quot;24&quot; r=&quot;6&quot;/&gt;&lt;path d=&quot;M21 31h6M22 22h.5M26 22h.5&quot;/&gt;&lt;/svg&gt;&lt;/div&gt;&lt;span class=&quot;lbl&quot;&gt;Tag&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;aslot&quot; style=&quot;left:28%;top:76%&quot;&gt;&lt;div class=&quot;ring&quot;&gt;&lt;svg viewBox=&quot;0 0 48 48&quot;&gt;&lt;path d=&quot;M14 6h12v20l12 6c2 1 3 3 3 5v3H9V10z&quot;/&gt;&lt;path d=&quot;M14 14h6M14 19h6&quot;/&gt;&lt;/svg&gt;&lt;/div&gt;&lt;span class=&quot;lbl&quot;&gt;Boots&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;aslot&quot; style=&quot;left:78%;top:76%&quot;&gt;&lt;div class=&quot;ring&quot;&gt;&lt;svg viewBox=&quot;0 0 48 48&quot;&gt;&lt;path d=&quot;M14 6h20l2 36h-8l-4-22-4 22h-8z&quot;/&gt;&lt;path d=&quot;M14 12h20&quot;/&gt;&lt;/svg&gt;&lt;/div&gt;&lt;span class=&quot;lbl&quot;&gt;Pants&lt;/span&gt;&lt;/div&gt;
+    &lt;/div&gt;&lt;/div&gt;
+  &lt;/div&gt;
   &lt;div id=&quot;gv-ws&quot; hidden&gt;
     &lt;div class=&quot;panel ws-why&quot;&gt;&lt;h2 style=&quot;margin:0 0 6px&quot;&gt;Stick with one troop type&lt;/h2&gt;
       &lt;p&gt;Every Workshop device and most vehicle parts boost &lt;b&gt;one troop type&lt;/b&gt;, and some boost one type while &lt;b&gt;cutting another&lt;/b&gt;. Upgrading all three spreads the same materials three ways, and boosting a type your heroes and gear aren&#x27;t built for wastes them. Pick your main troop above, max its two devices, and fit vehicle parts that help it.&lt;/p&gt;&lt;/div&gt;
@@ -535,11 +555,11 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   { const _st = setTroop; setTroop = function (t) { _st(t); wsRender(t); }; }
   function gView(v) {
     document.querySelectorAll(`[data-gv]`).forEach(b =&gt; b.setAttribute(`aria-selected`, b.dataset.gv === v));
-    document.getElementById(`gv-ws`).hidden = v !== `ws`; document.getElementById(`gv-gear`).hidden = v !== `gear`;
+    document.getElementById(`gv-ws`).hidden = v !== `ws`; document.getElementById(`gv-gear`).hidden = v !== `gear`; document.getElementById(`gv-arm`).hidden = v !== `arm`;
     try { localStorage.setItem(`dls-gear-view`, v); } catch (e) {}
   }
   document.querySelectorAll(`[data-gv]`).forEach(b =&gt; b.addEventListener(`click`, () =&gt; gView(b.dataset.gv)));
-  try { const gv = localStorage.getItem(`dls-gear-view`); if (gv === `ws`) gView(`ws`); } catch (e) {}
+  try { const gv = localStorage.getItem(`dls-gear-view`); if (gv === `ws` || gv === `arm`) gView(gv); } catch (e) {}
   /* ---------- [GEAR CHANGE 2] troop lean: share of your roster&#x27;s strength per troop type ---------- */
   function lean() {
     let own = [], R = {}; try { own = JSON.parse(localStorage.getItem(`dls-owned`) || `[]`) || []; R = JSON.parse(localStorage.getItem(`dls-mvp`) || `{}`) || {}; } catch (e) {}
