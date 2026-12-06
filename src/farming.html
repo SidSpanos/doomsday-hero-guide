@@ -172,8 +172,8 @@
     <header><span class="mf-pill" style="background:var(--zh);color:#1a1205">Preview · example heroes</span><h2>Farming marches</h2>
       <p class="sub" style="margin:0;">Pick 3 or 5 farming marches and enter how many troops you have of each type: every march gets an even share. Each hero shows the talents and skills that matter for farming.</p></header>
     <div class="fmk-bar"><span class="sub" style="margin:0 6px 0 0">Farming marches</span><button type="button" data-fmn="3" aria-pressed="true">3 marches</button><button type="button" data-fmn="5" aria-pressed="false">5 marches</button><button type="button" data-fmn="boost" aria-pressed="false">Boost</button></div>
-    <p class="sub" id="fmk-boostnote" style="margin:0" hidden><b style="color:var(--zh)">Boost:</b> Martin, Russell and Kris lead. Their EXP skill boosts <b>both</b> the leader and the assistant, so the hero you want to level sits as assistant and gets the extra EXP. Martin and Russell's Zombie Hunter talents still add <b>+18% squad EXP</b> when they lead. Pick the hero to level for each march. Tick an extra march to add your own pair.</p>
-    <div class="fmk-bar" id="fmk-extra" hidden></div>
+    <p class="sub" id="fmk-boostnote" style="margin:0" hidden><b style="color:var(--zh)">Boost:</b> Martin, Russell and Kris lead. Their EXP skill boosts <b>both</b> the leader and the assistant, so the hero you want to level sits as assistant and gets the extra EXP. Martin and Russell's Zombie Hunter talents still add <b>+18% squad EXP</b> when they lead. Pick the hero to level for each march.</p>
+    <div class="fmk-bar" id="fmk-extra" style="display:none"></div>
     <div class="fmk-in">
       <label><span><i style="background:var(--infantry)"></i>Infantry</span><input type="number" id="fmk-Infantry" value="60000" step="1000" min="0"></label>
       <label><span><i style="background:var(--rider)"></i>Rider</span><input type="number" id="fmk-Rider" value="45000" step="1000" min="0"></label>
@@ -326,9 +326,11 @@
   const HH = sl => (FARM.H || {})[sl];
   const treesOf = h => h.trees || ((HH(h.slug || (window.DLS_ID || {})[h.id]) || {}).trees) || [];
   const fromSlug = (sl, sel, lead) => { const h = HH(sl); return h ? { ...h, sel } : { name: lead ? 'Pick a leader' : 'Pick a hero to level', slug: '', skills: [], trees: [], exp: 0, empty: true, sel }; };
-  const marches = () => MODE !== 'boost' ? FARM.L.slice(0, N) : [
-    ...FARM.BS.map((sl, i) => [{ ...HH(sl) }, fromSlug(BST.a[i], 'a:' + i)]),
-    ...BST.x.map((x, k) => x.on ? [fromSlug(x.l, 'xl:' + k, 1), fromSlug(x.a, 'xa:' + k)] : null).filter(Boolean)];
+  // extra marches only where there's room for them: the 3-march tab and Boost (3 + 2 = 5, the march limit); never on the 5-march tab
+  const extrasOn = () => MODE === 'boost' || N === 3;
+  const extras = () => extrasOn() ? BST.x.map((x, k) => x.on ? [fromSlug(x.l, 'xl:' + k, 1), fromSlug(x.a, 'xa:' + k)] : null).filter(Boolean) : [];
+  const base = () => MODE !== 'boost' ? FARM.L.slice(0, N) : FARM.BS.map((sl, i) => [{ ...HH(sl) }, fromSlug(BST.a[i], 'a:' + i)]);
+  const marches = () => [...base(), ...extras()];
   // [FARMING CHANGE 6] troop split:
   // 1) a march whose LEAD has a troop-type bonus (Infantry / Rider / Ranged hero) gets that type first, shared evenly with other marches of that type;
   // 2) marches whose lead has no troop-type bonus (Leader / Overall heroes) share what's left of every type evenly, as a mixed march,
@@ -356,6 +358,7 @@
     TYPES.forEach(t => tot[t] = Math.max(0, +document.getElementById('fmk-' + t).value || 0));
     const { bonus, load, left, eng } = plan(tot, cap); let sent = 0;
     const MS = marches(), B = MODE === 'boost';
+    document.getElementById('fmk-extra').style.display = extrasOn() ? '' : 'none';   // .fmk-bar sets display:flex, so 'hidden' alone doesn't hide it
     document.getElementById('fmk-extra').innerHTML = BST.x.map((x, k) => `<label class="fmk-x"><input type="checkbox" data-xon="${k}"${x.on ? ' checked' : ''}> Extra march ${k + 1}: pick both heroes</label>`).join('');
     const heroOpts = Object.values(FARM.H || {}).sort((a, b) => a.name.localeCompare(b.name));
     const sel = h => `<select class="fmk-pick" data-boost="${h.sel}" aria-label="Pick a hero"><option value="">${h.sel[1] === 'l' ? 'Pick a leader…' : 'Pick a hero to level…'}</option>${heroOpts.map(o => `<option value="${o.slug}"${o.slug === h.slug ? ' selected' : ''}>${esc0(o.name)}${o.exp ? ` (+${o.exp}% EXP)` : ''}</option>`).join('')}</select>`;
@@ -369,13 +372,13 @@
       const L = load[i], n = TYPES.reduce((a, t) => a + (L[t] || 0), 0); sent += n;
       const kinds = TYPES.filter(t => L[t]), tag = bonus[i] || (kinds.filter(t => t !== 'Engine').length > 1 ? 'Mixed' : kinds[0] || 'No troops');
       const why = bonus[i] ? `${esc0(m[0].name)} gives a ${bonus[i]} bonus` : `${esc0(m[0].name)} has no troop-type bonus: takes what's left`;
-      return `<article class="fmk-m${B ? ' boost' : ''}" style="--c:${COL[tag] || 'var(--line-2)'}"><div class="fmk-h"><b>${B && i >= FARM.BS.length ? `Extra march ${i - FARM.BS.length + 1}` : `March ${i + 1}`}</b><span class="fmk-tt">${tag}</span><span class="fmk-tr">${fmt(n)}<small>troops</small></span></div>
+      return `<article class="fmk-m${B ? ' boost' : ''}" style="--c:${COL[tag] || 'var(--line-2)'}"><div class="fmk-h"><b>${i >= base().length ? `Extra march ${i - base().length + 1}` : `March ${i + 1}`}</b><span class="fmk-tt">${tag}</span><span class="fmk-tr">${fmt(n)}<small>troops</small></span></div>
         <div class="fmk-split">${kinds.map(t => `<span><i style="background:${COL[t]}"></i>${fmt(L[t])} ${t}</span>`).join('')}</div>
         <div class="sub" style="margin:0;font-size:.76rem">${why}</div>
         ${m.map((h, j) => `<div class="fmk-hero">${hpic(h)}<div><div class="fmk-hn" data-hero="${h.slug || (window.DLS_ID || {})[h.id] || ''}">${esc0(h.name)}<span class="fmk-role">${j ? 'Assistant' : 'Leader'}</span></div>
           ${h.sel ? sel(h) : ''}
           ${j === 0 ? talents(h, B) : ''}
-          ${B && j === 1 ? expBox(m) : ''}
+          ${(B || m[1].sel) && j === 1 ? expBox(m) : ''}
           ${h.skills.map(sk => ab(sk.icon, sk.name, 'Skill', sk.text)).join('')}
           ${j === 1 && treesOf(h).includes('Zombie Hunter') ? `<div class="sub" style="font-size:.74rem;margin:6px 0 0">Zombie Hunter talents don't count from the assistant seat.</div>` : ''}</div></div>`).join('')}</article>`;
     }).join('');
@@ -384,7 +387,7 @@
       + (unsent.length ? ` <b style="color:var(--zh)">Not sent: ${unsent.map(t => fmt(left[t]) + ' ' + t).join(', ')} (the marches are full or no march can take ${unsent.length > 1 ? 'them' : 'it'}).</b>` : '');
   }
   document.querySelectorAll('[data-fmn]').forEach(b => b.onclick = () => { MODE = b.dataset.fmn === 'boost' ? 'boost' : 'march'; if (MODE === 'march') N = +b.dataset.fmn;
-    document.getElementById('fmk-boostnote').hidden = document.getElementById('fmk-extra').hidden = MODE !== 'boost';
+    document.getElementById('fmk-boostnote').hidden = MODE !== 'boost';
     document.querySelectorAll('[data-fmn]').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); });
   document.getElementById('fmk-ms').addEventListener('change', e => { const el = e.target.closest('[data-boost]'); if (!el) return;
     const [k, i] = el.dataset.boost.split(':'); if (k === 'a') BST.a[+i] = el.value; else BST.x[+i][k === 'xl' ? 'l' : 'a'] = el.value; saveB(); draw(); });
