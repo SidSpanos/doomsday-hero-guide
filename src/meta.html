@@ -333,9 +333,11 @@
   function renderMovers() {
     const box = document.getElementById(`movers`); if (!box) return;
     const lu = d => DAYS[d].players.filter(p => p.lineup && p.lineup.length && p.rank);
-    const good = Object.keys(DAYS).sort().filter(d => { const L = lu(d); return L.filter(p => p.rank <= 10).length >= 7 && L.filter(p => p.rank > 10).length >= 5; });
+    // follows the day picker: "as of" the picked day (that day and the ones before it); All days = every day
+    const upto = CUR && CUR !== `all` ? CUR : `9999`;
+    const good = Object.keys(DAYS).sort().filter(d => d <= upto).filter(d => { const L = lu(d); return L.filter(p => p.rank <= 10).length >= 7 && L.filter(p => p.rank > 10).length >= 5; });
     const note = document.getElementById(`mv-note`);
-    if (good.length < 4) { box.innerHTML = ``; document.getElementById(`mv-disc`).innerHTML = ``; note.textContent = `Needs at least 4 capture days with 7+ top-10 lineups (${good.length} so far).`; return; }
+    if (good.length < 4) { box.innerHTML = ``; document.getElementById(`mv-disc`).innerHTML = ``; note.textContent = `Needs at least 4 capture days with 7+ top-10 lineups up to ${upto === `9999` ? `today` : upto} (${good.length} so far). Pick a later day or All days.`; return; }
     const G = {}, T = {}, R = {};
     good.forEach((d, k) => { const L = lu(d), top = L.filter(p => p.rank <= 10), rest = L.filter(p => p.rank > 10);
       const cnt = ps => { const c = {}; ps.forEach(p => new Set(p.lineup).forEach(id => c[id] = (c[id] || 0) + 1)); return c; }, ct = cnt(top), cr = cnt(rest);
@@ -359,7 +361,7 @@
         <div class="nm">${nameL(r.id)}</div><div class="dl">${r.d > 0 ? `▲ +` : `▼ −`}${Math.abs(Math.round(r.d * 100))}<small>pts</small></div>
         <div class="of">top 10: <b>${of10(r.t)}</b> of 10 · others: ${of10(r.r)} of 10</div></div>`; }).join(``) || `<p class="muted">No clear ${MVDIR === `up` ? `climbers` : `fallers`} yet.</p>`;
     document.getElementById(`mv-disc`).innerHTML = `⚠ <b>A forecast overview, not a fact.</b> How it's worked out: for each capture day with at least 7 top-10 lineups, we take the share of <b>top-10</b> lineups that run a hero and subtract the share of <b>rank 11+</b> lineups that run it. The last 3 of those days are compared with the days before. It only sees the players we captured, ${good.length} days so far, so one missed or extra player can move a hero a lot. Treat it as a hint of where the meta is heading.`;
-    note.innerHTML = `Not raw popularity: a mover is a hero the <b>top 10</b> run more and more while <b>few others</b> have it. Trail = top-10 gap per capture day (dashed line = same as everyone else). ${good.length} days with 7+ top-10 lineups: ${good.map(d => d.slice(5)).join(`, `)}. ▲/▼ = last 3 days against the days before.`;
+    note.innerHTML = `Not raw popularity: a mover is a hero the <b>top 10</b> run more and more while <b>few others</b> have it. Trail = top-10 gap per capture day (dashed line = same as everyone else). <b>${upto === `9999` ? `All days` : `As of ` + upto}</b>: ${good.length} days with 7+ top-10 lineups (${good.map(d => d.slice(5)).join(`, `)}). ▲/▼ = last 3 days against the days before.`;
   }
   document.addEventListener(`click`, e => { const b = e.target.closest(`[data-mv]`); if (!b) return; MVDIR = b.dataset.mv;
     document.querySelectorAll(`[data-mv]`).forEach(x => x.setAttribute(`aria-selected`, x === b)); renderMovers(); });
