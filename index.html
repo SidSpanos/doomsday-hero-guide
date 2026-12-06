@@ -5233,7 +5233,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   &lt;!-- [FARMING CHANGE 4] Suggested farming lineup from owned heroes --&gt;
   &lt;section class=&quot;myfarm&quot; aria-label=&quot;Your farming lineup&quot;&gt;
     &lt;header&gt;&lt;span class=&quot;mf-pill&quot;&gt;★ Built from your heroes&lt;/span&gt;&lt;h2&gt;Your farming lineup&lt;/h2&gt;
-      &lt;p class=&quot;sub&quot; style=&quot;margin:0;&quot;&gt;Leaders are ranked by the EXP they add: the &lt;b&gt;Zombie Hunter tree&lt;/b&gt; (+18% squad EXP, only when leading) plus any &lt;b&gt;EXP skill&lt;/b&gt; (boosts both heroes, from either seat). The assistant is the hero you&#x27;re &lt;b&gt;tracking&lt;/b&gt; to level: your &lt;b&gt;🎯 Roster focus&lt;/b&gt; heroes first. Uses your &lt;b&gt;Owned&lt;/b&gt; heroes.&lt;/p&gt;&lt;/header&gt;
+      &lt;p class=&quot;sub&quot; style=&quot;margin:0;&quot;&gt;Leaders are ranked by the EXP they add: the &lt;b&gt;Zombie Hunter tree&lt;/b&gt; (+18% squad EXP, only when leading) plus any &lt;b&gt;EXP skill&lt;/b&gt; (boosts both heroes, from either seat). The assistant is the hero you&#x27;re &lt;b&gt;tracking&lt;/b&gt; to level: heroes you mark &lt;b&gt;📈 Leveling&lt;/b&gt; on the Roster first, then the Roster &lt;b&gt;FOCUS&lt;/b&gt; view&#x27;s top picks. Uses your &lt;b&gt;Owned&lt;/b&gt; heroes.&lt;/p&gt;&lt;/header&gt;
     &lt;div class=&quot;squads&quot; id=&quot;my-farm&quot;&gt;&lt;/div&gt;
     &lt;p class=&quot;sub&quot; id=&quot;my-farm-note&quot; style=&quot;margin:10px 0 0;&quot;&gt;&lt;/p&gt;
   &lt;/section&gt;
@@ -5572,7 +5572,8 @@ const FARM = {&quot;SUP&quot;:{&quot;name&quot;:&quot;Recovery Pill&quot;,&quot;
   function myFarm() {
     const box = document.getElementById(`my-farm`); if (!box) return;
     let own = [], fa = []; try { own = JSON.parse(localStorage.getItem(`dls-owned`) || `[]`); } catch (e) {}
-    try { fa = (JSON.parse(localStorage.getItem(`dls-focus`) || `{}`) || {}).arena || []; } catch (e) {}
+    // [FARMING CHANGE 10] assistants come from the Roster&#x27;s 📈 Leveling track (yours) plus the FOCUS view&#x27;s top picks (auto), not Arena focus
+    let fauto = []; try { fa = (JSON.parse(localStorage.getItem(`dls-focus`) || `{}`) || {}).track || []; fauto = JSON.parse(localStorage.getItem(`dls-track-auto`) || `[]`) || []; } catch (e) {}
     const P = window.DLS_POOLS || {}, H = window.DLS_HERO || {}, A = window.DLS_ARENA || { N: 0, use: {} };
     const name = f =&gt; (H[f] || [f])[0], q = f =&gt; (H[f] || [0, 0])[1];
     const tags = f =&gt; (P[f] || []).map(t =&gt; Array.isArray(t) ? t[0] : t);
@@ -5592,8 +5593,8 @@ const FARM = {&quot;SUP&quot;:{&quot;name&quot;:&quot;Recovery Pill&quot;,&quot;
     if (!own.length) { if (window.dlsReport) dlsReport(&#x27;farming&#x27;, &#x27;Farming lead&#x27;, []); box.innerHTML = `&lt;div class=&quot;sub&quot;&gt;Mark the heroes you own on the &lt;b&gt;Roster&lt;/b&gt; tab and your farming lineup appears here.&lt;/div&gt;`; document.getElementById(`my-farm-note`).textContent = ``; return; }
     const useL = leaders.slice(0, 3), used = new Set(useL.map(l =&gt; l.f));
     if (window.dlsReport) dlsReport(&#x27;farming&#x27;, &#x27;Farming lead&#x27;, useL.map(l =&gt; l.f));   // [MVP REPORT]
-    const asst = own.filter(f =&gt; !used.has(f)).map(f =&gt; ({ f, s: (fa.includes(f) ? 100 : 0) + (A.N ? (A.use[f] || 0) / A.N * 40 : 0) + q(f) * 3,
-      why: fa.includes(f) ? `🎯 Roster focus` : A.N &amp;&amp; A.use[f] ? `used by ${Math.round(A.use[f] / A.N * 100)}% of top arena players` : `best remaining owned hero` }))
+    const asst = own.filter(f =&gt; !used.has(f)).map(f =&gt; ({ f, s: fa.includes(f) ? 300 : fauto.includes(f) ? 200 - fauto.indexOf(f) * 5 : (A.N ? (A.use[f] || 0) / A.N * 40 : 0) + q(f) * 3,   // tracked by you &gt; FOCUS order &gt; arena use
+      why: fa.includes(f) ? `📈 Tracked for leveling` : fauto.includes(f) ? `📈 Focus pick #${fauto.indexOf(f) + 1} (auto)` : A.N &amp;&amp; A.use[f] ? `used by ${Math.round(A.use[f] / A.N * 100)}% of top arena players` : `best remaining owned hero` }))
       .sort((a, b) =&gt; b.s - a.s);
     // pair: try every assignment of the top assistants to the leaders and keep the best total.
     // Arena focus (100) &gt;&gt; leader troop matches assistant or leader has no troop (+15) &gt; one troop type per squad (+5 each)
@@ -5627,7 +5628,7 @@ const FARM = {&quot;SUP&quot;:{&quot;name&quot;:&quot;Recovery Pill&quot;,&quot;
   }
   myFarm();
   (document.getElementById(`cap`) || {}).addEventListener &amp;&amp; document.getElementById(`cap`).addEventListener(`input`, myFarm);
-  window.addEventListener(`storage`, e =&gt; { if (e.key === `dls-owned` || e.key === `dls-focus`) myFarm(); });
+  window.addEventListener(`storage`, e =&gt; { if ([`dls-owned`, `dls-focus`, `dls-track-auto`].includes(e.key)) myFarm(); });
 &lt;/script&gt;
 &lt;script&gt;/* [COMBINED] click any hero name -&gt; character sheet */
 (function () {
@@ -15971,14 +15972,17 @@ window.dlsTalentTree = function (cfg) {
   const saveOwned = () =&gt; { try { localStorage.setItem(`dls-owned`, JSON.stringify([...owned])); } catch (e) {} };
   // [ROSTER CHANGE 31] Focus tracking: heroes you are currently making stronger, per goal. Add new goals to FOCUS_LISTS.
   const FOCUS_LISTS = [
-    { id: `arena`, label: `Arena`, icon: `🎯`, color: `#ffd23f`, note: `Arena of Glory squads` }
+    { id: `arena`, label: `Arena`, icon: `🎯`, color: `#ffd23f`, note: `Arena of Glory squads` },
+    // [ROSTER CHANGE 38] Leveling track: heroes you&#x27;re levelling (Farming puts them in the assistant seat). The FOCUS view&#x27;s top picks join it automatically.
+    { id: `track`, label: `Leveling`, icon: `📈`, color: `#3ddc84`, note: `levelling (Farming&#x27;s assistant seat)` }
     // later: { id: `field`, label: `Open field`, icon: `⚔`, color: `#ff6b4a`, note: `Open field, siege &amp; rallies` },
     //        { id: `bounty`, label: `Bounty Ground`, icon: `🏆`, color: `#00ffcc`, note: `Bounty Ground &amp; mini battles` }
   ];
   let focus = {}; try { focus = JSON.parse(localStorage.getItem(`dls-focus`) || `{}`) || {}; } catch (e) {}
   FOCUS_LISTS.forEach(l =&gt; { if (!Array.isArray(focus[l.id])) focus[l.id] = []; });
   const saveFocus = () =&gt; { try { localStorage.setItem(`dls-focus`, JSON.stringify(focus)); } catch (e) {} };
-  const focusOf = f =&gt; FOCUS_LISTS.filter(l =&gt; focus[l.id].includes(f));
+  let trackAuto = []; try { trackAuto = JSON.parse(localStorage.getItem(`dls-track-auto`) || `[]`) || []; } catch (e) {}
+  const focusOf = f =&gt; FOCUS_LISTS.map(l =&gt; focus[l.id].includes(f) ? l : l.id === `track` &amp;&amp; trackAuto.includes(f) ? { ...l, label: `Leveling (auto)` } : null).filter(Boolean);
   const filters = { owned: `all`, status: `all`, troop: `all`, rarity: `all`, guide: `all`, sort: `name`, q: ``, focus: `all` };
   // [ROSTER CHANGE 21] arena usage (all capture days merged) from the build-time DLS_ARENA
   const arenaUse = f =&gt; { const A = window.DLS_ARENA; return A &amp;&amp; A.N ? (A.use[f] || 0) / A.N : 0; };
@@ -17091,6 +17095,15 @@ window.dlsTalentTree = function (cfg) {
     document.getElementById(`fo-bridge`).innerHTML = br.length ? `&lt;div class=&quot;fo-bridge&quot;&gt;🌉 &lt;b&gt;Bridge heroes:&lt;/b&gt; ${br.map(o =&gt; `&lt;b&gt;${foName(o.f)}&lt;/b&gt; → ${o.bridge}`).join(`, `)}. You own the replacement, so level these only as far as you need them now.&lt;/div&gt;` : ``;
   }
   window.addEventListener(`storage`, e =&gt; { if ([`dls-mvp`, `dls-owned`, `dls-gear-focus`, null].includes(e.key) &amp;&amp; !document.getElementById(`fo`).hidden) foRender(); });
+  // [ROSTER CHANGE 38] the FOCUS view&#x27;s top 10 (bridge heroes left out) are tracked for leveling automatically; saved for Farming
+  function trackAutoUpdate() {
+    let top = []; try { const r = foScore(); if (r.jobs) top = r.list.filter(o =&gt; !o.bridge).slice(0, 10).map(o =&gt; o.f); } catch (e) { return; }
+    if (JSON.stringify(top) === JSON.stringify(trackAuto)) return;
+    trackAuto = top; try { localStorage.setItem(`dls-track-auto`, JSON.stringify(top)); } catch (e) {}
+    render();
+  }
+  window.addEventListener(`storage`, e =&gt; { if ([`dls-mvp`, `dls-owned`, `dls-gear-focus`].includes(e.key)) trackAutoUpdate(); });
+  setTimeout(trackAutoUpdate, 1500); setTimeout(trackAutoUpdate, 5000);
 
   // [ROSTER CHANGE 25] Meta profile: what the most-used arena heroes have in common (skill text + combat tags),
   // learned from the captures each time, then every hero is scored on how well it fits. Adapts as captures change.

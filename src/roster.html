@@ -767,14 +767,17 @@
   const saveOwned = () => { try { localStorage.setItem(`dls-owned`, JSON.stringify([...owned])); } catch (e) {} };
   // [ROSTER CHANGE 31] Focus tracking: heroes you are currently making stronger, per goal. Add new goals to FOCUS_LISTS.
   const FOCUS_LISTS = [
-    { id: `arena`, label: `Arena`, icon: `🎯`, color: `#ffd23f`, note: `Arena of Glory squads` }
+    { id: `arena`, label: `Arena`, icon: `🎯`, color: `#ffd23f`, note: `Arena of Glory squads` },
+    // [ROSTER CHANGE 38] Leveling track: heroes you're levelling (Farming puts them in the assistant seat). The FOCUS view's top picks join it automatically.
+    { id: `track`, label: `Leveling`, icon: `📈`, color: `#3ddc84`, note: `levelling (Farming's assistant seat)` }
     // later: { id: `field`, label: `Open field`, icon: `⚔`, color: `#ff6b4a`, note: `Open field, siege & rallies` },
     //        { id: `bounty`, label: `Bounty Ground`, icon: `🏆`, color: `#00ffcc`, note: `Bounty Ground & mini battles` }
   ];
   let focus = {}; try { focus = JSON.parse(localStorage.getItem(`dls-focus`) || `{}`) || {}; } catch (e) {}
   FOCUS_LISTS.forEach(l => { if (!Array.isArray(focus[l.id])) focus[l.id] = []; });
   const saveFocus = () => { try { localStorage.setItem(`dls-focus`, JSON.stringify(focus)); } catch (e) {} };
-  const focusOf = f => FOCUS_LISTS.filter(l => focus[l.id].includes(f));
+  let trackAuto = []; try { trackAuto = JSON.parse(localStorage.getItem(`dls-track-auto`) || `[]`) || []; } catch (e) {}
+  const focusOf = f => FOCUS_LISTS.map(l => focus[l.id].includes(f) ? l : l.id === `track` && trackAuto.includes(f) ? { ...l, label: `Leveling (auto)` } : null).filter(Boolean);
   const filters = { owned: `all`, status: `all`, troop: `all`, rarity: `all`, guide: `all`, sort: `name`, q: ``, focus: `all` };
   // [ROSTER CHANGE 21] arena usage (all capture days merged) from the build-time DLS_ARENA
   const arenaUse = f => { const A = window.DLS_ARENA; return A && A.N ? (A.use[f] || 0) / A.N : 0; };
@@ -1887,6 +1890,15 @@
     document.getElementById(`fo-bridge`).innerHTML = br.length ? `<div class="fo-bridge">🌉 <b>Bridge heroes:</b> ${br.map(o => `<b>${foName(o.f)}</b> → ${o.bridge}`).join(`, `)}. You own the replacement, so level these only as far as you need them now.</div>` : ``;
   }
   window.addEventListener(`storage`, e => { if ([`dls-mvp`, `dls-owned`, `dls-gear-focus`, null].includes(e.key) && !document.getElementById(`fo`).hidden) foRender(); });
+  // [ROSTER CHANGE 38] the FOCUS view's top 10 (bridge heroes left out) are tracked for leveling automatically; saved for Farming
+  function trackAutoUpdate() {
+    let top = []; try { const r = foScore(); if (r.jobs) top = r.list.filter(o => !o.bridge).slice(0, 10).map(o => o.f); } catch (e) { return; }
+    if (JSON.stringify(top) === JSON.stringify(trackAuto)) return;
+    trackAuto = top; try { localStorage.setItem(`dls-track-auto`, JSON.stringify(top)); } catch (e) {}
+    render();
+  }
+  window.addEventListener(`storage`, e => { if ([`dls-mvp`, `dls-owned`, `dls-gear-focus`].includes(e.key)) trackAutoUpdate(); });
+  setTimeout(trackAutoUpdate, 1500); setTimeout(trackAutoUpdate, 5000);
 
   // [ROSTER CHANGE 25] Meta profile: what the most-used arena heroes have in common (skill text + combat tags),
   // learned from the captures each time, then every hero is scored on how well it fits. Adapts as captures change.
