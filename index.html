@@ -15502,6 +15502,9 @@ window.dlsTalentTree = function (cfg) {
   .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px; }
   .controls .grp { display: flex; flex-wrap: wrap; gap: 6px; }
   .controls .sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 4px; }
+  .sg-io { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  #sg-cmp table { width: 100%; border-collapse: collapse; font-size: .82rem; margin-top: 8px; } #sg-cmp th, #sg-cmp td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--line-2, #333); }
+  #sg-cmp th { color: var(--muted); font-weight: 600; } #sg-cmp .tot td { font-weight: 800; } #sg-cmp h3 { margin: 14px 0 0; font-size: .95rem; } #sg-cmp .f { color: var(--muted); font-size: .8rem; margin: 6px 0 0; }
   .chip {
     min-height: 36px; padding: 4px 12px; border-radius: 4px; cursor: pointer;
     background: var(--surface-2); color: var(--muted); border: 1px solid var(--line);
@@ -16071,6 +16074,9 @@ window.dlsTalentTree = function (cfg) {
       &lt;label class=&quot;chk&quot;&gt;&lt;input type=&quot;checkbox&quot; data-unlock=&quot;skins&quot;&gt; Calamity skins&lt;/label&gt;
     &lt;/div&gt;
     &lt;div id=&quot;sugg-out&quot;&gt;&lt;/div&gt;
+    &lt;!-- [ROSTER CHANGE 41] export / import a lineup and compare it with the suggestion, same formula, every number shown --&gt;
+    &lt;div class=&quot;sg-io&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;chip&quot; data-sgexp=&quot;json&quot;&gt;⬇ Export lineup (JSON)&lt;/button&gt;&lt;button type=&quot;button&quot; class=&quot;chip&quot; data-sgexp=&quot;csv&quot;&gt;⬇ Export lineup (CSV)&lt;/button&gt;&lt;button type=&quot;button&quot; class=&quot;chip&quot; id=&quot;sg-imp&quot;&gt;⬆ Import lineup&lt;/button&gt;&lt;input type=&quot;file&quot; id=&quot;sg-file&quot; accept=&quot;.json,.csv,.txt&quot; hidden&gt;&lt;/div&gt;
+    &lt;div id=&quot;sg-cmp&quot;&gt;&lt;/div&gt;
     &lt;!-- [ROSTER CHANGE 23] Arena meta lineups built from owned heroes --&gt;
     &lt;h2 style=&quot;margin-top:6px; display:flex; flex-wrap:wrap; align-items:center; gap:10px;&quot;&gt;Arena meta lineup from your heroes
       &lt;span class=&quot;grp&quot; role=&quot;group&quot; aria-label=&quot;Meta days&quot; style=&quot;margin-left:auto;&quot;&gt;
@@ -16997,7 +17003,7 @@ window.dlsTalentTree = function (cfg) {
     const list = Object.values(P); if (!list.length) return null;
     const maxw = Math.max(...list.map(o =&gt; o.w)) || 1, tr = f =&gt; (BY_FILE[f] || {}).troop;
     return list.map(o =&gt; { const t = [tierSc(o.L), tierSc(o.A)].filter(x =&gt; x != null), tavg = t.length ? t.reduce((a, b) =&gt; a + b, 0) / t.length : 50;
-      return { a: [o.L], b: [o.A], troop: [`Infantry`, `Rider`, `Ranged`].includes(tr(o.L)) ? tr(o.L) : tr(o.A) || `Infantry`,
+      return { a: [o.L], b: [o.A], troop: [`Infantry`, `Rider`, `Ranged`].includes(tr(o.L)) ? tr(o.L) : tr(o.A) || `Infantry`, w: o.w, maxw, n: o.n, n10: o.n10, tavg,
         score: Math.round(60 * o.w / maxw + 0.4 * tavg), src: `Arena · ${o.n10} top-10 squad${o.n10 === 1 ? `` : `s`} · ${o.n} in top 30` }; })
       .sort((x, y) =&gt; y.score - x.score);
   }
@@ -17085,8 +17091,65 @@ window.dlsTalentTree = function (cfg) {
       ${!held.length &amp;&amp; !traps.length ? `&lt;li&gt;&lt;span&gt;Nothing to flag.&lt;/span&gt;&lt;/li&gt;` : ``}&lt;/ul&gt;&lt;/div&gt;`;
     html += `&lt;/div&gt;`;
     out.innerHTML = html;
+    SG_LAST = marches.map(m =&gt; [m.L, m.A]); if (typeof sgCompare === `function`) sgCompare();
     invest(marches, used);
   }
+
+  // [ROSTER CHANGE 41] Suggested lineup export / import + side-by-side calculation
+  var SG_LAST = [], SG_MINE = null;
+  function sgCalc(L, A) {
+    const AP = activePairs() || [], maxw = AP.length ? AP[0].maxw : 1;
+    const hit = AP.find(p =&gt; (p.a[0] === L &amp;&amp; p.b[0] === A) || (p.a[0] === A &amp;&amp; p.b[0] === L));
+    const tl = tierSc(L), ta = tierSc(A), t = [tl, ta].filter(x =&gt; x != null), tavg = t.length ? t.reduce((a, b) =&gt; a + b, 0) / t.length : 50;
+    const w = hit ? hit.w : 0, pairPts = 60 * w / (maxw || 1), tierPts = 0.4 * tavg;
+    return { L, A, troop: (BY_FILE[L] || {}).troop || ``, w, maxw, n: hit ? hit.n : 0, n10: hit ? hit.n10 : 0, tl, ta, pairPts, tierPts, score: Math.round(pairPts + tierPts) };
+  }
+  function sgTable(title, list) {
+    const rows = list.map(q =&gt; sgCalc(q[0], q[1])), tot = rows.reduce((s, r) =&gt; s + r.score, 0), r1 = x =&gt; Math.round(x * 10) / 10;
+    return `&lt;h3&gt;${title} · total ${tot}&lt;/h3&gt;&lt;table&gt;&lt;tr&gt;&lt;th&gt;#&lt;/th&gt;&lt;th&gt;Leader + Assistant&lt;/th&gt;&lt;th&gt;Troop&lt;/th&gt;&lt;th&gt;Pair weight&lt;/th&gt;&lt;th&gt;Top-10 / top-30 squads&lt;/th&gt;&lt;th&gt;Pair pts (60 × w ÷ ${r1(rows[0] ? rows[0].maxw : 0)})&lt;/th&gt;&lt;th&gt;Tier L / A&lt;/th&gt;&lt;th&gt;Tier pts (0.4 × avg)&lt;/th&gt;&lt;th&gt;Score&lt;/th&gt;&lt;/tr&gt;${rows.map((r, i) =&gt;
+      `&lt;tr&gt;&lt;td&gt;${i + 1}&lt;/td&gt;&lt;td&gt;${nmL(r.L)} + ${nmL(r.A)}&lt;/td&gt;&lt;td&gt;${r.troop}&lt;/td&gt;&lt;td&gt;${r1(r.w)}&lt;/td&gt;&lt;td&gt;${r.n10} / ${r.n}&lt;/td&gt;&lt;td&gt;${r1(r.pairPts)}&lt;/td&gt;&lt;td&gt;${r.tl ?? `–`} / ${r.ta ?? `–`}&lt;/td&gt;&lt;td&gt;${r1(r.tierPts)}&lt;/td&gt;&lt;td&gt;&lt;b&gt;${r.score}&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;`).join(``)}&lt;tr class=&quot;tot&quot;&gt;&lt;td&gt;&lt;/td&gt;&lt;td colspan=&quot;7&quot;&gt;Total&lt;/td&gt;&lt;td&gt;${tot}&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;`;
+  }
+  function sgCompare() {
+    const box = document.getElementById(`sg-cmp`); if (!box) return;
+    if (!SG_MINE) { box.innerHTML = ``; return; }
+    box.innerHTML = sgTable(`Your imported lineup`, SG_MINE) + sgTable(`Suggested lineup`, SG_LAST) +
+      `&lt;p class=&quot;f&quot;&gt;Pair weight = arena uses of that leader + assistant pair (either order), each player weighted by rank: top 10 = 1, 11–20 = ½, 21–30 = ¼. Tier = Deep Dive tier score (0–100). Score = 60 × pair weight ÷ best pair weight + 0.4 × average tier.&lt;/p&gt;`;
+  }
+  document.addEventListener(`click`, e =&gt; {
+    const ex = e.target.closest(`[data-sgexp]`);
+    if (ex) { if (!SG_LAST.length) { toast(`No suggested lineup yet`); return; }
+      const rows = SG_LAST.map(q =&gt; sgCalc(q[0], q[1])), csvMode = ex.dataset.sgexp === `csv`;
+      const body = csvMode ? `\ufeff` + [`March,Leader,Assistant,Leader slug,Assistant slug,Troop,Pair weight,Top-10 squads,Top-30 squads,Tier leader,Tier assistant,Score`,
+          ...rows.map((r, i) =&gt; [i + 1, nm(r.L), nm(r.A), r.L, r.A, r.troop, Math.round(r.w * 100) / 100, r.n10, r.n, r.tl ?? ``, r.ta ?? ``, r.score].map(String).map(csvQ).join(`,`))].join(`\r\n`)
+        : JSON.stringify({ app: `doomsday-hero-guide`, kind: `suggested-lineup`, mainClass, exported: new Date().toISOString(),
+          formula: `score = 60 * pairWeight / bestPairWeight + 0.4 * avgTier; rank weights top10=1, 11-20=0.5, 21-30=0.25`,
+          squads: rows.map(r =&gt; ({ leader: { slug: r.L, name: nm(r.L) }, assistant: { slug: r.A, name: nm(r.A) }, troop: r.troop, pairWeight: Math.round(r.w * 100) / 100, top10Squads: r.n10, top30Squads: r.n, tierLeader: r.tl, tierAssistant: r.ta, score: r.score })) }, null, 1);
+      const a = document.createElement(`a`); a.href = URL.createObjectURL(new Blob([body], { type: csvMode ? `text/csv` : `application/json` }));
+      a.download = `doomsday-suggested-lineup-${new Date().toISOString().slice(0, 10)}.${csvMode ? `csv` : `json`}`; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() =&gt; URL.revokeObjectURL(a.href), 1000); toast(`Suggested lineup exported`); return; }
+    if (e.target.closest(`#sg-imp`)) document.getElementById(`sg-file`).click();
+  });
+  document.getElementById(`sg-file`).addEventListener(`change`, ev =&gt; {
+    const file = ev.target.files[0]; ev.target.value = ``; if (!file) return;
+    file.text().then(t =&gt; {
+      const norm = x =&gt; String(x || ``).toLowerCase().replace(/[^a-z0-9]+/g, ``);
+      const idx = {}; HEROES.forEach(h =&gt; { idx[norm(h.file)] = h.file; idx[norm(h.name)] = h.file; });
+      const find = x =&gt; x ? (idx[norm(x)] || (typeof dlsSlug === `function` ? idx[norm(dlsSlug(String(x)))] : null) || null) : null;
+      let list = [];
+      try { const j = JSON.parse(t.replace(/^\ufeff/, ``)), sq = Array.isArray(j) ? j : j.squads || j.marches || [];
+        list = sq.map(q =&gt; Array.isArray(q) ? [find(q[0]), find(q[1])] : [find(q.leader &amp;&amp; (q.leader.slug || q.leader.name || q.leader)), find(q.assistant &amp;&amp; (q.assistant.slug || q.assistant.name || q.assistant))]); }
+      catch (e) {
+        const lines = t.replace(/^\ufeff/, ``).split(/\r?\n/).filter(l =&gt; l.trim()), head = lines[0].split(`,`).map(x =&gt; x.trim().toLowerCase());
+        const iL = head.indexOf(`leader slug`) &gt;= 0 ? head.indexOf(`leader slug`) : head.indexOf(`leader`), iA = head.indexOf(`assistant slug`) &gt;= 0 ? head.indexOf(`assistant slug`) : head.indexOf(`assistant`);
+        const body = iL &gt;= 0 ? lines.slice(1) : lines, cl = iL &gt;= 0 ? iL : 0, ca = iA &gt;= 0 ? iA : 1;
+        list = body.map(l =&gt; { const c = l.split(`,`).map(x =&gt; x.replace(/^&quot;|&quot;$/g, ``).trim()); return [find(c[cl]), find(c[ca])]; });
+      }
+      list = list.filter(q =&gt; q[0] &amp;&amp; q[1]);
+      if (!list.length) { toast(`No leader + assistant pairs recognised in that file`); return; }
+      SG_MINE = list; sgCompare(); toast(`Imported ${list.length} squads: compared below`);
+      document.getElementById(`sg-cmp`).scrollIntoView({ behavior: `smooth`, block: `start` });
+    });
+  });
 
   // [ROSTER CHANGE 6] Where gold shards, purple shards, skill books and gear go — all driven by main class
   const ELITE_ORDER = {
