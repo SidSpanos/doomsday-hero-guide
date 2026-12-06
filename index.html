@@ -5188,6 +5188,9 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   .myfarm .sq .k { font-size: .78rem; }
   .myfarm .slot { padding: 6px 12px 6px 6px; font-size: 1rem; }
   .myfarm .slot .pic { width: 56px; height: 56px; }
+  .myfarm .sq .row { display: flex; } .myfarm .sq .row &gt; .slot { flex: 1; min-height: 76px; }   /* same-size boxes in every squad */
+  .myfarm .sq .lab { white-space: nowrap; line-height: 1.6; }
+  .myfarm .xp { justify-self: start; font: 700 .72rem/1 var(--mono); color: var(--good); background: #10301f; border: 1px solid var(--good); padding: 4px 7px; border-radius: 4px; margin: -2px 0 2px; }
   .myfarm .trk { color: #1a1205; background: var(--zh); padding: 2px 6px; border-radius: 3px; }
   .myfarm #my-farm-note { color: var(--text); background: color-mix(in srgb, var(--zh) 8%, transparent); border-left: 3px solid var(--zh); padding: 8px 12px; border-radius: 4px; }
   /* [FARMING CHANGE 5] Farming marches */
@@ -5581,8 +5584,10 @@ const FARM = {&quot;SUP&quot;:{&quot;name&quot;:&quot;Recovery Pill&quot;,&quot;
     const guideLead = LEADERS.map(l =&gt; l.f);
     const leaders = own.filter(f =&gt; tags(f).includes(`Zombie Hunter`) || guideLead.includes(f) || xs(f)).map(f =&gt; {
       const zh = tags(f).includes(`Zombie Hunter`), sk = xskill(f), e = (zh ? 18 : 0) + xs(f);
-      return { f, zh, e, s: e + (guideLead.includes(f) ? 0.5 : 0) - (fa.includes(f) ? 0.25 : 0),
-        why: [zh ? `Zombie Hunter tree +18% squad EXP` : ``, sk ? `${sk.name} +${xs(f)}% EXP (both heroes)` : ``].filter(Boolean).join(` · `) || `guide-tested leader` }; })
+      // tree shown on the card: Zombie Hunter when it has it, otherwise Support (Gather does nothing for zombies)
+      const tree = zh ? `Zombie Hunter` : tags(f).includes(`Support`) ? `Support` : ``;
+      return { f, zh, e, tree, s: e + (guideLead.includes(f) ? 0.5 : 0) - (fa.includes(f) ? 0.25 : 0),
+        why: [zh ? `Zombie Hunter tree +18% squad EXP` : tree ? `${tree} tree` : ``, sk ? `${sk.name} +${xs(f)}% EXP (both heroes)` : ``].filter(Boolean).join(` · `) || `guide-tested leader` }; })
       .sort((a, b) =&gt; b.s - a.s);
     if (!own.length) { if (window.dlsReport) dlsReport(&#x27;farming&#x27;, &#x27;Farming lead&#x27;, []); box.innerHTML = `&lt;div class=&quot;sub&quot;&gt;Mark the heroes you own on the &lt;b&gt;Roster&lt;/b&gt; tab and your farming lineup appears here.&lt;/div&gt;`; document.getElementById(`my-farm-note`).textContent = ``; return; }
     const useL = leaders.slice(0, 3), used = new Set(useL.map(l =&gt; l.f));
@@ -5608,7 +5613,7 @@ const FARM = {&quot;SUP&quot;:{&quot;name&quot;:&quot;Recovery Pill&quot;,&quot;
     box.innerHTML = squads.length ? squads.map((s, i) =&gt; `&lt;article class=&quot;sq ${s.t}&quot;&gt;
         &lt;span class=&quot;k&quot;&gt;${tagIc(s.t)}Squad ${i + 1} · ${s.t}&lt;/span&gt;
         &lt;span class=&quot;troops&quot;&gt;${each.toLocaleString()} &lt;span style=&quot;font:400 .8rem system-ui; color:var(--muted)&quot;&gt;100% ${s.t}&lt;/span&gt;&lt;/span&gt;
-        &lt;span class=&quot;lab&quot;&gt;Leader · ${s.L.zh ? `${tagIc(`Zombie Hunter`)}Zombie Hunter` : ``}${s.L.zh &amp;&amp; xskill(s.L.f) ? ` + ` : ``}${xskill(s.L.f) ? `EXP skill` : ``} · &lt;b style=&quot;color:var(--good)&quot;&gt;+${s.L.e}% EXP&lt;/b&gt;&lt;/span&gt;&lt;div class=&quot;row&quot;&gt;${slot(s.L.f, `leads`, s.L.why)}&lt;/div&gt;
+        &lt;span class=&quot;lab&quot;&gt;Leader · ${[s.L.tree ? `${tagIc(s.L.tree)}${s.L.tree}` : ``, xskill(s.L.f) ? `EXP skill` : ``].filter(Boolean).join(` + `)}&lt;/span&gt;&lt;span class=&quot;xp&quot;&gt;+${s.L.e}% EXP for this squad&lt;/span&gt;&lt;div class=&quot;row&quot;&gt;${slot(s.L.f, `leads`, s.L.why)}&lt;/div&gt;
         &lt;span class=&quot;lab&quot;&gt;Assistant · &lt;span class=&quot;trk&quot;&gt;Track leveling&lt;/span&gt;&lt;/span&gt;&lt;div class=&quot;row&quot;&gt;${s.A ? slot(s.A.f, `levels up · +${s.L.e + xs(s.A.f)}% EXP`, s.A.why + (xs(s.A.f) ? ` · own EXP skill +${xs(s.A.f)}%` : ``)) : `&lt;span class=&quot;sub&quot;&gt;No owned hero left&lt;/span&gt;`}&lt;/div&gt;${s.mis ? `&lt;p&gt;${name(s.L.f)} is ${troop(s.L.f)}: the leader&#x27;s own troop bonus is lost with ${s.t} troops. Fine for farming EXP.&lt;/p&gt;` : ``}
       &lt;/article&gt;`).join(``)
       : `&lt;div class=&quot;sub&quot; style=&quot;color:var(--bad)&quot;&gt;You own no Zombie Hunter leader yet. Best cheap options: Jaden, Martin, Lee Seung-won (Police Station shards), or Capt. Russell.&lt;/div&gt;`;

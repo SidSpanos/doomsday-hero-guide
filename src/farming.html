@@ -121,6 +121,9 @@
   .myfarm .sq .k { font-size: .78rem; }
   .myfarm .slot { padding: 6px 12px 6px 6px; font-size: 1rem; }
   .myfarm .slot .pic { width: 56px; height: 56px; }
+  .myfarm .sq .row { display: flex; } .myfarm .sq .row > .slot { flex: 1; min-height: 76px; }   /* same-size boxes in every squad */
+  .myfarm .sq .lab { white-space: nowrap; line-height: 1.6; }
+  .myfarm .xp { justify-self: start; font: 700 .72rem/1 var(--mono); color: var(--good); background: #10301f; border: 1px solid var(--good); padding: 4px 7px; border-radius: 4px; margin: -2px 0 2px; }
   .myfarm .trk { color: #1a1205; background: var(--zh); padding: 2px 6px; border-radius: 3px; }
   .myfarm #my-farm-note { color: var(--text); background: color-mix(in srgb, var(--zh) 8%, transparent); border-left: 3px solid var(--zh); padding: 8px 12px; border-radius: 4px; }
   /* [FARMING CHANGE 5] Farming marches */
@@ -514,8 +517,10 @@
     const guideLead = LEADERS.map(l => l.f);
     const leaders = own.filter(f => tags(f).includes(`Zombie Hunter`) || guideLead.includes(f) || xs(f)).map(f => {
       const zh = tags(f).includes(`Zombie Hunter`), sk = xskill(f), e = (zh ? 18 : 0) + xs(f);
-      return { f, zh, e, s: e + (guideLead.includes(f) ? 0.5 : 0) - (fa.includes(f) ? 0.25 : 0),
-        why: [zh ? `Zombie Hunter tree +18% squad EXP` : ``, sk ? `${sk.name} +${xs(f)}% EXP (both heroes)` : ``].filter(Boolean).join(` · `) || `guide-tested leader` }; })
+      // tree shown on the card: Zombie Hunter when it has it, otherwise Support (Gather does nothing for zombies)
+      const tree = zh ? `Zombie Hunter` : tags(f).includes(`Support`) ? `Support` : ``;
+      return { f, zh, e, tree, s: e + (guideLead.includes(f) ? 0.5 : 0) - (fa.includes(f) ? 0.25 : 0),
+        why: [zh ? `Zombie Hunter tree +18% squad EXP` : tree ? `${tree} tree` : ``, sk ? `${sk.name} +${xs(f)}% EXP (both heroes)` : ``].filter(Boolean).join(` · `) || `guide-tested leader` }; })
       .sort((a, b) => b.s - a.s);
     if (!own.length) { if (window.dlsReport) dlsReport('farming', 'Farming lead', []); box.innerHTML = `<div class="sub">Mark the heroes you own on the <b>Roster</b> tab and your farming lineup appears here.</div>`; document.getElementById(`my-farm-note`).textContent = ``; return; }
     const useL = leaders.slice(0, 3), used = new Set(useL.map(l => l.f));
@@ -541,7 +546,7 @@
     box.innerHTML = squads.length ? squads.map((s, i) => `<article class="sq ${s.t}">
         <span class="k">${tagIc(s.t)}Squad ${i + 1} · ${s.t}</span>
         <span class="troops">${each.toLocaleString()} <span style="font:400 .8rem system-ui; color:var(--muted)">100% ${s.t}</span></span>
-        <span class="lab">Leader · ${s.L.zh ? `${tagIc(`Zombie Hunter`)}Zombie Hunter` : ``}${s.L.zh && xskill(s.L.f) ? ` + ` : ``}${xskill(s.L.f) ? `EXP skill` : ``} · <b style="color:var(--good)">+${s.L.e}% EXP</b></span><div class="row">${slot(s.L.f, `leads`, s.L.why)}</div>
+        <span class="lab">Leader · ${[s.L.tree ? `${tagIc(s.L.tree)}${s.L.tree}` : ``, xskill(s.L.f) ? `EXP skill` : ``].filter(Boolean).join(` + `)}</span><span class="xp">+${s.L.e}% EXP for this squad</span><div class="row">${slot(s.L.f, `leads`, s.L.why)}</div>
         <span class="lab">Assistant · <span class="trk">Track leveling</span></span><div class="row">${s.A ? slot(s.A.f, `levels up · +${s.L.e + xs(s.A.f)}% EXP`, s.A.why + (xs(s.A.f) ? ` · own EXP skill +${xs(s.A.f)}%` : ``)) : `<span class="sub">No owned hero left</span>`}</div>${s.mis ? `<p>${name(s.L.f)} is ${troop(s.L.f)}: the leader's own troop bonus is lost with ${s.t} troops. Fine for farming EXP.</p>` : ``}
       </article>`).join(``)
       : `<div class="sub" style="color:var(--bad)">You own no Zombie Hunter leader yet. Best cheap options: Jaden, Martin, Lee Seung-won (Police Station shards), or Capt. Russell.</div>`;
