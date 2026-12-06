@@ -5213,6 +5213,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   .fmk-ab .n em.sk { background: #2c2440; color: #c9b8ff; } .fmk-ab .n em.tl { background: #3a2e12; color: var(--zh); }
   .fmk-ab .d { font-size: .8rem; color: var(--muted); line-height: 1.4; } .fmk-ab .d b { color: var(--good); }
   .fmk-warn { font-size: .82rem; color: var(--zh); }
+  .fmk-split { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 600 .8rem/1.2 system-ui; } .fmk-split i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
@@ -5378,10 +5379,13 @@ const FARM = {&quot;L&quot;:[[{&quot;name&quot;:&quot;Lee Seung-won&quot;,&quot;
   const hpic = h =&gt; `&lt;span class=&quot;pic&quot;&gt;${esc0(h.name.slice(0, 1))}${window.dlsImg &amp;&amp; window.DLS_ID &amp;&amp; DLS_ID[h.id] ? dlsImg(DLS_ID[h.id], &#x27;&#x27;) : &#x27;&#x27;}&lt;/span&gt;`;
   const esc0 = x =&gt; String(x).replace(/[&amp;&lt;&gt;&quot;]/g, c =&gt; ({ &#x27;&amp;&#x27;: &#x27;&amp;amp;&#x27;, &#x27;&lt;&#x27;: &#x27;&amp;lt;&#x27;, &#x27;&gt;&#x27;: &#x27;&amp;gt;&#x27;, &#x27;&quot;&#x27;: &#x27;&amp;quot;&#x27; }[c]));
   let N = 3;
+  // main troop type = the LEAD hero&#x27;s troop type (its bonuses apply to that type). Leader / Overall leads take the main type
+  // with the most troops per march left. Engine is not a main type: it&#x27;s spread evenly over every march.
+  const MAIN = [&#x27;Infantry&#x27;, &#x27;Rider&#x27;, &#x27;Ranged&#x27;];
   function plan(tot) {
-    const have = TYPES.filter(t =&gt; tot[t] &gt; 0), cnt = {}, ms = FARM.L.slice(0, N), types = ms.map(() =&gt; null);
-    ms.forEach((m, i) =&gt; { const f = m.map(h =&gt; h.type).find(t =&gt; TYPES.includes(t) &amp;&amp; tot[t] &gt; 0); if (f) { types[i] = f; cnt[f] = (cnt[f] || 0) + 1; } });
-    const free = ms.map((m, i) =&gt; i).filter(i =&gt; !types[i]);   // every type you entered gets at least one march, biggest totals first
+    const have = MAIN.filter(t =&gt; tot[t] &gt; 0), cnt = {}, ms = FARM.L.slice(0, N), types = ms.map(() =&gt; null);
+    ms.forEach((m, i) =&gt; { const t = m[0].type; if (MAIN.includes(t) &amp;&amp; tot[t] &gt; 0) { types[i] = t; cnt[t] = (cnt[t] || 0) + 1; } });
+    const free = ms.map((m, i) =&gt; i).filter(i =&gt; !types[i]);   // every main type you entered gets at least one march, biggest totals first
     have.filter(t =&gt; !cnt[t]).sort((a, b) =&gt; tot[b] - tot[a]).forEach(t =&gt; { const i = free.shift(); if (i !== undefined) { types[i] = t; cnt[t] = 1; } });
     ms.forEach((m, i) =&gt; { if (types[i]) return; const t = have.slice().sort((a, b) =&gt; tot[b] / ((cnt[b] || 0) + 1) - tot[a] / ((cnt[a] || 0) + 1))[0] || null; types[i] = t; if (t) cnt[t] = (cnt[t] || 0) + 1; });
     return { types, cnt };
@@ -5390,19 +5394,22 @@ const FARM = {&quot;L&quot;:[[{&quot;name&quot;:&quot;Lee Seung-won&quot;,&quot;
   function draw() {
     const cap = Math.max(1, +document.getElementById(&#x27;fmk-cap&#x27;).value || 0), tot = {};
     TYPES.forEach(t =&gt; tot[t] = Math.max(0, +document.getElementById(&#x27;fmk-&#x27; + t).value || 0));
-    const { types, cnt } = plan(tot); let sent = 0;
+    const { types, cnt } = plan(tot), eng = Math.floor(tot.Engine / N); let sent = 0, engLeft = 0;
     document.getElementById(&#x27;fmk-ms&#x27;).innerHTML = FARM.L.slice(0, N).map((m, i) =&gt; {
-      const t = types[i], raw = t ? Math.floor(tot[t] / cnt[t]) : 0, tr = Math.min(cap, raw), left = raw - tr; sent += tr;
-      return `&lt;article class=&quot;fmk-m&quot; style=&quot;--c:${t ? COL[t] : &#x27;var(--line-2)&#x27;}&quot;&gt;&lt;div class=&quot;fmk-h&quot;&gt;&lt;b&gt;March ${i + 1}&lt;/b&gt;&lt;span class=&quot;fmk-tt&quot;&gt;${t || &#x27;No troops&#x27;}&lt;/span&gt;&lt;span class=&quot;fmk-tr&quot;&gt;${fmt(tr)}&lt;small&gt;troops&lt;/small&gt;&lt;/span&gt;&lt;/div&gt;
+      const t = types[i], raw = t ? Math.floor(tot[t] / cnt[t]) : 0, main = Math.min(cap, raw), left = raw - main;
+      const e = Math.min(eng, cap - main); engLeft += eng - e; sent += main + e;   // the lead&#x27;s troop type first, Engine fills up to max march size
+      return `&lt;article class=&quot;fmk-m&quot; style=&quot;--c:${t ? COL[t] : eng ? COL.Engine : &#x27;var(--line-2)&#x27;}&quot;&gt;&lt;div class=&quot;fmk-h&quot;&gt;&lt;b&gt;March ${i + 1}&lt;/b&gt;&lt;span class=&quot;fmk-tt&quot;&gt;${t || (eng ? &#x27;Engine&#x27; : &#x27;No troops&#x27;)}&lt;/span&gt;&lt;span class=&quot;fmk-tr&quot;&gt;${fmt(main + e)}&lt;small&gt;troops&lt;/small&gt;&lt;/span&gt;&lt;/div&gt;
+        &lt;div class=&quot;fmk-split&quot;&gt;${t ? `&lt;span&gt;&lt;i style=&quot;background:${COL[t]}&quot;&gt;&lt;/i&gt;${fmt(main)} ${t}&lt;/span&gt;` : &#x27;&#x27;}${e ? `&lt;span&gt;&lt;i style=&quot;background:${COL.Engine}&quot;&gt;&lt;/i&gt;${fmt(e)} Engine&lt;/span&gt;` : &#x27;&#x27;}${t &amp;&amp; MAIN.includes(m[0].type) ? `&lt;span class=&quot;sub&quot; style=&quot;margin:0&quot;&gt;${esc0(m[0].name)}&#x27;s troop type&lt;/span&gt;` : t ? `&lt;span class=&quot;sub&quot; style=&quot;margin:0&quot;&gt;${esc0(m[0].name)} leads any type&lt;/span&gt;` : &#x27;&#x27;}&lt;/div&gt;
         ${left &gt; 0 ? `&lt;div class=&quot;fmk-warn&quot;&gt;${fmt(left)} ${t} left over: the march is full.&lt;/div&gt;` : &#x27;&#x27;}
         ${m.map((h, j) =&gt; `&lt;div class=&quot;fmk-hero&quot;&gt;${hpic(h)}&lt;div&gt;&lt;div class=&quot;fmk-hn&quot; data-hero=&quot;${(window.DLS_ID || {})[h.id] || &#x27;&#x27;}&quot;&gt;${esc0(h.name)}&lt;span class=&quot;fmk-role&quot;&gt;${j ? &#x27;Assistant&#x27; : &#x27;Leader&#x27;}&lt;/span&gt;&lt;/div&gt;
           ${j === 0 &amp;&amp; h.zh ? FARM.T.map(x =&gt; ab(x.icon, x.name, &#x27;Talent&#x27;, x.text, 1)).join(&#x27;&#x27;) : &#x27;&#x27;}
           ${h.skills.map(sk =&gt; ab(sk.icon, sk.name, &#x27;Skill&#x27;, sk.text)).join(&#x27;&#x27;)}
           ${j === 1 &amp;&amp; h.zh ? `&lt;div class=&quot;sub&quot; style=&quot;font-size:.74rem;margin:6px 0 0&quot;&gt;Zombie Hunter talents don&#x27;t count from the assistant seat.&lt;/div&gt;` : &#x27;&#x27;}&lt;/div&gt;&lt;/div&gt;`).join(&#x27;&#x27;)}&lt;/article&gt;`;
     }).join(&#x27;&#x27;);
-    const all = TYPES.reduce((a, t) =&gt; a + tot[t], 0), skip = TYPES.filter(t =&gt; !tot[t]);
-    document.getElementById(&#x27;fmk-sum&#x27;).innerHTML = `Each troop type is split evenly over the marches using it, up to your max march size. &lt;b&gt;${fmt(sent)}&lt;/b&gt; of ${fmt(all)} troops sent.${skip.length ? ` No ${skip.join(&#x27; or &#x27;)} troops entered, so no march uses ${skip.length &gt; 1 ? &#x27;them&#x27; : &#x27;it&#x27;}.` : &#x27;&#x27;}${(() =&gt; { const out = TYPES.filter(t =&gt; tot[t] &amp;&amp; !cnt[t]);
-      return out.length ? ` &lt;b style=&quot;color:var(--zh)&quot;&gt;${out.map(t =&gt; fmt(tot[t]) + &#x27; &#x27; + t).join(&#x27; and &#x27;)} not sent: not enough marches for every troop type${N === 3 ? &#x27;, pick 5 marches&#x27; : &#x27;&#x27;}.&lt;/b&gt;` : &#x27;&#x27;; })()}`;
+    const all = TYPES.reduce((a, t) =&gt; a + tot[t], 0), out = MAIN.filter(t =&gt; tot[t] &amp;&amp; !cnt[t]);
+    document.getElementById(&#x27;fmk-sum&#x27;).innerHTML = `Each march gets its &lt;b&gt;lead hero&#x27;s troop type&lt;/b&gt;, split evenly between the marches with that type. &lt;b&gt;Engine&lt;/b&gt; is spread evenly over all ${N} marches${tot.Engine ? ` (${fmt(eng)} each)` : &#x27;, none entered&#x27;}. Max march size is never passed. &lt;b&gt;${fmt(sent)}&lt;/b&gt; of ${fmt(all)} troops sent.`
+      + (engLeft ? ` &lt;b style=&quot;color:var(--zh)&quot;&gt;${fmt(engLeft)} Engine didn&#x27;t fit: the marches are full.&lt;/b&gt;` : &#x27;&#x27;)
+      + (out.length ? ` &lt;b style=&quot;color:var(--zh)&quot;&gt;${out.map(t =&gt; fmt(tot[t]) + &#x27; &#x27; + t).join(&#x27; and &#x27;)} not sent: no march leads with that type${N === 3 ? &#x27;, pick 5 marches&#x27; : &#x27;&#x27;}.&lt;/b&gt;` : &#x27;&#x27;);
   }
   document.querySelectorAll(&#x27;[data-fmn]&#x27;).forEach(b =&gt; b.onclick = () =&gt; { N = +b.dataset.fmn; document.querySelectorAll(&#x27;[data-fmn]&#x27;).forEach(x =&gt; x.setAttribute(&#x27;aria-pressed&#x27;, x === b)); draw(); });
   document.querySelectorAll(&#x27;.fmk-in input&#x27;).forEach(i =&gt; i.oninput = draw);
