@@ -15584,6 +15584,18 @@ window.dlsTalentTree = function (cfg) {
   .sugg .lab { font: 700 0.7rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
   .chk { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--muted); cursor: pointer; }
   .chk input { accent-color: var(--legendary); width: 16px; height: 16px; }
+  .gline { display: grid; gap: 8px; max-width: 720px; }
+  .grow { display: grid; grid-template-columns: 132px 1fr; gap: 12px; align-items: center; background: var(--surface-2); border: 1px solid var(--line); border-left: 4px solid var(--line-2); border-radius: 8px; padding: 8px 12px 8px 8px; }
+  .grow.t-Infantry { border-left-color: var(--infantry); } .grow.t-Rider { border-left-color: var(--rider); } .grow.t-Ranged { border-left-color: var(--ranged); }
+  .gpair { position: relative; width: 124px; height: 104px; }
+  .glead { position: absolute; left: 0; top: 0; width: 96px; height: 96px; border-radius: 10px; overflow: hidden; background: #3a2a1a; border: 2px solid #c9862b; cursor: pointer; }
+  .gdep { position: absolute; right: 0; bottom: 0; width: 52px; height: 52px; border-radius: 8px; overflow: hidden; background: #2a2a3a; border: 2px solid #c9862b; box-shadow: 0 2px 8px #000a; cursor: pointer; }
+  .glead img, .gdep img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .gn { position: absolute; left: 4px; top: 2px; z-index: 1; font: 800 1rem system-ui; color: #fff; text-shadow: 0 1px 3px #000; }
+  .ginfo { display: grid; gap: 4px; min-width: 0; } .ginfo .k { font: 700 0.66rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); } .ginfo .duo { font-weight: 700; }
+  .gsc { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; } .gtot { font: 800 1.5rem/1 system-ui; text-align: center; } .gtot small { display: block; font: 600 .62rem system-ui; color: var(--muted); text-transform: uppercase; }
+  .gsc table { border-collapse: collapse; font-size: .76rem; width: 100%; } .gsc td { padding: 1px 6px 1px 0; color: var(--muted); } .gsc td:first-child { color: var(--text); font-weight: 600; } .gsc td:last-child { text-align: right; color: var(--text); font-weight: 700; }
+  @media (max-width: 560px) { .grow { grid-template-columns: 1fr; } }
   .marches { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
   .march { background: var(--surface-2); border: 1px solid var(--line); border-left: 4px solid var(--line-2); border-radius: 6px; padding: 12px 14px; display: grid; gap: 8px; }
   .march.t-Infantry { border-left-color: var(--infantry); } .march.t-Rider { border-left-color: var(--rider); } .march.t-Ranged { border-left-color: var(--ranged); }
@@ -17090,13 +17102,24 @@ window.dlsTalentTree = function (cfg) {
 
     const label = i =&gt; i === 0 ? `March 1 · main` : `March ${i + 1}`;
     let html = ACTIVE_META ? `` : `&lt;p style=&quot;margin:0; color: var(--muted); font-size: .85rem;&quot;&gt;No arena captures loaded: showing the old guide pairs.&lt;/p&gt;`;
+    // [ROSTER CHANGE 43] game-style vertical lineup: big leader, small deputy in the corner, score breakdown beside each pair
+    const art = f =&gt; { const t = typeof dlsArt === `function` ? dlsArt(f) : [srcOf(f)], c = /\/round\.png$/.test(t[0]) ? [t[0].replace(/round\.png$/, `card.png`), ...t] : t;
+      return `&lt;img src=&quot;${c[0]}&quot; alt=&quot;${nm(f)}&quot; data-alt=&quot;${c.slice(1).join(`|`)}&quot; onerror=&quot;const a=(this.dataset.alt||&#x27;&#x27;).split(&#x27;|&#x27;).filter(Boolean);if(a.length){this.dataset.alt=a.slice(1).join(&#x27;|&#x27;);this.src=a[0]}else{this.remove()}&quot;&gt;`; };
+    const r1 = x =&gt; Math.round(x * 10) / 10;
+    const why = m =&gt; { if (!ACTIVE_META) return `&lt;span class=&quot;src&quot;&gt;${m.p.src}&lt;/span&gt;`;
+      const r = sgCalc(m.L, m.A), b = bonus(m.p);
+      return `&lt;div class=&quot;gsc&quot;&gt;&lt;div class=&quot;gtot&quot;&gt;${r.score + b}&lt;small&gt;score&lt;/small&gt;&lt;/div&gt;&lt;table&gt;
+        &lt;tr&gt;&lt;td&gt;Strength&lt;/td&gt;&lt;td&gt;0.8 × (0.6 × ${r.tl ?? `–`} + 0.4 × ${r.ta ?? `–`})&lt;/td&gt;&lt;td&gt;${r1(r.strength)}&lt;/td&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;td&gt;Pair&lt;/td&gt;&lt;td&gt;${r.n ? `fielded ${r.n10} top-10 / ${r.n} top-30` : `never fielded as a pair`}&lt;/td&gt;&lt;td&gt;${r1(r.pairPts)}&lt;/td&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;td&gt;Troop&lt;/td&gt;&lt;td&gt;${r.troopPts ? `both ${r.troop}` : `mixed troops`}&lt;/td&gt;&lt;td&gt;+${r.troopPts}&lt;/td&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;td&gt;Role&lt;/td&gt;&lt;td&gt;${r.rolePts ? `a hero in a slot top players rarely use` : `leader leads, deputy assists`}&lt;/td&gt;&lt;td&gt;${r.rolePts}&lt;/td&gt;&lt;/tr&gt;
+        ${b ? `&lt;tr&gt;&lt;td&gt;Main&lt;/td&gt;&lt;td&gt;your main troop type&lt;/td&gt;&lt;td&gt;+${b}&lt;/td&gt;&lt;/tr&gt;` : ``}&lt;/table&gt;&lt;/div&gt;`; };
     html += marches.length
-      ? `&lt;div class=&quot;marches&quot;&gt;${marches.map((m, i) =&gt; `
-          &lt;div class=&quot;march t-${m.p.troop}&quot;&gt;
-            &lt;span class=&quot;k&quot;&gt;${label(i)} · ${m.p.troop}&lt;/span&gt;
-            &lt;div class=&quot;duo&quot;&gt;${mini(m.L)} ${nmL(m.L)} &lt;span style=&quot;color:var(--muted)&quot;&gt;+&lt;/span&gt; ${mini(m.A)} ${nmL(m.A)}&lt;/div&gt;
-            &lt;span class=&quot;src&quot;&gt;${m.p.src}&lt;/span&gt;
-            ${m.p.lock ? `&lt;span class=&quot;warn&quot;&gt;Keep ${nmL(m.L)} in the Leader slot&lt;/span&gt;` : ``}
+      ? `&lt;div class=&quot;gline&quot;&gt;${marches.map((m, i) =&gt; `
+          &lt;div class=&quot;grow t-${m.p.troop}&quot;&gt;
+            &lt;div class=&quot;gpair&quot;&gt;&lt;span class=&quot;gn&quot;&gt;${i + 1}&lt;/span&gt;&lt;span class=&quot;glead&quot; data-hero=&quot;${m.L}&quot; title=&quot;${nm(m.L)}&quot;&gt;${art(m.L)}&lt;/span&gt;&lt;span class=&quot;gdep&quot; data-hero=&quot;${m.A}&quot; title=&quot;${nm(m.A)}&quot;&gt;${art(m.A)}&lt;/span&gt;&lt;/div&gt;
+            &lt;div class=&quot;ginfo&quot;&gt;&lt;span class=&quot;k&quot;&gt;${label(i)} · ${m.p.troop}&lt;/span&gt;&lt;div class=&quot;duo&quot;&gt;${nmL(m.L)} &lt;span style=&quot;color:var(--muted)&quot;&gt;+&lt;/span&gt; ${nmL(m.A)}&lt;/div&gt;
+              ${m.p.lock ? `&lt;span class=&quot;warn&quot;&gt;Keep ${nmL(m.L)} in the Leader slot&lt;/span&gt;` : ``}${why(m)}&lt;/div&gt;
           &lt;/div&gt;`).join(``)}&lt;/div&gt;`
       : `&lt;div class=&quot;empty&quot;&gt;None of the guide&#x27;s pairs is complete with your owned heroes yet. Check &lt;b&gt;Next heroes to get&lt;/b&gt; below.&lt;/div&gt;`;
     if (marches.some(m =&gt; m.p.troop.toLowerCase() !== mainClass) &amp;&amp; mainClass !== `any`)
