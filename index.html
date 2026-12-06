@@ -13172,7 +13172,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
       &lt;p class=&quot;muted&quot;&gt;Share = players with this hero anywhere in their lineup. The arrow compares with the previous saved day.&lt;/p&gt;&lt;/header&gt;
     &lt;!-- [META CHANGE] Top 10 movers: usage trend over the good capture days (15+ lineups), icon at the end of its trail --&gt;
     &lt;div class=&quot;mv-wrap&quot;&gt;&lt;div class=&quot;mv-hd&quot;&gt;&lt;b data-share=&quot;movers&quot;&gt;📈 Top 10 movers&lt;/b&gt;&lt;span class=&quot;mv-tag&quot;&gt;early trend&lt;/span&gt;
-      &lt;span class=&quot;utabs mv-tabs&quot;&gt;&lt;button type=&quot;button&quot; data-mv=&quot;up&quot; aria-selected=&quot;true&quot;&gt;▲ Climbing&lt;/button&gt;&lt;button type=&quot;button&quot; data-mv=&quot;down&quot; aria-selected=&quot;false&quot;&gt;▼ Falling&lt;/button&gt;&lt;/span&gt;&lt;/div&gt;
+&lt;/div&gt;
       &lt;p class=&quot;muted&quot; id=&quot;mv-note&quot; style=&quot;font-size:.8rem;margin:0&quot;&gt;&lt;/p&gt;
       &lt;div class=&quot;mv-grid&quot; id=&quot;movers&quot;&gt;&lt;/div&gt;
       &lt;p class=&quot;t10disc&quot; id=&quot;mv-disc&quot; style=&quot;margin:0&quot;&gt;&lt;/p&gt;&lt;/div&gt;
@@ -13368,45 +13368,33 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     if (CR) { document.getElementById(`tldisc`).innerHTML = `📺 &lt;b&gt;Creator Showcase:&lt;/b&gt; a content creator&#x27;s tier list, copied from a screenshot of their video. It doesn&#x27;t change with our captures. Heroes marked &lt;i&gt;Pending&lt;/i&gt; haven&#x27;t been identified yet. &quot;(skin)&quot; entries are the skin versions the creator ranked on their own. The bottom row was cut off in the screenshot, so it may be incomplete.`; return; }
     document.getElementById(`tldisc`).innerHTML = `⚠ &lt;b&gt;This list changes as new days are captured.&lt;/b&gt; Right now it&#x27;s built from &lt;b&gt;${days.length} capture days&lt;/b&gt; (${top} top-10 lineups). A missed player or a new capture can move heroes up or down.`;
   }
-  /* [META CHANGE] Top 10 movers (Sid): popular ≠ strong. A mover is a hero the TOP 10 run more and more while few others have it.
-     Each good capture day (7+ top-10 lineups and 5+ from rank 11 down): gap = share of top-10 lineups with the hero minus share of rank 11+ lineups.
-     Change = average gap of the last 3 good days minus the average before them. Icon sits at the end of its gap trail. */
-  let MVDIR = `up`;
+  /* [META CHANGE] Top 10 movers (Sid&#x27;s rule): heroes the top 10 players have in common (2+ of them run it)
+     that NO player ranked 11-30 has. Follows the day picker (All days = each player&#x27;s latest lineup).
+     Trail = how many top-10 players ran it on each capture day, up to the picked day. */
   function renderMovers() {
     const box = document.getElementById(`movers`); if (!box) return;
-    const lu = d =&gt; DAYS[d].players.filter(p =&gt; p.lineup &amp;&amp; p.lineup.length &amp;&amp; p.rank);
-    // follows the day picker: &quot;as of&quot; the picked day (that day and the ones before it); All days = every day
-    const upto = CUR &amp;&amp; CUR !== `all` ? CUR : `9999`;
-    const good = Object.keys(DAYS).sort().filter(d =&gt; d &lt;= upto).filter(d =&gt; { const L = lu(d); return L.filter(p =&gt; p.rank &lt;= 10).length &gt;= 7 &amp;&amp; L.filter(p =&gt; p.rank &gt; 10).length &gt;= 5; });
-    const note = document.getElementById(`mv-note`);
-    if (good.length &lt; 4) { box.innerHTML = ``; document.getElementById(`mv-disc`).innerHTML = ``; note.textContent = `Needs at least 4 capture days with 7+ top-10 lineups up to ${upto === `9999` ? `today` : upto} (${good.length} so far). Pick a later day or All days.`; return; }
-    const G = {}, T = {}, R = {};
-    good.forEach((d, k) =&gt; { const L = lu(d), top = L.filter(p =&gt; p.rank &lt;= 10), rest = L.filter(p =&gt; p.rank &gt; 10);
-      const cnt = ps =&gt; { const c = {}; ps.forEach(p =&gt; new Set(p.lineup).forEach(id =&gt; c[id] = (c[id] || 0) + 1)); return c; }, ct = cnt(top), cr = cnt(rest);
-      new Set([...Object.keys(ct), ...Object.keys(cr)]).forEach(id =&gt; { const t = (ct[id] || 0) / top.length, r = (cr[id] || 0) / rest.length;
-        (G[id] = G[id] || good.map(() =&gt; 0))[k] = t - r; (T[id] = T[id] || good.map(() =&gt; 0))[k] = t; (R[id] = R[id] || good.map(() =&gt; 0))[k] = r; }); });
-    const avg = a =&gt; a.reduce((x, y) =&gt; x + y, 0) / (a.length || 1);
-    const rows = Object.entries(G).map(([id, ser]) =&gt; ({ id: +id, ser, d: avg(ser.slice(-3)) - avg(ser.slice(0, -3)), t: avg(T[id].slice(-3)), r: avg(R[id].slice(-3)) }))
-      /* a climber must already be ahead at the top: more top-10 players run it than others */ .filter(r =&gt; MVDIR === `up` ? r.d &gt; 0.03 &amp;&amp; r.t &gt; r.r : r.d &lt; -0.03).sort((a, b) =&gt; MVDIR === `up` ? b.d - a.d : a.d - b.d).slice(0, 10);
-    const W = 110, H = 60, all = rows.flatMap(r =&gt; r.ser), lo = Math.min(0, ...all), hi = Math.max(0.01, ...all);
-    const y = v =&gt; H - 4 - (v - lo) / ((hi - lo) || 1) * (H - 14), y0 = y(0);
-    box.innerHTML = rows.map(r =&gt; {
-      const c = MVDIR === `up` ? `var(--ok)` : `var(--bad)`, pts = r.ser.map((v, k) =&gt; [6 + k * (W - 22) / (r.ser.length - 1), y(v)]);
+    const m = view(CUR || `all`), L = m.players.filter(p =&gt; p.lineup &amp;&amp; p.lineup.length &amp;&amp; p.rank);
+    const top = L.filter(p =&gt; p.rank &lt;= 10), mid = L.filter(p =&gt; p.rank &gt; 10 &amp;&amp; p.rank &lt;= 30), note = document.getElementById(`mv-note`);
+    if (top.length &lt; 3) { box.innerHTML = ``; document.getElementById(`mv-disc`).innerHTML = ``; note.textContent = `Not enough top-10 lineups captured for this day (${top.length}). Pick All days.`; return; }
+    const midHas = new Set(mid.flatMap(p =&gt; p.lineup)), cnt = {};
+    top.forEach(p =&gt; new Set(p.lineup).forEach(id =&gt; cnt[id] = (cnt[id] || 0) + 1));
+    const rows = Object.entries(cnt).filter(([id, n]) =&gt; n &gt;= 2 &amp;&amp; !midHas.has(+id)).map(([id, n]) =&gt; ({ id: +id, n })).sort((a, b) =&gt; b.n - a.n).slice(0, 10);
+    // trail: top-10 players running it on each capture day up to the picked one
+    const upto = CUR &amp;&amp; CUR !== `all` ? CUR : `9999`, days = Object.keys(DAYS).sort().filter(d =&gt; d &lt;= upto);
+    const per = id =&gt; days.map(d =&gt; DAYS[d].players.filter(p =&gt; p.rank &amp;&amp; p.rank &lt;= 10 &amp;&amp; p.lineup &amp;&amp; p.lineup.includes(id)).length);
+    const W = 110, H = 60, c = `var(--ok)`;
+    box.innerHTML = rows.map(r =&gt; { const ser = per(r.id), mx = Math.max(1, ...ser), pts = ser.map((v, k) =&gt; [6 + k * (W - 22) / Math.max(1, ser.length - 1), H - 4 - v / mx * (H - 14)]);
       const [lx, ly] = pts[pts.length - 1], path = pts.map(p =&gt; p.map(v =&gt; v.toFixed(1)).join(`,`)).join(` `);
-      const of10 = v =&gt; Math.round(v * 10);
-      return `&lt;div class=&quot;mvr&quot; style=&quot;--c:${c}&quot; title=&quot;${esc(nm(r.id))}: top-10 gap by day ${r.ser.map(v =&gt; (v &gt; 0 ? `+` : ``) + Math.round(v * 100)).join(` → `)} pts&quot;&gt;
+      return `&lt;div class=&quot;mvr&quot; style=&quot;--c:${c}&quot; title=&quot;${esc(nm(r.id))}: top-10 players running it per capture day ${ser.join(` → `)}&quot;&gt;
         &lt;div style=&quot;position:relative&quot;&gt;&lt;svg viewBox=&quot;0 0 ${W} ${H}&quot; preserveAspectRatio=&quot;none&quot; aria-hidden=&quot;true&quot;&gt;
-          &lt;line x1=&quot;0&quot; x2=&quot;${W}&quot; y1=&quot;${y0.toFixed(1)}&quot; y2=&quot;${y0.toFixed(1)}&quot; stroke=&quot;var(--line-2)&quot; stroke-dasharray=&quot;2 3&quot; stroke-width=&quot;1&quot;/&gt;
           &lt;polyline points=&quot;${path}&quot; fill=&quot;none&quot; stroke=&quot;${c}&quot; stroke-width=&quot;2.5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; opacity=&quot;.9&quot;/&gt;
-          ${pts.slice(0, -1).map(([x, yy]) =&gt; `&lt;circle cx=&quot;${x.toFixed(1)}&quot; cy=&quot;${yy.toFixed(1)}&quot; r=&quot;2&quot; fill=&quot;${c}&quot; opacity=&quot;.55&quot;/&gt;`).join(``)}&lt;/svg&gt;
+          ${pts.slice(0, -1).map(([x, y]) =&gt; `&lt;circle cx=&quot;${x.toFixed(1)}&quot; cy=&quot;${y.toFixed(1)}&quot; r=&quot;2&quot; fill=&quot;${c}&quot; opacity=&quot;.55&quot;/&gt;`).join(``)}&lt;/svg&gt;
           &lt;span style=&quot;position:absolute;left:${(lx / W * 100).toFixed(1)}%;top:${(ly / H * 100).toFixed(1)}%&quot;&gt;${pic(r.id).replace(`class=&quot;pic`, `class=&quot;pic mvp`)}&lt;/span&gt;&lt;/div&gt;
-        &lt;div class=&quot;nm&quot;&gt;${nameL(r.id)}&lt;/div&gt;&lt;div class=&quot;dl&quot;&gt;${r.d &gt; 0 ? `▲ +` : `▼ −`}${Math.abs(Math.round(r.d * 100))}&lt;small&gt;pts&lt;/small&gt;&lt;/div&gt;
-        &lt;div class=&quot;of&quot;&gt;top 10: &lt;b&gt;${of10(r.t)}&lt;/b&gt; of 10 · others: ${of10(r.r)} of 10&lt;/div&gt;&lt;/div&gt;`; }).join(``) || `&lt;p class=&quot;muted&quot;&gt;No clear ${MVDIR === `up` ? `climbers` : `fallers`} yet.&lt;/p&gt;`;
-    document.getElementById(`mv-disc`).innerHTML = `⚠ &lt;b&gt;A forecast overview, not a fact.&lt;/b&gt; How it&#x27;s worked out: for each capture day with at least 7 top-10 lineups, we take the share of &lt;b&gt;top-10&lt;/b&gt; lineups that run a hero and subtract the share of &lt;b&gt;rank 11+&lt;/b&gt; lineups that run it. The last 3 of those days are compared with the days before. It only sees the players we captured, ${good.length} days so far, so one missed or extra player can move a hero a lot. Treat it as a hint of where the meta is heading.`;
-    note.innerHTML = `Not raw popularity: a mover is a hero the &lt;b&gt;top 10&lt;/b&gt; run more and more while &lt;b&gt;few others&lt;/b&gt; have it. Trail = top-10 gap per capture day (dashed line = same as everyone else). &lt;b&gt;${upto === `9999` ? `All days` : `As of ` + upto}&lt;/b&gt;: ${good.length} days with 7+ top-10 lineups (${good.map(d =&gt; d.slice(5)).join(`, `)}). ▲/▼ = last 3 days against the days before.`;
+        &lt;div class=&quot;nm&quot;&gt;${nameL(r.id)}&lt;/div&gt;&lt;div class=&quot;dl&quot;&gt;${r.n} of ${top.length}&lt;/div&gt;&lt;div class=&quot;of&quot;&gt;top-10 players&lt;/div&gt;&lt;div class=&quot;of&quot;&gt;none in ranks 11–30&lt;/div&gt;&lt;/div&gt;`; }).join(``)
+      || `&lt;p class=&quot;muted&quot;&gt;No hero is shared by 2+ top-10 players and missing from ranks 11–30 in this view.&lt;/p&gt;`;
+    note.innerHTML = `Heroes &lt;b&gt;2 or more of the top 10&lt;/b&gt; run that &lt;b&gt;nobody ranked 11–30&lt;/b&gt; has. ${CUR === `all` || !CUR ? `&lt;b&gt;All days&lt;/b&gt;: each player&#x27;s latest lineup` : `&lt;b&gt;${CUR}&lt;/b&gt;`} · ${top.length} top-10 and ${mid.length} rank 11–30 lineups. Trail = top-10 players running it on each capture day.`;
+    document.getElementById(`mv-disc`).innerHTML = `⚠ &lt;b&gt;A forecast overview, not a fact.&lt;/b&gt; It only sees the players we captured: a top-10 or rank 11–30 player we missed could already have one of these heroes. Treat it as a hint of what the top players are moving to.`;
   }
-  document.addEventListener(`click`, e =&gt; { const b = e.target.closest(`[data-mv]`); if (!b) return; MVDIR = b.dataset.mv;
-    document.querySelectorAll(`[data-mv]`).forEach(x =&gt; x.setAttribute(`aria-selected`, x === b)); renderMovers(); });
   /* [META CHANGE] 02 What the top 10 run: share among the top 10 vs ranks 11+, sorted by the gap */
   function renderTop10(S) {
     const top = S.ps.filter(p =&gt; p.rank &amp;&amp; p.rank &lt;= 10), rest = S.ps.filter(p =&gt; p.rank &amp;&amp; p.rank &gt; 10);
