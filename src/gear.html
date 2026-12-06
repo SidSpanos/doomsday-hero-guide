@@ -87,14 +87,14 @@
   .aslot[data-r="red"] .ring { background: radial-gradient(circle, #b8352f 0%, #561816 75%); border-color: #ff5a4a; box-shadow: 0 0 14px #ff5a4a66; }
   .aslot[data-r="gold"] .ring { background: radial-gradient(circle, #c99a1e 0%, #5c4308 75%); border-color: #ffd23f; box-shadow: 0 0 16px #ffd23f77; }
   .aslot[data-r="red"] .arar { border-color: #ff5a4a; color: #ffb3aa; } .aslot[data-r="gold"] .arar { border-color: #ffd23f; color: #ffe89a; }
-  #gv-gear .slot .arar { margin-top: 2px; }
-  #gv-gear .slot[data-r] .ring svg { stroke: #fff; }
-  #gv-gear .slot[data-r="green"] .ring { background: radial-gradient(circle, #2f7d3a 0%, #173d1d 75%); border-color: #46c35a; }
-  #gv-gear .slot[data-r="blue"] .ring { background: radial-gradient(circle, #2b62b8 0%, #142c55 75%); border-color: #4a9bff; }
-  #gv-gear .slot[data-r="purple"] .ring { background: radial-gradient(circle, #7a35b8 0%, #351856 75%); border-color: #b36bff; }
-  #gv-gear .slot[data-r="red"] .ring { background: radial-gradient(circle, #b8352f 0%, #561816 75%); border-color: #ff5a4a; }
-  #gv-gear .slot[data-r="green"] .arar { border-color: #46c35a; color: #9be6a6; } #gv-gear .slot[data-r="blue"] .arar { border-color: #4a9bff; color: #a8cdff; }
-  #gv-gear .slot[data-r="purple"] .arar { border-color: #b36bff; color: #dbb8ff; } #gv-gear .slot[data-r="red"] .arar { border-color: #ff5a4a; color: #ffb3aa; }
+  #gv-gear .slot .arar, #gv-ws .slot .arar { margin-top: 2px; }
+  #gv-gear .slot[data-r] .ring svg, #gv-ws .slot[data-r] .ring svg { stroke: #fff; }
+  #gv-gear .slot[data-r="green"] .ring, #gv-ws .slot[data-r="green"] .ring { background: radial-gradient(circle, #2f7d3a 0%, #173d1d 75%); border-color: #46c35a; }
+  #gv-gear .slot[data-r="blue"] .ring, #gv-ws .slot[data-r="blue"] .ring { background: radial-gradient(circle, #2b62b8 0%, #142c55 75%); border-color: #4a9bff; }
+  #gv-gear .slot[data-r="purple"] .ring, #gv-ws .slot[data-r="purple"] .ring { background: radial-gradient(circle, #7a35b8 0%, #351856 75%); border-color: #b36bff; }
+  #gv-gear .slot[data-r="red"] .ring, #gv-ws .slot[data-r="red"] .ring { background: radial-gradient(circle, #b8352f 0%, #561816 75%); border-color: #ff5a4a; }
+  #gv-gear .slot[data-r="green"] .arar, #gv-ws .slot[data-r="green"] .arar { border-color: #46c35a; color: #9be6a6; } #gv-gear .slot[data-r="blue"] .arar, #gv-ws .slot[data-r="blue"] .arar { border-color: #4a9bff; color: #a8cdff; }
+  #gv-gear .slot[data-r="purple"] .arar, #gv-ws .slot[data-r="purple"] .arar { border-color: #b36bff; color: #dbb8ff; } #gv-gear .slot[data-r="red"] .arar, #gv-ws .slot[data-r="red"] .arar { border-color: #ff5a4a; color: #ffb3aa; }
   /* [GEAR CHANGE 7] item rarity per slot: green / blue / purple, like the game's armament frames */
   .arar { font: 600 .72rem system-ui; padding: 3px 4px; border-radius: 5px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--muted); cursor: pointer; }
   .aslot[data-r] .ring svg { stroke: #fff; }
@@ -380,13 +380,15 @@
     (ARMI[t] = ARMI[t] || {})[k] = sel.value; if (!sel.value) delete ARMI[t][k]; try { localStorage.setItem(`dls-arm-items`, JSON.stringify(ARMI)); } catch (e) {} armItems(); }));
   document.querySelectorAll(`.apick`).forEach(b => b.addEventListener(`click`, () => { armPick(b.dataset.at); armItems(); }));
   { let a0 = `infantry`; try { a0 = localStorage.getItem(`dls-arm-focus`) || `infantry`; } catch (e) {} armPick(a0); armItems(); }
-  /* [GEAR CHANGE 8] Main gear items: rarity per slot, one set (saved) */
-  let GEARI = {}; try { GEARI = JSON.parse(localStorage.getItem(`dls-gear-items`) || `{}`) || {}; } catch (e) {}
-  document.querySelectorAll(`#gv-gear .slot[data-slot]`).forEach(sl => {
-    sl.insertAdjacentHTML(`beforeend`, `<select class="arar" aria-label="Item rarity"><option value="">— none</option><option value="green">Green</option><option value="blue">Blue</option><option value="purple">Purple</option><option value="red">Red</option></select>`);
-    const sel = sl.querySelector(`.arar`), k = sl.dataset.slot, show = () => { const r = GEARI[k] || ``; sel.value = r; if (r) sl.dataset.r = r; else delete sl.dataset.r; };
-    sel.addEventListener(`change`, () => { if (sel.value) GEARI[k] = sel.value; else delete GEARI[k]; try { localStorage.setItem(`dls-gear-items`, JSON.stringify(GEARI)); } catch (e) {} show(); });
-    show();
+  /* [GEAR CHANGE 8/10] item rarity per slot, Green to Red: Main gear (dls-gear-items) and Workshop (dls-ws-items), each saved separately */
+  [[`#gv-gear`, `dls-gear-items`], [`#gv-ws`, `dls-ws-items`]].forEach(([box, key]) => {
+    let ITEMS = {}; try { ITEMS = JSON.parse(localStorage.getItem(key) || `{}`) || {}; } catch (e) {}
+    document.querySelectorAll(`${box} .slot[data-slot]`).forEach(sl => {
+      sl.insertAdjacentHTML(`beforeend`, `<select class="arar" aria-label="Item rarity"><option value="">— none</option><option value="green">Green</option><option value="blue">Blue</option><option value="purple">Purple</option><option value="red">Red</option></select>`);
+      const sel = sl.querySelector(`.arar`), k = sl.dataset.slot, show = () => { const r = ITEMS[k] || ``; sel.value = r; if (r) sl.dataset.r = r; else delete sl.dataset.r; };
+      sel.addEventListener(`change`, () => { if (sel.value) ITEMS[k] = sel.value; else delete ITEMS[k]; try { localStorage.setItem(key, JSON.stringify(ITEMS)); } catch (e) {} show(); });
+      show();
+    });
   });
   function gView(v) {
     document.querySelectorAll(`[data-gv]`).forEach(b => b.setAttribute(`aria-selected`, b.dataset.gv === v));
