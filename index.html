@@ -266,6 +266,21 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 
   .stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; align-items: start; }
+  /* [GEAR CHANGE 3] workshop view */
+  .gtabs { display: flex; gap: 8px; } .gtabs button { font: 700 .8rem/1 var(--mono); padding: 10px 16px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--surface); color: var(--muted); cursor: pointer; }
+  .gtabs button[aria-selected=&quot;true&quot;] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+  #gv-ws:not([hidden]) { display: grid; gap: 12px; } .ws-why p { margin: 0; color: var(--muted); } .ws-why b { color: var(--text); }
+  .ws-h { margin: 6px 0 0; }
+  .ws-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .ws-col { border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: 8px; padding: 12px; background: var(--surface-2); display: grid; gap: 8px; align-content: start; }
+  .ws-col.off { opacity: .45; } .ws-col .k { font: 700 .7rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--c); }
+  .ws-dev { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; } .ws-dev span { font: 700 .7rem/1.4 var(--mono); color: var(--muted); }
+  .ws-col p { margin: 0; font-size: .85rem; color: var(--muted); }
+  .ws-parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+  .ws-part { border: 1px solid var(--line); border-left: 4px solid var(--pc); border-radius: 0; padding: 10px 12px; background: var(--surface-2); display: grid; gap: 4px; }
+  .ws-part .slotn { font: 700 .66rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .ws-part .v { font: 700 .8rem/1.3 system-ui; } .ws-part .up { color: #3ddc84; } .ws-part .dn { color: #ff6b6b; } .ws-part .nt { color: var(--muted); }
+  @media (max-width: 640px) { .ws-cols { grid-template-columns: 1fr; } }
   .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px; }
 
   /* Slot layout mirrors the in-game equipment screen */
@@ -338,6 +353,19 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   &lt;!-- [GEAR CHANGE 2] how much of your roster&#x27;s strength sits in each troop type --&gt;
   &lt;div class=&quot;lean&quot; id=&quot;lean&quot; hidden&gt;&lt;/div&gt;
 
+  &lt;!-- [GEAR CHANGE 3] views: squad gear | workshop (same main troop type) --&gt;
+  &lt;nav class=&quot;gtabs&quot; role=&quot;tablist&quot; aria-label=&quot;Gear views&quot;&gt;&lt;button type=&quot;button&quot; data-gv=&quot;gear&quot; aria-selected=&quot;true&quot;&gt;🎒 Squad gear&lt;/button&gt;&lt;button type=&quot;button&quot; data-gv=&quot;ws&quot; aria-selected=&quot;false&quot;&gt;🔧 Workshop&lt;/button&gt;&lt;/nav&gt;
+  &lt;div id=&quot;gv-ws&quot; hidden&gt;
+    &lt;div class=&quot;panel ws-why&quot;&gt;&lt;h2 style=&quot;margin:0 0 6px&quot;&gt;Stick with one troop type&lt;/h2&gt;
+      &lt;p&gt;Every Workshop device and most vehicle parts boost &lt;b&gt;one troop type&lt;/b&gt;, and some boost one type while &lt;b&gt;cutting another&lt;/b&gt;. Upgrading all three spreads the same materials three ways, and boosting a type your heroes and gear aren&#x27;t built for wastes them. Pick your main troop above, max its two devices, and fit vehicle parts that help it.&lt;/p&gt;&lt;/div&gt;
+    &lt;h3 class=&quot;ws-h&quot;&gt;Workshop devices&lt;/h3&gt;
+    &lt;div class=&quot;ws-cols&quot; id=&quot;ws-dev&quot;&gt;&lt;/div&gt;
+    &lt;h3 class=&quot;ws-h&quot;&gt;Vehicle parts&lt;/h3&gt;
+    &lt;div class=&quot;ws-parts&quot; id=&quot;ws-parts&quot;&gt;&lt;/div&gt;
+    &lt;p class=&quot;note&quot; style=&quot;margin:10px 0 0&quot;&gt;Parts listed are the Bourbon 1500&#x27;s. Other parts show the same troop lines once you have them: check the green (helps) and red (cuts) lines in the game.&lt;/p&gt;
+  &lt;/div&gt;
+
+  &lt;div id=&quot;gv-gear&quot;&gt;
   &lt;div class=&quot;stage&quot;&gt;
     &lt;div class=&quot;panel&quot;&gt;
       &lt;div class=&quot;slots&quot; id=&quot;slots&quot;&gt;
@@ -386,8 +414,9 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
         &lt;tr&gt;&lt;td class=&quot;t-all&quot;&gt;All squads&lt;/td&gt;&lt;td colspan=&quot;2&quot;&gt;Pouch: Squad Counter DMG + Squad basic attack DMG&lt;/td&gt;&lt;td&gt;Middle (centre)&lt;/td&gt;&lt;/tr&gt;
       &lt;/tbody&gt;
     &lt;/table&gt;
-    &lt;p class=&quot;note&quot; style=&quot;margin: 12px 0 0;&quot;&gt;Based on the Survivor-tier set. Every piece also has a shelter/economy stat and an Adventure stat that don&#x27;t depend on troop type. If a higher-tier piece shows a different troop line for its slot, update this map.&lt;/p&gt;
+    &lt;p class=&quot;note&quot; style=&quot;margin: 12px 0 0;&quot; data-gearnote&gt;Based on the Survivor-tier set. Every piece also has a shelter/economy stat and an Adventure stat that don&#x27;t depend on troop type. If a higher-tier piece shows a different troop line for its slot, update this map.&lt;/p&gt;
   &lt;/section&gt;
+  &lt;/div&gt;
 &lt;/div&gt;
 
 &lt;script&gt;
@@ -435,6 +464,37 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   let start = `infantry`;
   try { const s = localStorage.getItem(`dls-gear-focus`); if (PLAN[s]) start = s; } catch (e) {}
   setTroop(start);
+  /* ---------- [GEAR CHANGE 3] Workshop: which devices and vehicle parts help your main troop type (no numbers needed: the point is the troop type) ---------- */
+  const WS_DEV = { infantry: [[`Engine Mod Kit`, `ATK`], [`Light Armor Kit`, `DEF`]], rider: [[`Light Weapon Kit`, `ATK`], [`Power Mod Tech`, `DEF`]], ranged: [[`Light Fire-Control`, `ATK`], [`Light Protection`, `DEF`]] };
+  const WS_COL = { infantry: `var(--infantry)`, rider: `var(--rider)`, ranged: `var(--ranged)` };
+  // [slot, part, helps (troop types), cuts (troop types), what else it gives]
+  const WS_PARTS = [
+    [`Weapon`, `M3 Mounted HMG`, [`infantry`], [`ranged`], `Infantry ATK up, Ranged ATK down`],
+    [`Front`, `Rampart Front Armor`, [`infantry`], [`rider`], `Infantry DEF up, Rider DEF down`],
+    [`Tire`, `AT-55 Tire`, [`infantry`, `rider`], [], `Infantry and Rider travel speed`],
+    [`Engine`, `MTU4000 &quot;Behemoth&quot; Engine`, [], [], `All squads: firepower, fewer training materials`],
+    [`Armor`, `Monolith Body Armor`, [], [], `All squads: protection, heal speed`],
+    [`Chassis`, `Northpointer Chassis`, [], [], `Load and gathering (no troop type)`],
+  ];
+  function wsRender(t) {
+    const N = { infantry: `Infantry`, rider: `Rider`, ranged: `Ranged` };
+    document.getElementById(`ws-dev`).innerHTML = Object.keys(WS_DEV).map(k =&gt; `&lt;div class=&quot;ws-col${k === t ? `` : ` off`}&quot; style=&quot;--c:${WS_COL[k]}&quot;&gt;
+      &lt;span class=&quot;k&quot;&gt;${k === t ? `✅ Your main · upgrade these` : `Later · only after your main is maxed`}&lt;/span&gt;&lt;b&gt;${N[k]}&lt;/b&gt;
+      ${WS_DEV[k].map(([d, s]) =&gt; `&lt;div class=&quot;ws-dev&quot;&gt;${d}&lt;span&gt;${N[k]} ${s}&lt;/span&gt;&lt;/div&gt;`).join(``)}
+      &lt;p&gt;${k === t ? `Both devices boost every ${N[k]} march. Put your Workshop materials here first.` : `Boosts ${N[k]} marches only. Upgrading it splits materials away from your ${N[t]} squads.`}&lt;/p&gt;&lt;/div&gt;`).join(``);
+    document.getElementById(`ws-parts`).innerHTML = WS_PARTS.map(([slot, part, up, dn, txt]) =&gt; {
+      const v = dn.includes(t) ? [`dn`, `⚠ Cuts your ${N[t]} squads: swap it for a part that suits ${N[t]}`] : up.includes(t) ? [`up`, `✅ Helps your ${N[t]} squads`] : up.length ? [`nt`, `Helps ${up.map(x =&gt; N[x]).join(` and `)}, not your ${N[t]}`] : [`nt`, `Neutral: works for any troop type`];
+      return `&lt;div class=&quot;ws-part&quot; style=&quot;--pc:${v[0] === `up` ? `#3ddc84` : v[0] === `dn` ? `#ff6b6b` : `var(--line-2)`}&quot;&gt;&lt;span class=&quot;slotn&quot;&gt;${slot}&lt;/span&gt;&lt;b&gt;${part}&lt;/b&gt;&lt;span class=&quot;nt&quot; style=&quot;font-size:.78rem&quot;&gt;${txt}&lt;/span&gt;&lt;span class=&quot;v ${v[0]}&quot;&gt;${v[1]}&lt;/span&gt;&lt;/div&gt;`; }).join(``);
+  }
+  wsRender(start);
+  { const _st = setTroop; setTroop = function (t) { _st(t); wsRender(t); }; }
+  function gView(v) {
+    document.querySelectorAll(`[data-gv]`).forEach(b =&gt; b.setAttribute(`aria-selected`, b.dataset.gv === v));
+    document.getElementById(`gv-ws`).hidden = v !== `ws`; document.getElementById(`gv-gear`).hidden = v !== `gear`;
+    try { localStorage.setItem(`dls-gear-view`, v); } catch (e) {}
+  }
+  document.querySelectorAll(`[data-gv]`).forEach(b =&gt; b.addEventListener(`click`, () =&gt; gView(b.dataset.gv)));
+  try { const gv = localStorage.getItem(`dls-gear-view`); if (gv === `ws`) gView(`ws`); } catch (e) {}
   /* ---------- [GEAR CHANGE 2] troop lean: share of your roster&#x27;s strength per troop type ---------- */
   function lean() {
     let own = [], R = {}; try { own = JSON.parse(localStorage.getItem(`dls-owned`) || `[]`) || []; R = JSON.parse(localStorage.getItem(`dls-mvp`) || `{}`) || {}; } catch (e) {}
