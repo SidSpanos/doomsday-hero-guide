@@ -308,12 +308,10 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   .arm-ring { position: absolute; left: 50%; top: 47%; width: 66%; aspect-ratio: 1; transform: translate(-50%, -50%); border: 2px solid var(--line-2); border-radius: 50%; opacity: .5; }
   .aslot { position: absolute; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 6px; }
   .aslot .ring { width: 74px; height: 74px; } .aslot .lbl { font-weight: 700; font-size: .85rem; }
-  /* [GEAR CHANGE 8/9] item grades for Main gear and Armament: green &lt; blue &lt; purple &lt; red &lt; gold */
+  /* [GEAR CHANGE 8/9] item grades: Main gear green &lt; blue &lt; purple &lt; red; Armament adds gold after red */
   .aslot[data-r=&quot;red&quot;] .ring { background: radial-gradient(circle, #b8352f 0%, #561816 75%); border-color: #ff5a4a; box-shadow: 0 0 14px #ff5a4a66; }
   .aslot[data-r=&quot;gold&quot;] .ring { background: radial-gradient(circle, #c99a1e 0%, #5c4308 75%); border-color: #ffd23f; box-shadow: 0 0 16px #ffd23f77; }
   .aslot[data-r=&quot;red&quot;] .arar { border-color: #ff5a4a; color: #ffb3aa; } .aslot[data-r=&quot;gold&quot;] .arar { border-color: #ffd23f; color: #ffe89a; }
-  #gv-gear .slot[data-r=&quot;gold&quot;] .ring { background: radial-gradient(circle, #c99a1e 0%, #5c4308 75%); border-color: #ffd23f; }
-  #gv-gear .slot[data-r=&quot;gold&quot;] .arar { border-color: #ffd23f; color: #ffe89a; }
   #gv-gear .slot .arar { margin-top: 2px; }
   #gv-gear .slot[data-r] .ring svg { stroke: #fff; }
   #gv-gear .slot[data-r=&quot;green&quot;] .ring { background: radial-gradient(circle, #2f7d3a 0%, #173d1d 75%); border-color: #46c35a; }
@@ -610,7 +608,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   /* [GEAR CHANGE 8] Main gear items: rarity per slot, one set (saved) */
   let GEARI = {}; try { GEARI = JSON.parse(localStorage.getItem(`dls-gear-items`) || `{}`) || {}; } catch (e) {}
   document.querySelectorAll(`#gv-gear .slot[data-slot]`).forEach(sl =&gt; {
-    sl.insertAdjacentHTML(`beforeend`, `&lt;select class=&quot;arar&quot; aria-label=&quot;Item rarity&quot;&gt;&lt;option value=&quot;&quot;&gt;— none&lt;/option&gt;&lt;option value=&quot;green&quot;&gt;Green&lt;/option&gt;&lt;option value=&quot;blue&quot;&gt;Blue&lt;/option&gt;&lt;option value=&quot;purple&quot;&gt;Purple&lt;/option&gt;&lt;option value=&quot;red&quot;&gt;Red&lt;/option&gt;&lt;option value=&quot;gold&quot;&gt;Gold&lt;/option&gt;&lt;/select&gt;`);
+    sl.insertAdjacentHTML(`beforeend`, `&lt;select class=&quot;arar&quot; aria-label=&quot;Item rarity&quot;&gt;&lt;option value=&quot;&quot;&gt;— none&lt;/option&gt;&lt;option value=&quot;green&quot;&gt;Green&lt;/option&gt;&lt;option value=&quot;blue&quot;&gt;Blue&lt;/option&gt;&lt;option value=&quot;purple&quot;&gt;Purple&lt;/option&gt;&lt;option value=&quot;red&quot;&gt;Red&lt;/option&gt;&lt;/select&gt;`);
     const sel = sl.querySelector(`.arar`), k = sl.dataset.slot, show = () =&gt; { const r = GEARI[k] || ``; sel.value = r; if (r) sl.dataset.r = r; else delete sl.dataset.r; };
     sel.addEventListener(`change`, () =&gt; { if (sel.value) GEARI[k] = sel.value; else delete GEARI[k]; try { localStorage.setItem(`dls-gear-items`, JSON.stringify(GEARI)); } catch (e) {} show(); });
     show();

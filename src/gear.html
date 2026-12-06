@@ -83,12 +83,10 @@
   .arm-ring { position: absolute; left: 50%; top: 47%; width: 66%; aspect-ratio: 1; transform: translate(-50%, -50%); border: 2px solid var(--line-2); border-radius: 50%; opacity: .5; }
   .aslot { position: absolute; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 6px; }
   .aslot .ring { width: 74px; height: 74px; } .aslot .lbl { font-weight: 700; font-size: .85rem; }
-  /* [GEAR CHANGE 8/9] item grades for Main gear and Armament: green < blue < purple < red < gold */
+  /* [GEAR CHANGE 8/9] item grades: Main gear green < blue < purple < red; Armament adds gold after red */
   .aslot[data-r="red"] .ring { background: radial-gradient(circle, #b8352f 0%, #561816 75%); border-color: #ff5a4a; box-shadow: 0 0 14px #ff5a4a66; }
   .aslot[data-r="gold"] .ring { background: radial-gradient(circle, #c99a1e 0%, #5c4308 75%); border-color: #ffd23f; box-shadow: 0 0 16px #ffd23f77; }
   .aslot[data-r="red"] .arar { border-color: #ff5a4a; color: #ffb3aa; } .aslot[data-r="gold"] .arar { border-color: #ffd23f; color: #ffe89a; }
-  #gv-gear .slot[data-r="gold"] .ring { background: radial-gradient(circle, #c99a1e 0%, #5c4308 75%); border-color: #ffd23f; }
-  #gv-gear .slot[data-r="gold"] .arar { border-color: #ffd23f; color: #ffe89a; }
   #gv-gear .slot .arar { margin-top: 2px; }
   #gv-gear .slot[data-r] .ring svg { stroke: #fff; }
   #gv-gear .slot[data-r="green"] .ring { background: radial-gradient(circle, #2f7d3a 0%, #173d1d 75%); border-color: #46c35a; }
@@ -385,7 +383,7 @@
   /* [GEAR CHANGE 8] Main gear items: rarity per slot, one set (saved) */
   let GEARI = {}; try { GEARI = JSON.parse(localStorage.getItem(`dls-gear-items`) || `{}`) || {}; } catch (e) {}
   document.querySelectorAll(`#gv-gear .slot[data-slot]`).forEach(sl => {
-    sl.insertAdjacentHTML(`beforeend`, `<select class="arar" aria-label="Item rarity"><option value="">— none</option><option value="green">Green</option><option value="blue">Blue</option><option value="purple">Purple</option><option value="red">Red</option><option value="gold">Gold</option></select>`);
+    sl.insertAdjacentHTML(`beforeend`, `<select class="arar" aria-label="Item rarity"><option value="">— none</option><option value="green">Green</option><option value="blue">Blue</option><option value="purple">Purple</option><option value="red">Red</option></select>`);
     const sel = sl.querySelector(`.arar`), k = sl.dataset.slot, show = () => { const r = GEARI[k] || ``; sel.value = r; if (r) sl.dataset.r = r; else delete sl.dataset.r; };
     sel.addEventListener(`change`, () => { if (sel.value) GEARI[k] = sel.value; else delete GEARI[k]; try { localStorage.setItem(`dls-gear-items`, JSON.stringify(GEARI)); } catch (e) {} show(); });
     show();
