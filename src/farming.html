@@ -176,7 +176,7 @@
     <header><span class="mf-pill" style="background:var(--zh);color:#1a1205">Preview · example heroes</span><h2>Farming marches</h2>
       <p class="sub" style="margin:0;">Pick 3 or 5 farming marches and enter how many troops you have of each type: every march gets an even share. Each hero shows the talents and skills that matter for farming.</p></header>
     <div class="fmk-bar"><span class="sub" style="margin:0 6px 0 0">Farming marches</span><button type="button" data-fmn="3" aria-pressed="true">3 marches</button><button type="button" data-fmn="5" aria-pressed="false">5 marches</button><button type="button" data-fmn="boost" aria-pressed="false">Boost</button></div>
-    <p class="sub" id="fmk-boostnote" style="margin:0" hidden><b style="color:var(--zh)">Boost:</b> Martin, Russell and Kris lead. Their EXP skill boosts <b>both</b> the leader and the assistant, so the hero you want to level sits as assistant and gets the extra EXP. Martin and Russell's Zombie Hunter talents still add <b>+18% squad EXP</b> when they lead. Pick the hero to level for each march.</p>
+    <p class="sub" id="fmk-boostnote" style="margin:0" hidden><b style="color:var(--zh)">Boost:</b> Martin, Russell and Lee Seung-won lead. Martin and Russell's EXP skill boosts <b>both</b> the leader and the assistant, so the hero you want to level sits as assistant and gets the extra EXP. All three have the <b>Zombie Hunter tree</b>: +18% squad EXP, more loot and less stamina when they lead. Pick the hero to level for each march.</p>
     <div class="fmk-bar" id="fmk-extra" style="display:none"></div>
     <div class="fmk-in">
       <label><span><i style="background:var(--infantry)"></i>Infantry</span><input type="number" id="fmk-Infantry" value="60000" step="1000" min="0"></label>
@@ -321,7 +321,7 @@
   const hpic = h => { const sl = h.slug || (window.DLS_ID || {})[h.id]; return `<span class="pic">${h.empty ? '?' : esc0(h.name.slice(0, 1))}${window.dlsImg && sl ? dlsImg(sl, '') : ''}</span>`; };
   const esc0 = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   let N = 3, MODE = 'march';
-  // [FARMING CHANGE 7/8] Boost: EXP leads (Martin, Russell, Kris) with the hero you want to level as assistant, plus 2 optional extra marches
+  // [FARMING CHANGE 7/8] Boost: leads Martin, Russell, Lee (Kris demoted) with the hero you want to level as assistant, plus 2 optional extra marches
   // where you pick both heroes. Saved on this device. FARM.H = every hero's farming skills, EXP boost and talent trees.
   let BST = (() => { try { const v = JSON.parse(localStorage.getItem('dls-farm-boost2') || 'null'); if (v && v.x) return v; } catch (e) {}
     let a = []; try { a = JSON.parse(localStorage.getItem('dls-farm-boost') || '[]'); } catch (e) {}
@@ -512,7 +512,8 @@
     const tags = f => (P[f] || []).map(t => Array.isArray(t) ? t[0] : t);
     const troop = f => { const t = tags(f)[0] || ``; return /Infantry/.test(t) ? `Infantry` : /Rider/.test(t) ? `Rider` : /Ranged/.test(t) ? `Ranged` : ``; };
     // [FARMING CHANGE 9] leader rank = EXP the march gains: Zombie Hunter tree (Practical Experience +18% squad EXP, only when leading)
-    // + the hero's EXP skill (boosts leader AND assistant, from either seat). Martin 50+18, Russell 35+18, Kris 20, Jaden 18...
+    // + the hero's EXP skill (boosts leader AND assistant, from either seat). The tree also brings more loot and less stamina (+10 on the rank),
+    // so a Zombie Hunter lead beats an EXP-skill-only lead like Kris (demoted, Sid). Lee is preferred over Jaden on a tie.
     const FH = (typeof FARM !== 'undefined' && FARM.H) || {}, xs = f => (FH[f] || {}).exp || 0;
     const xskill = f => ((FH[f] || {}).skills || []).find(k => k.exp);
     const guideLead = LEADERS.map(l => l.f);
@@ -520,8 +521,8 @@
       const zh = tags(f).includes(`Zombie Hunter`), sk = xskill(f), e = (zh ? 18 : 0) + xs(f);
       // tree shown on the card: Zombie Hunter when it has it, otherwise Support (Gather does nothing for zombies)
       const tree = zh ? `Zombie Hunter` : tags(f).includes(`Support`) ? `Support` : ``;
-      return { f, zh, e, tree, s: e + (guideLead.includes(f) ? 0.5 : 0) - (fa.includes(f) ? 0.25 : 0),
-        why: [zh ? `Zombie Hunter tree +18% squad EXP` : tree ? `${tree} tree` : ``, sk ? `${sk.name} +${xs(f)}% EXP (both heroes)` : ``].filter(Boolean).join(` · `) || `guide-tested leader` }; })
+      return { f, zh, e, tree, s: e + (zh ? 10 : 0) + ({ 'lee-seung-won': 1, kris: -5 }[f] || 0) + (guideLead.includes(f) ? 0.5 : 0) - (fa.includes(f) ? 0.25 : 0),
+        why: [zh ? `Zombie Hunter tree: +18% squad EXP, more loot, less stamina` : tree ? `${tree} tree` : ``, sk ? `${sk.name} +${xs(f)}% EXP (both heroes)` : ``].filter(Boolean).join(` · `) || `guide-tested leader` }; })
       .sort((a, b) => b.s - a.s);
     if (!own.length) { if (window.dlsReport) dlsReport('farming', 'Farming lead', []); box.innerHTML = `<div class="sub">Mark the heroes you own on the <b>Roster</b> tab and your farming lineup appears here.</div>`; document.getElementById(`my-farm-note`).textContent = ``; return; }
     const useL = leaders.slice(0, 3), used = new Set(useL.map(l => l.f));

@@ -201,9 +201,9 @@ def _theory():
     return out
 TIER_DRAG_JS = '<script>' + open(srcf('tier_drag.js'), encoding='utf-8').read() + '</script>'  # [BUILD CHANGE 31]
 # [BUILD CHANGE 32] Farming marches preview: example lineups with each hero's farming skills (icons + max values) and the Zombie Hunter talents
-FARM_LINEUP = [[('lee', ['2']), ('martin', ['3'])], [('jaden', ['2']), ('russell', ['3', '2'])], [('peggy', ['3']), ('kris', ['4'])],
+FARM_LINEUP = [[('lee', ['2']), ('martin', ['3'])], [('jaden', ['2']), ('russell', ['3', '2'])], [('peggy', ['3']), ('samuel', ['3'])],   # Kris demoted (Sid): no Zombie Hunter tree
                [('cynthia', ['4']), ('park-dong-wook', ['2'])], [('catherine-calamity', ['3']), ('akemi', ['3'])]]
-FARM_BOOST = [('martin', ['3']), ('russell', ['3', '2']), ('kris', ['4'])]   # EXP leads: their skill boosts leader AND assistant
+FARM_BOOST = [('martin', ['3']), ('russell', ['3', '2']), ('lee', ['2'])]   # EXP leads (skill boosts leader AND assistant) + Lee: full Zombie Hunter tree. Kris demoted (Sid)
 FARM_TALENTS = [('Practical Experience', 'exp', 'Squad EXP from killing zombies +18%'), ('Perfect Policy', 'ps', '−8 stamina when attacking zombies'),
                 ('Spoils of Battle', 'resource', '15 bonus Random Resource Pack III when spending stamina on zombies'), ('Post-War Aid', 'zombie2', 'Heals some lightly wounded after killing zombies')]
 def _farm_marches():
