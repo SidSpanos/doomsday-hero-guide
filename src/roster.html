@@ -358,6 +358,13 @@
   .subtabs button[aria-selected="true"] { color: var(--text); border-bottom-color: #b388ff; }
   body.lb-on .wrap > :not(header):not(.subtabs):not(#lb) { display: none !important; }
   body.fo-on .wrap > :not(header):not(.subtabs):not(#fo) { display: none !important; }
+  body.iv-on .wrap > :not(header):not(.subtabs):not(#iv) { display: none !important; }
+  .iv-sec { display: grid; gap: 10px; margin: 0 0 22px; } .iv-sec h3 { margin: 0; display: flex; align-items: center; gap: 8px; } .iv-sec h3 small { font: 600 .75rem system-ui; color: var(--muted, #a098b0); }
+  .iv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+  .iv-card { display: grid; grid-template-columns: 56px 1fr auto; gap: 10px; align-items: center; background: #111118; border: 1px solid #302840; border-left: 3px solid var(--fc); border-radius: 8px; padding: 8px 10px; }
+  .iv-card .pic { width: 56px; height: 56px; cursor: pointer; } .iv-card b { cursor: pointer; } .iv-card small { display: block; color: var(--muted, #a098b0); font-size: .76rem; line-height: 1.35; }
+  .iv-card button { border: 0; background: transparent; color: var(--muted, #a098b0); cursor: pointer; font-size: 1rem; } .iv-card button:hover { color: #fff; }
+  .iv-empty { color: var(--muted, #a098b0); font-size: .85rem; padding: 12px; border: 1px dashed #302840; border-radius: 8px; }
   .calc-how { margin-top: 8px; font-size: .86rem; color: var(--muted); } .calc-how summary { cursor: pointer; color: var(--text); font-weight: 700; }
   .calc-how ul { margin: 8px 0; padding-left: 1.2rem; display: grid; gap: 4px; } .calc-how b { color: var(--text); }
   .fo-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
@@ -466,7 +473,14 @@
     <button type="button" role="tab" data-rview="roster" aria-selected="true">Roster</button>
     <button type="button" role="tab" data-rview="builder" aria-selected="false">⚔ Lineup builder</button>
     <button type="button" role="tab" data-rview="focus" aria-selected="false">⭐ Focus</button>
+    <button type="button" role="tab" data-rview="invest" aria-selected="false">💰 Investment</button>
   </nav>
+  <!-- [ROSTER CHANGE 39] Investment: heroes tracked for the Roulette Wheel and All-Star Night -->
+  <section id="iv" hidden aria-label="Investment">
+    <div class="lb-where" role="note"><span>💰 You're in <b>Investment</b>: heroes you plan to get or invest in from the <b>Roulette Wheel</b> and <b>All-Star Night</b>. Tag them with <b>🎡 Track for Roulette Wheel</b> or <b>🌟 Track for All-Star Night</b> on any hero card in the Roster view.</span>
+      <button type="button" data-rview="roster">← Back to the Roster view</button></div>
+    <div id="iv-body"></div>
+  </section>
   <!-- [ROSTER CHANGE 36] Focus: which owned heroes to level first, from every page's top picks -->
   <section id="fo" hidden aria-label="Focus">
     <div class="lb-where" role="note"><span>⭐ You're in <b>Focus</b>: who to level first, from the heroes you own. Hero cards and <b>Owned</b> marks are on the <b>Roster</b> view.</span>
@@ -769,7 +783,10 @@
   const FOCUS_LISTS = [
     { id: `arena`, label: `Arena`, icon: `🎯`, color: `#ffd23f`, note: `Arena of Glory squads` },
     // [ROSTER CHANGE 38] Leveling track: heroes you're levelling (Farming puts them in the assistant seat). The FOCUS view's top picks join it automatically.
-    { id: `track`, label: `Leveling`, icon: `📈`, color: `#3ddc84`, note: `levelling (Farming's assistant seat)` }
+    { id: `track`, label: `Leveling`, icon: `📈`, color: `#3ddc84`, note: `levelling (Farming's assistant seat)` },
+    // [ROSTER CHANGE 39] future hero investments, listed on the Investment view
+    { id: `roulette`, label: `Roulette Wheel`, icon: `🎡`, color: `#ff6bd6`, note: `a future Roulette Wheel investment`, invest: true },
+    { id: `allstar`, label: `All-Star Night`, icon: `🌟`, color: `#5ab0ff`, note: `a future All-Star Night investment`, invest: true }
     // later: { id: `field`, label: `Open field`, icon: `⚔`, color: `#ff6b4a`, note: `Open field, siege & rallies` },
     //        { id: `bounty`, label: `Bounty Ground`, icon: `🏆`, color: `#00ffcc`, note: `Bounty Ground & mini battles` }
   ];
@@ -1807,6 +1824,7 @@
     document.querySelectorAll(`[data-rview]`).forEach(b => b.setAttribute(`aria-selected`, b.dataset.rview === v ? `true` : `false`));
     document.getElementById(`lb`).hidden = v !== `builder`; document.body.classList.toggle(`lb-on`, v === `builder`);
     document.getElementById(`fo`).hidden = v !== `focus`; document.body.classList.toggle(`fo-on`, v === `focus`);
+    document.getElementById(`iv`).hidden = v !== `invest`; document.body.classList.toggle(`iv-on`, v === `invest`); if (v === `invest`) ivRender();
     try { localStorage.setItem(`dls-roster-view`, v); } catch (e) {} if (v === `builder`) lbRender(); if (v === `focus`) foRender(); if (window.dlsRouteSub && !/^#sheet=/.test((window.top || window).location.hash)) dlsRouteSub(v === `roster` ? `` : v);
   }
   document.addEventListener(`click`, e => {
@@ -1844,8 +1862,8 @@
   });
   { const _r3 = render; render = function () { _r3(); lbRender(); }; }
   document.addEventListener(`click`, e => { if (e.target.closest(`[data-mdays]`)) lbRender(); });
-  try { const v0 = localStorage.getItem(`dls-roster-view`); if (v0 === `builder` || v0 === `focus`) rView(v0); } catch (e) {}
-  window.dlsOnRoute = r => { if (![`builder`, `focus`, `roster`].includes(r)) return false; rView(r); return true; };   // #roster/focus
+  try { const v0 = localStorage.getItem(`dls-roster-view`); if (v0 === `builder` || v0 === `focus` || v0 === `invest`) rView(v0); } catch (e) {}
+  window.dlsOnRoute = r => { if (![`builder`, `focus`, `roster`, `invest`].includes(r)) return false; rView(r); return true; };   // #roster/focus
   /* ---------- [ROSTER CHANGE 36] Focus: add up every page's top picks ---------- */
   const FO_BRIDGE = { raigoro: [`bodala`, `Bodala`], 'park-dong-wook': [`maxwell`, `Maxwell`], louis: [`sophie`, `Sophie`] };
   const FO_EXP = [100, 400, 1000, 1900, 3100, 4700, 6800, 9800, 14800, 20000, 25000, 30000, 35000, 40000, 46000, 53000, 61000, 70000, 80000, 90000, 100000, 110000, 120000, 130000, 140000, 150000, 160000, 170000, 180000, 194000, 212000, 234000, 260000, 290000, 324000, 362000, 404000, 450000, 500000, 580000, 700000, 860000, 1060000, 1300000, 1580000, 1900000, 2260000, 2660000, 3100000, 3100000, 3100000, 3100000, 3100000, 3100000, 3100000, 3100000, 3100000, 3100000, 3100000];   // EXP to reach level 2…60 (Costs)
@@ -2091,7 +2109,20 @@
         <span class="sp"><button type="button" class="chip" data-fcopy="${l.id}">Copy CSV</button><button type="button" class="chip" data-fclear="${l.id}">Clear focus</button></span></div>
         <div class="ls">${L.map(f => `<span class="it${inLine.has(f) ? `` : ` out`}" title="${inLine.has(f) ? `In My lineup` : `Not in My lineup any more`}">${lbPic(f)}${nm(f)}${owned.has(f) ? `` : ` <span class="no">not owned</span>`}<button type="button" data-funtrack="${l.id}|${f}" aria-label="Stop tracking ${nm(f)}">✕</button></span>`).join(``)}</div></div>`; }).join(``);
   }
-  function focusRefresh() { saveFocus(); focusChips(); focusPanel(); render(); }
+  function focusRefresh() { saveFocus(); focusChips(); focusPanel(); render(); if (!document.getElementById(`iv`).hidden) ivRender(); }
+  // [ROSTER CHANGE 39] Investment view: one section per investment list (Roulette Wheel, All-Star Night)
+  function ivRender() {
+    const box = document.getElementById(`iv-body`); if (!box) return;
+    let LV = {}; try { LV = JSON.parse(localStorage.getItem(`dls-hero-levels`) || `{}`) || {}; } catch (e) {}
+    const A = window.DLS_ARENA || { N: 0, use: {} }, H = window.DLS_HERO || {}, rar = [``, `Common`, `Uncommon`, `Elite`, `Legendary`];
+    box.innerHTML = FOCUS_LISTS.filter(l => l.invest).map(l => { const L = focus[l.id];
+      return `<section class="iv-sec" style="--fc:${l.color}"><h3>${l.icon} ${l.label} <small>${L.length} hero${L.length === 1 ? `` : `es`}</small></h3>
+        ${L.length ? `<div class="iv-grid">${L.map(f => { const h = H[f] || [f, 0], v = LV[f] || {}, u = A.N ? Math.round((A.use[f] || 0) / A.N * 100) : 0;
+          return `<div class="iv-card" style="--fc:${l.color}"><span class="pic" onclick="openSheet('${f}')">${initials(h[0])}${window.dlsImg ? dlsImg(f, ``) : ``}</span>
+            <span><b onclick="openSheet('${f}')">${h[0]}</b><small>${rar[h[1]] || ``} · ${owned.has(f) ? `<span style="color:#3ddc84">Owned</span>` : `Not owned`}${v.level ? ` · Lv ${v.level}${v.stars ? ` · ${v.stars}★` : ``}` : ``}</small>${u ? `<small>⚔ ${u}% of top arena players</small>` : ``}</span>
+            <button type="button" data-funtrack="${l.id}|${f}" aria-label="Remove ${h[0]} from ${l.label}" title="Remove">✕</button></div>`; }).join(``)}</div>`
+          : `<div class="iv-empty">No heroes yet. Tag one with <b>${l.icon} Track for ${l.label}</b> on its hero card.</div>`}</section>`; }).join(``);
+  }
   document.addEventListener(`click`, e => {
     const fb = e.target.closest(`[data-focus][data-ff]`);
     if (fb) { const L = focus[fb.dataset.focus], f = fb.dataset.ff, i = L.indexOf(f); if (i < 0) L.push(f); else L.splice(i, 1); focusRefresh(); return; }
