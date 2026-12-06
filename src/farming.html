@@ -121,6 +121,7 @@
   .myfarm .sq .k { font-size: .78rem; }
   .myfarm .slot { padding: 6px 12px 6px 6px; font-size: 1rem; }
   .myfarm .slot .pic { width: 56px; height: 56px; }
+  .myfarm .trk { color: #1a1205; background: var(--zh); padding: 2px 6px; border-radius: 3px; }
   .myfarm #my-farm-note { color: var(--text); background: color-mix(in srgb, var(--zh) 8%, transparent); border-left: 3px solid var(--zh); padding: 8px 12px; border-radius: 4px; }
   /* [FARMING CHANGE 5] Farming marches */
   .fmk { display: grid; gap: 12px; }
@@ -162,7 +163,7 @@
   <!-- [FARMING CHANGE 4] Suggested farming lineup from owned heroes -->
   <section class="myfarm" aria-label="Your farming lineup">
     <header><span class="mf-pill">★ Built from your heroes</span><h2>Your farming lineup</h2>
-      <p class="sub" style="margin:0;">Zombie Hunter leaders in front (their talent tree only works when leading), the heroes you want levelled behind. Uses your <b>Owned</b> heroes and your <b>🎯 Arena focus</b> from Roster.</p></header>
+      <p class="sub" style="margin:0;">Leaders are ranked by the EXP they add: the <b>Zombie Hunter tree</b> (+18% squad EXP, only when leading) plus any <b>EXP skill</b> (boosts both heroes, from either seat). The assistant is the hero you're <b>tracking</b> to level: your <b>🎯 Roster focus</b> heroes first. Uses your <b>Owned</b> heroes.</p></header>
     <div class="squads" id="my-farm"></div>
     <p class="sub" id="my-farm-note" style="margin:10px 0 0;"></p>
   </section>
@@ -506,18 +507,21 @@
     const name = f => (H[f] || [f])[0], q = f => (H[f] || [0, 0])[1];
     const tags = f => (P[f] || []).map(t => Array.isArray(t) ? t[0] : t);
     const troop = f => { const t = tags(f)[0] || ``; return /Infantry/.test(t) ? `Infantry` : /Rider/.test(t) ? `Rider` : /Ranged/.test(t) ? `Ranged` : ``; };
-    const LBONUS = { martin: [5, `EXP skill up to +50% for both heroes`], 'capt-russell': [4, `innate Squad Experience Gain`], jaden: [4, `+18% Squad XP talent node`] };
+    // [FARMING CHANGE 9] leader rank = EXP the march gains: Zombie Hunter tree (Practical Experience +18% squad EXP, only when leading)
+    // + the hero's EXP skill (boosts leader AND assistant, from either seat). Martin 50+18, Russell 35+18, Kris 20, Jaden 18...
+    const FH = (typeof FARM !== 'undefined' && FARM.H) || {}, xs = f => (FH[f] || {}).exp || 0;
+    const xskill = f => ((FH[f] || {}).skills || []).find(k => k.exp);
     const guideLead = LEADERS.map(l => l.f);
-    const leaders = own.filter(f => tags(f).includes(`Zombie Hunter`) || guideLead.includes(f)).map(f => {
-      const zh = tags(f).includes(`Zombie Hunter`), b = LBONUS[f];
-      return { f, s: (b ? b[0] : 0) + (zh ? 3 : 0) + (guideLead.includes(f) ? 1 : 0) - (fa.includes(f) ? 0.5 : 0),
-        why: b ? b[1] : zh ? `Zombie Hunter talent tree` : `guide-tested leader (no Zombie Hunter tag in game data)` }; })
+    const leaders = own.filter(f => tags(f).includes(`Zombie Hunter`) || guideLead.includes(f) || xs(f)).map(f => {
+      const zh = tags(f).includes(`Zombie Hunter`), sk = xskill(f), e = (zh ? 18 : 0) + xs(f);
+      return { f, zh, e, s: e + (guideLead.includes(f) ? 0.5 : 0) - (fa.includes(f) ? 0.25 : 0),
+        why: [zh ? `Zombie Hunter tree +18% squad EXP` : ``, sk ? `${sk.name} +${xs(f)}% EXP (both heroes)` : ``].filter(Boolean).join(` · `) || `guide-tested leader` }; })
       .sort((a, b) => b.s - a.s);
     if (!own.length) { if (window.dlsReport) dlsReport('farming', 'Farming lead', []); box.innerHTML = `<div class="sub">Mark the heroes you own on the <b>Roster</b> tab and your farming lineup appears here.</div>`; document.getElementById(`my-farm-note`).textContent = ``; return; }
     const useL = leaders.slice(0, 3), used = new Set(useL.map(l => l.f));
     if (window.dlsReport) dlsReport('farming', 'Farming lead', useL.map(l => l.f));   // [MVP REPORT]
     const asst = own.filter(f => !used.has(f)).map(f => ({ f, s: (fa.includes(f) ? 100 : 0) + (A.N ? (A.use[f] || 0) / A.N * 40 : 0) + q(f) * 3,
-      why: fa.includes(f) ? `🎯 Arena focus: level it` : A.N && A.use[f] ? `used by ${Math.round(A.use[f] / A.N * 100)}% of top arena players` : `best remaining owned hero` }))
+      why: fa.includes(f) ? `🎯 Roster focus` : A.N && A.use[f] ? `used by ${Math.round(A.use[f] / A.N * 100)}% of top arena players` : `best remaining owned hero` }))
       .sort((a, b) => b.s - a.s);
     // pair: try every assignment of the top assistants to the leaders and keep the best total.
     // Arena focus (100) >> leader troop matches assistant or leader has no troop (+15) > one troop type per squad (+5 each)
@@ -537,8 +541,8 @@
     box.innerHTML = squads.length ? squads.map((s, i) => `<article class="sq ${s.t}">
         <span class="k">${tagIc(s.t)}Squad ${i + 1} · ${s.t}</span>
         <span class="troops">${each.toLocaleString()} <span style="font:400 .8rem system-ui; color:var(--muted)">100% ${s.t}</span></span>
-        <span class="lab">Leader · ${tagIc(`Zombie Hunter`)}Zombie Hunter</span><div class="row">${slot(s.L.f, `leads`, s.L.why)}</div>
-        <span class="lab">Assistant · hero to level</span><div class="row">${s.A ? slot(s.A.f, `levels up`, s.A.why) : `<span class="sub">No owned hero left</span>`}</div>${s.mis ? `<p>${name(s.L.f)} is ${troop(s.L.f)}: the leader's own troop bonus is lost with ${s.t} troops. Fine for farming EXP.</p>` : ``}
+        <span class="lab">Leader · ${s.L.zh ? `${tagIc(`Zombie Hunter`)}Zombie Hunter` : ``}${s.L.zh && xskill(s.L.f) ? ` + ` : ``}${xskill(s.L.f) ? `EXP skill` : ``} · <b style="color:var(--good)">+${s.L.e}% EXP</b></span><div class="row">${slot(s.L.f, `leads`, s.L.why)}</div>
+        <span class="lab">Assistant · <span class="trk">Track leveling</span></span><div class="row">${s.A ? slot(s.A.f, `levels up · +${s.L.e + xs(s.A.f)}% EXP`, s.A.why + (xs(s.A.f) ? ` · own EXP skill +${xs(s.A.f)}%` : ``)) : `<span class="sub">No owned hero left</span>`}</div>${s.mis ? `<p>${name(s.L.f)} is ${troop(s.L.f)}: the leader's own troop bonus is lost with ${s.t} troops. Fine for farming EXP.</p>` : ``}
       </article>`).join(``)
       : `<div class="sub" style="color:var(--bad)">You own no Zombie Hunter leader yet. Best cheap options: Jaden, Martin, Lee Seung-won (Police Station shards), or Capt. Russell.</div>`;
     const miss = [`martin`, `jaden`, `capt-russell`, `lee-seung-won`].filter(f => !own.includes(f));
