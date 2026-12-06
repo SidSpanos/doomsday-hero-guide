@@ -203,6 +203,7 @@ TIER_DRAG_JS = '<script>' + open(srcf('tier_drag.js'), encoding='utf-8').read() 
 # [BUILD CHANGE 32] Farming marches preview: example lineups with each hero's farming skills (icons + max values) and the Zombie Hunter talents
 FARM_LINEUP = [[('lee', ['2']), ('martin', ['3'])], [('jaden', ['2']), ('russell', ['3', '2'])], [('peggy', ['3']), ('kris', ['4'])],
                [('cynthia', ['4']), ('park-dong-wook', ['2'])], [('catherine-calamity', ['3']), ('akemi', ['3'])]]
+FARM_BOOST = [('martin', ['3']), ('russell', ['3', '2']), ('kris', ['4'])]   # EXP leads: their skill boosts leader AND assistant
 FARM_TALENTS = [('Practical Experience', 'exp', 'Squad EXP from killing zombies +18%'), ('Perfect Policy', 'ps', '−8 stamina when attacking zombies'),
                 ('Spoils of Battle', 'resource', '15 bonus Random Resource Pack III when spending stamina on zombies'), ('Post-War Aid', 'zombie2', 'Heals some lightly wounded after killing zombies')]
 def _farm_marches():
@@ -222,7 +223,12 @@ def _farm_marches():
             row.append({'name': h['name'], 'type': h['squadType'], 'id': gid, 'zh': 'Zombie Hunter' in tal.get(cid, {}).get('trees', []),
                         'skills': [{'name': h['skills'][k]['name'], 'icon': f'heroes/{gid}/{files[k]}.png', 'text': fill(h['skills'][k])} for k in keys]})
         out.append(row)
-    return {'L': out, 'T': [{'name': n, 'icon': f'talents/icon_talent_{i}_2.png', 'text': t} for n, i, t in FARM_TALENTS]}
+    def one(cid, keys):
+        h = c[cid]; gid = h['icons']['iconId']
+        return {'name': h['name'], 'type': h['squadType'], 'id': gid, 'zh': 'Zombie Hunter' in tal.get(cid, {}).get('trees', []),
+                'exp': next((comp['values'][-1] for k in keys for comp in h['skills'][k].get('components') or [] if comp.get('label') == 'EXP' or 'EXP' in h['skills'][k]['effect'] and comp.get('pct')), None),
+                'skills': [{'name': h['skills'][k]['name'], 'icon': f'heroes/{gid}/{files[k]}.png', 'text': fill(h['skills'][k])} for k in keys]}
+    return {'B': [one(cid, keys) for cid, keys in FARM_BOOST], 'L': out, 'T': [{'name': n, 'icon': f'talents/icon_talent_{i}_2.png', 'text': t} for n, i, t in FARM_TALENTS]}
 def theory_js(): return '<script>window.DLS_THEORY = ' + json.dumps(_theory(), ensure_ascii=False, separators=(',', ':')) + ';</script>'
 def hero_edit_js():  # built on first use (needs the game data loaded below)
     global _HE
