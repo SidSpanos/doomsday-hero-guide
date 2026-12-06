@@ -312,37 +312,47 @@
   const hpic = h => `<span class="pic">${esc0(h.name.slice(0, 1))}${window.dlsImg && window.DLS_ID && DLS_ID[h.id] ? dlsImg(DLS_ID[h.id], '') : ''}</span>`;
   const esc0 = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   let N = 3;
-  // main troop type = the LEAD hero's troop type (its bonuses apply to that type). Leader / Overall leads take the main type
-  // with the most troops per march left. Engine is not a main type: it's spread evenly over every march.
+  // [FARMING CHANGE 6] troop split:
+  // 1) a march whose LEAD has a troop-type bonus (Infantry / Rider / Ranged hero) gets that type first, shared evenly with other marches of that type;
+  // 2) marches whose lead has no troop-type bonus (Leader / Overall heroes) share what's left of every type evenly, as a mixed march,
+  //    so no type is taken away from a march that gets a bonus from it;
+  // 3) Engine is spread evenly over all marches; nothing ever goes over max march size.
   const MAIN = ['Infantry', 'Rider', 'Ranged'];
-  function plan(tot) {
-    const have = MAIN.filter(t => tot[t] > 0), cnt = {}, ms = FARM.L.slice(0, N), types = ms.map(() => null);
-    ms.forEach((m, i) => { const t = m[0].type; if (MAIN.includes(t) && tot[t] > 0) { types[i] = t; cnt[t] = (cnt[t] || 0) + 1; } });
-    const free = ms.map((m, i) => i).filter(i => !types[i]);   // every main type you entered gets at least one march, biggest totals first
-    have.filter(t => !cnt[t]).sort((a, b) => tot[b] - tot[a]).forEach(t => { const i = free.shift(); if (i !== undefined) { types[i] = t; cnt[t] = 1; } });
-    ms.forEach((m, i) => { if (types[i]) return; const t = have.slice().sort((a, b) => tot[b] / ((cnt[b] || 0) + 1) - tot[a] / ((cnt[a] || 0) + 1))[0] || null; types[i] = t; if (t) cnt[t] = (cnt[t] || 0) + 1; });
-    return { types, cnt };
+  function plan(tot, cap) {
+    const ms = FARM.L.slice(0, N), bonus = ms.map(m => MAIN.includes(m[0].type) && tot[m[0].type] > 0 ? m[0].type : null);
+    const load = ms.map(() => ({})), left = { ...tot }, room = () => ms.map(() => cap);
+    const free = room(), add = (i, t, v) => { v = Math.max(0, Math.min(v, free[i], left[t])); if (!v) return; load[i][t] = (load[i][t] || 0) + v; free[i] -= v; left[t] -= v; };
+    // even split with the remainder handed out one by one (no troops lost to rounding); repeats so a full march's share moves to the others
+    const spread = (idx, t) => { for (let pass = 0; pass < 6 && left[t] > 0; pass++) { const open = idx.filter(i => free[i] > 0); if (!open.length) return;
+      const tot0 = left[t], base = Math.floor(tot0 / open.length); let rem = tot0 - base * open.length; open.forEach(i => add(i, t, base + (rem-- > 0 ? 1 : 0))); } };
+    const all = ms.map((m, i) => i), flex = all.filter(i => !bonus[i]);
+    MAIN.forEach(t => spread(all.filter(i => bonus[i] === t), t));   // 1) bonus marches get their type
+    const eng = Math.floor(tot.Engine / N); spread(all, 'Engine');     // 2) Engine evenly over every march
+    const space = flex.reduce((a, i) => a + free[i], 0), rest = MAIN.reduce((a, t) => a + left[t], 0), k = rest > space ? space / rest : 1;
+    MAIN.forEach(t => { const want = Math.floor(left[t] * k), keep = left[t] - want; left[t] = want; spread(flex, t); left[t] += keep; });   // 3) no-bonus marches share the rest, each type in proportion when they can't hold it all
+    MAIN.forEach(t => spread(all, t));                                 // 4) anything still left goes wherever there's room
+    return { bonus, load, left, eng };
   }
   const ab = (icon, name, tag, text, t) => `<div class="fmk-ab${t ? ' t' : ''}"><img src="${icon}" alt="" onerror="this.style.visibility='hidden'"><div><div class="n">${esc0(name)}<em class="${t ? 'tl' : 'sk'}">${tag}</em></div><div class="d">${esc0(text).replace(/(\d+(?:\.\d+)?%|\d+ bonus|\d+ less)/g, '<b>$1</b>')}</div></div></div>`;
   function draw() {
     const cap = Math.max(1, +document.getElementById('fmk-cap').value || 0), tot = {};
     TYPES.forEach(t => tot[t] = Math.max(0, +document.getElementById('fmk-' + t).value || 0));
-    const { types, cnt } = plan(tot), eng = Math.floor(tot.Engine / N); let sent = 0, engLeft = 0;
+    const { bonus, load, left, eng } = plan(tot, cap); let sent = 0;
     document.getElementById('fmk-ms').innerHTML = FARM.L.slice(0, N).map((m, i) => {
-      const t = types[i], raw = t ? Math.floor(tot[t] / cnt[t]) : 0, main = Math.min(cap, raw), left = raw - main;
-      const e = Math.min(eng, cap - main); engLeft += eng - e; sent += main + e;   // the lead's troop type first, Engine fills up to max march size
-      return `<article class="fmk-m" style="--c:${t ? COL[t] : eng ? COL.Engine : 'var(--line-2)'}"><div class="fmk-h"><b>March ${i + 1}</b><span class="fmk-tt">${t || (eng ? 'Engine' : 'No troops')}</span><span class="fmk-tr">${fmt(main + e)}<small>troops</small></span></div>
-        <div class="fmk-split">${t ? `<span><i style="background:${COL[t]}"></i>${fmt(main)} ${t}</span>` : ''}${e ? `<span><i style="background:${COL.Engine}"></i>${fmt(e)} Engine</span>` : ''}${t && MAIN.includes(m[0].type) ? `<span class="sub" style="margin:0">${esc0(m[0].name)}'s troop type</span>` : t ? `<span class="sub" style="margin:0">${esc0(m[0].name)} leads any type</span>` : ''}</div>
-        ${left > 0 ? `<div class="fmk-warn">${fmt(left)} ${t} left over: the march is full.</div>` : ''}
+      const L = load[i], n = TYPES.reduce((a, t) => a + (L[t] || 0), 0); sent += n;
+      const kinds = TYPES.filter(t => L[t]), tag = bonus[i] || (kinds.filter(t => t !== 'Engine').length > 1 ? 'Mixed' : kinds[0] || 'No troops');
+      const why = bonus[i] ? `${esc0(m[0].name)} gives a ${bonus[i]} bonus` : `${esc0(m[0].name)} has no troop-type bonus: takes what's left`;
+      return `<article class="fmk-m" style="--c:${COL[tag] || 'var(--line-2)'}"><div class="fmk-h"><b>March ${i + 1}</b><span class="fmk-tt">${tag}</span><span class="fmk-tr">${fmt(n)}<small>troops</small></span></div>
+        <div class="fmk-split">${kinds.map(t => `<span><i style="background:${COL[t]}"></i>${fmt(L[t])} ${t}</span>`).join('')}</div>
+        <div class="sub" style="margin:0;font-size:.76rem">${why}</div>
         ${m.map((h, j) => `<div class="fmk-hero">${hpic(h)}<div><div class="fmk-hn" data-hero="${(window.DLS_ID || {})[h.id] || ''}">${esc0(h.name)}<span class="fmk-role">${j ? 'Assistant' : 'Leader'}</span></div>
           ${j === 0 && h.zh ? FARM.T.map(x => ab(x.icon, x.name, 'Talent', x.text, 1)).join('') : ''}
           ${h.skills.map(sk => ab(sk.icon, sk.name, 'Skill', sk.text)).join('')}
           ${j === 1 && h.zh ? `<div class="sub" style="font-size:.74rem;margin:6px 0 0">Zombie Hunter talents don't count from the assistant seat.</div>` : ''}</div></div>`).join('')}</article>`;
     }).join('');
-    const all = TYPES.reduce((a, t) => a + tot[t], 0), out = MAIN.filter(t => tot[t] && !cnt[t]);
-    document.getElementById('fmk-sum').innerHTML = `Each march gets its <b>lead hero's troop type</b>, split evenly between the marches with that type. <b>Engine</b> is spread evenly over all ${N} marches${tot.Engine ? ` (${fmt(eng)} each)` : ', none entered'}. Max march size is never passed. <b>${fmt(sent)}</b> of ${fmt(all)} troops sent.`
-      + (engLeft ? ` <b style="color:var(--zh)">${fmt(engLeft)} Engine didn't fit: the marches are full.</b>` : '')
-      + (out.length ? ` <b style="color:var(--zh)">${out.map(t => fmt(tot[t]) + ' ' + t).join(' and ')} not sent: no march leads with that type${N === 3 ? ', pick 5 marches' : ''}.</b>` : '');
+    const all = TYPES.reduce((a, t) => a + tot[t], 0), unsent = TYPES.filter(t => left[t] > 0);
+    document.getElementById('fmk-sum').innerHTML = `Marches whose lead gives a troop-type bonus get that type first. Engine is spread evenly over all ${N} marches${tot.Engine ? ` (${fmt(eng)} each)` : ''}. Leads with no troop-type bonus share what's left of every type evenly (in proportion when they're full), so no bonus march loses troops. Max march size is never passed. <b>${fmt(sent)}</b> of ${fmt(all)} troops sent.`
+      + (unsent.length ? ` <b style="color:var(--zh)">Not sent: ${unsent.map(t => fmt(left[t]) + ' ' + t).join(', ')} (the marches are full or no march can take ${unsent.length > 1 ? 'them' : 'it'}).</b>` : '');
   }
   document.querySelectorAll('[data-fmn]').forEach(b => b.onclick = () => { N = +b.dataset.fmn; document.querySelectorAll('[data-fmn]').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); });
   document.querySelectorAll('.fmk-in input').forEach(i => i.oninput = draw);
