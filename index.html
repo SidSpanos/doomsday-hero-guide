@@ -295,6 +295,15 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   .ws-part .v { font: 700 .8rem/1.3 system-ui; } .ws-part .up { color: #3ddc84; } .ws-part .dn { color: #ff6b6b; } .ws-part .nt { color: var(--muted); }
   @media (max-width: 640px) { .ws-cols { grid-template-columns: 1fr; } }
   /* [GEAR CHANGE 5] Armament map */
+  .arm-wrap { display: grid; grid-template-columns: 200px 1fr; gap: 18px; align-items: center; }
+  .arm-pick { display: grid; gap: 10px; align-content: start; }
+  .apick { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 8px; text-align: left; padding: 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); font: 700 1rem system-ui; cursor: pointer; }
+  .apick small { grid-column: 2; font: 700 .62rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; opacity: .8; }
+  .apick[data-at=&quot;infantry&quot;][aria-pressed=&quot;true&quot;] { color: var(--bg); background: var(--infantry); border-color: var(--infantry); }
+  .apick[data-at=&quot;rider&quot;][aria-pressed=&quot;true&quot;] { color: var(--bg); background: var(--rider); border-color: var(--rider); }
+  .apick[data-at=&quot;ranged&quot;][aria-pressed=&quot;true&quot;] { color: var(--bg); background: var(--ranged); border-color: var(--ranged); }
+  .arm-note { margin: 4px 0 0; font-size: .84rem; color: var(--muted); }
+  @media (max-width: 700px) { .arm-wrap { grid-template-columns: 1fr; } .arm-pick { grid-template-columns: repeat(3, 1fr); } .arm-note { grid-column: 1 / -1; } }
   .arm-map { position: relative; width: 100%; max-width: 620px; aspect-ratio: 1 / 0.86; margin: 0 auto; }
   .arm-ring { position: absolute; left: 50%; top: 47%; width: 66%; aspect-ratio: 1; transform: translate(-50%, -50%); border: 2px solid var(--line-2); border-radius: 50%; opacity: .5; }
   .aslot { position: absolute; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 6px; }
@@ -376,7 +385,15 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   &lt;nav class=&quot;gtabs&quot; role=&quot;tablist&quot; aria-label=&quot;Gear views&quot;&gt;&lt;button type=&quot;button&quot; data-gv=&quot;gear&quot; aria-selected=&quot;true&quot;&gt;🎒 Main gear&lt;/button&gt;&lt;button type=&quot;button&quot; data-gv=&quot;ws&quot; aria-selected=&quot;false&quot;&gt;🔧 Workshop&lt;/button&gt;&lt;button type=&quot;button&quot; data-gv=&quot;arm&quot; aria-selected=&quot;false&quot;&gt;⚔ Armament&lt;/button&gt;&lt;/nav&gt;
   &lt;!-- [GEAR CHANGE 5] Armament: the 8 Hero Armament slots, placed as on the game screen (no hero) --&gt;
   &lt;div id=&quot;gv-arm&quot; hidden&gt;
-    &lt;div class=&quot;panel&quot;&gt;&lt;div class=&quot;arm-map&quot;&gt;
+    &lt;div class=&quot;panel arm-wrap&quot;&gt;
+      &lt;!-- [GEAR CHANGE 6] which troop type&#x27;s heroes get armaments first (Infantry by default: the primary focus) --&gt;
+      &lt;div class=&quot;arm-pick&quot; role=&quot;group&quot; aria-label=&quot;Armament focus&quot;&gt;
+        &lt;button type=&quot;button&quot; class=&quot;apick&quot; data-at=&quot;infantry&quot; aria-pressed=&quot;true&quot;&gt;&lt;span class=&quot;tic&quot; data-troopic=&quot;Infantry&quot;&gt;🛡️&lt;/span&gt;Infantry&lt;small&gt;Primary focus&lt;/small&gt;&lt;/button&gt;
+        &lt;button type=&quot;button&quot; class=&quot;apick&quot; data-at=&quot;rider&quot; aria-pressed=&quot;false&quot;&gt;&lt;span class=&quot;tic&quot; data-troopic=&quot;Rider&quot;&gt;🏍️&lt;/span&gt;Rider&lt;small&gt;&amp;nbsp;&lt;/small&gt;&lt;/button&gt;
+        &lt;button type=&quot;button&quot; class=&quot;apick&quot; data-at=&quot;ranged&quot; aria-pressed=&quot;false&quot;&gt;&lt;span class=&quot;tic&quot; data-troopic=&quot;Ranged&quot;&gt;🎯&lt;/span&gt;Ranged&lt;small&gt;&amp;nbsp;&lt;/small&gt;&lt;/button&gt;
+        &lt;p class=&quot;arm-note&quot; id=&quot;arm-note&quot;&gt;&lt;/p&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;arm-map&quot;&gt;
       &lt;div class=&quot;arm-ring&quot;&gt;&lt;/div&gt;
       &lt;div class=&quot;aslot&quot; style=&quot;left:27%;top:16%&quot;&gt;&lt;div class=&quot;ring&quot;&gt;&lt;svg viewBox=&quot;0 0 48 48&quot;&gt;&lt;path d=&quot;M10 28c0-10 6-18 14-18s14 8 14 18v6c0 3-3 5-6 5H16c-3 0-6-2-6-5z&quot;/&gt;&lt;path d=&quot;M12 24h24v6c0 2-2 3-4 3H16c-2 0-4-1-4-3z&quot;/&gt;&lt;/svg&gt;&lt;/div&gt;&lt;span class=&quot;lbl&quot;&gt;Helmet&lt;/span&gt;&lt;/div&gt;
       &lt;div class=&quot;aslot&quot; style=&quot;left:76%;top:16%&quot;&gt;&lt;div class=&quot;ring&quot;&gt;&lt;svg viewBox=&quot;0 0 48 48&quot;&gt;&lt;path d=&quot;M16 8l-6 5v27h28V13l-6-5-4 5h-8z&quot;/&gt;&lt;path d=&quot;M14 22h20M14 28h20M14 34h20&quot;/&gt;&lt;/svg&gt;&lt;/div&gt;&lt;span class=&quot;lbl&quot;&gt;Vest&lt;/span&gt;&lt;/div&gt;
@@ -553,6 +570,15 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   }
   wsRender(start);
   { const _st = setTroop; setTroop = function (t) { _st(t); wsRender(t); }; }
+  /* [GEAR CHANGE 6] Armament focus: Infantry by default (primary), saved */
+  function armPick(t) {
+    const N = { infantry: `Infantry`, rider: `Rider`, ranged: `Ranged` };
+    document.querySelectorAll(`.apick`).forEach(b =&gt; b.setAttribute(`aria-pressed`, b.dataset.at === t));
+    document.getElementById(`arm-note`).innerHTML = `Give armaments to your &lt;b&gt;${N[t]}&lt;/b&gt; heroes first: they lead your ${N[t]} marches, so every piece works for your main troops.`;
+    try { localStorage.setItem(`dls-arm-focus`, t); } catch (e) {}
+  }
+  document.querySelectorAll(`.apick`).forEach(b =&gt; b.addEventListener(`click`, () =&gt; armPick(b.dataset.at)));
+  { let a0 = `infantry`; try { a0 = localStorage.getItem(`dls-arm-focus`) || `infantry`; } catch (e) {} armPick(a0); }
   function gView(v) {
     document.querySelectorAll(`[data-gv]`).forEach(b =&gt; b.setAttribute(`aria-selected`, b.dataset.gv === v));
     document.getElementById(`gv-ws`).hidden = v !== `ws`; document.getElementById(`gv-gear`).hidden = v !== `gear`; document.getElementById(`gv-arm`).hidden = v !== `arm`;
