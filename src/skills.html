@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skills &amp; Memory Trip</title>
+<!-- [SKILLS] Every Elite/Legendary skill (window.DLS_SKILLS from build.py _skills) + Memory Trip lineup builder (lead talent tree + deputy skills). -->
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0a0a12; --surface: #111118; --surface-2: #161624; --surface-3: #1e1e30;
+    --text: #e8e0f0; --muted: #a098b0; --line: #302840; --line-2: #5a5068;
+    --legendary: #ffb020; --elite: #b388ff; --ok: #3ddc84; --warn: #ffe04a; --bad: #ff6b4a; --accent: #3ddc84;
+    --infantry: #00ffcc; --rider: #ff2d78; --ranged: #b388ff;
+    --mono: ui-monospace, "Space Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 system-ui, "Inter", sans-serif; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 24px; display: grid; gap: 24px; }
+  h1 { margin: 0; font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.3rem); letter-spacing: -0.02em; line-height: 1.1; }
+  h2 { margin: 0; font-size: 1.25rem; display: flex; align-items: center; gap: 10px; }
+  h3 { margin: 0; font-size: 1rem; }
+  p { margin: 0; max-width: 80ch; } .muted { color: var(--muted); }
+  section { display: grid; gap: 14px; }
+  .disc { padding: 8px 12px; border-left: 3px solid var(--warn); background: var(--surface-2); border-radius: 4px; font-size: .85rem; color: var(--muted); }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tabs button { font: 700 .74rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 9px 14px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--surface); color: var(--muted); cursor: pointer; }
+  .tabs button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #0a0a12; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .bar input[type=search], .bar select { font: 500 .85rem system-ui; padding: 6px 9px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--text); }
+  .bar label { font-size: .82rem; color: var(--muted); display: inline-flex; gap: 5px; align-items: center; }
+  .fchip { font: 700 .7rem/1 var(--mono); padding: 6px 9px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--surface); color: var(--muted); cursor: pointer; }
+  .fchip[aria-pressed="true"] { background: var(--surface-3); color: var(--text); border-color: var(--accent); }
+  .tw { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font: 700 .66rem/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+  .hero { display: flex; gap: 8px; align-items: center; min-width: 150px; }
+  .ic { width: 34px; height: 34px; border-radius: 50%; overflow: hidden; background: var(--surface-3); flex: none; border: 1px solid var(--line-2); }
+  .ic.q4 { border-color: var(--legendary); } .ic.q3 { border-color: var(--elite); }
+  .ic img, .si img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .si { width: 30px; height: 30px; border-radius: 6px; overflow: hidden; background: var(--surface-3); flex: none; }
+  .hero small, .skn small { display: block; color: var(--muted); font-size: .7rem; }
+  .skn { display: flex; gap: 8px; align-items: center; min-width: 150px; font-weight: 700; }
+  .own { font: 700 .6rem var(--mono); color: var(--ok); }
+  .tg { display: inline-block; font: 700 .66rem/1 var(--mono); padding: 3px 6px; border-radius: 3px; margin: 1px 2px 1px 0; background: var(--surface-3); color: var(--text); white-space: nowrap; }
+  .tg.h { background: #0f3a24; color: #7dffb5; } .tg.z { background: #3a1010; color: #ff9b8f; } .tg.d { background: #10253a; color: #8fcbff; } .tg.c { background: #3a2a05; color: var(--warn); }
+  .tg.x { background: transparent; border: 1px solid var(--line-2); color: var(--muted); }
+  .cnt { font-size: .82rem; color: var(--muted); }
+  details { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px 14px; } summary { cursor: pointer; font-weight: 700; }
+  details ul { margin: 8px 0 0; padding-left: 20px; } details li { margin: 4px 0; }
+  /* Memory Trip lineup, same look as the roster's suggested lineups */
+  .gline { display: grid; gap: 8px; }
+  .grow { display: grid; grid-template-columns: 132px 1fr 1fr; gap: 14px; align-items: center; background: var(--surface-2); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 8px; padding: 8px 12px 8px 8px; }
+  .gpair { position: relative; width: 124px; height: 104px; }
+  .glead { position: absolute; left: 0; top: 0; width: 96px; height: 96px; border-radius: 10px; overflow: hidden; background: #3a2a1a; border: 2px solid #c9862b; }
+  .gdep { position: absolute; right: 0; bottom: 0; width: 52px; height: 52px; border-radius: 8px; overflow: hidden; background: #2a2a3a; border: 2px solid #c9862b; box-shadow: 0 2px 8px #000a; }
+  .glead img, .gdep img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .gn { position: absolute; left: 4px; top: 2px; z-index: 1; font: 800 1rem system-ui; color: #fff; text-shadow: 0 1px 3px #000; }
+  .ginfo { display: grid; gap: 5px; min-width: 0; } .k { font: 700 .66rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); } .duo { font-weight: 700; }
+  .gsc { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; } .gtot { font: 800 1.6rem/1 system-ui; text-align: center; } .gtot small { display: block; font: 600 .6rem system-ui; color: var(--muted); text-transform: uppercase; }
+  .gsc table { font-size: .76rem; } .gsc td { padding: 1px 6px 1px 0; border: 0; color: var(--muted); } .gsc td:first-child { color: var(--text); font-weight: 600; } .gsc td:last-child { text-align: right; color: var(--text); font-weight: 700; }
+  .srcs { display: flex; flex-wrap: wrap; gap: 3px; }
+  .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .rank { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .rank li { display: grid; grid-template-columns: 22px 34px 1fr auto; gap: 8px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; font-size: .84rem; }
+  .rank li b.n { font-family: var(--mono); color: var(--muted); } .rank li .v { font: 800 .95rem system-ui; }
+  .rank li small { display: block; color: var(--muted); font-size: .7rem; }
+  [hidden] { display: none !important; }
+  @media (max-width: 900px) { .grow { grid-template-columns: 124px 1fr; } .grow .gsc { grid-column: 1 / -1; } .cols2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header style="display:grid;gap:8px">
+    <h1>Skills &amp; Memory Trip</h1>
+    <p class="muted">Every Elite and Legendary skill with its numbers at max level, plus a Memory Trip lineup builder that ranks squads by the leader's talent tree and both heroes' zombie-killing and healing skills.</p>
+  </header>
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="list" aria-selected="true">📜 Skill list</button>
+    <button type="button" role="tab" data-tab="mt" aria-selected="false">🧟 Memory Trip lineup</button>
+  </div>
+
+  <section id="v-list">
+    <h2>Skill list / support finder</h2>
+    <div class="bar">
+      <input type="search" id="q" placeholder="Search hero, skill or text…" aria-label="Search skills">
+      <select id="ctx" aria-label="Where it works">
+        <option value="">Works anywhere listed</option>
+        <option value="field">Not garrison / siege / rally only</option>
+        <option value="zombie">Zombies</option>
+        <option value="garrison">Garrison only</option>
+        <option value="siege">Siege only</option>
+        <option value="rally">Rally only</option>
+        <option value="pvp">Beating enemy squads</option>
+      </select>
+      <label><input type="checkbox" id="own"> Owned heroes only</label>
+      <span class="cnt" id="cnt"></span>
+    </div>
+    <div class="bar" id="types">
+      <button type="button" class="fchip" data-t="" aria-pressed="true">All</button>
+      <button type="button" class="fchip" data-t="heal" aria-pressed="false">💚 Heal</button>
+      <button type="button" class="fchip" data-t="heff" aria-pressed="false">➕ Healing boost</button>
+      <button type="button" class="fchip" data-t="zd" aria-pressed="false">🧟 Zombie DMG</button>
+      <button type="button" class="fchip" data-t="dr" aria-pressed="false">🛡 DMG reduction</button>
+      <button type="button" class="fchip" data-t="sh" aria-pressed="false">🔰 Shield</button>
+      <button type="button" class="fchip" data-t="cl" aria-pressed="false">✨ Cleanse</button>
+      <button type="button" class="fchip" data-t="rage" aria-pressed="false">⚡ Rage</button>
+    </div>
+    <p class="disc">Numbers are max skill level. Picking a type sorts by its value, biggest first. Active (Rage) skills are about half as strong when the hero is the deputy (the game says so for damage; healing is treated the same here).</p>
+    <div class="tw"><table><thead><tr><th>Hero</th><th>Skill</th><th>What it does</th><th>Numbers</th><th>Where</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </section>
+
+  <section id="v-mt" hidden>
+    <h2>Memory Trip lineup builder</h2>
+    <p class="muted">Memory Trip is heavy zombie killing with healing to stay alive. Each squad is scored on the <b>leader's talent tree</b> (Zombie Hunter and Support) and the <b>zombie-damage, healing and survival skills</b> of the leader and the deputy. Built from the heroes you marked as owned in the Hero Roster.</p>
+    <p class="disc" id="mt-note"></p>
+    <div class="gline" id="mt-out"></div>
+    <div class="cols2">
+      <div><h3>Best leaders (talent tree + own skills)</h3><ul class="rank" id="mt-lead" style="margin-top:8px"></ul></div>
+      <div><h3>Best deputies (heal + zombie skills)</h3><ul class="rank" id="mt-dep" style="margin-top:8px"></ul></div>
+    </div>
+    <details><summary>How the Memory Trip score works</summary>
+      <ul>
+        <li><b>Lead talent tree:</b> <b>Zombie Hunter</b> adds <span id="f-zh"></span>. <b>Support</b> adds <span id="f-sup"></span>. A hero runs one tree at a time, so the better of the two (if the leader has them) is used and shown on the card. Only the leader's tree counts.</li>
+        <li><b>Skills:</b> the leader's skills count in full, the deputy's passives in full and the deputy's active (Rage) skill at half. Skills that only work in garrison, sieges, rallies or when beating enemy squads are left out.</li>
+        <li><b>Kill, up to 50:</b> zombie DMG % × 0.5 + the strongest Rage-skill Damage Factor ÷ 1000.</li>
+        <li><b>Heal, up to 50:</b> (Heal Factor ÷ 250 + heal-from-damage % × 0.4) × (1 + healing boost %).</li>
+        <li><b>Survive, up to 15:</b> DMG taken reduction %, +3 for a shield, +3 for a debuff cleanse.</li>
+        <li>The 5 squads are the best total from your owned heroes, each hero used once. An estimate from skill text: it can't see levels, stars, gear or the stage's zombie mix.</li>
+      </ul>
+    </details>
+  </section>
+</main>
+<script>
+(function () {
+  const S = window.DLS_SKILLS || { H: [], TREE: {} }, HS = S.H, TREE = S.TREE;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const BY = Object.fromEntries(HS.map(h => [h.sl, h]));
+  let owned = new Set(); try { owned = new Set(JSON.parse(localStorage.getItem('dls-owned') || '[]') || []); } catch (e) {}
+  const q = r => r === 'Legendary' || r === 'Transcend' ? 4 : r === 'Elite' ? 3 : 2;
+  const img = (sl, cls) => `<span class="${cls} q${q((BY[sl] || {}).rar)}">${window.dlsImg ? dlsImg(sl, '').replace('<img ', '<img loading="lazy" ') : ''}</span>`;
+  const sImg = src => `<span class="si"><img loading="lazy" src="${src}" alt="" onerror="this.remove()"></span>`;
+  const n0 = v => Math.round(v * 10) / 10;
+  const heal = s => s.hf || s.hpct;
+  const tags = s => [
+    s.hf ? `<span class="tg h">Heal ${s.hf}</span>` : '', s.hpct ? `<span class="tg h">Heal ${s.hpct}% of DMG</span>` : '', s.heff ? `<span class="tg h">+${s.heff}% healing</span>` : '',
+    s.zd ? `<span class="tg z">+${s.zd}% vs zombies</span>` : '', s.dmg ? `<span class="tg z">DMG factor ${s.dmg}</span>` : '',
+    s.dr ? `<span class="tg d">−${s.dr}% DMG taken</span>` : '', s.sh ? `<span class="tg d">Shield ${s.sh}</span>` : '', s.cl ? `<span class="tg c">Cleanse</span>` : '', s.rage ? `<span class="tg c">Rage ${s.rage}</span>` : ''].join('');
+  const CTX = { any: 'Anywhere', zombie: 'Zombies', garrison: 'Garrison', siege: 'Siege', rally: 'Rally', pvp: 'vs squads' };
+
+  // ---- tabs
+  const tabs = document.querySelectorAll('[data-tab]');
+  function view(t) { tabs.forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t ? 'true' : 'false'));
+    document.getElementById('v-list').hidden = t !== 'list'; document.getElementById('v-mt').hidden = t !== 'mt';
+    try { localStorage.setItem('dls-skills-view', t); } catch (e) {} if (t === 'mt') mtRender(); }
+  tabs.forEach(b => b.onclick = () => view(b.dataset.tab));
+
+  // ---- skill list
+  let TYPE = '';
+  const val = (s, t) => t === 'heal' ? s.hf + s.hpct * 50 : t ? (s[t] || 0) : 0;
+  function listRender() {
+    const qq = document.getElementById('q').value.trim().toLowerCase(), cx = document.getElementById('ctx').value, oo = document.getElementById('own').checked;
+    const rows = [];
+    HS.forEach(h => { if (oo && !owned.has(h.sl)) return; h.skills.forEach(s => {
+      if (TYPE && !(TYPE === 'heal' ? heal(s) : s[TYPE])) return;
+      if (cx === 'field' ? ['garrison', 'siege', 'rally'].includes(s.ctx) : cx && s.ctx !== cx) return;
+      if (qq && !(h.name + ' ' + s.name + ' ' + s.text).toLowerCase().includes(qq)) return;
+      rows.push({ h, s }); }); });
+    rows.sort((a, b) => val(b.s, TYPE) - val(a.s, TYPE) || a.h.name.localeCompare(b.h.name));
+    document.getElementById('cnt').textContent = `${rows.length} skills`;
+    document.getElementById('rows').innerHTML = rows.map(({ h, s }) => `<tr>
+      <td><div class="hero">${img(h.sl, 'ic')}<div>${esc(h.name)}${owned.has(h.sl) ? ' <span class="own">OWNED</span>' : ''}<small>${esc(h.rar)} · ${esc(h.troop)}</small></div></div></td>
+      <td><div class="skn">${sImg(s.icon)}<div>${esc(s.name)}<small>${esc(s.kind)}${s.kind === 'Active' ? ' · halved as deputy' : ''}</small></div></div></td>
+      <td>${esc(s.text)}</td><td>${tags(s) || '<span class="muted">–</span>'}</td><td><span class="tg x">${CTX[s.ctx] || s.ctx}</span>${s.part ? `<br><small class="muted">part only in ${s.part}</small>` : ''}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">No skills match.</td></tr>';
+  }
+  document.getElementById('types').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; TYPE = b.dataset.t;
+    document.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); listRender(); };
+  ['q', 'ctx', 'own'].forEach(id => document.getElementById(id).addEventListener('input', listRender));
+
+  // ---- Memory Trip
+  const ZH = TREE.ZH || { zd: 0, hf: 0 }, SUP = TREE.SUP || { heff: 0, dr: 0 };
+  document.getElementById('f-zh').textContent = `+${ZH.zd}% DMG to zombies (basic + skill) and Heal Factor ${ZH.hf} after each zombie kill (Post-War Aid)`;
+  document.getElementById('f-sup').textContent = `+${SUP.heff}% healing (Recovery Pill) and −${SUP.dr}% skill DMG taken (Special Defense)`;
+  const useful = s => !['garrison', 'siege', 'rally', 'pvp'].includes(s.ctx);
+  // a hero runs one talent tree at a time: score with Zombie Hunter, with Support and with neither, keep the best
+  function mt(L, A) {
+    const l = BY[L]; if (!l) return null;
+    const opts = [[false, false]]; if (l.trees.includes('Zombie Hunter')) opts.push([true, false]); if (l.trees.includes('Support')) opts.push([false, true]);
+    return opts.map(([zh, sup]) => mt1(L, A, zh, sup)).sort((x, y) => y.score - x.score)[0];
+  }
+  function mt1(L, A, zh, sup) {
+    const l = BY[L], a = A ? BY[A] : null;
+    const t = { zd: zh ? ZH.zd : 0, hf: zh ? ZH.hf : 0, hpct: 0, heff: sup ? SUP.heff : 0, dr: sup ? SUP.dr : 0, sh: 0, cl: 0, dmg: 0 }, used = [];
+    const add = (h, dep) => h.skills.filter(useful).forEach(s => { const f = dep && s.kind === 'Active' ? 0.5 : 1; let hit = 0;
+      ['zd', 'hf', 'hpct', 'heff', 'dr'].forEach(k => { if (s[k]) { t[k] += s[k] * f; hit = 1; } });
+      if (s.sh) { t.sh = 1; hit = 1; } if (s.cl) { t.cl = 1; hit = 1; } if (s.dmg && s.kind === 'Active') { t.dmg = Math.max(t.dmg, s.dmg * f); hit = 1; }
+      if (hit) used.push({ s, dep, f }); });
+    add(l, false); if (a) add(a, true);
+    const kill = Math.min(50, t.zd * 0.5 + t.dmg / 1000), hl = Math.min(50, (t.hf / 250 + t.hpct * 0.4) * (1 + t.heff / 100)), sv = Math.min(15, t.dr + (t.sh ? 3 : 0) + (t.cl ? 3 : 0));
+    return { L, A, zh, sup, t, used, kill, hl, sv, score: Math.round(kill + hl + sv) };
+  }
+  const art = f => { const t = typeof dlsArt === 'function' ? dlsArt(f) : [], c = t[0] && /\/round\.png$/.test(t[0]) ? [t[0].replace(/round\.png$/, 'card.png'), ...t] : t;
+    return c.length ? `<img src="${c[0]}" alt="" data-alt="${c.slice(1).join('|')}" onerror="const a=(this.dataset.alt||'').split('|').filter(Boolean);if(a.length){this.dataset.alt=a.slice(1).join('|');this.src=a[0]}else{this.remove()}">` : ''; };
+  const nm = f => (BY[f] || { name: f }).name;
+  function mtRender() {
+    let pool = HS.map(h => h.sl).filter(f => owned.has(f)), note = '';
+    if (pool.length < 2) { pool = HS.map(h => h.sl); note = 'No owned heroes marked in the Hero Roster, so this uses every hero. Mark yours there for a personal lineup. '; }
+    document.getElementById('mt-note').textContent = note + `Scored from ${pool.length} heroes. Estimate from skill text at max level.`;
+    const C = []; pool.forEach(L => pool.forEach(A => { if (L !== A) { const r = mt(L, A); if (r) C.push(r); } }));
+    C.sort((a, b) => b.score - a.score);
+    let beam = [{ sq: [], u: new Set(), v: 0, last: -1 }];
+    for (let lv = 0; lv < 5; lv++) { const nx = [];
+      beam.forEach(st => { let k = 0; for (let i = st.last + 1; i < C.length && k < 40; i++) { const c = C[i]; if (st.u.has(c.L) || st.u.has(c.A)) continue; k++;
+        const u = new Set(st.u); u.add(c.L); u.add(c.A); nx.push({ sq: st.sq.concat([c]), u, v: st.v + c.score, last: i }); } });
+      if (!nx.length) break; nx.sort((a, b) => b.v - a.v); beam = nx.slice(0, 150); }
+    const best = (beam[0] || { sq: [] }).sq.sort((a, b) => b.score - a.score);
+    const chip = u => `<span class="tg ${u.s.hf || u.s.hpct || u.s.heff ? 'h' : u.s.zd || u.s.dmg ? 'z' : 'd'}" title="${esc(u.s.text)}">${u.dep ? 'D' : 'L'} · ${esc(u.s.name)}${u.f < 1 ? ' (½)' : ''}</span>`;
+    document.getElementById('mt-out').innerHTML = best.map((r, i) => `<div class="grow">
+        <div class="gpair"><span class="gn">${i + 1}</span><span class="glead" title="${esc(nm(r.L))}">${art(r.L)}</span><span class="gdep" title="${esc(nm(r.A))}">${art(r.A)}</span></div>
+        <div class="ginfo"><span class="k">Memory Trip squad ${i + 1}</span><div class="duo">${esc(nm(r.L))} <span class="muted">+</span> ${esc(nm(r.A))}</div>
+          <div class="srcs">${r.zh ? '<span class="tg z">Leader tree · Zombie Hunter</span>' : ''}${r.sup ? '<span class="tg h">Leader tree · Support</span>' : ''}${!r.zh && !r.sup ? '<span class="tg x">Leader has no Zombie Hunter / Support tree</span>' : ''}</div>
+          <div class="srcs">${r.used.map(chip).join('') || '<span class="muted">no zombie or healing skills</span>'}</div></div>
+        <div class="gsc"><div class="gtot">${r.score}<small>score</small></div><table>
+          <tr><td>Kill</td><td>${n0(r.t.zd)}% vs zombies, DMG factor ${n0(r.t.dmg)}</td><td>${n0(r.kill)}</td></tr>
+          <tr><td>Heal</td><td>Heal ${n0(r.t.hf)}${r.t.hpct ? ` + ${n0(r.t.hpct)}% of DMG` : ''}, +${n0(r.t.heff)}% healing</td><td>${n0(r.hl)}</td></tr>
+          <tr><td>Survive</td><td>−${n0(r.t.dr)}% DMG taken${r.t.sh ? ', shield' : ''}${r.t.cl ? ', cleanse' : ''}</td><td>${n0(r.sv)}</td></tr></table></div></div>`).join('') || '<div class="disc">Not enough heroes.</div>';
+    // leader and deputy rankings on their own
+    const lead = pool.map(f => ({ f, r: mt(f, null) })).filter(x => x.r).sort((a, b) => b.r.score - a.r.score).slice(0, 8);
+    const depV = f => { const h = BY[f]; let v = 0, why = []; h.skills.filter(useful).forEach(s => { const m = s.kind === 'Active' ? 0.5 : 1;
+      const p = (s.hf / 250 + s.hpct * 0.4) * m + s.heff * 0.3 + s.zd * 0.5 * m + s.dr + (s.cl ? 3 : 0); if (p > 0) { v += p; why.push(s.name); } }); return { v, why }; };
+    const dep = pool.map(f => ({ f, ...depV(f) })).filter(x => x.v > 0).sort((a, b) => b.v - a.v).slice(0, 8);
+    const li = (i, f, v, sub) => `<li><b class="n">${i + 1}</b>${img(f, 'ic')}<span>${esc(nm(f))}<small>${sub}</small></span><span class="v">${Math.round(v)}</span></li>`;
+    document.getElementById('mt-lead').innerHTML = lead.map((x, i) => li(i, x.f, x.r.score, [x.r.zh ? 'Zombie Hunter tree' : '', x.r.sup ? 'Support tree' : '', ...x.r.used.map(u => u.s.name)].filter(Boolean).join(' · ') || '–')).join('');
+    document.getElementById('mt-dep').innerHTML = dep.map((x, i) => li(i, x.f, x.v, x.why.join(' · '))).join('');
+  }
+  window.addEventListener('storage', e => { if (e.key === 'dls-owned') { try { owned = new Set(JSON.parse(e.newValue || '[]')); } catch (er) {} listRender(); if (!document.getElementById('v-mt').hidden) mtRender(); } });
+  listRender();
+  let v0 = 'list'; try { v0 = localStorage.getItem('dls-skills-view') || 'list'; } catch (e) {} view(v0 === 'mt' ? 'mt' : 'list');
+})();
+</script>
+</body>
+</html>
