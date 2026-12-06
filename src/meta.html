@@ -334,9 +334,10 @@
     const m = view(CUR || `all`), L = m.players.filter(p => p.lineup && p.lineup.length && p.rank);
     const top = L.filter(p => p.rank <= 10), mid = L.filter(p => p.rank > 10 && p.rank <= 30), note = document.getElementById(`mv-note`);
     if (top.length < 3) { box.innerHTML = ``; document.getElementById(`mv-disc`).innerHTML = ``; note.textContent = `Not enough top-10 lineups captured for this day (${top.length}). Pick All days.`; return; }
+    const qOf = id => (NAMES[id] || {}).q || ((window.DLS_HERO || {})[slugOf(id)] || [])[1] || 0;
     const midHas = new Set(mid.flatMap(p => p.lineup)), cnt = {};
     top.forEach(p => new Set(p.lineup).forEach(id => cnt[id] = (cnt[id] || 0) + 1));
-    const rows = Object.entries(cnt).filter(([id, n]) => n >= 2 && !midHas.has(+id)).map(([id, n]) => ({ id: +id, n })).sort((a, b) => b.n - a.n).slice(0, 10);
+    const rows = Object.entries(cnt).filter(([id, n]) => n >= 2 && !midHas.has(+id) && qOf(+id) !== 3)   /* no Epic (Elite) heroes (Sid) */.map(([id, n]) => ({ id: +id, n })).sort((a, b) => b.n - a.n).slice(0, 10);
     // trail: top-10 players running it on each capture day up to the picked one
     const upto = CUR && CUR !== `all` ? CUR : `9999`, days = Object.keys(DAYS).sort().filter(d => d <= upto);
     const per = id => days.map(d => DAYS[d].players.filter(p => p.rank && p.rank <= 10 && p.lineup && p.lineup.includes(id)).length);
@@ -350,7 +351,7 @@
           <span style="position:absolute;left:${(lx / W * 100).toFixed(1)}%;top:${(ly / H * 100).toFixed(1)}%">${pic(r.id).replace(`class="pic`, `class="pic mvp`)}</span></div>
         <div class="nm">${nameL(r.id)}</div><div class="dl">${r.n} of ${top.length}</div><div class="of">top-10 players</div><div class="of">none in ranks 11–30</div></div>`; }).join(``)
       || `<p class="muted">No hero is shared by 2+ top-10 players and missing from ranks 11–30 in this view.</p>`;
-    note.innerHTML = `Heroes <b>2 or more of the top 10</b> run that <b>nobody ranked 11–30</b> has. ${CUR === `all` || !CUR ? `<b>All days</b>: each player's latest lineup` : `<b>${CUR}</b>`} · ${top.length} top-10 and ${mid.length} rank 11–30 lineups. Trail = top-10 players running it on each capture day.`;
+    note.innerHTML = `Heroes <b>2 or more of the top 10</b> run that <b>nobody ranked 11–30</b> has (Epic heroes left out). ${CUR === `all` || !CUR ? `<b>All days</b>: each player's latest lineup` : `<b>${CUR}</b>`} · ${top.length} top-10 and ${mid.length} rank 11–30 lineups. Trail = top-10 players running it on each capture day.`;
     document.getElementById(`mv-disc`).innerHTML = `⚠ <b>A forecast overview, not a fact.</b> It only sees the players we captured: a top-10 or rank 11–30 player we missed could already have one of these heroes. Treat it as a hint of what the top players are moving to.`;
   }
   /* [META CHANGE] 02 What the top 10 run: share among the top 10 vs ranks 11+, sorted by the gap */
