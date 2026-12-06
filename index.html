@@ -15584,7 +15584,14 @@ window.dlsTalentTree = function (cfg) {
   .sugg .lab { font: 700 0.7rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
   .chk { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--muted); cursor: pointer; }
   .chk input { accent-color: var(--legendary); width: 16px; height: 16px; }
-  .gline { display: grid; gap: 8px; max-width: 720px; }
+  .gline { display: grid; gap: 8px; }
+  .gcmp { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch; } .gcmp.one { grid-template-columns: minmax(0, 720px); }
+  .gcmp.ghead { font: 700 .8rem system-ui; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 2px; } .gcmp.ghead b { color: var(--text); font-size: 1rem; }
+  .gup { color: #3ddc84; font-size: .8em; }
+  .gempty { display: grid; place-items: center; color: var(--muted); font: 800 1.4rem system-ui; border-style: dashed !important; }
+  .vsel { display: flex; flex-wrap: wrap; gap: 6px; } .vsel label { display: flex; align-items: center; gap: 4px; font-size: .72rem; color: var(--muted); }
+  .vsel select { font: 600 .78rem system-ui; padding: 3px 4px; border-radius: 5px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--text); max-width: 150px; }
+  @media (max-width: 900px) { .gcmp { grid-template-columns: 1fr; } }
   .grow { display: grid; grid-template-columns: 132px 1fr; gap: 12px; align-items: center; background: var(--surface-2); border: 1px solid var(--line); border-left: 4px solid var(--line-2); border-radius: 8px; padding: 8px 12px 8px 8px; }
   .grow.t-Infantry { border-left-color: var(--infantry); } .grow.t-Rider { border-left-color: var(--rider); } .grow.t-Ranged { border-left-color: var(--ranged); }
   .gpair { position: relative; width: 124px; height: 104px; }
@@ -17106,21 +17113,39 @@ window.dlsTalentTree = function (cfg) {
     const art = f =&gt; { const t = typeof dlsArt === `function` ? dlsArt(f) : [srcOf(f)], c = /\/round\.png$/.test(t[0]) ? [t[0].replace(/round\.png$/, `card.png`), ...t] : t;
       return `&lt;img src=&quot;${c[0]}&quot; alt=&quot;${nm(f)}&quot; data-alt=&quot;${c.slice(1).join(`|`)}&quot; onerror=&quot;const a=(this.dataset.alt||&#x27;&#x27;).split(&#x27;|&#x27;).filter(Boolean);if(a.length){this.dataset.alt=a.slice(1).join(&#x27;|&#x27;);this.src=a[0]}else{this.remove()}&quot;&gt;`; };
     const r1 = x =&gt; Math.round(x * 10) / 10;
-    const why = m =&gt; { if (!ACTIVE_META) return `&lt;span class=&quot;src&quot;&gt;${m.p.src}&lt;/span&gt;`;
-      const r = sgCalc(m.L, m.A), b = bonus(m.p);
-      return `&lt;div class=&quot;gsc&quot;&gt;&lt;div class=&quot;gtot&quot;&gt;${r.score + b}&lt;small&gt;score&lt;/small&gt;&lt;/div&gt;&lt;table&gt;
-        &lt;tr&gt;&lt;td&gt;Strength&lt;/td&gt;&lt;td&gt;0.8 × (0.6 × ${r.tl ?? `–`} + 0.4 × ${r.ta ?? `–`})&lt;/td&gt;&lt;td&gt;${r1(r.strength)}&lt;/td&gt;&lt;/tr&gt;
-        &lt;tr&gt;&lt;td&gt;Pair&lt;/td&gt;&lt;td&gt;${r.n ? `fielded ${r.n10} top-10 / ${r.n} top-30` : `never fielded as a pair`}&lt;/td&gt;&lt;td&gt;${r1(r.pairPts)}&lt;/td&gt;&lt;/tr&gt;
-        &lt;tr&gt;&lt;td&gt;Troop&lt;/td&gt;&lt;td&gt;${r.troopPts ? `both ${r.troop}` : `mixed troops`}&lt;/td&gt;&lt;td&gt;+${r.troopPts}&lt;/td&gt;&lt;/tr&gt;
-        &lt;tr&gt;&lt;td&gt;Role&lt;/td&gt;&lt;td&gt;${r.rolePts ? `a hero in a slot top players rarely use` : `leader leads, deputy assists`}&lt;/td&gt;&lt;td&gt;${r.rolePts}&lt;/td&gt;&lt;/tr&gt;
+    // [ROSTER CHANGE 44] score card; o = the other side&#x27;s numbers, a green ▲ marks every number that beats it
+    const metr = (r, b) =&gt; ({ tl: r.tl ?? 0, ta: r.ta ?? 0, st: r.strength, pp: r.pairPts, tp: r.troopPts, rp: r.rolePts, tot: r.score + b });
+    const scCard = (r, b, o) =&gt; { const M = metr(r, b), u = k =&gt; o &amp;&amp; M[k] &gt; o[k] + 1e-9 ? ` &lt;b class=&quot;gup&quot; title=&quot;Stronger than the other side&quot;&gt;▲&lt;/b&gt;` : ``;
+      return `&lt;div class=&quot;gsc&quot;&gt;&lt;div class=&quot;gtot&quot;&gt;${M.tot}${u(`tot`)}&lt;small&gt;score&lt;/small&gt;&lt;/div&gt;&lt;table&gt;
+        &lt;tr&gt;&lt;td&gt;Strength&lt;/td&gt;&lt;td&gt;0.8 × (0.6 × ${r.tl ?? `–`}${u(`tl`)} + 0.4 × ${r.ta ?? `–`}${u(`ta`)})&lt;/td&gt;&lt;td&gt;${r1(r.strength)}${u(`st`)}&lt;/td&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;td&gt;Pair&lt;/td&gt;&lt;td&gt;${r.n ? `fielded ${r.n10} top-10 / ${r.n} top-30` : `never fielded as a pair`}&lt;/td&gt;&lt;td&gt;${r1(r.pairPts)}${u(`pp`)}&lt;/td&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;td&gt;Troop&lt;/td&gt;&lt;td&gt;${r.troopPts ? `both ${r.troop}` : `mixed troops`}&lt;/td&gt;&lt;td&gt;+${r.troopPts}${u(`tp`)}&lt;/td&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;td&gt;Role&lt;/td&gt;&lt;td&gt;${r.rolePts ? `a hero in a slot top players rarely use` : `leader leads, deputy assists`}&lt;/td&gt;&lt;td&gt;${r.rolePts}${u(`rp`)}&lt;/td&gt;&lt;/tr&gt;
         ${b ? `&lt;tr&gt;&lt;td&gt;Main&lt;/td&gt;&lt;td&gt;your main troop type&lt;/td&gt;&lt;td&gt;+${b}&lt;/td&gt;&lt;/tr&gt;` : ``}&lt;/table&gt;&lt;/div&gt;`; };
-    html += marches.length
-      ? `&lt;div class=&quot;gline&quot;&gt;${marches.map((m, i) =&gt; `
-          &lt;div class=&quot;grow t-${m.p.troop}&quot;&gt;
-            &lt;div class=&quot;gpair&quot;&gt;&lt;span class=&quot;gn&quot;&gt;${i + 1}&lt;/span&gt;&lt;span class=&quot;glead&quot; data-hero=&quot;${m.L}&quot; title=&quot;${nm(m.L)}&quot;&gt;${art(m.L)}&lt;/span&gt;&lt;span class=&quot;gdep&quot; data-hero=&quot;${m.A}&quot; title=&quot;${nm(m.A)}&quot;&gt;${art(m.A)}&lt;/span&gt;&lt;/div&gt;
+    const pairArt = (i, L, A) =&gt; `&lt;div class=&quot;gpair&quot;&gt;&lt;span class=&quot;gn&quot;&gt;${i + 1}&lt;/span&gt;${L ? `&lt;span class=&quot;glead&quot; data-hero=&quot;${L}&quot; title=&quot;${nm(L)}&quot;&gt;${art(L)}&lt;/span&gt;` : `&lt;span class=&quot;glead gempty&quot;&gt;?&lt;/span&gt;`}${A ? `&lt;span class=&quot;gdep&quot; data-hero=&quot;${A}&quot; title=&quot;${nm(A)}&quot;&gt;${art(A)}&lt;/span&gt;` : `&lt;span class=&quot;gdep gempty&quot;&gt;?&lt;/span&gt;`}&lt;/div&gt;`;
+    // your side: dropdowns per slot, owned heroes first (saved in dls-vs-lineup)
+    const VSL = (() =&gt; { try { return JSON.parse(localStorage.getItem(`dls-vs-lineup`) || `[]`) || []; } catch (e) { return []; } })();
+    const sortedH = [...HEROES].sort((x, y) =&gt; x.name.localeCompare(y.name));
+    const opts = sel =&gt; `&lt;option value=&quot;&quot;&gt;— pick&lt;/option&gt;&lt;optgroup label=&quot;Owned&quot;&gt;${sortedH.filter(h =&gt; owned.has(h.file)).map(h =&gt; `&lt;option value=&quot;${h.file}&quot;${h.file === sel ? ` selected` : ``}&gt;${h.name}&lt;/option&gt;`).join(``)}&lt;/optgroup&gt;&lt;optgroup label=&quot;Not owned&quot;&gt;${sortedH.filter(h =&gt; !owned.has(h.file)).map(h =&gt; `&lt;option value=&quot;${h.file}&quot;${h.file === sel ? ` selected` : ``}&gt;${h.name}&lt;/option&gt;`).join(``)}&lt;/optgroup&gt;`;
+    let totS = 0, totV = 0, nV = 0;
+    const rowsHtml = [0, 1, 2, 3, 4].map(i =&gt; {
+      const m = marches[i], q = VSL[i] || [], L = q[0] || ``, A = q[1] || ``;
+      let sR = null, sB = 0, vR = null, vB = 0;
+      if (m &amp;&amp; ACTIVE_META) { sR = sgCalc(m.L, m.A); sB = bonus(m.p); totS += sR.score + sB; }
+      if (ACTIVE_META &amp;&amp; L &amp;&amp; A) { vR = sgCalc(L, A); vB = bonus({ troop: vR.troop }); totV += vR.score + vB; nV++; }
+      const sM = sR &amp;&amp; metr(sR, sB), vM = vR &amp;&amp; metr(vR, vB);
+      const sug = m ? `&lt;div class=&quot;grow t-${m.p.troop}&quot;&gt;${pairArt(i, m.L, m.A)}
             &lt;div class=&quot;ginfo&quot;&gt;&lt;span class=&quot;k&quot;&gt;${label(i)} · ${m.p.troop}&lt;/span&gt;&lt;div class=&quot;duo&quot;&gt;${nmL(m.L)} &lt;span style=&quot;color:var(--muted)&quot;&gt;+&lt;/span&gt; ${nmL(m.A)}&lt;/div&gt;
-              ${m.p.lock ? `&lt;span class=&quot;warn&quot;&gt;Keep ${nmL(m.L)} in the Leader slot&lt;/span&gt;` : ``}${why(m)}&lt;/div&gt;
-          &lt;/div&gt;`).join(``)}&lt;/div&gt;`
+              ${m.p.lock ? `&lt;span class=&quot;warn&quot;&gt;Keep ${nmL(m.L)} in the Leader slot&lt;/span&gt;` : ``}${ACTIVE_META ? scCard(sR, sB, vM) : `&lt;span class=&quot;src&quot;&gt;${m.p.src}&lt;/span&gt;`}&lt;/div&gt;&lt;/div&gt;` : `&lt;div class=&quot;grow&quot;&gt;&lt;div class=&quot;empty&quot;&gt;No march ${i + 1}&lt;/div&gt;&lt;/div&gt;`;
+      const vs = !ACTIVE_META ? `` : `&lt;div class=&quot;grow vs t-${vR ? vR.troop : ``}&quot;&gt;${pairArt(i, L, A)}
+            &lt;div class=&quot;ginfo&quot;&gt;&lt;span class=&quot;k&quot;&gt;Your march ${i + 1}${vR ? ` · ${vR.troop}` : ``}&lt;/span&gt;
+              &lt;div class=&quot;vsel&quot;&gt;&lt;label&gt;Leader &lt;select data-vs=&quot;${i}-0&quot;&gt;${opts(L)}&lt;/select&gt;&lt;/label&gt;&lt;label&gt;Deputy &lt;select data-vs=&quot;${i}-1&quot;&gt;${opts(A)}&lt;/select&gt;&lt;/label&gt;&lt;/div&gt;
+              ${vR ? scCard(vR, vB, sM) : `&lt;span class=&quot;src&quot;&gt;Pick a leader and a deputy to compare with march ${i + 1}.&lt;/span&gt;`}&lt;/div&gt;&lt;/div&gt;`;
+      return `&lt;div class=&quot;gcmp${ACTIVE_META ? `` : ` one`}&quot;&gt;${sug}${vs}&lt;/div&gt;`;
+    }).filter((x, i) =&gt; marches[i] || ACTIVE_META).join(``);
+    const tUp = (a, c) =&gt; a &gt; c ? ` &lt;b class=&quot;gup&quot;&gt;▲&lt;/b&gt;` : ``;
+    html += marches.length || ACTIVE_META
+      ? `${ACTIVE_META ? `&lt;div class=&quot;gcmp ghead&quot;&gt;&lt;div&gt;Suggested · total &lt;b&gt;${totS}&lt;/b&gt;${nV === 5 ? tUp(totS, totV) : ``}&lt;/div&gt;&lt;div&gt;Your lineup (vs) · total &lt;b&gt;${totV}&lt;/b&gt;${nV === 5 ? tUp(totV, totS) : ``}${nV &amp;&amp; nV &lt; 5 ? ` &lt;span class=&quot;src&quot;&gt;(${nV} of 5 marches picked)&lt;/span&gt;` : ``}&lt;/div&gt;&lt;/div&gt;` : ``}&lt;div class=&quot;gline&quot;&gt;${rowsHtml}&lt;/div&gt;`
       : `&lt;div class=&quot;empty&quot;&gt;None of the guide&#x27;s pairs is complete with your owned heroes yet. Check &lt;b&gt;Next heroes to get&lt;/b&gt; below.&lt;/div&gt;`;
     if (marches.some(m =&gt; m.p.troop.toLowerCase() !== mainClass) &amp;&amp; mainClass !== `any`)
       html += `&lt;p style=&quot;margin:0; color: var(--muted); font-size: .85rem;&quot;&gt;Marches outside your main class are fine as extra marches, but focus research and gear on &lt;b style=&quot;color:var(--text)&quot;&gt;${mainClass[0].toUpperCase() + mainClass.slice(1)}&lt;/b&gt; (see Squad Rules).&lt;/p&gt;`;
@@ -17171,6 +17196,10 @@ window.dlsTalentTree = function (cfg) {
       setTimeout(() =&gt; URL.revokeObjectURL(a.href), 1000); toast(`Suggested lineup exported`); return; }
     if (e.target.closest(`#sg-imp`)) document.getElementById(`sg-file`).click();
   });
+  document.addEventListener(`change`, e =&gt; { const sl = e.target.closest(`select[data-vs]`); if (!sl) return;
+    let V = []; try { V = JSON.parse(localStorage.getItem(`dls-vs-lineup`) || `[]`) || []; } catch (er) {}
+    const [i, k] = sl.dataset.vs.split(`-`).map(Number); V[i] = V[i] || [``, ``]; V[i][k] = sl.value;
+    try { localStorage.setItem(`dls-vs-lineup`, JSON.stringify(V)); } catch (er) {} suggest(); });
   document.getElementById(`sg-file`).addEventListener(`change`, ev =&gt; {
     const file = ev.target.files[0]; ev.target.value = ``; if (!file) return;
     file.text().then(t =&gt; {
@@ -17188,7 +17217,7 @@ window.dlsTalentTree = function (cfg) {
       }
       list = list.filter(q =&gt; q[0] &amp;&amp; q[1]);
       if (!list.length) { toast(`No leader + assistant pairs recognised in that file`); return; }
-      SG_MINE = list; sgCompare(); toast(`Imported ${list.length} squads: compared below`);
+      SG_MINE = list; try { localStorage.setItem(`dls-vs-lineup`, JSON.stringify(list.slice(0, 5))); } catch (er) {} suggest(); sgCompare(); toast(`Imported ${list.length} squads: compared below`);
       document.getElementById(`sg-cmp`).scrollIntoView({ behavior: `smooth`, block: `start` });
     });
   });
