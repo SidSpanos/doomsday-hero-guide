@@ -13175,6 +13175,8 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
 &lt;/div&gt;
       &lt;p class=&quot;muted&quot; id=&quot;mv-note&quot; style=&quot;font-size:.8rem;margin:0&quot;&gt;&lt;/p&gt;
       &lt;div class=&quot;mv-grid&quot; id=&quot;movers&quot;&gt;&lt;/div&gt;
+      &lt;div class=&quot;mv-hd&quot; style=&quot;margin-top:6px&quot;&gt;&lt;b&gt;📈 Top 20 movers&lt;/b&gt;&lt;span class=&quot;muted&quot; style=&quot;font-size:.8rem&quot;&gt;ranks 1–20 against 21–30&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;mv-grid&quot; id=&quot;movers2&quot;&gt;&lt;/div&gt;
       &lt;p class=&quot;t10disc&quot; id=&quot;mv-disc&quot; style=&quot;margin:0&quot;&gt;&lt;/p&gt;&lt;/div&gt;
     &lt;div class=&quot;utabs&quot; id=&quot;utabs&quot; role=&quot;tablist&quot; aria-label=&quot;Sort most used heroes&quot;&gt;&lt;/div&gt;  &lt;!-- [META CHANGE] Share / By rarity / By troop type --&gt;
     &lt;div class=&quot;usage&quot; id=&quot;usage&quot;&gt;&lt;/div&gt;
@@ -13372,30 +13374,49 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
      that NO player ranked 11-30 has. Follows the day picker (All days = each player&#x27;s latest lineup).
      Trail = how many top-10 players ran it on each capture day, up to the picked day. */
   function renderMovers() {
-    const box = document.getElementById(`movers`); if (!box) return;
     const m = view(CUR || `all`), L = m.players.filter(p =&gt; p.lineup &amp;&amp; p.lineup.length &amp;&amp; p.rank);
-    const top = L.filter(p =&gt; p.rank &lt;= 10), mid = L.filter(p =&gt; p.rank &gt; 10 &amp;&amp; p.rank &lt;= 30), note = document.getElementById(`mv-note`);
-    if (top.length &lt; 3) { box.innerHTML = ``; document.getElementById(`mv-disc`).innerHTML = ``; note.textContent = `Not enough top-10 lineups captured for this day (${top.length}). Pick All days.`; return; }
     const qOf = id =&gt; (NAMES[id] || {}).q || ((window.DLS_HERO || {})[slugOf(id)] || [])[1] || 0;
-    const midHas = new Set(mid.flatMap(p =&gt; p.lineup)), cnt = {};
-    top.forEach(p =&gt; new Set(p.lineup).forEach(id =&gt; cnt[id] = (cnt[id] || 0) + 1));
-    const rows = Object.entries(cnt).filter(([id, n]) =&gt; n &gt;= 2 &amp;&amp; !midHas.has(+id) &amp;&amp; qOf(+id) !== 3)   /* no Epic (Elite) heroes (Sid) */.map(([id, n]) =&gt; ({ id: +id, n })).sort((a, b) =&gt; b.n - a.n).slice(0, 10);
-    // trail: top-10 players running it on each capture day up to the picked one
     const upto = CUR &amp;&amp; CUR !== `all` ? CUR : `9999`, days = Object.keys(DAYS).sort().filter(d =&gt; d &lt;= upto);
-    const per = id =&gt; days.map(d =&gt; DAYS[d].players.filter(p =&gt; p.rank &amp;&amp; p.rank &lt;= 10 &amp;&amp; p.lineup &amp;&amp; p.lineup.includes(id)).length);
     const W = 110, H = 60, c = `var(--ok)`;
-    box.innerHTML = rows.map(r =&gt; { const ser = per(r.id), mx = Math.max(1, ...ser), pts = ser.map((v, k) =&gt; [6 + k * (W - 22) / Math.max(1, ser.length - 1), H - 4 - v / mx * (H - 14)]);
-      const [lx, ly] = pts[pts.length - 1], path = pts.map(p =&gt; p.map(v =&gt; v.toFixed(1)).join(`,`)).join(` `);
-      return `&lt;div class=&quot;mvr&quot; style=&quot;--c:${c}&quot; title=&quot;${esc(nm(r.id))}: top-10 players running it per capture day ${ser.join(` → `)}&quot;&gt;
-        &lt;div style=&quot;position:relative&quot;&gt;&lt;svg viewBox=&quot;0 0 ${W} ${H}&quot; preserveAspectRatio=&quot;none&quot; aria-hidden=&quot;true&quot;&gt;
-          &lt;polyline points=&quot;${path}&quot; fill=&quot;none&quot; stroke=&quot;${c}&quot; stroke-width=&quot;2.5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; opacity=&quot;.9&quot;/&gt;
-          ${pts.slice(0, -1).map(([x, y]) =&gt; `&lt;circle cx=&quot;${x.toFixed(1)}&quot; cy=&quot;${y.toFixed(1)}&quot; r=&quot;2&quot; fill=&quot;${c}&quot; opacity=&quot;.55&quot;/&gt;`).join(``)}&lt;/svg&gt;
-          &lt;span style=&quot;position:absolute;left:${(lx / W * 100).toFixed(1)}%;top:${(ly / H * 100).toFixed(1)}%&quot;&gt;${pic(r.id).replace(`class=&quot;pic`, `class=&quot;pic mvp`)}&lt;/span&gt;&lt;/div&gt;
-        &lt;div class=&quot;nm&quot;&gt;${nameL(r.id)}&lt;/div&gt;&lt;div class=&quot;dl&quot;&gt;${r.n} of ${top.length}&lt;/div&gt;&lt;div class=&quot;of&quot;&gt;top-10 players&lt;/div&gt;&lt;div class=&quot;of&quot;&gt;none in ranks 11–30&lt;/div&gt;&lt;/div&gt;`; }).join(``)
-      || `&lt;p class=&quot;muted&quot;&gt;No hero is shared by 2+ top-10 players and missing from ranks 11–30 in this view.&lt;/p&gt;`;
-    note.innerHTML = `Heroes &lt;b&gt;2 or more of the top 10&lt;/b&gt; run that &lt;b&gt;nobody ranked 11–30&lt;/b&gt; has (Epic heroes left out). ${CUR === `all` || !CUR ? `&lt;b&gt;All days&lt;/b&gt;: each player&#x27;s latest lineup` : `&lt;b&gt;${CUR}&lt;/b&gt;`} · ${top.length} top-10 and ${mid.length} rank 11–30 lineups. Trail = top-10 players running it on each capture day.`;
-    document.getElementById(`mv-disc`).innerHTML = `⚠ &lt;b&gt;A forecast overview, not a fact.&lt;/b&gt; It only sees the players we captured: a top-10 or rank 11–30 player we missed could already have one of these heroes. Treat it as a hint of what the top players are moving to.`;
+    // one band (EXPERIMENTAL, Sid 2026-12-06): heroes 2+ players ranked lo-hi run, at least twice as common there as in ranks hi+1..hi2
+    // (share = players with the hero / players in the band). No Epic heroes. Was &quot;nobody below has it&quot;: one owner below cut Miyamoto.
+    const band = (boxId, lo, hi, hi2, label) =&gt; {
+      const box = document.getElementById(boxId); if (!box) return 0;
+      const grp = L.filter(p =&gt; p.rank &gt;= lo &amp;&amp; p.rank &lt;= hi), below = L.filter(p =&gt; p.rank &gt; hi &amp;&amp; p.rank &lt;= hi2);
+      if (grp.length &lt; 3) { box.innerHTML = `&lt;p class=&quot;muted&quot;&gt;Not enough rank ${lo}–${hi} lineups captured for this day (${grp.length}).&lt;/p&gt;`; return 0; }
+      const cnt = {}, bc = {};
+      grp.forEach(p =&gt; new Set(p.lineup).forEach(id =&gt; cnt[id] = (cnt[id] || 0) + 1));
+      below.forEach(p =&gt; new Set(p.lineup).forEach(id =&gt; bc[id] = (bc[id] || 0) + 1));
+      const share = (n, g) =&gt; g.length ? n / g.length : 0;
+      const rows = Object.entries(cnt).map(([id, n]) =&gt; ({ id: +id, n, b: bc[id] || 0, ts: share(n, grp), bs: share(bc[id] || 0, below) }))
+        .filter(r =&gt; r.n &gt;= 2 &amp;&amp; r.ts &gt;= 2 * r.bs &amp;&amp; qOf(r.id) !== 3)
+        .sort((a, b) =&gt; b.n - a.n || (a.bs - b.bs)).slice(0, 10);
+      const per = id =&gt; days.map(d =&gt; DAYS[d].players.filter(p =&gt; p.rank &gt;= lo &amp;&amp; p.rank &lt;= hi &amp;&amp; p.lineup &amp;&amp; p.lineup.includes(id)).length);
+      box.innerHTML = rows.map(r =&gt; { const ser = per(r.id), mx = Math.max(1, ...ser), pts = ser.map((v, k) =&gt; [6 + k * (W - 22) / Math.max(1, ser.length - 1), H - 4 - v / mx * (H - 14)]);
+        const [lx, ly] = pts[pts.length - 1], path = pts.map(p =&gt; p.map(v =&gt; v.toFixed(1)).join(`,`)).join(` `);
+        return `&lt;div class=&quot;mvr&quot; style=&quot;--c:${c}&quot; title=&quot;${esc(nm(r.id))}: rank ${lo}–${hi} players running it per capture day ${ser.join(` → `)}&quot;&gt;
+          &lt;div style=&quot;position:relative&quot;&gt;&lt;svg viewBox=&quot;0 0 ${W} ${H}&quot; preserveAspectRatio=&quot;none&quot; aria-hidden=&quot;true&quot;&gt;
+            &lt;polyline points=&quot;${path}&quot; fill=&quot;none&quot; stroke=&quot;${c}&quot; stroke-width=&quot;2.5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; opacity=&quot;.9&quot;/&gt;
+            ${pts.slice(0, -1).map(([x, y]) =&gt; `&lt;circle cx=&quot;${x.toFixed(1)}&quot; cy=&quot;${y.toFixed(1)}&quot; r=&quot;2&quot; fill=&quot;${c}&quot; opacity=&quot;.55&quot;/&gt;`).join(``)}&lt;/svg&gt;
+            &lt;span style=&quot;position:absolute;left:${(lx / W * 100).toFixed(1)}%;top:${(ly / H * 100).toFixed(1)}%&quot;&gt;${pic(r.id).replace(`class=&quot;pic`, `class=&quot;pic mvp`)}&lt;/span&gt;&lt;/div&gt;
+          &lt;div class=&quot;nm&quot;&gt;${nameL(r.id)}&lt;/div&gt;&lt;div class=&quot;dl&quot;&gt;${Math.round(r.ts * 100)}%&lt;small&gt;vs ${Math.round(r.bs * 100)}%&lt;/small&gt;&lt;/div&gt;&lt;div class=&quot;of&quot;&gt;${r.n} of ${grp.length} ${label}&lt;/div&gt;&lt;div class=&quot;of&quot;&gt;${r.b ? `${r.b} of ${below.length} in ${hi + 1}–${hi2}` : `none in ${hi + 1}–${hi2}`}&lt;/div&gt;&lt;/div&gt;`; }).join(``)
+        || `&lt;p class=&quot;muted&quot;&gt;No hero run by 2+ rank ${lo}–${hi} players at twice the rate of ranks ${hi + 1}–${hi2} in this view.&lt;/p&gt;`;
+      return grp.length;
+    };
+    const n1 = band(`movers`, 1, 10, 30, `top-10`), n2 = band(`movers2`, 1, 20, 30, `top-20`);
+    document.getElementById(`mv-note`).innerHTML = `&lt;b&gt;Top 10&lt;/b&gt; against ranks 11–30. Each card: share of the band running the hero &lt;b&gt;vs&lt;/b&gt; share of the players below. ${CUR === `all` || !CUR ? `&lt;b&gt;All days&lt;/b&gt;: each player&#x27;s latest lineup` : `&lt;b&gt;${CUR}&lt;/b&gt;`}. Trail = players in that rank band running it on each capture day.`;
+    document.getElementById(`mv-disc`).innerHTML = `⚠ &lt;b&gt;Experimental: a forecast overview, not a fact.&lt;/b&gt;
+      &lt;details style=&quot;margin-top:6px&quot;&gt;&lt;summary style=&quot;cursor:pointer;color:var(--text)&quot;&gt;How the movers are worked out&lt;/summary&gt;&lt;ul style=&quot;margin:6px 0 0;padding-left:18px&quot;&gt;
+        &lt;li&gt;&lt;b&gt;Goal:&lt;/b&gt; find the heroes that set stronger players apart. Being popular doesn&#x27;t count: a hero everyone owns says nothing.&lt;/li&gt;
+        &lt;li&gt;&lt;b&gt;Top 10 movers:&lt;/b&gt; heroes that &lt;b&gt;2 or more of the top 10&lt;/b&gt; run, and that are &lt;b&gt;at least twice as common&lt;/b&gt; in the top 10 as in ranks 11–30.&lt;/li&gt;
+        &lt;li&gt;&lt;b&gt;Top 20 movers:&lt;/b&gt; the same, ranks 1–20 against ranks 21–30.&lt;/li&gt;
+        &lt;li&gt;&lt;b&gt;Share&lt;/b&gt; = players in the band with the hero ÷ players in the band. Example: Miyamoto 6 of 10 top-10 players (60%) vs 3 of 20 in 11–30 (15%): in. Ammara 10% vs 40%: out.&lt;/li&gt;
+        &lt;li&gt;&lt;b&gt;No Epic heroes&lt;/b&gt;: they&#x27;re cheap filler deputies, not what sets players apart.&lt;/li&gt;
+        &lt;li&gt;&lt;b&gt;Day picker:&lt;/b&gt; a single day uses that day&#x27;s captures; All days uses each player&#x27;s latest lineup. The trail shows how many players in the band ran the hero on each capture day.&lt;/li&gt;
+        &lt;li&gt;&lt;b&gt;Earlier version:&lt;/b&gt; &quot;nobody below has it&quot;. Dropped because one owner below cut heroes like Miyamoto and Eileen.&lt;/li&gt;
+        &lt;li&gt;&lt;b&gt;Limits:&lt;/b&gt; it only sees the players we captured, so a missed player can change the result. Treat it as a hint of where the meta is going.&lt;/li&gt;&lt;/ul&gt;&lt;/details&gt;`;
   }
+
   /* [META CHANGE] 02 What the top 10 run: share among the top 10 vs ranks 11+, sorted by the gap */
   function renderTop10(S) {
     const top = S.ps.filter(p =&gt; p.rank &amp;&amp; p.rank &lt;= 10), rest = S.ps.filter(p =&gt; p.rank &amp;&amp; p.rank &gt; 10);
