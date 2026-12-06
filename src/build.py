@@ -228,7 +228,23 @@ def _farm_marches():
         return {'name': h['name'], 'type': h['squadType'], 'id': gid, 'zh': 'Zombie Hunter' in tal.get(cid, {}).get('trees', []),
                 'exp': next((comp['values'][-1] for k in keys for comp in h['skills'][k].get('components') or [] if comp.get('label') == 'EXP' or 'EXP' in h['skills'][k]['effect'] and comp.get('pct')), None),
                 'skills': [{'name': h['skills'][k]['name'], 'icon': f'heroes/{gid}/{files[k]}.png', 'text': fill(h['skills'][k])} for k in keys]}
-    return {'B': [one(cid, keys) for cid, keys in FARM_BOOST], 'L': out, 'T': [{'name': n, 'icon': f'talents/icon_talent_{i}_2.png', 'text': t} for n, i, t in FARM_TALENTS]}
+    # every hero, keyed by game slug: farming skills (zombies, EXP, stamina, resource packs), the EXP boost it gives leader + assistant, talent trees
+    ids = _ids(); H = {}; FARMKW = re.compile(r'zombie|exp gained|stamina|resource pack', re.I)
+    for cid, h in c.items():
+        gid = h['icons']['iconId']; sl = ids.get(str(gid))
+        if not sl: continue
+        ks = [k for k in files if k in h['skills'] and FARMKW.search(h['skills'][k].get('effect', ''))]
+        def expv(sk):   # the EXP % this skill gives the leader and assistant (max level)
+            if 'EXP gained by' not in sk['effect']: return 0
+            comps = [cp for cp in sk.get('components') or [] if cp.get('values')]
+            cp = next((cp for cp in comps if 'EXP' in (cp.get('label') or '')), comps[0] if comps else None)
+            return cp['values'][-1] if cp else 0
+        exp = sum(expv(h['skills'][k]) for k in ks)
+        H[sl] = {'name': h['name'], 'type': h['squadType'], 'id': gid, 'slug': sl, 'trees': tal.get(cid, {}).get('trees', [])[1:], 'exp': exp,
+                 'skills': [{'name': h['skills'][k]['name'], 'icon': f'heroes/{gid}/{files[k]}.png', 'text': fill(h['skills'][k]), 'exp': 'EXP gained by' in h['skills'][k]['effect']} for k in ks]}
+    boost = [ids.get(str(c[cid]['icons']['iconId'])) for cid, _ in FARM_BOOST]
+    SUP = {'name': 'Recovery Pill', 'icon': 'talents/icon_talent_cure_2.png', 'text': 'Healing +10% (Support tree)'}
+    return {'SUP': SUP, 'H': H, 'BS': boost, 'B': [one(cid, keys) for cid, keys in FARM_BOOST], 'L': out, 'T': [{'name': n, 'icon': f'talents/icon_talent_{i}_2.png', 'text': t} for n, i, t in FARM_TALENTS]}
 def theory_js(): return '<script>window.DLS_THEORY = ' + json.dumps(_theory(), ensure_ascii=False, separators=(',', ':')) + ';</script>'
 def hero_edit_js():  # built on first use (needs the game data loaded below)
     global _HE
