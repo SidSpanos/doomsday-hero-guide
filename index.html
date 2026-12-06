@@ -15581,6 +15581,9 @@ window.dlsTalentTree = function (cfg) {
   .iv-card button { border: 0; background: transparent; color: var(--muted, #a098b0); cursor: pointer; font-size: 1rem; } .iv-card button:hover { color: #fff; }
   .iv-src { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; } .iv-src em { font: 700 .62rem/1 ui-monospace, Consolas, monospace; font-style: normal; padding: 3px 6px; border-radius: 3px; background: #2a2318; color: #ffe04a; border: 1px solid #806322; }
   .srcf { display: inline-flex; gap: 6px; align-items: center; font-size: .8rem; color: var(--muted, #a098b0); } .srcf select { font: 600 .8rem system-ui; padding: 6px 8px; border-radius: 6px; border: 1px solid #5a5068; background: #161624; color: #e8e0f0; }
+  .srcnote { font-size: .82rem; color: var(--muted, #a098b0); background: #161624; border: 1px solid #302840; border-left: 3px solid #5ab0ff; border-radius: 0; padding: 8px 10px; margin-top: 6px; }
+  .srcnote b { color: #e8e0f0; } .srcrows { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .srcrows span { font: 600 .76rem system-ui; color: #e8e0f0; background: #1e1e30; border-radius: 4px; padding: 4px 7px; } .srcrows i { font-style: normal; color: #5ab0ff; margin-right: 5px; font-weight: 800; }
   .iv-empty { color: var(--muted, #a098b0); font-size: .85rem; padding: 12px; border: 1px dashed #302840; border-radius: 8px; }
   .calc-how { margin-top: 8px; font-size: .86rem; color: var(--muted); } .calc-how summary { cursor: pointer; color: var(--text); font-weight: 700; }
   .calc-how ul { margin: 8px 0; padding-left: 1.2rem; display: grid; gap: 4px; } .calc-how b { color: var(--text); }
@@ -16416,6 +16419,12 @@ window.dlsTalentTree = function (cfg) {
   const idPic = id =&gt; { const sl = idSlug(id); return `&lt;span class=&quot;mini&quot; data-hero=&quot;${sl}&quot; title=&quot;${esc(idName(id))}&quot;&gt;&lt;span aria-hidden=&quot;true&quot;&gt;${initials(idName(id))}&lt;/span&gt;${sl &amp;&amp; window.dlsImg ? dlsImg(sl, ``) : ``}&lt;/span&gt;`; };
   const idLink = id =&gt; { const sl = idSlug(id); return sl ? `&lt;span data-hero=&quot;${sl}&quot;&gt;${esc(idName(id))}&lt;/span&gt;` : esc(idName(id)); };
   const tagIcon = id =&gt; { const t = (typeof STRAT !== `undefined` &amp;&amp; STRAT.talent_trees[String(id)]) || null; return t &amp;&amp; t.icon ? `&lt;img src=&quot;${ASSET}${t.icon}&quot; alt=&quot;&quot; onerror=&quot;this.remove()&quot;&gt;` : ``; };
+  // [ROSTER CHANGE 41] notes per source (from Sid): shown on the Investment view and the hero sheet&#x27;s Obtain from box
+  const SOURCE_NOTES = {
+    &#x27;All-Star Night&#x27;: { text: `Hero fragments from your &lt;b&gt;Great Hunter&lt;/b&gt; rank:`, rows: [[`1st`, 90], [`2nd`, 70], [`3rd`, 50], [`4th–5th`, 45], [`6th–10th`, 25], [`11th–20th`, 15], [`21st–30th`, 10]] }
+  };
+  const srcNote = n =&gt; { const N = SOURCE_NOTES[n]; if (!N) return ``;
+    return `&lt;div class=&quot;srcnote&quot;&gt;&lt;b&gt;${esc(n)}&lt;/b&gt; · ${N.text}&lt;div class=&quot;srcrows&quot;&gt;${N.rows.map(([r, v]) =&gt; `&lt;span&gt;&lt;i&gt;${r}&lt;/i&gt;${v} fragments&lt;/span&gt;`).join(``)}&lt;/div&gt;&lt;/div&gt;`; };
   // [ROSTER CHANGE 40] the game&#x27;s &quot;Obtain from&quot; sources for a hero (any of its forms), by name
   function obtainOf(file) {
     const g = typeof GBY !== `undefined` &amp;&amp; GBY[file]; if (!g || typeof OBTAIN === `undefined`) return [];
@@ -16457,7 +16466,7 @@ window.dlsTalentTree = function (cfg) {
         ${A ? box(`Arena of Glory · top players`, `&lt;div style=&quot;display:flex;align-items:baseline;gap:8px&quot;&gt;&lt;b style=&quot;font-size:1.4rem&quot;&gt;${Math.round(A.n / A.N * 100)}%&lt;/b&gt;&lt;span class=&quot;lab&quot;&gt;${A.n} of ${A.N} players · ${A.days} capture day${A.days &gt; 1 ? `s` : ``}&lt;/span&gt;&lt;/div&gt;
           &lt;div class=&quot;meter&quot;&gt;&lt;i style=&quot;width:${Math.round(A.n / A.N * 100)}%&quot;&gt;&lt;/i&gt;&lt;/div&gt;
           ${A.n ? `&lt;p class=&quot;lab&quot; style=&quot;margin:0&quot;&gt;Leader in ${A.asLead} squads · assistant in ${A.asAsst}&lt;/p&gt;${A.mates.length ? `&lt;span class=&quot;k&quot;&gt;Usually paired with&lt;/span&gt;&lt;div class=&quot;partners&quot;&gt;${A.mates.map(([id, c]) =&gt; `${idPic(id)}&lt;span style=&quot;font-size:.82rem&quot;&gt;${idLink(id)} &lt;span class=&quot;lab&quot;&gt;×${c}&lt;/span&gt;&lt;/span&gt;`).join(``)}&lt;/div&gt;` : ``}` : `&lt;p class=&quot;lab&quot; style=&quot;margin:0&quot;&gt;Not seen in the captured top lineups.&lt;/p&gt;`}`) : ``}
-        ${ob.length || (st.obtain_jump_ids || []).length ? box(`Obtain from`, ob.length ? `&lt;b&gt;${ob.map(esc).join(`, `)}&lt;/b&gt;` : `&lt;p class=&quot;lab&quot; style=&quot;margin:0&quot;&gt;Source ${(st.obtain_jump_ids || []).join(`, `)}: name not filled in obtain_names.json yet.&lt;/p&gt;`) : ``}
+        ${ob.length || (st.obtain_jump_ids || []).length ? box(`Obtain from`, ob.length ? `&lt;b&gt;${ob.map(esc).join(`, `)}&lt;/b&gt;${ob.map(srcNote).join(``)}` : `&lt;p class=&quot;lab&quot; style=&quot;margin:0&quot;&gt;Source ${(st.obtain_jump_ids || []).join(`, `)}: name not filled in obtain_names.json yet.&lt;/p&gt;`) : ``}
         ${ex ? box(`Zombie exploration`, `&lt;p style=&quot;margin:0;font-size:.88rem&quot;&gt;${esc(ex.text || ``)}&lt;/p&gt;${(ex.skills || []).length ? `&lt;ul style=&quot;margin:0;padding-left:1.1rem;font-size:.82rem&quot;&gt;${ex.skills.map(x =&gt; `&lt;li&gt;${esc(x)}&lt;/li&gt;`).join(``)}&lt;/ul&gt;` : ``}
           ${(ex.partners || []).length ? `&lt;span class=&quot;k&quot;&gt;Partners&lt;/span&gt;&lt;div class=&quot;partners&quot;&gt;${ex.partners.map(id =&gt; `${idPic(id)}&lt;span style=&quot;font-size:.82rem&quot;&gt;${idLink(id)}&lt;/span&gt;`).join(``)}&lt;/div&gt;&lt;p class=&quot;lab&quot; style=&quot;margin:0&quot;&gt;${esc(ex.partners_text || ``)}&lt;/p&gt;` : ``}`) : ``}
       &lt;/div&gt;
@@ -17352,7 +17361,7 @@ window.dlsTalentTree = function (cfg) {
     let LV = {}; try { LV = JSON.parse(localStorage.getItem(`dls-hero-levels`) || `{}`) || {}; } catch (e) {}
     const A = window.DLS_ARENA || { N: 0, use: {} }, H = window.DLS_HERO || {}, rar = [``, `Common`, `Uncommon`, `Elite`, `Legendary`];
     box.innerHTML = FOCUS_LISTS.filter(l =&gt; l.invest).map(l =&gt; { const L = focus[l.id];
-      return `&lt;section class=&quot;iv-sec&quot; style=&quot;--fc:${l.color}&quot;&gt;&lt;h3&gt;${l.icon} ${l.label} &lt;small&gt;${L.length} hero${L.length === 1 ? `` : `es`}&lt;/small&gt;&lt;/h3&gt;
+      return `&lt;section class=&quot;iv-sec&quot; style=&quot;--fc:${l.color}&quot;&gt;&lt;h3&gt;${l.icon} ${l.label} &lt;small&gt;${L.length} hero${L.length === 1 ? `` : `es`}&lt;/small&gt;&lt;/h3&gt;${srcNote(l.label)}
         ${L.length ? `&lt;div class=&quot;iv-grid&quot;&gt;${L.map(f =&gt; { const h = H[f] || [f, 0], v = LV[f] || {}, u = A.N ? Math.round((A.use[f] || 0) / A.N * 100) : 0;
           return `&lt;div class=&quot;iv-card&quot; style=&quot;--fc:${l.color}&quot;&gt;&lt;span class=&quot;pic&quot; onclick=&quot;openSheet(&#x27;${f}&#x27;)&quot;&gt;${initials(h[0])}${window.dlsImg ? dlsImg(f, ``) : ``}&lt;/span&gt;
             &lt;span&gt;&lt;b onclick=&quot;openSheet(&#x27;${f}&#x27;)&quot;&gt;${h[0]}&lt;/b&gt;&lt;small&gt;${rar[h[1]] || ``} · ${owned.has(f) ? `&lt;span style=&quot;color:#3ddc84&quot;&gt;Owned&lt;/span&gt;` : `Not owned`}${v.level ? ` · Lv ${v.level}${v.stars ? ` · ${v.stars}★` : ``}` : ``}&lt;/small&gt;${u ? `&lt;small&gt;⚔ ${u}% of top arena players&lt;/small&gt;` : ``}${obtainOf(f).length ? `&lt;span class=&quot;iv-src&quot;&gt;${obtainOf(f).map(n =&gt; `&lt;em&gt;${esc(n)}&lt;/em&gt;`).join(``)}&lt;/span&gt;` : ``}&lt;/span&gt;
