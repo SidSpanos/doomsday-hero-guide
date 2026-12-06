@@ -115,6 +115,8 @@
     <h2>Memory Trip lineup builder</h2>
     <p class="muted">Memory Trip is heavy zombie killing with healing to stay alive. Each squad is scored on the <b>leader's talent tree</b> (Zombie Hunter and Support) and the <b>zombie-damage, healing and survival skills</b> of the leader and the deputy. Built from the heroes you marked as owned in the Hero Roster.</p>
     <p class="disc" id="mt-note"></p>
+    <!-- [SKILLS] kiting tip -->
+    <div class="disc" style="border-left-color:var(--rider)"><b style="color:var(--text)">🏃 Kiting tip: Park Dong-wook.</b> His Crippling Blow gives <b>+35% Travel Speed for 10s after leaving a battle</b> (+50% once awakened), on top of +30% DMG to zombies and the Zombie Hunter tree. Hit a group, pull out before it surrounds you, let the heal tick, then go back in. The speed burst gets you out and back before the zombies catch up, so you lose fewer troops per stage. The score doesn't count this, so he can be worth more than his number here.</div>
     <div class="gline" id="mt-out"></div>
     <div class="cols2">
       <div><h3>Best leaders (talent tree + own skills)</h3><ul class="rank" id="mt-lead" style="margin-top:8px"></ul></div>
@@ -219,7 +221,7 @@
     document.getElementById('mt-out').innerHTML = best.map((r, i) => `<div class="grow">
         <div class="gpair"><span class="gn">${i + 1}</span><span class="glead" title="${esc(nm(r.L))}">${art(r.L)}</span><span class="gdep" title="${esc(nm(r.A))}">${art(r.A)}</span></div>
         <div class="ginfo"><span class="k">Memory Trip squad ${i + 1}</span><div class="duo">${esc(nm(r.L))} <span class="muted">+</span> ${esc(nm(r.A))}</div>
-          <div class="srcs">${r.zh ? '<span class="tg z">Leader tree · Zombie Hunter</span>' : ''}${r.sup ? '<span class="tg h">Leader tree · Support</span>' : ''}${!r.zh && !r.sup ? '<span class="tg x">Leader has no Zombie Hunter / Support tree</span>' : ''}</div>
+          <div class="srcs">${[r.L, r.A].includes('park-dong-wook') ? '<span class="tg c" title="+35% Travel Speed for 10s after leaving a battle (+50% awakened): hit, pull out, heal, go back in">🏃 Kiting: Park</span>' : ''}${r.zh ? '<span class="tg z">Leader tree · Zombie Hunter</span>' : ''}${r.sup ? '<span class="tg h">Leader tree · Support</span>' : ''}${!r.zh && !r.sup ? '<span class="tg x">Leader has no Zombie Hunter / Support tree</span>' : ''}</div>
           <div class="srcs">${r.used.map(chip).join('') || '<span class="muted">no zombie or healing skills</span>'}</div></div>
         <div class="gsc"><div class="gtot">${r.score}<small>score</small></div><table>
           <tr><td>Kill</td><td>${n0(r.t.zd)}% vs zombies, DMG factor ${n0(r.t.dmg)}</td><td>${n0(r.kill)}</td></tr>
