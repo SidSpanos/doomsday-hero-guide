@@ -121,6 +121,15 @@
   .gup { color: #3ddc84; font-size: .8em; }
   .gempty { display: grid; place-items: center; color: var(--muted); font: 800 1.4rem system-ui; border-style: dashed !important; }
   .vsel { display: flex; flex-wrap: wrap; gap: 6px; } .vsel label { display: flex; align-items: center; gap: 4px; font-size: .72rem; color: var(--muted); }
+  .hp-btn { display: inline-flex; align-items: center; gap: 6px; font: 600 .8rem system-ui; padding: 3px 8px 3px 3px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--text); cursor: pointer; min-width: 150px; }
+  .hp-btn:hover { border-color: var(--accent, #00f5c4); } .hp-car { margin-left: auto; color: var(--muted); font-size: .7rem; }
+  .hp-ic { width: 24px; height: 24px; border-radius: 50%; overflow: hidden; flex: none; background: var(--surface, #222); display: inline-block; } .hp-ic img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .hp-pop { position: absolute; z-index: 1000; width: 260px; background: var(--surface, #15151d); border: 1px solid var(--line-2); border-radius: 8px; box-shadow: 0 8px 28px #000c; padding: 6px; }
+  .hp-q { width: 100%; box-sizing: border-box; font: 500 .85rem system-ui; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--text); margin-bottom: 6px; }
+  .hp-list { max-height: 320px; overflow-y: auto; display: grid; gap: 1px; }
+  .hp-it { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; font: 600 .82rem system-ui; padding: 4px 6px; border: 0; border-radius: 5px; background: none; color: var(--text); cursor: pointer; } .hp-it:hover { background: var(--surface-2); }
+  .hp-it small { margin-left: auto; color: var(--muted); font-weight: 500; font-size: .68rem; } .hp-it[hidden], .hp-sec[hidden] { display: none; }
+  .hp-sec { font: 700 .64rem var(--mono, monospace); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 6px 6px 2px; }
   .vsel select { font: 600 .78rem system-ui; padding: 3px 4px; border-radius: 5px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--text); max-width: 150px; }
   @media (max-width: 900px) { .gcmp { grid-template-columns: 1fr; } }
   .grow { display: grid; grid-template-columns: 132px 1fr; gap: 12px; align-items: center; background: var(--surface-2); border: 1px solid var(--line); border-left: 4px solid var(--line-2); border-radius: 8px; padding: 8px 12px 8px 8px; }
@@ -1654,6 +1663,9 @@
     const VSL = (() => { try { return JSON.parse(localStorage.getItem(`dls-vs-lineup`) || `[]`) || []; } catch (e) { return []; } })();
     const sortedH = [...HEROES].sort((x, y) => x.name.localeCompare(y.name));
     const opts = sel => `<option value="">— pick</option><optgroup label="Owned">${sortedH.filter(h => owned.has(h.file)).map(h => `<option value="${h.file}"${h.file === sel ? ` selected` : ``}>${h.name}</option>`).join(``)}</optgroup><optgroup label="Not owned">${sortedH.filter(h => !owned.has(h.file)).map(h => `<option value="${h.file}"${h.file === sel ? ` selected` : ``}>${h.name}</option>`).join(``)}</optgroup>`;
+    // [ROSTER CHANGE 45] hero picker with icons (native selects can't show pictures)
+    const hpIcon = f => (window.dlsImg ? dlsImg(f, ``) : `<img src="${srcOf(f)}" alt="">`).replace(`<img `, `<img loading="lazy" `);
+    const hpBtn = (key, f) => `<button type="button" class="hp-btn" data-hpkey="${key}">${f ? `<span class="hp-ic">${hpIcon(f)}</span>${nm(f)}` : `<span class="hp-ic"></span>— pick`}<span class="hp-car">▾</span></button>`;
     let totS = 0, totV = 0, nV = 0;
     const rowsHtml = [0, 1, 2, 3, 4].map(i => {
       const m = marches[i], q = VSL[i] || [], L = q[0] || ``, A = q[1] || ``;
@@ -1666,7 +1678,7 @@
               ${m.p.lock ? `<span class="warn">Keep ${nmL(m.L)} in the Leader slot</span>` : ``}${ACTIVE_META ? scCard(sR, sB, vM) : `<span class="src">${m.p.src}</span>`}</div></div>` : `<div class="grow"><div class="empty">No march ${i + 1}</div></div>`;
       const vs = !ACTIVE_META ? `` : `<div class="grow vs t-${vR ? vR.troop : ``}">${pairArt(i, L, A)}
             <div class="ginfo"><span class="k">Your march ${i + 1}${vR ? ` · ${vR.troop}` : ``}</span>
-              <div class="vsel"><label>Leader <select data-vs="${i}-0">${opts(L)}</select></label><label>Deputy <select data-vs="${i}-1">${opts(A)}</select></label></div>
+              <div class="vsel"><label>Leader ${hpBtn(`${i}-0`, L)}</label><label>Deputy ${hpBtn(`${i}-1`, A)}</label></div>
               ${vR ? scCard(vR, vB, sM) : `<span class="src">Pick a leader and a deputy to compare with march ${i + 1}.</span>`}</div></div>`;
       return `<div class="gcmp${ACTIVE_META ? `` : ` one`}">${sug}${vs}</div>`;
     }).filter((x, i) => marches[i] || ACTIVE_META).join(``);
@@ -1723,10 +1735,32 @@
       setTimeout(() => URL.revokeObjectURL(a.href), 1000); toast(`Suggested lineup exported`); return; }
     if (e.target.closest(`#sg-imp`)) document.getElementById(`sg-file`).click();
   });
-  document.addEventListener(`change`, e => { const sl = e.target.closest(`select[data-vs]`); if (!sl) return;
-    let V = []; try { V = JSON.parse(localStorage.getItem(`dls-vs-lineup`) || `[]`) || []; } catch (er) {}
-    const [i, k] = sl.dataset.vs.split(`-`).map(Number); V[i] = V[i] || [``, ``]; V[i][k] = sl.value;
-    try { localStorage.setItem(`dls-vs-lineup`, JSON.stringify(V)); } catch (er) {} suggest(); });
+  // [ROSTER CHANGE 45] icon hero picker for the vs lineup: search box, owned heroes first, saved in dls-vs-lineup
+  const vsSet = (key, f) => { let V = []; try { V = JSON.parse(localStorage.getItem(`dls-vs-lineup`) || `[]`) || []; } catch (er) {}
+    const [i, k] = key.split(`-`).map(Number); V[i] = V[i] || [``, ``]; V[i][k] = f; try { localStorage.setItem(`dls-vs-lineup`, JSON.stringify(V)); } catch (er) {} suggest(); };
+  let hpPop = null, hpKey = null;
+  const hpClose = () => { if (hpPop) hpPop.remove(); hpPop = null; hpKey = null; };
+  function hpOpen(btn) {
+    hpClose(); hpKey = btn.dataset.hpkey;
+    const ic = f => (window.dlsImg ? dlsImg(f, ``) : `<img src="${srcOf(f)}" alt="">`).replace(`<img `, `<img loading="lazy" `);
+    const H = [...HEROES].sort((x, y) => x.name.localeCompare(y.name)), item = h => `<button type="button" class="hp-it" data-hp="${h.file}" data-q="${h.name.toLowerCase()}"><span class="hp-ic">${ic(h.file)}</span>${h.name}<small>${h.rarity || ``}${h.troop && h.troop !== `Unknown` ? ` · ${h.troop}` : ``}</small></button>`;
+    hpPop = document.createElement(`div`); hpPop.className = `hp-pop`;
+    hpPop.innerHTML = `<input type="search" class="hp-q" placeholder="Find a hero…" aria-label="Find a hero"><div class="hp-list">
+      <button type="button" class="hp-it" data-hp="" data-q="">— none</button>
+      <div class="hp-sec">Owned</div>${H.filter(h => owned.has(h.file)).map(item).join(``) || `<div class="hp-sec">none marked yet</div>`}
+      <div class="hp-sec">Not owned</div>${H.filter(h => !owned.has(h.file)).map(item).join(``)}</div>`;
+    document.body.appendChild(hpPop);
+    const r = btn.getBoundingClientRect(); hpPop.style.left = Math.min(window.scrollX + r.left, window.scrollX + document.documentElement.clientWidth - 270) + `px`; hpPop.style.top = (window.scrollY + r.bottom + 4) + `px`;
+    const q = hpPop.querySelector(`.hp-q`); q.focus();
+    q.addEventListener(`input`, () => { const v = q.value.trim().toLowerCase(); hpPop.querySelectorAll(`.hp-it`).forEach(b => b.hidden = !!v && !b.dataset.q.includes(v)); hpPop.querySelectorAll(`.hp-sec`).forEach(x => x.hidden = !!v); });
+    q.addEventListener(`keydown`, e => { if (e.key === `Escape`) hpClose(); if (e.key === `Enter`) { const b = [...hpPop.querySelectorAll(`.hp-it`)].find(x => !x.hidden && x.dataset.hp); if (b) { const k = hpKey; hpClose(); vsSet(k, b.dataset.hp); } } });
+  }
+  document.addEventListener(`click`, e => {
+    const it = e.target.closest(`.hp-it`); if (it && hpPop) { const k = hpKey; hpClose(); vsSet(k, it.dataset.hp); return; }
+    const btn = e.target.closest(`.hp-btn`); if (btn) { if (hpKey === btn.dataset.hpkey) hpClose(); else hpOpen(btn); return; }
+    if (hpPop && !e.target.closest(`.hp-pop`)) hpClose();
+  });
+  document.addEventListener(`keydown`, e => { if (e.key === `Escape` && hpPop) hpClose(); });
   document.getElementById(`sg-file`).addEventListener(`change`, ev => {
     const file = ev.target.files[0]; ev.target.value = ``; if (!file) return;
     file.text().then(t => {

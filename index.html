@@ -15590,6 +15590,15 @@ window.dlsTalentTree = function (cfg) {
   .gup { color: #3ddc84; font-size: .8em; }
   .gempty { display: grid; place-items: center; color: var(--muted); font: 800 1.4rem system-ui; border-style: dashed !important; }
   .vsel { display: flex; flex-wrap: wrap; gap: 6px; } .vsel label { display: flex; align-items: center; gap: 4px; font-size: .72rem; color: var(--muted); }
+  .hp-btn { display: inline-flex; align-items: center; gap: 6px; font: 600 .8rem system-ui; padding: 3px 8px 3px 3px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--text); cursor: pointer; min-width: 150px; }
+  .hp-btn:hover { border-color: var(--accent, #00f5c4); } .hp-car { margin-left: auto; color: var(--muted); font-size: .7rem; }
+  .hp-ic { width: 24px; height: 24px; border-radius: 50%; overflow: hidden; flex: none; background: var(--surface, #222); display: inline-block; } .hp-ic img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .hp-pop { position: absolute; z-index: 1000; width: 260px; background: var(--surface, #15151d); border: 1px solid var(--line-2); border-radius: 8px; box-shadow: 0 8px 28px #000c; padding: 6px; }
+  .hp-q { width: 100%; box-sizing: border-box; font: 500 .85rem system-ui; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--text); margin-bottom: 6px; }
+  .hp-list { max-height: 320px; overflow-y: auto; display: grid; gap: 1px; }
+  .hp-it { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; font: 600 .82rem system-ui; padding: 4px 6px; border: 0; border-radius: 5px; background: none; color: var(--text); cursor: pointer; } .hp-it:hover { background: var(--surface-2); }
+  .hp-it small { margin-left: auto; color: var(--muted); font-weight: 500; font-size: .68rem; } .hp-it[hidden], .hp-sec[hidden] { display: none; }
+  .hp-sec { font: 700 .64rem var(--mono, monospace); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 6px 6px 2px; }
   .vsel select { font: 600 .78rem system-ui; padding: 3px 4px; border-radius: 5px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--text); max-width: 150px; }
   @media (max-width: 900px) { .gcmp { grid-template-columns: 1fr; } }
   .grow { display: grid; grid-template-columns: 132px 1fr; gap: 12px; align-items: center; background: var(--surface-2); border: 1px solid var(--line); border-left: 4px solid var(--line-2); border-radius: 8px; padding: 8px 12px 8px 8px; }
@@ -17127,6 +17136,9 @@ window.dlsTalentTree = function (cfg) {
     const VSL = (() =&gt; { try { return JSON.parse(localStorage.getItem(`dls-vs-lineup`) || `[]`) || []; } catch (e) { return []; } })();
     const sortedH = [...HEROES].sort((x, y) =&gt; x.name.localeCompare(y.name));
     const opts = sel =&gt; `&lt;option value=&quot;&quot;&gt;— pick&lt;/option&gt;&lt;optgroup label=&quot;Owned&quot;&gt;${sortedH.filter(h =&gt; owned.has(h.file)).map(h =&gt; `&lt;option value=&quot;${h.file}&quot;${h.file === sel ? ` selected` : ``}&gt;${h.name}&lt;/option&gt;`).join(``)}&lt;/optgroup&gt;&lt;optgroup label=&quot;Not owned&quot;&gt;${sortedH.filter(h =&gt; !owned.has(h.file)).map(h =&gt; `&lt;option value=&quot;${h.file}&quot;${h.file === sel ? ` selected` : ``}&gt;${h.name}&lt;/option&gt;`).join(``)}&lt;/optgroup&gt;`;
+    // [ROSTER CHANGE 45] hero picker with icons (native selects can&#x27;t show pictures)
+    const hpIcon = f =&gt; (window.dlsImg ? dlsImg(f, ``) : `&lt;img src=&quot;${srcOf(f)}&quot; alt=&quot;&quot;&gt;`).replace(`&lt;img `, `&lt;img loading=&quot;lazy&quot; `);
+    const hpBtn = (key, f) =&gt; `&lt;button type=&quot;button&quot; class=&quot;hp-btn&quot; data-hpkey=&quot;${key}&quot;&gt;${f ? `&lt;span class=&quot;hp-ic&quot;&gt;${hpIcon(f)}&lt;/span&gt;${nm(f)}` : `&lt;span class=&quot;hp-ic&quot;&gt;&lt;/span&gt;— pick`}&lt;span class=&quot;hp-car&quot;&gt;▾&lt;/span&gt;&lt;/button&gt;`;
     let totS = 0, totV = 0, nV = 0;
     const rowsHtml = [0, 1, 2, 3, 4].map(i =&gt; {
       const m = marches[i], q = VSL[i] || [], L = q[0] || ``, A = q[1] || ``;
@@ -17139,7 +17151,7 @@ window.dlsTalentTree = function (cfg) {
               ${m.p.lock ? `&lt;span class=&quot;warn&quot;&gt;Keep ${nmL(m.L)} in the Leader slot&lt;/span&gt;` : ``}${ACTIVE_META ? scCard(sR, sB, vM) : `&lt;span class=&quot;src&quot;&gt;${m.p.src}&lt;/span&gt;`}&lt;/div&gt;&lt;/div&gt;` : `&lt;div class=&quot;grow&quot;&gt;&lt;div class=&quot;empty&quot;&gt;No march ${i + 1}&lt;/div&gt;&lt;/div&gt;`;
       const vs = !ACTIVE_META ? `` : `&lt;div class=&quot;grow vs t-${vR ? vR.troop : ``}&quot;&gt;${pairArt(i, L, A)}
             &lt;div class=&quot;ginfo&quot;&gt;&lt;span class=&quot;k&quot;&gt;Your march ${i + 1}${vR ? ` · ${vR.troop}` : ``}&lt;/span&gt;
-              &lt;div class=&quot;vsel&quot;&gt;&lt;label&gt;Leader &lt;select data-vs=&quot;${i}-0&quot;&gt;${opts(L)}&lt;/select&gt;&lt;/label&gt;&lt;label&gt;Deputy &lt;select data-vs=&quot;${i}-1&quot;&gt;${opts(A)}&lt;/select&gt;&lt;/label&gt;&lt;/div&gt;
+              &lt;div class=&quot;vsel&quot;&gt;&lt;label&gt;Leader ${hpBtn(`${i}-0`, L)}&lt;/label&gt;&lt;label&gt;Deputy ${hpBtn(`${i}-1`, A)}&lt;/label&gt;&lt;/div&gt;
               ${vR ? scCard(vR, vB, sM) : `&lt;span class=&quot;src&quot;&gt;Pick a leader and a deputy to compare with march ${i + 1}.&lt;/span&gt;`}&lt;/div&gt;&lt;/div&gt;`;
       return `&lt;div class=&quot;gcmp${ACTIVE_META ? `` : ` one`}&quot;&gt;${sug}${vs}&lt;/div&gt;`;
     }).filter((x, i) =&gt; marches[i] || ACTIVE_META).join(``);
@@ -17196,10 +17208,32 @@ window.dlsTalentTree = function (cfg) {
       setTimeout(() =&gt; URL.revokeObjectURL(a.href), 1000); toast(`Suggested lineup exported`); return; }
     if (e.target.closest(`#sg-imp`)) document.getElementById(`sg-file`).click();
   });
-  document.addEventListener(`change`, e =&gt; { const sl = e.target.closest(`select[data-vs]`); if (!sl) return;
-    let V = []; try { V = JSON.parse(localStorage.getItem(`dls-vs-lineup`) || `[]`) || []; } catch (er) {}
-    const [i, k] = sl.dataset.vs.split(`-`).map(Number); V[i] = V[i] || [``, ``]; V[i][k] = sl.value;
-    try { localStorage.setItem(`dls-vs-lineup`, JSON.stringify(V)); } catch (er) {} suggest(); });
+  // [ROSTER CHANGE 45] icon hero picker for the vs lineup: search box, owned heroes first, saved in dls-vs-lineup
+  const vsSet = (key, f) =&gt; { let V = []; try { V = JSON.parse(localStorage.getItem(`dls-vs-lineup`) || `[]`) || []; } catch (er) {}
+    const [i, k] = key.split(`-`).map(Number); V[i] = V[i] || [``, ``]; V[i][k] = f; try { localStorage.setItem(`dls-vs-lineup`, JSON.stringify(V)); } catch (er) {} suggest(); };
+  let hpPop = null, hpKey = null;
+  const hpClose = () =&gt; { if (hpPop) hpPop.remove(); hpPop = null; hpKey = null; };
+  function hpOpen(btn) {
+    hpClose(); hpKey = btn.dataset.hpkey;
+    const ic = f =&gt; (window.dlsImg ? dlsImg(f, ``) : `&lt;img src=&quot;${srcOf(f)}&quot; alt=&quot;&quot;&gt;`).replace(`&lt;img `, `&lt;img loading=&quot;lazy&quot; `);
+    const H = [...HEROES].sort((x, y) =&gt; x.name.localeCompare(y.name)), item = h =&gt; `&lt;button type=&quot;button&quot; class=&quot;hp-it&quot; data-hp=&quot;${h.file}&quot; data-q=&quot;${h.name.toLowerCase()}&quot;&gt;&lt;span class=&quot;hp-ic&quot;&gt;${ic(h.file)}&lt;/span&gt;${h.name}&lt;small&gt;${h.rarity || ``}${h.troop &amp;&amp; h.troop !== `Unknown` ? ` · ${h.troop}` : ``}&lt;/small&gt;&lt;/button&gt;`;
+    hpPop = document.createElement(`div`); hpPop.className = `hp-pop`;
+    hpPop.innerHTML = `&lt;input type=&quot;search&quot; class=&quot;hp-q&quot; placeholder=&quot;Find a hero…&quot; aria-label=&quot;Find a hero&quot;&gt;&lt;div class=&quot;hp-list&quot;&gt;
+      &lt;button type=&quot;button&quot; class=&quot;hp-it&quot; data-hp=&quot;&quot; data-q=&quot;&quot;&gt;— none&lt;/button&gt;
+      &lt;div class=&quot;hp-sec&quot;&gt;Owned&lt;/div&gt;${H.filter(h =&gt; owned.has(h.file)).map(item).join(``) || `&lt;div class=&quot;hp-sec&quot;&gt;none marked yet&lt;/div&gt;`}
+      &lt;div class=&quot;hp-sec&quot;&gt;Not owned&lt;/div&gt;${H.filter(h =&gt; !owned.has(h.file)).map(item).join(``)}&lt;/div&gt;`;
+    document.body.appendChild(hpPop);
+    const r = btn.getBoundingClientRect(); hpPop.style.left = Math.min(window.scrollX + r.left, window.scrollX + document.documentElement.clientWidth - 270) + `px`; hpPop.style.top = (window.scrollY + r.bottom + 4) + `px`;
+    const q = hpPop.querySelector(`.hp-q`); q.focus();
+    q.addEventListener(`input`, () =&gt; { const v = q.value.trim().toLowerCase(); hpPop.querySelectorAll(`.hp-it`).forEach(b =&gt; b.hidden = !!v &amp;&amp; !b.dataset.q.includes(v)); hpPop.querySelectorAll(`.hp-sec`).forEach(x =&gt; x.hidden = !!v); });
+    q.addEventListener(`keydown`, e =&gt; { if (e.key === `Escape`) hpClose(); if (e.key === `Enter`) { const b = [...hpPop.querySelectorAll(`.hp-it`)].find(x =&gt; !x.hidden &amp;&amp; x.dataset.hp); if (b) { const k = hpKey; hpClose(); vsSet(k, b.dataset.hp); } } });
+  }
+  document.addEventListener(`click`, e =&gt; {
+    const it = e.target.closest(`.hp-it`); if (it &amp;&amp; hpPop) { const k = hpKey; hpClose(); vsSet(k, it.dataset.hp); return; }
+    const btn = e.target.closest(`.hp-btn`); if (btn) { if (hpKey === btn.dataset.hpkey) hpClose(); else hpOpen(btn); return; }
+    if (hpPop &amp;&amp; !e.target.closest(`.hp-pop`)) hpClose();
+  });
+  document.addEventListener(`keydown`, e =&gt; { if (e.key === `Escape` &amp;&amp; hpPop) hpClose(); });
   document.getElementById(`sg-file`).addEventListener(`change`, ev =&gt; {
     const file = ev.target.files[0]; ev.target.value = ``; if (!file) return;
     file.text().then(t =&gt; {
