@@ -5217,6 +5217,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   .fmk-ab .n em.sk { background: #2c2440; color: #c9b8ff; } .fmk-ab .n em.tl { background: #3a2e12; color: var(--zh); }
   .fmk-ab .d { font-size: .8rem; color: var(--muted); line-height: 1.4; } .fmk-ab .d b { color: var(--good); }
   .fmk-warn { font-size: .82rem; color: var(--zh); }
+  .trk2 { font: 700 .58rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: #1a1205; background: var(--zh); padding: 3px 5px; border-radius: 3px; margin-left: 6px; }
   .fmk-x { display: inline-flex; gap: 6px; align-items: center; font: 600 .82rem system-ui; padding: 7px 10px; border: 1px solid var(--line-2); border-radius: 6px; cursor: pointer; } .fmk-x input { accent-color: var(--zh); }
   .fmk-pick { margin-top: 6px; width: 100%; font: 600 .85rem system-ui; padding: 7px 8px; border-radius: 6px; border: 1px solid var(--zh); background: var(--surface-2); color: var(--text); }
   .fmk-exp { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #10301f; border: 1px solid var(--good); color: var(--good); font: 800 .62rem/1 var(--mono); }
@@ -5400,7 +5401,17 @@ const FARM = {&quot;SUP&quot;:{&quot;name&quot;:&quot;Recovery Pill&quot;,&quot;
   // extra marches only where there&#x27;s room for them: the 3-march tab and Boost (3 + 2 = 5, the march limit); never on the 5-march tab
   const extrasOn = () =&gt; MODE === &#x27;boost&#x27; || N === 3;
   const extras = () =&gt; extrasOn() ? BST.x.map((x, k) =&gt; x.on ? [fromSlug(x.l, &#x27;xl:&#x27; + k, 1), fromSlug(x.a, &#x27;xa:&#x27; + k)] : null).filter(Boolean) : [];
-  const base = () =&gt; MODE !== &#x27;boost&#x27; ? FARM.L.slice(0, N) : FARM.BS.map((sl, i) =&gt; [{ ...HH(sl) }, fromSlug(BST.a[i], &#x27;a:&#x27; + i)]);
+  // [FARMING CHANGE 11] 3/5 marches: the assistant keeps its seat only if its EXP skill boosts the march (Martin, Russell...);
+  // otherwise the seat goes to a hero you&#x27;re levelling: 📈 Leveling track (Roster) first, then the FOCUS view&#x27;s picks; else you pick one.
+  const slugOfH = h =&gt; h.slug || (window.DLS_ID || {})[h.id];
+  const trackList = () =&gt; { let t = [], a = [], own = []; try { t = (JSON.parse(localStorage.getItem(&#x27;dls-focus&#x27;) || &#x27;{}&#x27;) || {}).track || []; a = JSON.parse(localStorage.getItem(&#x27;dls-track-auto&#x27;) || &#x27;[]&#x27;) || []; own = JSON.parse(localStorage.getItem(&#x27;dls-owned&#x27;) || &#x27;[]&#x27;) || []; } catch (e) {}
+    const ok = f =&gt; !own.length || own.includes(f); return [...t.filter(ok).map(f =&gt; [f, &#x27;📈 Tracked for leveling&#x27;]), ...a.filter(f =&gt; !t.includes(f) &amp;&amp; ok(f)).map((f, i) =&gt; [f, `📈 Focus pick #${a.indexOf(f) + 1}`])]; };
+  const withTrack = list =&gt; { const used = new Set(list.flat().map(slugOfH)), tl = trackList().filter(([f]) =&gt; !used.has(f));
+    return list.map((m, i) =&gt; { const a = m[1], ax = (HH(slugOfH(a)) || {}).exp || 0;
+      if (ax &gt; 0) return [{ ...m[0], exp: (HH(slugOfH(m[0])) || {}).exp || 0 }, { ...a, exp: ax, keep: `Kept: its EXP skill boosts this march (+${ax}%)` }];
+      const mine = BST.m &amp;&amp; BST.m[i] &amp;&amp; HH(BST.m[i]) ? [BST.m[i], &#x27;Your pick&#x27;] : tl.shift();
+      return [{ ...m[0], exp: (HH(slugOfH(m[0])) || {}).exp || 0 }, mine ? { ...HH(mine[0]), sel: &#x27;m:&#x27; + i, track: mine[1] } : { ...fromSlug(&#x27;&#x27;, &#x27;m:&#x27; + i), track: &#x27;No 📈 Leveling hero left: pick one&#x27; }]; }); };
+  const base = () =&gt; MODE !== &#x27;boost&#x27; ? withTrack(FARM.L.slice(0, N)) : FARM.BS.map((sl, i) =&gt; [{ ...HH(sl) }, fromSlug(BST.a[i], &#x27;a:&#x27; + i)]);
   const marches = () =&gt; [...base(), ...extras()];
   // [FARMING CHANGE 6] troop split:
   // 1) a march whose LEAD has a troop-type bonus (Infantry / Rider / Ranged hero) gets that type first, shared evenly with other marches of that type;
@@ -5446,10 +5457,11 @@ const FARM = {&quot;SUP&quot;:{&quot;name&quot;:&quot;Recovery Pill&quot;,&quot;
       return `&lt;article class=&quot;fmk-m${B ? &#x27; boost&#x27; : &#x27;&#x27;}&quot; style=&quot;--c:${COL[tag] || &#x27;var(--line-2)&#x27;}&quot;&gt;&lt;div class=&quot;fmk-h&quot;&gt;&lt;b&gt;${i &gt;= base().length ? `Extra march ${i - base().length + 1}` : `March ${i + 1}`}&lt;/b&gt;&lt;span class=&quot;fmk-tt&quot;&gt;${tag}&lt;/span&gt;&lt;span class=&quot;fmk-tr&quot;&gt;${fmt(n)}&lt;small&gt;troops&lt;/small&gt;&lt;/span&gt;&lt;/div&gt;
         &lt;div class=&quot;fmk-split&quot;&gt;${kinds.map(t =&gt; `&lt;span&gt;&lt;i style=&quot;background:${COL[t]}&quot;&gt;&lt;/i&gt;${fmt(L[t])} ${t}&lt;/span&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;
         &lt;div class=&quot;sub&quot; style=&quot;margin:0;font-size:.76rem&quot;&gt;${why}&lt;/div&gt;
-        ${m.map((h, j) =&gt; `&lt;div class=&quot;fmk-hero&quot;&gt;${hpic(h)}&lt;div&gt;&lt;div class=&quot;fmk-hn&quot; data-hero=&quot;${h.slug || (window.DLS_ID || {})[h.id] || &#x27;&#x27;}&quot;&gt;${esc0(h.name)}&lt;span class=&quot;fmk-role&quot;&gt;${j ? &#x27;Assistant&#x27; : &#x27;Leader&#x27;}&lt;/span&gt;&lt;/div&gt;
+        ${m.map((h, j) =&gt; `&lt;div class=&quot;fmk-hero&quot;&gt;${hpic(h)}&lt;div&gt;&lt;div class=&quot;fmk-hn&quot; data-hero=&quot;${h.slug || (window.DLS_ID || {})[h.id] || &#x27;&#x27;}&quot;&gt;${esc0(h.name)}&lt;span class=&quot;fmk-role&quot;&gt;${j ? &#x27;Assistant&#x27; : &#x27;Leader&#x27;}&lt;/span&gt;${j &amp;&amp; h.track ? `&lt;span class=&quot;trk2&quot;&gt;Track leveling&lt;/span&gt;` : &#x27;&#x27;}&lt;/div&gt;
+          ${j &amp;&amp; (h.track || h.keep) ? `&lt;div class=&quot;sub&quot; style=&quot;font-size:.74rem;margin:2px 0 0&quot;&gt;${esc0(h.track || h.keep)}&lt;/div&gt;` : &#x27;&#x27;}
           ${h.sel ? sel(h) : &#x27;&#x27;}
           ${j === 0 ? talents(h, B) : &#x27;&#x27;}
-          ${(B || m[1].sel) &amp;&amp; j === 1 ? expBox(m) : &#x27;&#x27;}
+          ${(B || m[1].sel || m[1].track || m[1].keep) &amp;&amp; j === 1 ? expBox(m) : &#x27;&#x27;}
           ${h.skills.map(sk =&gt; ab(sk.icon, sk.name, &#x27;Skill&#x27;, sk.text)).join(&#x27;&#x27;)}
           ${j === 1 &amp;&amp; treesOf(h).includes(&#x27;Zombie Hunter&#x27;) ? `&lt;div class=&quot;sub&quot; style=&quot;font-size:.74rem;margin:6px 0 0&quot;&gt;Zombie Hunter talents don&#x27;t count from the assistant seat.&lt;/div&gt;` : &#x27;&#x27;}&lt;/div&gt;&lt;/div&gt;`).join(&#x27;&#x27;)}&lt;/article&gt;`;
     }).join(&#x27;&#x27;);
@@ -5461,9 +5473,10 @@ const FARM = {&quot;SUP&quot;:{&quot;name&quot;:&quot;Recovery Pill&quot;,&quot;
     document.getElementById(&#x27;fmk-boostnote&#x27;).hidden = MODE !== &#x27;boost&#x27;;
     document.querySelectorAll(&#x27;[data-fmn]&#x27;).forEach(x =&gt; x.setAttribute(&#x27;aria-pressed&#x27;, x === b)); draw(); });
   document.getElementById(&#x27;fmk-ms&#x27;).addEventListener(&#x27;change&#x27;, e =&gt; { const el = e.target.closest(&#x27;[data-boost]&#x27;); if (!el) return;
-    const [k, i] = el.dataset.boost.split(&#x27;:&#x27;); if (k === &#x27;a&#x27;) BST.a[+i] = el.value; else BST.x[+i][k === &#x27;xl&#x27; ? &#x27;l&#x27; : &#x27;a&#x27;] = el.value; saveB(); draw(); });
+    const [k, i] = el.dataset.boost.split(&#x27;:&#x27;); if (k === &#x27;a&#x27;) BST.a[+i] = el.value; else if (k === &#x27;m&#x27;) { BST.m = BST.m || []; BST.m[+i] = el.value; } else BST.x[+i][k === &#x27;xl&#x27; ? &#x27;l&#x27; : &#x27;a&#x27;] = el.value; saveB(); draw(); });
   document.getElementById(&#x27;fmk-extra&#x27;).addEventListener(&#x27;change&#x27;, e =&gt; { const c = e.target.closest(&#x27;[data-xon]&#x27;); if (!c) return; BST.x[+c.dataset.xon].on = c.checked; saveB(); draw(); });
   document.querySelectorAll(&#x27;.fmk-in input&#x27;).forEach(i =&gt; i.oninput = draw);
+  window.fmkDraw = draw;
   draw();
 })();
   const ini = n =&gt; { const p = n.replace(/&amp;/g, ` `).split(/\s+/).filter(Boolean); return ((p[0] || `?`)[0] + (p[1] ? p[1][0] : ``)).toUpperCase(); };
@@ -5629,7 +5642,7 @@ const FARM = {&quot;SUP&quot;:{&quot;name&quot;:&quot;Recovery Pill&quot;,&quot;
   }
   myFarm();
   (document.getElementById(`cap`) || {}).addEventListener &amp;&amp; document.getElementById(`cap`).addEventListener(`input`, myFarm);
-  window.addEventListener(`storage`, e =&gt; { if ([`dls-owned`, `dls-focus`, `dls-track-auto`].includes(e.key)) myFarm(); });
+  window.addEventListener(`storage`, e =&gt; { if ([`dls-owned`, `dls-focus`, `dls-track-auto`].includes(e.key)) { myFarm(); if (window.fmkDraw) fmkDraw(); } });
 &lt;/script&gt;
 &lt;script&gt;/* [COMBINED] click any hero name -&gt; character sheet */
 (function () {

@@ -150,6 +150,7 @@
   .fmk-ab .n em.sk { background: #2c2440; color: #c9b8ff; } .fmk-ab .n em.tl { background: #3a2e12; color: var(--zh); }
   .fmk-ab .d { font-size: .8rem; color: var(--muted); line-height: 1.4; } .fmk-ab .d b { color: var(--good); }
   .fmk-warn { font-size: .82rem; color: var(--zh); }
+  .trk2 { font: 700 .58rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: #1a1205; background: var(--zh); padding: 3px 5px; border-radius: 3px; margin-left: 6px; }
   .fmk-x { display: inline-flex; gap: 6px; align-items: center; font: 600 .82rem system-ui; padding: 7px 10px; border: 1px solid var(--line-2); border-radius: 6px; cursor: pointer; } .fmk-x input { accent-color: var(--zh); }
   .fmk-pick { margin-top: 6px; width: 100%; font: 600 .85rem system-ui; padding: 7px 8px; border-radius: 6px; border: 1px solid var(--zh); background: var(--surface-2); color: var(--text); }
   .fmk-exp { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #10301f; border: 1px solid var(--good); color: var(--good); font: 800 .62rem/1 var(--mono); }
@@ -333,7 +334,17 @@
   // extra marches only where there's room for them: the 3-march tab and Boost (3 + 2 = 5, the march limit); never on the 5-march tab
   const extrasOn = () => MODE === 'boost' || N === 3;
   const extras = () => extrasOn() ? BST.x.map((x, k) => x.on ? [fromSlug(x.l, 'xl:' + k, 1), fromSlug(x.a, 'xa:' + k)] : null).filter(Boolean) : [];
-  const base = () => MODE !== 'boost' ? FARM.L.slice(0, N) : FARM.BS.map((sl, i) => [{ ...HH(sl) }, fromSlug(BST.a[i], 'a:' + i)]);
+  // [FARMING CHANGE 11] 3/5 marches: the assistant keeps its seat only if its EXP skill boosts the march (Martin, Russell...);
+  // otherwise the seat goes to a hero you're levelling: 📈 Leveling track (Roster) first, then the FOCUS view's picks; else you pick one.
+  const slugOfH = h => h.slug || (window.DLS_ID || {})[h.id];
+  const trackList = () => { let t = [], a = [], own = []; try { t = (JSON.parse(localStorage.getItem('dls-focus') || '{}') || {}).track || []; a = JSON.parse(localStorage.getItem('dls-track-auto') || '[]') || []; own = JSON.parse(localStorage.getItem('dls-owned') || '[]') || []; } catch (e) {}
+    const ok = f => !own.length || own.includes(f); return [...t.filter(ok).map(f => [f, '📈 Tracked for leveling']), ...a.filter(f => !t.includes(f) && ok(f)).map((f, i) => [f, `📈 Focus pick #${a.indexOf(f) + 1}`])]; };
+  const withTrack = list => { const used = new Set(list.flat().map(slugOfH)), tl = trackList().filter(([f]) => !used.has(f));
+    return list.map((m, i) => { const a = m[1], ax = (HH(slugOfH(a)) || {}).exp || 0;
+      if (ax > 0) return [{ ...m[0], exp: (HH(slugOfH(m[0])) || {}).exp || 0 }, { ...a, exp: ax, keep: `Kept: its EXP skill boosts this march (+${ax}%)` }];
+      const mine = BST.m && BST.m[i] && HH(BST.m[i]) ? [BST.m[i], 'Your pick'] : tl.shift();
+      return [{ ...m[0], exp: (HH(slugOfH(m[0])) || {}).exp || 0 }, mine ? { ...HH(mine[0]), sel: 'm:' + i, track: mine[1] } : { ...fromSlug('', 'm:' + i), track: 'No 📈 Leveling hero left: pick one' }]; }); };
+  const base = () => MODE !== 'boost' ? withTrack(FARM.L.slice(0, N)) : FARM.BS.map((sl, i) => [{ ...HH(sl) }, fromSlug(BST.a[i], 'a:' + i)]);
   const marches = () => [...base(), ...extras()];
   // [FARMING CHANGE 6] troop split:
   // 1) a march whose LEAD has a troop-type bonus (Infantry / Rider / Ranged hero) gets that type first, shared evenly with other marches of that type;
@@ -379,10 +390,11 @@
       return `<article class="fmk-m${B ? ' boost' : ''}" style="--c:${COL[tag] || 'var(--line-2)'}"><div class="fmk-h"><b>${i >= base().length ? `Extra march ${i - base().length + 1}` : `March ${i + 1}`}</b><span class="fmk-tt">${tag}</span><span class="fmk-tr">${fmt(n)}<small>troops</small></span></div>
         <div class="fmk-split">${kinds.map(t => `<span><i style="background:${COL[t]}"></i>${fmt(L[t])} ${t}</span>`).join('')}</div>
         <div class="sub" style="margin:0;font-size:.76rem">${why}</div>
-        ${m.map((h, j) => `<div class="fmk-hero">${hpic(h)}<div><div class="fmk-hn" data-hero="${h.slug || (window.DLS_ID || {})[h.id] || ''}">${esc0(h.name)}<span class="fmk-role">${j ? 'Assistant' : 'Leader'}</span></div>
+        ${m.map((h, j) => `<div class="fmk-hero">${hpic(h)}<div><div class="fmk-hn" data-hero="${h.slug || (window.DLS_ID || {})[h.id] || ''}">${esc0(h.name)}<span class="fmk-role">${j ? 'Assistant' : 'Leader'}</span>${j && h.track ? `<span class="trk2">Track leveling</span>` : ''}</div>
+          ${j && (h.track || h.keep) ? `<div class="sub" style="font-size:.74rem;margin:2px 0 0">${esc0(h.track || h.keep)}</div>` : ''}
           ${h.sel ? sel(h) : ''}
           ${j === 0 ? talents(h, B) : ''}
-          ${(B || m[1].sel) && j === 1 ? expBox(m) : ''}
+          ${(B || m[1].sel || m[1].track || m[1].keep) && j === 1 ? expBox(m) : ''}
           ${h.skills.map(sk => ab(sk.icon, sk.name, 'Skill', sk.text)).join('')}
           ${j === 1 && treesOf(h).includes('Zombie Hunter') ? `<div class="sub" style="font-size:.74rem;margin:6px 0 0">Zombie Hunter talents don't count from the assistant seat.</div>` : ''}</div></div>`).join('')}</article>`;
     }).join('');
@@ -394,9 +406,10 @@
     document.getElementById('fmk-boostnote').hidden = MODE !== 'boost';
     document.querySelectorAll('[data-fmn]').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); });
   document.getElementById('fmk-ms').addEventListener('change', e => { const el = e.target.closest('[data-boost]'); if (!el) return;
-    const [k, i] = el.dataset.boost.split(':'); if (k === 'a') BST.a[+i] = el.value; else BST.x[+i][k === 'xl' ? 'l' : 'a'] = el.value; saveB(); draw(); });
+    const [k, i] = el.dataset.boost.split(':'); if (k === 'a') BST.a[+i] = el.value; else if (k === 'm') { BST.m = BST.m || []; BST.m[+i] = el.value; } else BST.x[+i][k === 'xl' ? 'l' : 'a'] = el.value; saveB(); draw(); });
   document.getElementById('fmk-extra').addEventListener('change', e => { const c = e.target.closest('[data-xon]'); if (!c) return; BST.x[+c.dataset.xon].on = c.checked; saveB(); draw(); });
   document.querySelectorAll('.fmk-in input').forEach(i => i.oninput = draw);
+  window.fmkDraw = draw;
   draw();
 })();
   const ini = n => { const p = n.replace(/&/g, ` `).split(/\s+/).filter(Boolean); return ((p[0] || `?`)[0] + (p[1] ? p[1][0] : ``)).toUpperCase(); };
@@ -562,7 +575,7 @@
   }
   myFarm();
   (document.getElementById(`cap`) || {}).addEventListener && document.getElementById(`cap`).addEventListener(`input`, myFarm);
-  window.addEventListener(`storage`, e => { if ([`dls-owned`, `dls-focus`, `dls-track-auto`].includes(e.key)) myFarm(); });
+  window.addEventListener(`storage`, e => { if ([`dls-owned`, `dls-focus`, `dls-track-auto`].includes(e.key)) { myFarm(); if (window.fmkDraw) fmkDraw(); } });
 </script>
 </body>
 </html>
