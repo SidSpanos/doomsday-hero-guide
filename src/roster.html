@@ -364,6 +364,8 @@
   .iv-card { display: grid; grid-template-columns: 56px 1fr auto; gap: 10px; align-items: center; background: #111118; border: 1px solid #302840; border-left: 3px solid var(--fc); border-radius: 8px; padding: 8px 10px; }
   .iv-card .pic { width: 56px; height: 56px; cursor: pointer; } .iv-card b { cursor: pointer; } .iv-card small { display: block; color: var(--muted, #a098b0); font-size: .76rem; line-height: 1.35; }
   .iv-card button { border: 0; background: transparent; color: var(--muted, #a098b0); cursor: pointer; font-size: 1rem; } .iv-card button:hover { color: #fff; }
+  .iv-src { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; } .iv-src em { font: 700 .62rem/1 ui-monospace, Consolas, monospace; font-style: normal; padding: 3px 6px; border-radius: 3px; background: #2a2318; color: #ffe04a; border: 1px solid #806322; }
+  .srcf { display: inline-flex; gap: 6px; align-items: center; font-size: .8rem; color: var(--muted, #a098b0); } .srcf select { font: 600 .8rem system-ui; padding: 6px 8px; border-radius: 6px; border: 1px solid #5a5068; background: #161624; color: #e8e0f0; }
   .iv-empty { color: var(--muted, #a098b0); font-size: .85rem; padding: 12px; border: 1px dashed #302840; border-radius: 8px; }
   .calc-how { margin-top: 8px; font-size: .86rem; color: var(--muted); } .calc-how summary { cursor: pointer; color: var(--text); font-weight: 700; }
   .calc-how ul { margin: 8px 0; padding-left: 1.2rem; display: grid; gap: 4px; } .calc-how b { color: var(--text); }
@@ -615,6 +617,8 @@
       <button type="button" class="chip" data-f="owned" data-v="no" aria-pressed="false">Not owned</button>
     </div>
     <div class="grp" role="group" aria-label="Focus" id="focus-chips"></div>
+    <!-- [ROSTER CHANGE 40] filter by where the game says a hero comes from (Strategy screen "Obtain from") -->
+    <div class="grp" role="group" aria-label="Obtain from"><label class="srcf">Obtain from <select id="src-filter"><option value="all">Any source</option></select></label></div>
     <!-- [ROSTER CHANGE 22] Owned heroes: export / copy / import -->
     <div class="grp" role="group" aria-label="Owned list export">
       <button type="button" class="chip" id="own-csv" title="Download your owned heroes as a CSV (opens in Excel / Sheets)">⬇ Owned CSV</button>
@@ -842,6 +846,7 @@
       if (filters.status !== `all` && status[h.file] !== filters.status) return false;
       if (filters.troop !== `all` && (filters.troop === `Avoid` ? !h.ban : h.troop !== filters.troop)) return false;
       if (filters.rarity !== `all` && h.rarity !== filters.rarity) return false;
+      if (filters.src && filters.src !== `all` && !obtainOf(h.file).includes(filters.src)) return false;
       if (filters.guide !== `all` && !h.guides.includes(filters.guide)) return false;
       if (q && !(`${h.name} ${h.file}`.toLowerCase().includes(q))) return false;
       return true;
@@ -1192,6 +1197,18 @@
   const idPic = id => { const sl = idSlug(id); return `<span class="mini" data-hero="${sl}" title="${esc(idName(id))}"><span aria-hidden="true">${initials(idName(id))}</span>${sl && window.dlsImg ? dlsImg(sl, ``) : ``}</span>`; };
   const idLink = id => { const sl = idSlug(id); return sl ? `<span data-hero="${sl}">${esc(idName(id))}</span>` : esc(idName(id)); };
   const tagIcon = id => { const t = (typeof STRAT !== `undefined` && STRAT.talent_trees[String(id)]) || null; return t && t.icon ? `<img src="${ASSET}${t.icon}" alt="" onerror="this.remove()">` : ``; };
+  // [ROSTER CHANGE 40] the game's "Obtain from" sources for a hero (any of its forms), by name
+  function obtainOf(file) {
+    const g = typeof GBY !== `undefined` && GBY[file]; if (!g || typeof OBTAIN === `undefined`) return [];
+    const ids = [g.strategy, ...(g.forms || []).map(f => f.strategy)].filter(Boolean).flatMap(st => st.obtain_jump_ids || []);
+    return [...new Set(ids.map(j => (OBTAIN.names || {})[String(j)]).filter(Boolean))];
+  }
+  function srcFilterInit() {
+    const sel = document.getElementById(`src-filter`); if (!sel || sel.dataset.ok) return; sel.dataset.ok = 1;
+    const cnt = {}; HEROES.forEach(h => obtainOf(h.file).forEach(n => cnt[n] = (cnt[n] || 0) + 1));
+    sel.innerHTML = `<option value="all">Any source</option>` + Object.keys(cnt).sort().map(n => `<option value="${esc(n)}">${esc(n)} (${cnt[n]})</option>`).join(``);
+    sel.onchange = () => { filters.src = sel.value; render(); };
+  }
   function arenaFor(gid) {
     if (typeof META_BUILTIN === `undefined`) return null;
     const days = Object.keys(META_BUILTIN).sort(), latest = {};
@@ -2119,7 +2136,7 @@
       return `<section class="iv-sec" style="--fc:${l.color}"><h3>${l.icon} ${l.label} <small>${L.length} hero${L.length === 1 ? `` : `es`}</small></h3>
         ${L.length ? `<div class="iv-grid">${L.map(f => { const h = H[f] || [f, 0], v = LV[f] || {}, u = A.N ? Math.round((A.use[f] || 0) / A.N * 100) : 0;
           return `<div class="iv-card" style="--fc:${l.color}"><span class="pic" onclick="openSheet('${f}')">${initials(h[0])}${window.dlsImg ? dlsImg(f, ``) : ``}</span>
-            <span><b onclick="openSheet('${f}')">${h[0]}</b><small>${rar[h[1]] || ``} · ${owned.has(f) ? `<span style="color:#3ddc84">Owned</span>` : `Not owned`}${v.level ? ` · Lv ${v.level}${v.stars ? ` · ${v.stars}★` : ``}` : ``}</small>${u ? `<small>⚔ ${u}% of top arena players</small>` : ``}</span>
+            <span><b onclick="openSheet('${f}')">${h[0]}</b><small>${rar[h[1]] || ``} · ${owned.has(f) ? `<span style="color:#3ddc84">Owned</span>` : `Not owned`}${v.level ? ` · Lv ${v.level}${v.stars ? ` · ${v.stars}★` : ``}` : ``}</small>${u ? `<small>⚔ ${u}% of top arena players</small>` : ``}${obtainOf(f).length ? `<span class="iv-src">${obtainOf(f).map(n => `<em>${esc(n)}</em>`).join(``)}</span>` : ``}</span>
             <button type="button" data-funtrack="${l.id}|${f}" aria-label="Remove ${h[0]} from ${l.label}" title="Remove">✕</button></div>`; }).join(``)}</div>`
           : `<div class="iv-empty">No heroes yet. Tag one with <b>${l.icon} Track for ${l.label}</b> on its hero card.</div>`}</section>`; }).join(``);
   }
@@ -2146,7 +2163,7 @@
   { const _r4 = render; render = function () { _r4(); focusChips(); }; }
   { const _lr4 = lbRender; lbRender = function () { _lr4(); focusPanel();
       document.querySelectorAll(`#lb-tray .lbt`).forEach(t => { const fl = focusOf(t.dataset.lb); if (fl.length && !t.querySelector(`.fk`)) t.insertAdjacentHTML(`beforeend`, `<span class="fk" title="${fl.map(l => l.label + ` focus`).join(`, `)}">${fl.map(l => l.icon).join(``)}</span>`); }); }; }
-  focusChips(); render();
+  focusChips(); srcFilterInit(); render();
 
   // [ROSTER CHANGE 32] live sync when another tab (e.g. F2P) changes focus or owned heroes
   window.addEventListener(`storage`, e => {

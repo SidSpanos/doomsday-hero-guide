@@ -15579,6 +15579,8 @@ window.dlsTalentTree = function (cfg) {
   .iv-card { display: grid; grid-template-columns: 56px 1fr auto; gap: 10px; align-items: center; background: #111118; border: 1px solid #302840; border-left: 3px solid var(--fc); border-radius: 8px; padding: 8px 10px; }
   .iv-card .pic { width: 56px; height: 56px; cursor: pointer; } .iv-card b { cursor: pointer; } .iv-card small { display: block; color: var(--muted, #a098b0); font-size: .76rem; line-height: 1.35; }
   .iv-card button { border: 0; background: transparent; color: var(--muted, #a098b0); cursor: pointer; font-size: 1rem; } .iv-card button:hover { color: #fff; }
+  .iv-src { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; } .iv-src em { font: 700 .62rem/1 ui-monospace, Consolas, monospace; font-style: normal; padding: 3px 6px; border-radius: 3px; background: #2a2318; color: #ffe04a; border: 1px solid #806322; }
+  .srcf { display: inline-flex; gap: 6px; align-items: center; font-size: .8rem; color: var(--muted, #a098b0); } .srcf select { font: 600 .8rem system-ui; padding: 6px 8px; border-radius: 6px; border: 1px solid #5a5068; background: #161624; color: #e8e0f0; }
   .iv-empty { color: var(--muted, #a098b0); font-size: .85rem; padding: 12px; border: 1px dashed #302840; border-radius: 8px; }
   .calc-how { margin-top: 8px; font-size: .86rem; color: var(--muted); } .calc-how summary { cursor: pointer; color: var(--text); font-weight: 700; }
   .calc-how ul { margin: 8px 0; padding-left: 1.2rem; display: grid; gap: 4px; } .calc-how b { color: var(--text); }
@@ -15830,6 +15832,8 @@ window.dlsTalentTree = function (cfg) {
       &lt;button type=&quot;button&quot; class=&quot;chip&quot; data-f=&quot;owned&quot; data-v=&quot;no&quot; aria-pressed=&quot;false&quot;&gt;Not owned&lt;/button&gt;
     &lt;/div&gt;
     &lt;div class=&quot;grp&quot; role=&quot;group&quot; aria-label=&quot;Focus&quot; id=&quot;focus-chips&quot;&gt;&lt;/div&gt;
+    &lt;!-- [ROSTER CHANGE 40] filter by where the game says a hero comes from (Strategy screen &quot;Obtain from&quot;) --&gt;
+    &lt;div class=&quot;grp&quot; role=&quot;group&quot; aria-label=&quot;Obtain from&quot;&gt;&lt;label class=&quot;srcf&quot;&gt;Obtain from &lt;select id=&quot;src-filter&quot;&gt;&lt;option value=&quot;all&quot;&gt;Any source&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;&lt;/div&gt;
     &lt;!-- [ROSTER CHANGE 22] Owned heroes: export / copy / import --&gt;
     &lt;div class=&quot;grp&quot; role=&quot;group&quot; aria-label=&quot;Owned list export&quot;&gt;
       &lt;button type=&quot;button&quot; class=&quot;chip&quot; id=&quot;own-csv&quot; title=&quot;Download your owned heroes as a CSV (opens in Excel / Sheets)&quot;&gt;⬇ Owned CSV&lt;/button&gt;
@@ -16061,6 +16065,7 @@ window.dlsTalentTree = function (cfg) {
       if (filters.status !== `all` &amp;&amp; status[h.file] !== filters.status) return false;
       if (filters.troop !== `all` &amp;&amp; (filters.troop === `Avoid` ? !h.ban : h.troop !== filters.troop)) return false;
       if (filters.rarity !== `all` &amp;&amp; h.rarity !== filters.rarity) return false;
+      if (filters.src &amp;&amp; filters.src !== `all` &amp;&amp; !obtainOf(h.file).includes(filters.src)) return false;
       if (filters.guide !== `all` &amp;&amp; !h.guides.includes(filters.guide)) return false;
       if (q &amp;&amp; !(`${h.name} ${h.file}`.toLowerCase().includes(q))) return false;
       return true;
@@ -16411,6 +16416,18 @@ window.dlsTalentTree = function (cfg) {
   const idPic = id =&gt; { const sl = idSlug(id); return `&lt;span class=&quot;mini&quot; data-hero=&quot;${sl}&quot; title=&quot;${esc(idName(id))}&quot;&gt;&lt;span aria-hidden=&quot;true&quot;&gt;${initials(idName(id))}&lt;/span&gt;${sl &amp;&amp; window.dlsImg ? dlsImg(sl, ``) : ``}&lt;/span&gt;`; };
   const idLink = id =&gt; { const sl = idSlug(id); return sl ? `&lt;span data-hero=&quot;${sl}&quot;&gt;${esc(idName(id))}&lt;/span&gt;` : esc(idName(id)); };
   const tagIcon = id =&gt; { const t = (typeof STRAT !== `undefined` &amp;&amp; STRAT.talent_trees[String(id)]) || null; return t &amp;&amp; t.icon ? `&lt;img src=&quot;${ASSET}${t.icon}&quot; alt=&quot;&quot; onerror=&quot;this.remove()&quot;&gt;` : ``; };
+  // [ROSTER CHANGE 40] the game&#x27;s &quot;Obtain from&quot; sources for a hero (any of its forms), by name
+  function obtainOf(file) {
+    const g = typeof GBY !== `undefined` &amp;&amp; GBY[file]; if (!g || typeof OBTAIN === `undefined`) return [];
+    const ids = [g.strategy, ...(g.forms || []).map(f =&gt; f.strategy)].filter(Boolean).flatMap(st =&gt; st.obtain_jump_ids || []);
+    return [...new Set(ids.map(j =&gt; (OBTAIN.names || {})[String(j)]).filter(Boolean))];
+  }
+  function srcFilterInit() {
+    const sel = document.getElementById(`src-filter`); if (!sel || sel.dataset.ok) return; sel.dataset.ok = 1;
+    const cnt = {}; HEROES.forEach(h =&gt; obtainOf(h.file).forEach(n =&gt; cnt[n] = (cnt[n] || 0) + 1));
+    sel.innerHTML = `&lt;option value=&quot;all&quot;&gt;Any source&lt;/option&gt;` + Object.keys(cnt).sort().map(n =&gt; `&lt;option value=&quot;${esc(n)}&quot;&gt;${esc(n)} (${cnt[n]})&lt;/option&gt;`).join(``);
+    sel.onchange = () =&gt; { filters.src = sel.value; render(); };
+  }
   function arenaFor(gid) {
     if (typeof META_BUILTIN === `undefined`) return null;
     const days = Object.keys(META_BUILTIN).sort(), latest = {};
@@ -17338,7 +17355,7 @@ window.dlsTalentTree = function (cfg) {
       return `&lt;section class=&quot;iv-sec&quot; style=&quot;--fc:${l.color}&quot;&gt;&lt;h3&gt;${l.icon} ${l.label} &lt;small&gt;${L.length} hero${L.length === 1 ? `` : `es`}&lt;/small&gt;&lt;/h3&gt;
         ${L.length ? `&lt;div class=&quot;iv-grid&quot;&gt;${L.map(f =&gt; { const h = H[f] || [f, 0], v = LV[f] || {}, u = A.N ? Math.round((A.use[f] || 0) / A.N * 100) : 0;
           return `&lt;div class=&quot;iv-card&quot; style=&quot;--fc:${l.color}&quot;&gt;&lt;span class=&quot;pic&quot; onclick=&quot;openSheet(&#x27;${f}&#x27;)&quot;&gt;${initials(h[0])}${window.dlsImg ? dlsImg(f, ``) : ``}&lt;/span&gt;
-            &lt;span&gt;&lt;b onclick=&quot;openSheet(&#x27;${f}&#x27;)&quot;&gt;${h[0]}&lt;/b&gt;&lt;small&gt;${rar[h[1]] || ``} · ${owned.has(f) ? `&lt;span style=&quot;color:#3ddc84&quot;&gt;Owned&lt;/span&gt;` : `Not owned`}${v.level ? ` · Lv ${v.level}${v.stars ? ` · ${v.stars}★` : ``}` : ``}&lt;/small&gt;${u ? `&lt;small&gt;⚔ ${u}% of top arena players&lt;/small&gt;` : ``}&lt;/span&gt;
+            &lt;span&gt;&lt;b onclick=&quot;openSheet(&#x27;${f}&#x27;)&quot;&gt;${h[0]}&lt;/b&gt;&lt;small&gt;${rar[h[1]] || ``} · ${owned.has(f) ? `&lt;span style=&quot;color:#3ddc84&quot;&gt;Owned&lt;/span&gt;` : `Not owned`}${v.level ? ` · Lv ${v.level}${v.stars ? ` · ${v.stars}★` : ``}` : ``}&lt;/small&gt;${u ? `&lt;small&gt;⚔ ${u}% of top arena players&lt;/small&gt;` : ``}${obtainOf(f).length ? `&lt;span class=&quot;iv-src&quot;&gt;${obtainOf(f).map(n =&gt; `&lt;em&gt;${esc(n)}&lt;/em&gt;`).join(``)}&lt;/span&gt;` : ``}&lt;/span&gt;
             &lt;button type=&quot;button&quot; data-funtrack=&quot;${l.id}|${f}&quot; aria-label=&quot;Remove ${h[0]} from ${l.label}&quot; title=&quot;Remove&quot;&gt;✕&lt;/button&gt;&lt;/div&gt;`; }).join(``)}&lt;/div&gt;`
           : `&lt;div class=&quot;iv-empty&quot;&gt;No heroes yet. Tag one with &lt;b&gt;${l.icon} Track for ${l.label}&lt;/b&gt; on its hero card.&lt;/div&gt;`}&lt;/section&gt;`; }).join(``);
   }
@@ -17365,7 +17382,7 @@ window.dlsTalentTree = function (cfg) {
   { const _r4 = render; render = function () { _r4(); focusChips(); }; }
   { const _lr4 = lbRender; lbRender = function () { _lr4(); focusPanel();
       document.querySelectorAll(`#lb-tray .lbt`).forEach(t =&gt; { const fl = focusOf(t.dataset.lb); if (fl.length &amp;&amp; !t.querySelector(`.fk`)) t.insertAdjacentHTML(`beforeend`, `&lt;span class=&quot;fk&quot; title=&quot;${fl.map(l =&gt; l.label + ` focus`).join(`, `)}&quot;&gt;${fl.map(l =&gt; l.icon).join(``)}&lt;/span&gt;`); }); }; }
-  focusChips(); render();
+  focusChips(); srcFilterInit(); render();
 
   // [ROSTER CHANGE 32] live sync when another tab (e.g. F2P) changes focus or owned heroes
   window.addEventListener(`storage`, e =&gt; {
