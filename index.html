@@ -9950,6 +9950,8 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   .rank li { display: grid; grid-template-columns: 22px 34px 1fr auto; gap: 8px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; font-size: .84rem; }
   .rank li b.n { font-family: var(--mono); color: var(--muted); } .rank li .v { font: 800 .95rem system-ui; }
   .rank li small { display: block; color: var(--muted); font-size: .7rem; }
+  .kite { display: flex; gap: 12px; align-items: center; border-left-color: var(--rider); } .kite-ic { width: 48px; height: 48px; }
+  .kchip { display: inline-flex; align-items: center; gap: 4px; } .kchip .mi { width: 14px; height: 14px; border-radius: 50%; overflow: hidden; display: inline-block; } .kchip .mi img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
   [hidden] { display: none !important; }
   @media (max-width: 900px) { .grow { grid-template-columns: 124px 1fr; } .grow .gsc { grid-column: 1 / -1; } .cols2 { grid-template-columns: 1fr; } }
 &lt;/style&gt;
@@ -10000,7 +10002,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     &lt;p class=&quot;muted&quot;&gt;Memory Trip is heavy zombie killing with healing to stay alive. Each squad is scored on the &lt;b&gt;leader&#x27;s talent tree&lt;/b&gt; (Zombie Hunter and Support) and the &lt;b&gt;zombie-damage, healing and survival skills&lt;/b&gt; of the leader and the deputy. Built from the heroes you marked as owned in the Hero Roster.&lt;/p&gt;
     &lt;p class=&quot;disc&quot; id=&quot;mt-note&quot;&gt;&lt;/p&gt;
     &lt;!-- [SKILLS] kiting tip --&gt;
-    &lt;div class=&quot;disc&quot; style=&quot;border-left-color:var(--rider)&quot;&gt;&lt;b style=&quot;color:var(--text)&quot;&gt;🏃 Kiting tip: Park Dong-wook.&lt;/b&gt; His Crippling Blow gives &lt;b&gt;+35% Travel Speed for 10s after leaving a battle&lt;/b&gt; (+50% once awakened), on top of +30% DMG to zombies and the Zombie Hunter tree. Hit a group, pull out before it surrounds you, let the heal tick, then go back in. The speed burst gets you out and back before the zombies catch up, so you lose fewer troops per stage. The score doesn&#x27;t count this, so he can be worth more than his number here.&lt;/div&gt;
+    &lt;div class=&quot;disc kite&quot;&gt;&lt;span class=&quot;ic q4 kite-ic&quot; data-icon=&quot;park-dong-wook&quot;&gt;&lt;/span&gt;&lt;div&gt;&lt;b style=&quot;color:var(--text)&quot;&gt;Kiting tip: Park Dong-wook.&lt;/b&gt; His Crippling Blow gives &lt;b&gt;+35% Travel Speed for 10s after leaving a battle&lt;/b&gt; (+50% once awakened), on top of +30% DMG to zombies and the Zombie Hunter tree. Hit a group, pull out before it surrounds you, let the heal tick, then go back in. The speed burst gets you out and back before the zombies catch up, so you lose fewer troops per stage. The score doesn&#x27;t count this, so he can be worth more than his number here.&lt;/div&gt;&lt;/div&gt;
     &lt;div class=&quot;gline&quot; id=&quot;mt-out&quot;&gt;&lt;/div&gt;
     &lt;div class=&quot;cols2&quot;&gt;
       &lt;div&gt;&lt;h3&gt;Best leaders (talent tree + own skills)&lt;/h3&gt;&lt;ul class=&quot;rank&quot; id=&quot;mt-lead&quot; style=&quot;margin-top:8px&quot;&gt;&lt;/ul&gt;&lt;/div&gt;
@@ -10105,7 +10107,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     document.getElementById(&#x27;mt-out&#x27;).innerHTML = best.map((r, i) =&gt; `&lt;div class=&quot;grow&quot;&gt;
         &lt;div class=&quot;gpair&quot;&gt;&lt;span class=&quot;gn&quot;&gt;${i + 1}&lt;/span&gt;&lt;span class=&quot;glead&quot; title=&quot;${esc(nm(r.L))}&quot;&gt;${art(r.L)}&lt;/span&gt;&lt;span class=&quot;gdep&quot; title=&quot;${esc(nm(r.A))}&quot;&gt;${art(r.A)}&lt;/span&gt;&lt;/div&gt;
         &lt;div class=&quot;ginfo&quot;&gt;&lt;span class=&quot;k&quot;&gt;Memory Trip squad ${i + 1}&lt;/span&gt;&lt;div class=&quot;duo&quot;&gt;${esc(nm(r.L))} &lt;span class=&quot;muted&quot;&gt;+&lt;/span&gt; ${esc(nm(r.A))}&lt;/div&gt;
-          &lt;div class=&quot;srcs&quot;&gt;${[r.L, r.A].includes(&#x27;park-dong-wook&#x27;) ? &#x27;&lt;span class=&quot;tg c&quot; title=&quot;+35% Travel Speed for 10s after leaving a battle (+50% awakened): hit, pull out, heal, go back in&quot;&gt;🏃 Kiting: Park&lt;/span&gt;&#x27; : &#x27;&#x27;}${r.zh ? &#x27;&lt;span class=&quot;tg z&quot;&gt;Leader tree · Zombie Hunter&lt;/span&gt;&#x27; : &#x27;&#x27;}${r.sup ? &#x27;&lt;span class=&quot;tg h&quot;&gt;Leader tree · Support&lt;/span&gt;&#x27; : &#x27;&#x27;}${!r.zh &amp;&amp; !r.sup ? &#x27;&lt;span class=&quot;tg x&quot;&gt;Leader has no Zombie Hunter / Support tree&lt;/span&gt;&#x27; : &#x27;&#x27;}&lt;/div&gt;
+          &lt;div class=&quot;srcs&quot;&gt;${[r.L, r.A].includes(&#x27;park-dong-wook&#x27;) ? `&lt;span class=&quot;tg c kchip&quot; title=&quot;+35% Travel Speed for 10s after leaving a battle (+50% awakened): hit, pull out, heal, go back in&quot;&gt;&lt;span class=&quot;mi&quot;&gt;${window.dlsImg ? dlsImg(&#x27;park-dong-wook&#x27;, &#x27;&#x27;) : &#x27;&#x27;}&lt;/span&gt;Kiting: Park&lt;/span&gt;` : &#x27;&#x27;}${r.zh ? &#x27;&lt;span class=&quot;tg z&quot;&gt;Leader tree · Zombie Hunter&lt;/span&gt;&#x27; : &#x27;&#x27;}${r.sup ? &#x27;&lt;span class=&quot;tg h&quot;&gt;Leader tree · Support&lt;/span&gt;&#x27; : &#x27;&#x27;}${!r.zh &amp;&amp; !r.sup ? &#x27;&lt;span class=&quot;tg x&quot;&gt;Leader has no Zombie Hunter / Support tree&lt;/span&gt;&#x27; : &#x27;&#x27;}&lt;/div&gt;
           &lt;div class=&quot;srcs&quot;&gt;${r.used.map(chip).join(&#x27;&#x27;) || &#x27;&lt;span class=&quot;muted&quot;&gt;no zombie or healing skills&lt;/span&gt;&#x27;}&lt;/div&gt;&lt;/div&gt;
         &lt;div class=&quot;gsc&quot;&gt;&lt;div class=&quot;gtot&quot;&gt;${r.score}&lt;small&gt;score&lt;/small&gt;&lt;/div&gt;&lt;table&gt;
           &lt;tr&gt;&lt;td&gt;Kill&lt;/td&gt;&lt;td&gt;${n0(r.t.zd)}% vs zombies, DMG factor ${n0(r.t.dmg)}&lt;/td&gt;&lt;td&gt;${n0(r.kill)}&lt;/td&gt;&lt;/tr&gt;
@@ -10121,6 +10123,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     document.getElementById(&#x27;mt-dep&#x27;).innerHTML = dep.map((x, i) =&gt; li(i, x.f, x.v, x.why.join(&#x27; · &#x27;))).join(&#x27;&#x27;);
   }
   window.addEventListener(&#x27;storage&#x27;, e =&gt; { if (e.key === &#x27;dls-owned&#x27;) { try { owned = new Set(JSON.parse(e.newValue || &#x27;[]&#x27;)); } catch (er) {} listRender(); if (!document.getElementById(&#x27;v-mt&#x27;).hidden) mtRender(); } });
+  document.querySelectorAll(&#x27;[data-icon]&#x27;).forEach(el =&gt; { if (window.dlsImg) el.innerHTML = dlsImg(el.dataset.icon, &#x27;&#x27;); });
   listRender();
   let v0 = &#x27;list&#x27;; try { v0 = localStorage.getItem(&#x27;dls-skills-view&#x27;) || &#x27;list&#x27;; } catch (e) {} view(v0 === &#x27;mt&#x27; ? &#x27;mt&#x27; : &#x27;list&#x27;);
 })();
