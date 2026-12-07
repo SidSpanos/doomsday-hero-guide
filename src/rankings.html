@@ -155,7 +155,13 @@
   function show(mode) {
     document.body.dataset.mode = mode;
     document.querySelectorAll(`.sw`).forEach(b => b.setAttribute(`aria-pressed`, b.dataset.m === mode ? `true` : `false`));
-    const list = ranked(mode === `f2p` ? f2pOk : null), top = list.slice(0, 5), more = list.slice(5, 15);
+    // [RANK CHANGE 5] a hero fields once per lineup: the top 5 use each hero once (his best pair is his main),
+    // his other pairs show as alternatives under that card instead of a second rank
+    const all = ranked(mode === `f2p` ? f2pOk : null), used = new Map(), pick = [];
+    all.forEach(r => { const hit = [r.a, r.b].map(x => used.get(x)).find(Boolean);
+      if (hit) { (hit.alts = hit.alts || []).push(r); return; }
+      pick.push(r); used.set(r.a, r); used.set(r.b, r); });
+    const top = pick.slice(0, 5), more = pick.slice(5, 15);
     document.getElementById(`rule`).innerHTML = mode === `f2p`
       ? `<span class="k">F2P-friendly</span><p>Only pairs where both heroes are <strong>Elite or lower</strong>, or one of the Legendaries a free account can build (${F2P_LEGENDARIES.map(nameOf).join(`, `)}). Same Arena captures, filtered.</p>`
       : `<span class="k">From your captures</span><p><strong>${PL.length}</strong> top Arena players (latest lineup per player). Pairs are ranked by <strong>where</strong> they're used, not how many own them: a top-10 player counts <strong>1</strong>, rank 11–20 <strong>½</strong>, rank 21–30 <strong>¼</strong>. Each 📈 <strong>Mover</strong> in the pair adds <strong>25%</strong> (movers = run by 2+ top players and at least twice as common at the top as below, same rule as Arena Meta, no Epics). Movers now: ${[...MOVERS].map(nameOf).join(`, `) || `none`}.</p>`;
@@ -169,11 +175,12 @@
           ${squad(r.a, r.b)}
           <p class="why">Run by <strong>${r.n10} of ${N10}</strong> top-10 players and <strong>${r.n}</strong> of the top 30 · weighted <strong>${Math.round(r.w * 100) / 100}</strong>${r.mv ? ` · ${r.mv} mover${r.mv > 1 ? `s` : ``} +${r.mv * 25}%` : ``} = score <strong>${Math.round(r.score * 100) / 100}</strong>${r.swapped ? `, sometimes with the roles swapped` : ``}. ${nameOf(r.a)} shows up in ${pct(A.use[r.a] || 0)} of lineups overall, ${nameOf(r.b)} in ${pct(A.use[r.b] || 0)}. ${window.dlsPairBadges ? dlsPairBadges(nameOf(r.a), nameOf(r.b)) : ``}</p>
           ${note ? `<p class="why">${note}</p>` : ``}
+          ${r.alts && r.alts.length ? `<p class="why alt">↳ <strong>Alternatives</strong> (same hero, use only one): ${r.alts.slice(0, 3).map(x => `${nm(x.a)}${MOVERS.has(x.a) ? ` 📈` : ``} + ${nm(x.b)}${MOVERS.has(x.b) ? ` 📈` : ``} · score ${Math.round(x.score * 100) / 100}`).join(` · `)}</p>` : ``}
         </div>
       </article>`; }).join(``);
     document.getElementById(`extra`).innerHTML = more.length
       ? `<div class="hm"><span class="k">Also seen (6–${5 + more.length})</span>${more.map((r, i) => `<p class="why">${i + 6}. ${nm(r.a)}${MOVERS.has(r.a) ? ` 📈` : ``} + ${nm(r.b)}${MOVERS.has(r.b) ? ` 📈` : ``} · score <strong>${Math.round(r.score * 100) / 100}</strong> (${r.n10} top-10 / ${r.n} top-30)</p>`).join(``)}</div>
-         <p class="note">Ranks update every time a new Arena Meta capture set is pushed. A hero can appear in several pairs, but each player fields a hero only once, so pick one pair per hero.</p>` : ``;
+         <p class="note">Ranks update every time a new Arena Meta capture set is pushed. Each hero appears once (a player fields a hero only once): his best-scoring pair is his main, and his other pairs are listed as alternatives under it.</p>` : ``;
     try { localStorage.setItem(`dls-rank-mode`, mode); } catch (e) {}
   }
   document.querySelectorAll(`.sw`).forEach(b => b.addEventListener(`click`, () => show(b.dataset.m)));

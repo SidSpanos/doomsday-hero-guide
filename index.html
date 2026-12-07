@@ -10787,7 +10787,13 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   function show(mode) {
     document.body.dataset.mode = mode;
     document.querySelectorAll(`.sw`).forEach(b =&gt; b.setAttribute(`aria-pressed`, b.dataset.m === mode ? `true` : `false`));
-    const list = ranked(mode === `f2p` ? f2pOk : null), top = list.slice(0, 5), more = list.slice(5, 15);
+    // [RANK CHANGE 5] a hero fields once per lineup: the top 5 use each hero once (his best pair is his main),
+    // his other pairs show as alternatives under that card instead of a second rank
+    const all = ranked(mode === `f2p` ? f2pOk : null), used = new Map(), pick = [];
+    all.forEach(r =&gt; { const hit = [r.a, r.b].map(x =&gt; used.get(x)).find(Boolean);
+      if (hit) { (hit.alts = hit.alts || []).push(r); return; }
+      pick.push(r); used.set(r.a, r); used.set(r.b, r); });
+    const top = pick.slice(0, 5), more = pick.slice(5, 15);
     document.getElementById(`rule`).innerHTML = mode === `f2p`
       ? `&lt;span class=&quot;k&quot;&gt;F2P-friendly&lt;/span&gt;&lt;p&gt;Only pairs where both heroes are &lt;strong&gt;Elite or lower&lt;/strong&gt;, or one of the Legendaries a free account can build (${F2P_LEGENDARIES.map(nameOf).join(`, `)}). Same Arena captures, filtered.&lt;/p&gt;`
       : `&lt;span class=&quot;k&quot;&gt;From your captures&lt;/span&gt;&lt;p&gt;&lt;strong&gt;${PL.length}&lt;/strong&gt; top Arena players (latest lineup per player). Pairs are ranked by &lt;strong&gt;where&lt;/strong&gt; they&#x27;re used, not how many own them: a top-10 player counts &lt;strong&gt;1&lt;/strong&gt;, rank 11–20 &lt;strong&gt;½&lt;/strong&gt;, rank 21–30 &lt;strong&gt;¼&lt;/strong&gt;. Each 📈 &lt;strong&gt;Mover&lt;/strong&gt; in the pair adds &lt;strong&gt;25%&lt;/strong&gt; (movers = run by 2+ top players and at least twice as common at the top as below, same rule as Arena Meta, no Epics). Movers now: ${[...MOVERS].map(nameOf).join(`, `) || `none`}.&lt;/p&gt;`;
@@ -10801,11 +10807,12 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
           ${squad(r.a, r.b)}
           &lt;p class=&quot;why&quot;&gt;Run by &lt;strong&gt;${r.n10} of ${N10}&lt;/strong&gt; top-10 players and &lt;strong&gt;${r.n}&lt;/strong&gt; of the top 30 · weighted &lt;strong&gt;${Math.round(r.w * 100) / 100}&lt;/strong&gt;${r.mv ? ` · ${r.mv} mover${r.mv &gt; 1 ? `s` : ``} +${r.mv * 25}%` : ``} = score &lt;strong&gt;${Math.round(r.score * 100) / 100}&lt;/strong&gt;${r.swapped ? `, sometimes with the roles swapped` : ``}. ${nameOf(r.a)} shows up in ${pct(A.use[r.a] || 0)} of lineups overall, ${nameOf(r.b)} in ${pct(A.use[r.b] || 0)}. ${window.dlsPairBadges ? dlsPairBadges(nameOf(r.a), nameOf(r.b)) : ``}&lt;/p&gt;
           ${note ? `&lt;p class=&quot;why&quot;&gt;${note}&lt;/p&gt;` : ``}
+          ${r.alts &amp;&amp; r.alts.length ? `&lt;p class=&quot;why alt&quot;&gt;↳ &lt;strong&gt;Alternatives&lt;/strong&gt; (same hero, use only one): ${r.alts.slice(0, 3).map(x =&gt; `${nm(x.a)}${MOVERS.has(x.a) ? ` 📈` : ``} + ${nm(x.b)}${MOVERS.has(x.b) ? ` 📈` : ``} · score ${Math.round(x.score * 100) / 100}`).join(` · `)}&lt;/p&gt;` : ``}
         &lt;/div&gt;
       &lt;/article&gt;`; }).join(``);
     document.getElementById(`extra`).innerHTML = more.length
       ? `&lt;div class=&quot;hm&quot;&gt;&lt;span class=&quot;k&quot;&gt;Also seen (6–${5 + more.length})&lt;/span&gt;${more.map((r, i) =&gt; `&lt;p class=&quot;why&quot;&gt;${i + 6}. ${nm(r.a)}${MOVERS.has(r.a) ? ` 📈` : ``} + ${nm(r.b)}${MOVERS.has(r.b) ? ` 📈` : ``} · score &lt;strong&gt;${Math.round(r.score * 100) / 100}&lt;/strong&gt; (${r.n10} top-10 / ${r.n} top-30)&lt;/p&gt;`).join(``)}&lt;/div&gt;
-         &lt;p class=&quot;note&quot;&gt;Ranks update every time a new Arena Meta capture set is pushed. A hero can appear in several pairs, but each player fields a hero only once, so pick one pair per hero.&lt;/p&gt;` : ``;
+         &lt;p class=&quot;note&quot;&gt;Ranks update every time a new Arena Meta capture set is pushed. Each hero appears once (a player fields a hero only once): his best-scoring pair is his main, and his other pairs are listed as alternatives under it.&lt;/p&gt;` : ``;
     try { localStorage.setItem(`dls-rank-mode`, mode); } catch (e) {}
   }
   document.querySelectorAll(`.sw`).forEach(b =&gt; b.addEventListener(`click`, () =&gt; show(b.dataset.m)));
