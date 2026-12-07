@@ -161,6 +161,7 @@
         const mv = [lead, asst].filter(s => MOVERS.has(s)).length;
         return { a: lead, b: asst, n: e.n, n10: e.n10, w: e.w, mv, score: e.w * (1 + 0.25 * mv), swapped: Object.keys(e.order).length > 1 }; })
       .filter(r => !filter || (filter(r.a) && filter(r.b)))
+      .filter(r => Math.max(q(r.a), q(r.b)) >= 4)   // [RANK CHANGE 7] at least one Legendary: an Epic (or lower) is at most the filler deputy, never two together
       .sort((x, y) => y.score - x.score || y.n10 - x.n10 || y.n - x.n);
   }
   const mvB = sl => MOVERS.has(sl) ? ` <span class="mvb" title="Top mover: 2+ top players run it, at least twice as common at the top as below">📈 Mover</span>` : ``;
@@ -176,8 +177,8 @@
       pick.push(r); used.set(r.a, r); used.set(r.b, r); });
     const top = pick.slice(0, 5), more = pick.slice(5, 15);
     document.getElementById(`rule`).innerHTML = mode === `f2p`
-      ? `<span class="k">F2P-friendly</span><p>Only pairs where both heroes are <strong>Elite or lower</strong>, or one of the Legendaries a free account can build (${F2P_LEGENDARIES.map(nameOf).join(`, `)}). Same Arena captures, filtered.</p>`
-      : `<span class="k">From your captures</span><p><strong>${PL.length}</strong> top Arena players (latest lineup per player). Pairs are ranked by <strong>where</strong> they're used, not how many own them: a top-10 player counts <strong>1</strong>, rank 11–20 <strong>½</strong>, rank 21–30 <strong>¼</strong>. Each 📈 <strong>Mover</strong> in the pair adds <strong>25%</strong> (movers = run by 2+ top players and at least twice as common at the top as below, same rule as Arena Meta, no Epics). Movers now: ${[...MOVERS].map(nameOf).join(`, `) || `none`}.</p>`;
+      ? `<span class="k">F2P-friendly</span><p>Only pairs where both heroes are <strong>Epic or lower</strong>, or one of the Legendaries a free account can build (${F2P_LEGENDARIES.map(nameOf).join(`, `)}). Every pair needs at least one Legendary: an Epic (or lower) is at most the deputy, never two together. Same Arena captures and scoring, filtered.</p>`
+      : `<span class="k">From your captures</span><p><strong>${PL.length}</strong> top Arena players (latest lineup per player). Pairs are ranked by <strong>where</strong> they're used, not how many own them: a top-10 player counts <strong>1</strong>, rank 11–20 <strong>½</strong>, rank 21–30 <strong>¼</strong>. Each 📈 <strong>Mover</strong> in the pair adds <strong>25%</strong> (movers = run by 2+ top players and at least twice as common at the top as below, same rule as Arena Meta, no Epics). Movers now: ${[...MOVERS].map(nameOf).join(`, `) || `none`}. Pairs without a Legendary (two Epics, or lower) are left out.</p>`;
     document.getElementById(`list`).innerHTML = !PL.length ? `<p class="why">No Arena Meta captures yet. Push a capture set and this ranks itself.</p>`
       : !top.length ? `<p class="why">None of the captured top players run an F2P-friendly pair yet.</p>`
       : top.map((r, i) => { const t = troop(r.a, r.b), note = NOTES[r.a + `|` + r.b] || NOTES[r.b + `|` + r.a];

@@ -10793,6 +10793,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
         const mv = [lead, asst].filter(s =&gt; MOVERS.has(s)).length;
         return { a: lead, b: asst, n: e.n, n10: e.n10, w: e.w, mv, score: e.w * (1 + 0.25 * mv), swapped: Object.keys(e.order).length &gt; 1 }; })
       .filter(r =&gt; !filter || (filter(r.a) &amp;&amp; filter(r.b)))
+      .filter(r =&gt; Math.max(q(r.a), q(r.b)) &gt;= 4)   // [RANK CHANGE 7] at least one Legendary: an Epic (or lower) is at most the filler deputy, never two together
       .sort((x, y) =&gt; y.score - x.score || y.n10 - x.n10 || y.n - x.n);
   }
   const mvB = sl =&gt; MOVERS.has(sl) ? ` &lt;span class=&quot;mvb&quot; title=&quot;Top mover: 2+ top players run it, at least twice as common at the top as below&quot;&gt;📈 Mover&lt;/span&gt;` : ``;
@@ -10808,8 +10809,8 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
       pick.push(r); used.set(r.a, r); used.set(r.b, r); });
     const top = pick.slice(0, 5), more = pick.slice(5, 15);
     document.getElementById(`rule`).innerHTML = mode === `f2p`
-      ? `&lt;span class=&quot;k&quot;&gt;F2P-friendly&lt;/span&gt;&lt;p&gt;Only pairs where both heroes are &lt;strong&gt;Elite or lower&lt;/strong&gt;, or one of the Legendaries a free account can build (${F2P_LEGENDARIES.map(nameOf).join(`, `)}). Same Arena captures, filtered.&lt;/p&gt;`
-      : `&lt;span class=&quot;k&quot;&gt;From your captures&lt;/span&gt;&lt;p&gt;&lt;strong&gt;${PL.length}&lt;/strong&gt; top Arena players (latest lineup per player). Pairs are ranked by &lt;strong&gt;where&lt;/strong&gt; they&#x27;re used, not how many own them: a top-10 player counts &lt;strong&gt;1&lt;/strong&gt;, rank 11–20 &lt;strong&gt;½&lt;/strong&gt;, rank 21–30 &lt;strong&gt;¼&lt;/strong&gt;. Each 📈 &lt;strong&gt;Mover&lt;/strong&gt; in the pair adds &lt;strong&gt;25%&lt;/strong&gt; (movers = run by 2+ top players and at least twice as common at the top as below, same rule as Arena Meta, no Epics). Movers now: ${[...MOVERS].map(nameOf).join(`, `) || `none`}.&lt;/p&gt;`;
+      ? `&lt;span class=&quot;k&quot;&gt;F2P-friendly&lt;/span&gt;&lt;p&gt;Only pairs where both heroes are &lt;strong&gt;Epic or lower&lt;/strong&gt;, or one of the Legendaries a free account can build (${F2P_LEGENDARIES.map(nameOf).join(`, `)}). Every pair needs at least one Legendary: an Epic (or lower) is at most the deputy, never two together. Same Arena captures and scoring, filtered.&lt;/p&gt;`
+      : `&lt;span class=&quot;k&quot;&gt;From your captures&lt;/span&gt;&lt;p&gt;&lt;strong&gt;${PL.length}&lt;/strong&gt; top Arena players (latest lineup per player). Pairs are ranked by &lt;strong&gt;where&lt;/strong&gt; they&#x27;re used, not how many own them: a top-10 player counts &lt;strong&gt;1&lt;/strong&gt;, rank 11–20 &lt;strong&gt;½&lt;/strong&gt;, rank 21–30 &lt;strong&gt;¼&lt;/strong&gt;. Each 📈 &lt;strong&gt;Mover&lt;/strong&gt; in the pair adds &lt;strong&gt;25%&lt;/strong&gt; (movers = run by 2+ top players and at least twice as common at the top as below, same rule as Arena Meta, no Epics). Movers now: ${[...MOVERS].map(nameOf).join(`, `) || `none`}. Pairs without a Legendary (two Epics, or lower) are left out.&lt;/p&gt;`;
     document.getElementById(`list`).innerHTML = !PL.length ? `&lt;p class=&quot;why&quot;&gt;No Arena Meta captures yet. Push a capture set and this ranks itself.&lt;/p&gt;`
       : !top.length ? `&lt;p class=&quot;why&quot;&gt;None of the captured top players run an F2P-friendly pair yet.&lt;/p&gt;`
       : top.map((r, i) =&gt; { const t = troop(r.a, r.b), note = NOTES[r.a + `|` + r.b] || NOTES[r.b + `|` + r.a];
