@@ -573,7 +573,7 @@ def _compare_data():
 def page_src(fn):
     if fn == 'roster.html': return roster_src()
     src = open(srcf(fn), encoding='utf-8').read()
-    if fn == 'meta.html': src = src.replace('/*META_DATA*/', META_JS)
+    if '/*META_DATA*/' in src: src = src.replace('/*META_DATA*/', META_JS)  # meta.html + rankings.html (RANK CHANGE 4)
     if '/*__ROLES__*/' in src:  # [BUILD CHANGE 16] talent trees + Doomsday Weapons for Best by Role
         tal = json.load(open(srcf('data/talents.json'), encoding='utf-8'))['heroTrees']
         wep = json.load(open(srcf('data/weapons.json'), encoding='utf-8'))

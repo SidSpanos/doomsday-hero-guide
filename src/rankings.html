@@ -64,13 +64,14 @@
   .hm .k { font: 700 0.7rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); }
   .note { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 12px; }
   @media (max-width: 560px) { .rank { grid-template-columns: 1fr; } .switch { grid-template-columns: 1fr; } }
+  .mvb { font: 700 .66rem/1 system-ui; padding: 3px 6px; border-radius: 999px; background: #0f3a24; color: #7dffb5; margin-left: 4px; white-space: nowrap; }
 </style>
 </head>
 <body data-mode="p2w">
 <div class="wrap">
   <header>
     <h1>Lineup Rankings · Top 5</h1>
-    <p class="sub" id="sub">The leader + assistant pairs top Arena players actually field, ranked by how often they show up in your Arena Meta captures.</p>
+    <p class="sub" id="sub">The leader + assistant pairs top Arena players actually field, ranked by how high up the ranks they're used, with a bonus for top-mover heroes.</p>
   </header>
 
   <div class="switch" role="group" aria-label="Ranking type">
@@ -113,7 +114,7 @@
   function initials(n) { const p = n.replace(/\(.*?\)/g, ``).replace(/&/g, ` `).split(/\s+/).filter(Boolean); return ((p[0] || `?`)[0] + (p[1] ? p[1][0] : ``)).toUpperCase(); }
   const hero = sl => { const n = nameOf(sl); return `<span class="hero" data-hero="${sl}"><span class="pic"><span aria-hidden="true">${initials(n)}</span>${window.dlsImg ? dlsImg(sl, ``) : ``}</span>${n}${window.dlsUse ? dlsUse(n) : ``}</span>`; };
   const nm = sl => `<span data-hero="${sl}">${nameOf(sl)}</span>`;
-  const slot = (label, sl) => `<div class="slot"><span class="lbl">${label}</span><div class="heroes">${hero(sl)}</div></div>`;
+  const slot = (label, sl) => `<div class="slot"><span class="lbl">${label}</span><div class="heroes">${hero(sl)}${mvB(sl)}</div></div>`;
   const squad = (a, b) => `<div class="squad">${slot(`Leader`, a)}<span class="plus" aria-hidden="true">+</span>${slot(`Assistant`, b)}</div>`;
 
   // Troop tag from the leader's game tags (Infantry / Rider / Ranged Squad), else the assistant's
@@ -123,19 +124,33 @@
     return [`gather`, `Any troop`];
   }
 
+  // [RANK CHANGE 4 · 2026-12-07] Ranked by rank-weighted use (top 10 = 1, 11-20 = 1/2, 21-30 = 1/4) with a mover bonus,
+  // not by how many players own the pair. Movers = same rule as Arena Meta: 2+ in the band, at least twice as common there as below, no Epics.
+  /*META_DATA*/
+  const MD = typeof META_BUILTIN !== `undefined` ? META_BUILTIN : {}, slugOf = id => (window.DLS_ID || {})[String(id)] || null;
+  const PL = (() => { const latest = {}; Object.keys(MD).sort().forEach(d => (MD[d].players || []).forEach(p => { if (p.lineup && p.lineup.length && p.rank) latest[p.name] = p; })); return Object.values(latest); })();
+  const RW = r => r <= 10 ? 1 : r <= 20 ? 0.5 : 0.25;
+  const MOVERS = (() => { const out = new Set();
+    const band = (lo, hi, hi2) => { const g = PL.filter(p => p.rank >= lo && p.rank <= hi), bl = PL.filter(p => p.rank > hi && p.rank <= hi2); if (g.length < 3) return;
+      const c = {}, b = {}; g.forEach(p => new Set(p.lineup.map(slugOf).filter(Boolean)).forEach(s => c[s] = (c[s] || 0) + 1)); bl.forEach(p => new Set(p.lineup.map(slugOf).filter(Boolean)).forEach(s => b[s] = (b[s] || 0) + 1));
+      // same as the Arena Meta movers boxes: the 10 shown per band (most runners first, then rarest below)
+      Object.entries(c).map(([s, n]) => ({ s, n, bs: (b[s] || 0) / Math.max(1, bl.length) })).filter(r => r.n >= 2 && r.n / g.length >= 2 * r.bs && q(r.s) !== 3)
+        .sort((x, y) => y.n - x.n || x.bs - y.bs).slice(0, 10).forEach(r => out.add(r.s)); };
+    band(1, 10, 30); band(1, 20, 30); return out; })();
+  const N10 = PL.filter(p => p.rank <= 10).length;
   // Pairs merged across both orders; the order seen most often decides who leads.
   function ranked(filter) {
     const m = new Map();
-    for (const [k, n] of Object.entries(A.pairs)) {
-      const [a, b] = k.split(`|`), key = [a, b].sort().join(`|`);
-      const e = m.get(key) || { n: 0, order: {} };
-      e.n += n; e.order[k] = (e.order[k] || 0) + n; m.set(key, e);
-    }
+    PL.forEach(p => (p.squads || []).forEach(sq => { const a = slugOf(sq[0]), b = slugOf(sq[1]); if (sq.length !== 2 || !a || !b) return;
+      const k = a + `|` + b, key = [a, b].sort().join(`|`), e = m.get(key) || { n: 0, n10: 0, w: 0, order: {} };
+      e.n++; e.w += RW(p.rank); if (p.rank <= 10) e.n10++; e.order[k] = (e.order[k] || 0) + 1; m.set(key, e); }));
     return [...m.values()].map(e => { const [lead, asst] = Object.entries(e.order).sort((x, y) => y[1] - x[1])[0][0].split(`|`);
-        return { a: lead, b: asst, n: e.n, swapped: Object.keys(e.order).length > 1 }; })
+        const mv = [lead, asst].filter(s => MOVERS.has(s)).length;
+        return { a: lead, b: asst, n: e.n, n10: e.n10, w: e.w, mv, score: e.w * (1 + 0.25 * mv), swapped: Object.keys(e.order).length > 1 }; })
       .filter(r => !filter || (filter(r.a) && filter(r.b)))
-      .sort((x, y) => y.n - x.n || ((A.use[y.a] || 0) + (A.use[y.b] || 0)) - ((A.use[x.a] || 0) + (A.use[x.b] || 0)));
+      .sort((x, y) => y.score - x.score || y.n10 - x.n10 || y.n - x.n);
   }
+  const mvB = sl => MOVERS.has(sl) ? ` <span class="mvb" title="Top mover: 2+ top players run it, at least twice as common at the top as below">📈 Mover</span>` : ``;
 
   function show(mode) {
     document.body.dataset.mode = mode;
@@ -143,8 +158,8 @@
     const list = ranked(mode === `f2p` ? f2pOk : null), top = list.slice(0, 5), more = list.slice(5, 15);
     document.getElementById(`rule`).innerHTML = mode === `f2p`
       ? `<span class="k">F2P-friendly</span><p>Only pairs where both heroes are <strong>Elite or lower</strong>, or one of the Legendaries a free account can build (${F2P_LEGENDARIES.map(nameOf).join(`, `)}). Same Arena captures, filtered.</p>`
-      : `<span class="k">From your captures</span><p><strong>${A.N}</strong> top Arena players across <strong>${A.days}</strong> capture day${A.days === 1 ? `` : `s`} (latest lineup per player). Each player fields 5 squads, so a pair's % is the share of players running it.</p>`;
-    document.getElementById(`list`).innerHTML = !A.N ? `<p class="why">No Arena Meta captures yet. Push a capture set and this ranks itself.</p>`
+      : `<span class="k">From your captures</span><p><strong>${PL.length}</strong> top Arena players (latest lineup per player). Pairs are ranked by <strong>where</strong> they're used, not how many own them: a top-10 player counts <strong>1</strong>, rank 11–20 <strong>½</strong>, rank 21–30 <strong>¼</strong>. Each 📈 <strong>Mover</strong> in the pair adds <strong>25%</strong> (movers = run by 2+ top players and at least twice as common at the top as below, same rule as Arena Meta, no Epics). Movers now: ${[...MOVERS].map(nameOf).join(`, `) || `none`}.</p>`;
+    document.getElementById(`list`).innerHTML = !PL.length ? `<p class="why">No Arena Meta captures yet. Push a capture set and this ranks itself.</p>`
       : !top.length ? `<p class="why">None of the captured top players run an F2P-friendly pair yet.</p>`
       : top.map((r, i) => { const t = troop(r.a, r.b), note = NOTES[r.a + `|` + r.b] || NOTES[r.b + `|` + r.a];
         return `<article class="rank ${i === 0 ? `top` : ``}">
@@ -152,12 +167,12 @@
         <div class="body">
           <div class="head"><h2>${nm(r.a)} + ${nm(r.b)}</h2><span class="tag t-${t[0]}">${window.dlsTroop ? dlsTroop(t[1]) : ``}${t[1]}</span></div>
           ${squad(r.a, r.b)}
-          <p class="why">Seen in <strong>${r.n} of ${A.N}</strong> captured top lineups (<strong>${pct(r.n)}</strong>)${r.swapped ? `, sometimes with the roles swapped` : ``}. ${nameOf(r.a)} shows up in ${pct(A.use[r.a] || 0)} of lineups overall, ${nameOf(r.b)} in ${pct(A.use[r.b] || 0)}. ${window.dlsPairBadges ? dlsPairBadges(nameOf(r.a), nameOf(r.b)) : ``}</p>
+          <p class="why">Run by <strong>${r.n10} of ${N10}</strong> top-10 players and <strong>${r.n}</strong> of the top 30 · weighted <strong>${Math.round(r.w * 100) / 100}</strong>${r.mv ? ` · ${r.mv} mover${r.mv > 1 ? `s` : ``} +${r.mv * 25}%` : ``} = score <strong>${Math.round(r.score * 100) / 100}</strong>${r.swapped ? `, sometimes with the roles swapped` : ``}. ${nameOf(r.a)} shows up in ${pct(A.use[r.a] || 0)} of lineups overall, ${nameOf(r.b)} in ${pct(A.use[r.b] || 0)}. ${window.dlsPairBadges ? dlsPairBadges(nameOf(r.a), nameOf(r.b)) : ``}</p>
           ${note ? `<p class="why">${note}</p>` : ``}
         </div>
       </article>`; }).join(``);
     document.getElementById(`extra`).innerHTML = more.length
-      ? `<div class="hm"><span class="k">Also seen (6–${5 + more.length})</span>${more.map((r, i) => `<p class="why">${i + 6}. ${nm(r.a)} + ${nm(r.b)} · <strong>${r.n}</strong> (${pct(r.n)})</p>`).join(``)}</div>
+      ? `<div class="hm"><span class="k">Also seen (6–${5 + more.length})</span>${more.map((r, i) => `<p class="why">${i + 6}. ${nm(r.a)}${MOVERS.has(r.a) ? ` 📈` : ``} + ${nm(r.b)}${MOVERS.has(r.b) ? ` 📈` : ``} · score <strong>${Math.round(r.score * 100) / 100}</strong> (${r.n10} top-10 / ${r.n} top-30)</p>`).join(``)}</div>
          <p class="note">Ranks update every time a new Arena Meta capture set is pushed. A hero can appear in several pairs, but each player fields a hero only once, so pick one pair per hero.</p>` : ``;
     try { localStorage.setItem(`dls-rank-mode`, mode); } catch (e) {}
   }
