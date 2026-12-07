@@ -152,6 +152,14 @@
   .fmk-warn { font-size: .82rem; color: var(--zh); }
   .trk2 { font: 700 .58rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: #1a1205; background: var(--zh); padding: 3px 5px; border-radius: 3px; margin-left: 6px; }
   .fmk-x { display: inline-flex; gap: 6px; align-items: center; font: 600 .82rem system-ui; padding: 7px 10px; border: 1px solid var(--line-2); border-radius: 6px; cursor: pointer; } .fmk-x input { accent-color: var(--zh); }
+  .fp-btn { display: flex; align-items: center; gap: 8px; text-align: left; cursor: pointer; padding: 4px 8px 4px 4px !important; } .fp-btn small { color: var(--muted); font-weight: 500; } .fp-car { margin-left: auto; color: var(--muted); font-size: .7rem; }
+  .fp-ic { width: 26px; height: 26px; border-radius: 50%; overflow: hidden; flex: none; background: var(--surface, #222); display: inline-block; } .fp-ic img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .fp-pop { position: absolute; z-index: 1000; width: 280px; background: var(--surface, #15151d); border: 1px solid var(--line-2); border-radius: 8px; box-shadow: 0 8px 28px #000c; padding: 6px; }
+  .fp-q { width: 100%; box-sizing: border-box; font: 500 .85rem system-ui; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--text); margin-bottom: 6px; }
+  .fp-list { max-height: 340px; overflow-y: auto; display: grid; gap: 1px; }
+  .fp-it { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; font: 600 .82rem system-ui; padding: 4px 6px; border: 0; border-radius: 5px; background: none; color: var(--text); cursor: pointer; } .fp-it:hover { background: var(--surface-2); }
+  .fp-it small { margin-left: auto; color: var(--muted); font-weight: 500; font-size: .68rem; } .fp-it[hidden], .fp-sec[hidden] { display: none; }
+  .fp-sec { font: 700 .64rem ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 6px 6px 2px; }
   .fmk-pick { margin-top: 6px; width: 100%; font: 600 .85rem system-ui; padding: 7px 8px; border-radius: 6px; border: 1px solid var(--zh); background: var(--surface-2); color: var(--text); }
   .fmk-exp { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #10301f; border: 1px solid var(--good); color: var(--good); font: 800 .62rem/1 var(--mono); }
   .fmk-split { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 600 .8rem/1.2 system-ui; } .fmk-split i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
@@ -376,7 +384,9 @@
     document.getElementById('fmk-extra').style.display = extrasOn() ? '' : 'none';   // .fmk-bar sets display:flex, so 'hidden' alone doesn't hide it
     document.getElementById('fmk-extra').innerHTML = BST.x.map((x, k) => `<label class="fmk-x"><input type="checkbox" data-xon="${k}"${x.on ? ' checked' : ''}> Extra march ${k + 1}: pick both heroes</label>`).join('');
     const heroOpts = Object.values(FARM.H || {}).sort((a, b) => a.name.localeCompare(b.name));
-    const sel = h => `<select class="fmk-pick" data-boost="${h.sel}" aria-label="Pick a hero"><option value="">${h.sel[1] === 'l' ? 'Pick a leader…' : 'Pick a hero to level…'}</option>${heroOpts.map(o => `<option value="${o.slug}"${o.slug === h.slug ? ' selected' : ''}>${esc0(o.name)}${o.exp ? ` (+${o.exp}% EXP)` : ''}</option>`).join('')}</select>`;
+    // [FARM CHANGE 20] icon hero picker (native selects can't show pictures); same keys as before (data-boost)
+    const pIc = sl => `<span class="fp-ic">${window.dlsImg && sl ? dlsImg(sl, '') : ''}</span>`;
+    const sel = h => `<button type="button" class="fmk-pick fp-btn" data-fpick="${h.sel}">${h.slug ? `${pIc(h.slug)}${esc0(h.name)}${h.exp ? ` <small>+${h.exp}% EXP</small>` : ''}` : `${pIc('')}${h.sel[1] === 'l' ? 'Pick a leader…' : 'Pick a hero to level…'}`}<span class="fp-car">▾</span></button>`;
     const talents = (h, full) => { const tr = treesOf(h); return (tr.includes('Zombie Hunter') ? FARM.T.map(x => ab(x.icon, x.name, 'Talent', x.text, 1)).join('') : '')
       + (full && tr.includes('Support') ? ab(FARM.SUP.icon, FARM.SUP.name, 'Talent', FARM.SUP.text, 1) : '')
       + (full && tr.includes('Gather') ? `<div class="sub" style="font-size:.74rem;margin:6px 0 0">Gather tree: gathering bonuses only, nothing for zombie farming.</div>` : ''); };
@@ -405,8 +415,29 @@
   document.querySelectorAll('[data-fmn]').forEach(b => b.onclick = () => { MODE = b.dataset.fmn === 'boost' ? 'boost' : 'march'; if (MODE === 'march') N = +b.dataset.fmn;
     document.getElementById('fmk-boostnote').hidden = MODE !== 'boost';
     document.querySelectorAll('[data-fmn]').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); });
-  document.getElementById('fmk-ms').addEventListener('change', e => { const el = e.target.closest('[data-boost]'); if (!el) return;
-    const [k, i] = el.dataset.boost.split(':'); if (k === 'a') BST.a[+i] = el.value; else if (k === 'm') { BST.m = BST.m || []; BST.m[+i] = el.value; } else BST.x[+i][k === 'xl' ? 'l' : 'a'] = el.value; saveB(); draw(); });
+  const boostSet = (key, v) => { const [k, i] = key.split(':'); if (k === 'a') BST.a[+i] = v; else if (k === 'm') { BST.m = BST.m || []; BST.m[+i] = v; } else BST.x[+i][k === 'xl' ? 'l' : 'a'] = v; saveB(); draw(); };
+  // [FARM CHANGE 20] picker popover: search, owned heroes first, EXP boost shown
+  let fpPop = null, fpKey = null; const fpClose = () => { if (fpPop) fpPop.remove(); fpPop = null; fpKey = null; };
+  function fpOpen(btn) {
+    fpClose(); fpKey = btn.dataset.fpick;
+    let own = new Set(); try { own = new Set(JSON.parse(localStorage.getItem('dls-owned') || '[]') || []); } catch (e) {}
+    const H = Object.values(FARM.H || {}).sort((a, b) => a.name.localeCompare(b.name));
+    const ic = sl => window.dlsImg ? dlsImg(sl, '').replace('<img ', '<img loading="lazy" ') : '';
+    const it = o => `<button type="button" class="fp-it" data-fp="${o.slug}" data-q="${esc0(o.name.toLowerCase())}"><span class="fp-ic">${ic(o.slug)}</span>${esc0(o.name)}<small>${o.exp ? `+${o.exp}% EXP` : ''}${(o.trees || []).includes('Zombie Hunter') ? `${o.exp ? ' · ' : ''}Zombie Hunter` : ''}</small></button>`;
+    fpPop = document.createElement('div'); fpPop.className = 'fp-pop';
+    fpPop.innerHTML = `<input type="search" class="fp-q" placeholder="Find a hero…" aria-label="Find a hero"><div class="fp-list"><button type="button" class="fp-it" data-fp="" data-q="">— none</button>
+      <div class="fp-sec">Owned</div>${H.filter(o => own.has(o.slug)).map(it).join('') || '<div class="fp-sec">none marked yet</div>'}<div class="fp-sec">Not owned</div>${H.filter(o => !own.has(o.slug)).map(it).join('')}</div>`;
+    document.body.appendChild(fpPop);
+    const r = btn.getBoundingClientRect(); fpPop.style.left = Math.min(window.scrollX + r.left, window.scrollX + document.documentElement.clientWidth - 290) + 'px'; fpPop.style.top = (window.scrollY + r.bottom + 4) + 'px';
+    const q = fpPop.querySelector('.fp-q'); q.focus();
+    q.addEventListener('input', () => { const v = q.value.trim().toLowerCase(); fpPop.querySelectorAll('.fp-it').forEach(b => b.hidden = !!v && !b.dataset.q.includes(v)); fpPop.querySelectorAll('.fp-sec').forEach(x => x.hidden = !!v); });
+    q.addEventListener('keydown', e => { if (e.key === 'Escape') fpClose(); if (e.key === 'Enter') { const b = [...fpPop.querySelectorAll('.fp-it')].find(x => !x.hidden && x.dataset.fp); if (b) { const k = fpKey; fpClose(); boostSet(k, b.dataset.fp); } } });
+  }
+  document.addEventListener('click', e => {
+    const it = e.target.closest('.fp-it'); if (it && fpPop) { const k = fpKey; fpClose(); boostSet(k, it.dataset.fp); return; }
+    const b = e.target.closest('[data-fpick]'); if (b) { if (fpKey === b.dataset.fpick) fpClose(); else fpOpen(b); return; }
+    if (fpPop && !e.target.closest('.fp-pop')) fpClose(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && fpPop) fpClose(); });
   document.getElementById('fmk-extra').addEventListener('change', e => { const c = e.target.closest('[data-xon]'); if (!c) return; BST.x[+c.dataset.xon].on = c.checked; saveB(); draw(); });
   document.querySelectorAll('.fmk-in input').forEach(i => i.oninput = draw);
   window.fmkDraw = draw;

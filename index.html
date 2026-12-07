@@ -5408,6 +5408,14 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   .fmk-warn { font-size: .82rem; color: var(--zh); }
   .trk2 { font: 700 .58rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: #1a1205; background: var(--zh); padding: 3px 5px; border-radius: 3px; margin-left: 6px; }
   .fmk-x { display: inline-flex; gap: 6px; align-items: center; font: 600 .82rem system-ui; padding: 7px 10px; border: 1px solid var(--line-2); border-radius: 6px; cursor: pointer; } .fmk-x input { accent-color: var(--zh); }
+  .fp-btn { display: flex; align-items: center; gap: 8px; text-align: left; cursor: pointer; padding: 4px 8px 4px 4px !important; } .fp-btn small { color: var(--muted); font-weight: 500; } .fp-car { margin-left: auto; color: var(--muted); font-size: .7rem; }
+  .fp-ic { width: 26px; height: 26px; border-radius: 50%; overflow: hidden; flex: none; background: var(--surface, #222); display: inline-block; } .fp-ic img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .fp-pop { position: absolute; z-index: 1000; width: 280px; background: var(--surface, #15151d); border: 1px solid var(--line-2); border-radius: 8px; box-shadow: 0 8px 28px #000c; padding: 6px; }
+  .fp-q { width: 100%; box-sizing: border-box; font: 500 .85rem system-ui; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--text); margin-bottom: 6px; }
+  .fp-list { max-height: 340px; overflow-y: auto; display: grid; gap: 1px; }
+  .fp-it { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; font: 600 .82rem system-ui; padding: 4px 6px; border: 0; border-radius: 5px; background: none; color: var(--text); cursor: pointer; } .fp-it:hover { background: var(--surface-2); }
+  .fp-it small { margin-left: auto; color: var(--muted); font-weight: 500; font-size: .68rem; } .fp-it[hidden], .fp-sec[hidden] { display: none; }
+  .fp-sec { font: 700 .64rem ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 6px 6px 2px; }
   .fmk-pick { margin-top: 6px; width: 100%; font: 600 .85rem system-ui; padding: 7px 8px; border-radius: 6px; border: 1px solid var(--zh); background: var(--surface-2); color: var(--text); }
   .fmk-exp { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #10301f; border: 1px solid var(--good); color: var(--good); font: 800 .62rem/1 var(--mono); }
   .fmk-split { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 600 .8rem/1.2 system-ui; } .fmk-split i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
@@ -5632,7 +5640,9 @@ const FARM = {&quot;SUP&quot;:{&quot;name&quot;:&quot;Recovery Pill&quot;,&quot;
     document.getElementById(&#x27;fmk-extra&#x27;).style.display = extrasOn() ? &#x27;&#x27; : &#x27;none&#x27;;   // .fmk-bar sets display:flex, so &#x27;hidden&#x27; alone doesn&#x27;t hide it
     document.getElementById(&#x27;fmk-extra&#x27;).innerHTML = BST.x.map((x, k) =&gt; `&lt;label class=&quot;fmk-x&quot;&gt;&lt;input type=&quot;checkbox&quot; data-xon=&quot;${k}&quot;${x.on ? &#x27; checked&#x27; : &#x27;&#x27;}&gt; Extra march ${k + 1}: pick both heroes&lt;/label&gt;`).join(&#x27;&#x27;);
     const heroOpts = Object.values(FARM.H || {}).sort((a, b) =&gt; a.name.localeCompare(b.name));
-    const sel = h =&gt; `&lt;select class=&quot;fmk-pick&quot; data-boost=&quot;${h.sel}&quot; aria-label=&quot;Pick a hero&quot;&gt;&lt;option value=&quot;&quot;&gt;${h.sel[1] === &#x27;l&#x27; ? &#x27;Pick a leader…&#x27; : &#x27;Pick a hero to level…&#x27;}&lt;/option&gt;${heroOpts.map(o =&gt; `&lt;option value=&quot;${o.slug}&quot;${o.slug === h.slug ? &#x27; selected&#x27; : &#x27;&#x27;}&gt;${esc0(o.name)}${o.exp ? ` (+${o.exp}% EXP)` : &#x27;&#x27;}&lt;/option&gt;`).join(&#x27;&#x27;)}&lt;/select&gt;`;
+    // [FARM CHANGE 20] icon hero picker (native selects can&#x27;t show pictures); same keys as before (data-boost)
+    const pIc = sl =&gt; `&lt;span class=&quot;fp-ic&quot;&gt;${window.dlsImg &amp;&amp; sl ? dlsImg(sl, &#x27;&#x27;) : &#x27;&#x27;}&lt;/span&gt;`;
+    const sel = h =&gt; `&lt;button type=&quot;button&quot; class=&quot;fmk-pick fp-btn&quot; data-fpick=&quot;${h.sel}&quot;&gt;${h.slug ? `${pIc(h.slug)}${esc0(h.name)}${h.exp ? ` &lt;small&gt;+${h.exp}% EXP&lt;/small&gt;` : &#x27;&#x27;}` : `${pIc(&#x27;&#x27;)}${h.sel[1] === &#x27;l&#x27; ? &#x27;Pick a leader…&#x27; : &#x27;Pick a hero to level…&#x27;}`}&lt;span class=&quot;fp-car&quot;&gt;▾&lt;/span&gt;&lt;/button&gt;`;
     const talents = (h, full) =&gt; { const tr = treesOf(h); return (tr.includes(&#x27;Zombie Hunter&#x27;) ? FARM.T.map(x =&gt; ab(x.icon, x.name, &#x27;Talent&#x27;, x.text, 1)).join(&#x27;&#x27;) : &#x27;&#x27;)
       + (full &amp;&amp; tr.includes(&#x27;Support&#x27;) ? ab(FARM.SUP.icon, FARM.SUP.name, &#x27;Talent&#x27;, FARM.SUP.text, 1) : &#x27;&#x27;)
       + (full &amp;&amp; tr.includes(&#x27;Gather&#x27;) ? `&lt;div class=&quot;sub&quot; style=&quot;font-size:.74rem;margin:6px 0 0&quot;&gt;Gather tree: gathering bonuses only, nothing for zombie farming.&lt;/div&gt;` : &#x27;&#x27;); };
@@ -5661,8 +5671,29 @@ const FARM = {&quot;SUP&quot;:{&quot;name&quot;:&quot;Recovery Pill&quot;,&quot;
   document.querySelectorAll(&#x27;[data-fmn]&#x27;).forEach(b =&gt; b.onclick = () =&gt; { MODE = b.dataset.fmn === &#x27;boost&#x27; ? &#x27;boost&#x27; : &#x27;march&#x27;; if (MODE === &#x27;march&#x27;) N = +b.dataset.fmn;
     document.getElementById(&#x27;fmk-boostnote&#x27;).hidden = MODE !== &#x27;boost&#x27;;
     document.querySelectorAll(&#x27;[data-fmn]&#x27;).forEach(x =&gt; x.setAttribute(&#x27;aria-pressed&#x27;, x === b)); draw(); });
-  document.getElementById(&#x27;fmk-ms&#x27;).addEventListener(&#x27;change&#x27;, e =&gt; { const el = e.target.closest(&#x27;[data-boost]&#x27;); if (!el) return;
-    const [k, i] = el.dataset.boost.split(&#x27;:&#x27;); if (k === &#x27;a&#x27;) BST.a[+i] = el.value; else if (k === &#x27;m&#x27;) { BST.m = BST.m || []; BST.m[+i] = el.value; } else BST.x[+i][k === &#x27;xl&#x27; ? &#x27;l&#x27; : &#x27;a&#x27;] = el.value; saveB(); draw(); });
+  const boostSet = (key, v) =&gt; { const [k, i] = key.split(&#x27;:&#x27;); if (k === &#x27;a&#x27;) BST.a[+i] = v; else if (k === &#x27;m&#x27;) { BST.m = BST.m || []; BST.m[+i] = v; } else BST.x[+i][k === &#x27;xl&#x27; ? &#x27;l&#x27; : &#x27;a&#x27;] = v; saveB(); draw(); };
+  // [FARM CHANGE 20] picker popover: search, owned heroes first, EXP boost shown
+  let fpPop = null, fpKey = null; const fpClose = () =&gt; { if (fpPop) fpPop.remove(); fpPop = null; fpKey = null; };
+  function fpOpen(btn) {
+    fpClose(); fpKey = btn.dataset.fpick;
+    let own = new Set(); try { own = new Set(JSON.parse(localStorage.getItem(&#x27;dls-owned&#x27;) || &#x27;[]&#x27;) || []); } catch (e) {}
+    const H = Object.values(FARM.H || {}).sort((a, b) =&gt; a.name.localeCompare(b.name));
+    const ic = sl =&gt; window.dlsImg ? dlsImg(sl, &#x27;&#x27;).replace(&#x27;&lt;img &#x27;, &#x27;&lt;img loading=&quot;lazy&quot; &#x27;) : &#x27;&#x27;;
+    const it = o =&gt; `&lt;button type=&quot;button&quot; class=&quot;fp-it&quot; data-fp=&quot;${o.slug}&quot; data-q=&quot;${esc0(o.name.toLowerCase())}&quot;&gt;&lt;span class=&quot;fp-ic&quot;&gt;${ic(o.slug)}&lt;/span&gt;${esc0(o.name)}&lt;small&gt;${o.exp ? `+${o.exp}% EXP` : &#x27;&#x27;}${(o.trees || []).includes(&#x27;Zombie Hunter&#x27;) ? `${o.exp ? &#x27; · &#x27; : &#x27;&#x27;}Zombie Hunter` : &#x27;&#x27;}&lt;/small&gt;&lt;/button&gt;`;
+    fpPop = document.createElement(&#x27;div&#x27;); fpPop.className = &#x27;fp-pop&#x27;;
+    fpPop.innerHTML = `&lt;input type=&quot;search&quot; class=&quot;fp-q&quot; placeholder=&quot;Find a hero…&quot; aria-label=&quot;Find a hero&quot;&gt;&lt;div class=&quot;fp-list&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;fp-it&quot; data-fp=&quot;&quot; data-q=&quot;&quot;&gt;— none&lt;/button&gt;
+      &lt;div class=&quot;fp-sec&quot;&gt;Owned&lt;/div&gt;${H.filter(o =&gt; own.has(o.slug)).map(it).join(&#x27;&#x27;) || &#x27;&lt;div class=&quot;fp-sec&quot;&gt;none marked yet&lt;/div&gt;&#x27;}&lt;div class=&quot;fp-sec&quot;&gt;Not owned&lt;/div&gt;${H.filter(o =&gt; !own.has(o.slug)).map(it).join(&#x27;&#x27;)}&lt;/div&gt;`;
+    document.body.appendChild(fpPop);
+    const r = btn.getBoundingClientRect(); fpPop.style.left = Math.min(window.scrollX + r.left, window.scrollX + document.documentElement.clientWidth - 290) + &#x27;px&#x27;; fpPop.style.top = (window.scrollY + r.bottom + 4) + &#x27;px&#x27;;
+    const q = fpPop.querySelector(&#x27;.fp-q&#x27;); q.focus();
+    q.addEventListener(&#x27;input&#x27;, () =&gt; { const v = q.value.trim().toLowerCase(); fpPop.querySelectorAll(&#x27;.fp-it&#x27;).forEach(b =&gt; b.hidden = !!v &amp;&amp; !b.dataset.q.includes(v)); fpPop.querySelectorAll(&#x27;.fp-sec&#x27;).forEach(x =&gt; x.hidden = !!v); });
+    q.addEventListener(&#x27;keydown&#x27;, e =&gt; { if (e.key === &#x27;Escape&#x27;) fpClose(); if (e.key === &#x27;Enter&#x27;) { const b = [...fpPop.querySelectorAll(&#x27;.fp-it&#x27;)].find(x =&gt; !x.hidden &amp;&amp; x.dataset.fp); if (b) { const k = fpKey; fpClose(); boostSet(k, b.dataset.fp); } } });
+  }
+  document.addEventListener(&#x27;click&#x27;, e =&gt; {
+    const it = e.target.closest(&#x27;.fp-it&#x27;); if (it &amp;&amp; fpPop) { const k = fpKey; fpClose(); boostSet(k, it.dataset.fp); return; }
+    const b = e.target.closest(&#x27;[data-fpick]&#x27;); if (b) { if (fpKey === b.dataset.fpick) fpClose(); else fpOpen(b); return; }
+    if (fpPop &amp;&amp; !e.target.closest(&#x27;.fp-pop&#x27;)) fpClose(); });
+  document.addEventListener(&#x27;keydown&#x27;, e =&gt; { if (e.key === &#x27;Escape&#x27; &amp;&amp; fpPop) fpClose(); });
   document.getElementById(&#x27;fmk-extra&#x27;).addEventListener(&#x27;change&#x27;, e =&gt; { const c = e.target.closest(&#x27;[data-xon]&#x27;); if (!c) return; BST.x[+c.dataset.xon].on = c.checked; saveB(); draw(); });
   document.querySelectorAll(&#x27;.fmk-in input&#x27;).forEach(i =&gt; i.oninput = draw);
   window.fmkDraw = draw;
