@@ -10716,7 +10716,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
 
   &lt;div class=&quot;switch&quot; role=&quot;group&quot; aria-label=&quot;Ranking type&quot;&gt;
     &lt;button type=&quot;button&quot; class=&quot;sw&quot; data-m=&quot;p2w&quot; aria-pressed=&quot;true&quot;&gt;👑 All top players&lt;small&gt;Every pair seen in Arena&lt;/small&gt;&lt;/button&gt;
-    &lt;button type=&quot;button&quot; class=&quot;sw&quot; data-m=&quot;f2p&quot; aria-pressed=&quot;false&quot;&gt;🛡️ F2P-friendly&lt;small&gt;Elite heroes + F2P Legendaries&lt;/small&gt;&lt;/button&gt;
+    &lt;button type=&quot;button&quot; class=&quot;sw&quot; data-m=&quot;f2p&quot; aria-pressed=&quot;false&quot;&gt;🛡️ F2P-friendly&lt;small&gt;No VIP-only heroes&lt;/small&gt;&lt;/button&gt;
   &lt;/div&gt;
 
   &lt;div class=&quot;rule&quot; id=&quot;rule&quot;&gt;&lt;/div&gt;
@@ -10729,8 +10729,12 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   // latest lineup per player) instead of a fixed list. Re-ranks every time the meta is pushed (Push Arena Meta.bat).
   // Pair key &quot;leader|assistant&quot; = squad order in the game&#x27;s lineup screen.
 
-  // Legendaries a free-to-play account can realistically build (F2P Lineups tab). Elite and lower always count as F2P.
-  const F2P_LEGENDARIES = [`raigoro`, `bodala`, `riven`, `miyamoto-doichi`, `eddie`, `thunder-peterson`, `tom`];
+  // [RANK CHANGE 8 · 2026-12-07] Every hero can be got free (some just take longer), except heroes only sold for money.
+  // Paid-only = every source the game lists is a purchase (VIP Pack / Daily Booster Pack), from obtain_names.json. Was a fixed list of 7.
+  const OBTAIN = {&quot;names&quot;: {&quot;170&quot;: &quot;Radar Station Events&quot;, &quot;171&quot;: &quot;Radar Station Store&quot;, &quot;172&quot;: &quot;Doomsday Memoir&quot;, &quot;173&quot;: &quot;VIP Pack&quot;, &quot;174&quot;: &quot;Daily Booster Pack&quot;, &quot;175&quot;: &quot;VIP Pack&quot;, &quot;177&quot;: &quot;Police Station&quot;, &quot;178&quot;: &quot;Lucky Roulette&quot;, &quot;181&quot;: &quot;Memory Store&quot;, &quot;413&quot;: &quot;Survivor Roulette&quot;, &quot;423&quot;: &quot;All-Star Night&quot;, &quot;516&quot;: &quot;Leader Roulette&quot;, &quot;594&quot;: &quot;Honor Emblem&quot;, &quot;595&quot;: &quot;Horde Defense&quot;}, &quot;heroes&quot;: {&quot;170&quot;: [&quot;Charlie&quot;, &quot;Maxine Wincott&quot;], &quot;171&quot;: [&quot;Maxine Wincott&quot;], &quot;172&quot;: [&quot;Jaden&quot;], &quot;173&quot;: [&quot;Catherine Calamity&quot;], &quot;174&quot;: [&quot;Catherine Calamity&quot;, &quot;Cynthia Calamity&quot;, &quot;Louis&quot;, &quot;Ammara&quot;, &quot;Elena&quot;, &quot;Julia&quot;], &quot;175&quot;: [&quot;Master Jin&quot;], &quot;177&quot;: [&quot;Liam McFadden&quot;, &quot;Charlie&quot;, &quot;Cynthia Calamity&quot;, &quot;Louis&quot;, &quot;Sven Schaefer&quot;, &quot;Thunder Peterson&quot;, &quot;Ammara&quot;, &quot;Johnny Kerry&quot;, &quot;Elena&quot;, &quot;Julia&quot;], &quot;178&quot;: [&quot;Bella&quot;, &quot;Ammara&quot;, &quot;Chun&quot;, &quot;Elena&quot;, &quot;Robert&quot;, &quot;Julia&quot;, &quot;Miyamoto Doichi&quot;, &quot;Lynne&quot;, &quot;Felix&quot;, &quot;Bodala&quot;, &quot;Sophie&quot;, &quot;Daryl&quot;, &quot;Eileen Volt&quot;, &quot;Spectra&quot;, &quot;Janet Light&quot;, &quot;Julien&quot;, &quot;Charon&quot;, &quot;Maxwell&quot;, &quot;Rozalia&quot;, &quot;Valeria Moretti&quot;], &quot;181&quot;: [&quot;Jaden&quot;, &quot;Peter Karelin&quot;, &quot;Peggy&quot;], &quot;413&quot;: [&quot;Victor Blackwood&quot;, &quot;Bianca Drake&quot;], &quot;423&quot;: [&quot;Sven Schaefer&quot;, &quot;Thunder Peterson&quot;, &quot;Johnny Kerry&quot;, &quot;Jonathan&quot;, &quot;Eddie&quot;, &quot;Jacob&quot;, &quot;Riven&quot;, &quot;Bard&quot;, &quot;Chasey&quot;, &quot;Stella&quot;, &quot;Ethan&quot;, &quot;Rubina&quot;, &quot;Boyd Warden&quot;, &quot;Cedric&quot;, &quot;Rick Light&quot;, &quot;Sakura&quot;, &quot;Nova&quot;, &quot;Metok Tso&quot;, &quot;Cassius&quot;, &quot;Sebastian&quot;], &quot;516&quot;: [&quot;Claude Le Blanc&quot;, &quot;Isabella Vincens&quot;], &quot;594&quot;: [&quot;Lee Seung-won&quot;], &quot;595&quot;: [&quot;Raigoro&quot;, &quot;Tom&quot;, &quot;Nakano Maaya&quot;]}};
+  const PAID_SRC = [`VIP Pack`, `Daily Booster Pack`];
+  const SRC = (() =&gt; { const o = typeof OBTAIN !== `undefined` ? OBTAIN : { names: {}, heroes: {} }, m = {};
+    Object.entries(o.heroes || {}).forEach(([id, hs]) =&gt; (hs || []).forEach(h =&gt; (m[h.toLowerCase()] = m[h.toLowerCase()] || new Set()).add((o.names || {})[id] || id))); return m; })();
 
   // Notes kept from the old hand-written list: shown when that pair makes the ranking (either order).
   const NOTES = {
@@ -10749,7 +10753,10 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   const HERO = window.DLS_HERO || {};
   const nameOf = sl =&gt; (HERO[sl] ? HERO[sl][0] : sl.replace(/-/g, ` `).replace(/\b\w/g, c =&gt; c.toUpperCase()));
   const q = sl =&gt; (HERO[sl] ? HERO[sl][1] : 4);
-  const f2pOk = sl =&gt; q(sl) &lt;= 3 || F2P_LEGENDARIES.includes(sl);
+  const srcOf = sl =&gt; [...(SRC[nameOf(sl).toLowerCase()] || [])];
+  const paidOnly = sl =&gt; { const s = srcOf(sl); return s.length &gt; 0 &amp;&amp; s.every(x =&gt; PAID_SRC.includes(x)); };
+  const f2pOk = sl =&gt; !paidOnly(sl);
+  const PAID_LIST = Object.keys(HERO).filter(paidOnly);
   const pct = n =&gt; Math.round(100 * n / Math.max(1, A.N)) + `%`;
   function initials(n) { const p = n.replace(/\(.*?\)/g, ``).replace(/&amp;/g, ` `).split(/\s+/).filter(Boolean); return ((p[0] || `?`)[0] + (p[1] ? p[1][0] : ``)).toUpperCase(); }
   const hero = sl =&gt; { const n = nameOf(sl); return `&lt;span class=&quot;hero&quot; data-hero=&quot;${sl}&quot;&gt;&lt;span class=&quot;pic&quot;&gt;&lt;span aria-hidden=&quot;true&quot;&gt;${initials(n)}&lt;/span&gt;${window.dlsImg ? dlsImg(sl, ``) : ``}&lt;/span&gt;${n}${window.dlsUse ? dlsUse(n) : ``}&lt;/span&gt;`; };
@@ -10809,7 +10816,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
       pick.push(r); used.set(r.a, r); used.set(r.b, r); });
     const top = pick.slice(0, 5), more = pick.slice(5, 15);
     document.getElementById(`rule`).innerHTML = mode === `f2p`
-      ? `&lt;span class=&quot;k&quot;&gt;F2P-friendly&lt;/span&gt;&lt;p&gt;Only pairs where both heroes are &lt;strong&gt;Epic or lower&lt;/strong&gt;, or one of the Legendaries a free account can build (${F2P_LEGENDARIES.map(nameOf).join(`, `)}). Every pair needs at least one Legendary: an Epic (or lower) is at most the deputy, never two together. Same Arena captures and scoring, filtered.&lt;/p&gt;`
+      ? `&lt;span class=&quot;k&quot;&gt;F2P-friendly&lt;/span&gt;&lt;p&gt;Every hero can be got without paying, some just take longer to build. Left out are only heroes the game sells for money and nowhere else (every source is a &lt;strong&gt;VIP Pack&lt;/strong&gt; or &lt;strong&gt;Daily Booster Pack&lt;/strong&gt;): ${PAID_LIST.map(nameOf).join(`, `) || `none`}. Every pair needs at least one Legendary: an Epic (or lower) is at most the deputy. Same Arena captures and scoring, filtered.&lt;/p&gt;`
       : `&lt;span class=&quot;k&quot;&gt;From your captures&lt;/span&gt;&lt;p&gt;&lt;strong&gt;${PL.length}&lt;/strong&gt; top Arena players (latest lineup per player). Pairs are ranked by &lt;strong&gt;where&lt;/strong&gt; they&#x27;re used, not how many own them: a top-10 player counts &lt;strong&gt;1&lt;/strong&gt;, rank 11–20 &lt;strong&gt;½&lt;/strong&gt;, rank 21–30 &lt;strong&gt;¼&lt;/strong&gt;. Each 📈 &lt;strong&gt;Mover&lt;/strong&gt; in the pair adds &lt;strong&gt;25%&lt;/strong&gt; (movers = run by 2+ top players and at least twice as common at the top as below, same rule as Arena Meta, no Epics). Movers now: ${[...MOVERS].map(nameOf).join(`, `) || `none`}. Pairs without a Legendary (two Epics, or lower) are left out.&lt;/p&gt;`;
     document.getElementById(`list`).innerHTML = !PL.length ? `&lt;p class=&quot;why&quot;&gt;No Arena Meta captures yet. Push a capture set and this ranks itself.&lt;/p&gt;`
       : !top.length ? `&lt;p class=&quot;why&quot;&gt;None of the captured top players run an F2P-friendly pair yet.&lt;/p&gt;`

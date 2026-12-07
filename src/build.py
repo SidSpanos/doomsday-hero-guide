@@ -581,6 +581,7 @@ def page_src(fn):
     if fn == 'roster.html': return roster_src()
     src = open(srcf(fn), encoding='utf-8').read()
     if '/*META_DATA*/' in src: src = src.replace('/*META_DATA*/', META_JS)  # meta.html + rankings.html (RANK CHANGE 4)
+    if '/*OBTAIN_DATA*/' in src: src = src.replace('/*OBTAIN_DATA*/', 'const OBTAIN = ' + json.dumps({'names': _obt.get('names', {}), 'heroes': _obt.get('heroes', {})}, ensure_ascii=False) + ';')  # rankings.html (RANK CHANGE 8)
     if '/*__ROLES__*/' in src:  # [BUILD CHANGE 16] talent trees + Doomsday Weapons for Best by Role
         tal = json.load(open(srcf('data/talents.json'), encoding='utf-8'))['heroTrees']
         wep = json.load(open(srcf('data/weapons.json'), encoding='utf-8'))

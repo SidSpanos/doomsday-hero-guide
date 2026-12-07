@@ -84,7 +84,7 @@
 
   <div class="switch" role="group" aria-label="Ranking type">
     <button type="button" class="sw" data-m="p2w" aria-pressed="true">👑 All top players<small>Every pair seen in Arena</small></button>
-    <button type="button" class="sw" data-m="f2p" aria-pressed="false">🛡️ F2P-friendly<small>Elite heroes + F2P Legendaries</small></button>
+    <button type="button" class="sw" data-m="f2p" aria-pressed="false">🛡️ F2P-friendly<small>No VIP-only heroes</small></button>
   </div>
 
   <div class="rule" id="rule"></div>
@@ -97,8 +97,12 @@
   // latest lineup per player) instead of a fixed list. Re-ranks every time the meta is pushed (Push Arena Meta.bat).
   // Pair key "leader|assistant" = squad order in the game's lineup screen.
 
-  // Legendaries a free-to-play account can realistically build (F2P Lineups tab). Elite and lower always count as F2P.
-  const F2P_LEGENDARIES = [`raigoro`, `bodala`, `riven`, `miyamoto-doichi`, `eddie`, `thunder-peterson`, `tom`];
+  // [RANK CHANGE 8 · 2026-12-07] Every hero can be got free (some just take longer), except heroes only sold for money.
+  // Paid-only = every source the game lists is a purchase (VIP Pack / Daily Booster Pack), from obtain_names.json. Was a fixed list of 7.
+  /*OBTAIN_DATA*/
+  const PAID_SRC = [`VIP Pack`, `Daily Booster Pack`];
+  const SRC = (() => { const o = typeof OBTAIN !== `undefined` ? OBTAIN : { names: {}, heroes: {} }, m = {};
+    Object.entries(o.heroes || {}).forEach(([id, hs]) => (hs || []).forEach(h => (m[h.toLowerCase()] = m[h.toLowerCase()] || new Set()).add((o.names || {})[id] || id))); return m; })();
 
   // Notes kept from the old hand-written list: shown when that pair makes the ranking (either order).
   const NOTES = {
@@ -117,7 +121,10 @@
   const HERO = window.DLS_HERO || {};
   const nameOf = sl => (HERO[sl] ? HERO[sl][0] : sl.replace(/-/g, ` `).replace(/\b\w/g, c => c.toUpperCase()));
   const q = sl => (HERO[sl] ? HERO[sl][1] : 4);
-  const f2pOk = sl => q(sl) <= 3 || F2P_LEGENDARIES.includes(sl);
+  const srcOf = sl => [...(SRC[nameOf(sl).toLowerCase()] || [])];
+  const paidOnly = sl => { const s = srcOf(sl); return s.length > 0 && s.every(x => PAID_SRC.includes(x)); };
+  const f2pOk = sl => !paidOnly(sl);
+  const PAID_LIST = Object.keys(HERO).filter(paidOnly);
   const pct = n => Math.round(100 * n / Math.max(1, A.N)) + `%`;
   function initials(n) { const p = n.replace(/\(.*?\)/g, ``).replace(/&/g, ` `).split(/\s+/).filter(Boolean); return ((p[0] || `?`)[0] + (p[1] ? p[1][0] : ``)).toUpperCase(); }
   const hero = sl => { const n = nameOf(sl); return `<span class="hero" data-hero="${sl}"><span class="pic"><span aria-hidden="true">${initials(n)}</span>${window.dlsImg ? dlsImg(sl, ``) : ``}</span>${n}${window.dlsUse ? dlsUse(n) : ``}</span>`; };
@@ -177,7 +184,7 @@
       pick.push(r); used.set(r.a, r); used.set(r.b, r); });
     const top = pick.slice(0, 5), more = pick.slice(5, 15);
     document.getElementById(`rule`).innerHTML = mode === `f2p`
-      ? `<span class="k">F2P-friendly</span><p>Only pairs where both heroes are <strong>Epic or lower</strong>, or one of the Legendaries a free account can build (${F2P_LEGENDARIES.map(nameOf).join(`, `)}). Every pair needs at least one Legendary: an Epic (or lower) is at most the deputy, never two together. Same Arena captures and scoring, filtered.</p>`
+      ? `<span class="k">F2P-friendly</span><p>Every hero can be got without paying, some just take longer to build. Left out are only heroes the game sells for money and nowhere else (every source is a <strong>VIP Pack</strong> or <strong>Daily Booster Pack</strong>): ${PAID_LIST.map(nameOf).join(`, `) || `none`}. Every pair needs at least one Legendary: an Epic (or lower) is at most the deputy. Same Arena captures and scoring, filtered.</p>`
       : `<span class="k">From your captures</span><p><strong>${PL.length}</strong> top Arena players (latest lineup per player). Pairs are ranked by <strong>where</strong> they're used, not how many own them: a top-10 player counts <strong>1</strong>, rank 11–20 <strong>½</strong>, rank 21–30 <strong>¼</strong>. Each 📈 <strong>Mover</strong> in the pair adds <strong>25%</strong> (movers = run by 2+ top players and at least twice as common at the top as below, same rule as Arena Meta, no Epics). Movers now: ${[...MOVERS].map(nameOf).join(`, `) || `none`}. Pairs without a Legendary (two Epics, or lower) are left out.</p>`;
     document.getElementById(`list`).innerHTML = !PL.length ? `<p class="why">No Arena Meta captures yet. Push a capture set and this ranks itself.</p>`
       : !top.length ? `<p class="why">None of the captured top players run an F2P-friendly pair yet.</p>`
