@@ -8893,7 +8893,8 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   &lt;/div&gt;
 
   &lt;div class=&quot;pane&quot; id=&quot;p-level&quot;&gt;
-    &lt;p class=&quot;muted small&quot;&gt;EXP to raise a Legendary hero&#x27;s level. From level 50 every level costs the same 3,100,000.&lt;/p&gt;
+    &lt;p class=&quot;muted small&quot;&gt;EXP to raise a Legendary hero&#x27;s level. From level 50 every level costs the same 3,100,000. Stages: level &lt;b&gt;20&lt;/b&gt; opens 3★, &lt;b&gt;30&lt;/b&gt; 4★, &lt;b&gt;40&lt;/b&gt; 5★, &lt;b&gt;50&lt;/b&gt; 6★, and &lt;b&gt;60&lt;/b&gt; is the end goal.&lt;/p&gt;
+    &lt;div id=&quot;lvplan&quot;&gt;&lt;/div&gt;
     &lt;div id=&quot;level&quot;&gt;&lt;/div&gt;
   &lt;/div&gt;
 
@@ -8994,6 +8995,35 @@ function levelCalc() {
   document.querySelectorAll(&#x27;#level-card tr[data-i]&#x27;).forEach(r =&gt; r.classList.toggle(&#x27;in&#x27;, +r.dataset.i &gt; lo &amp;&amp; +r.dataset.i &lt;= hi));
 }
 [&#x27;lv-a&#x27;, &#x27;lv-b&#x27;].forEach(x =&gt; $(x).onchange = levelCalc); levelCalc();
+
+/* ---------- [COSTS · LEVEL PLANNER] current level → target, with the star-unlock stages 20/30/40/50/60 ---------- */
+const MAXLV = EXP.length + 1, expAt = L =&gt; L &lt;= 1 ? 0 : ET[L - 2];
+const STAGES = [[20, &#x27;Unlocks 3★&#x27;], [30, &#x27;Unlocks 4★&#x27;], [40, &#x27;Unlocks 5★&#x27;], [50, &#x27;Unlocks 6★&#x27;], [60, &#x27;End goal&#x27;]];
+let LP = { cur: 1, tgt: &#x27;next&#x27;, have: 0 }; try { LP = Object.assign(LP, JSON.parse(localStorage.getItem(&#x27;dls-lvplan&#x27;) || &#x27;{}&#x27;)); } catch (e) {}
+$(&#x27;lvplan&#x27;).innerHTML = `&lt;div class=&quot;card&quot; id=&quot;lvplan-card&quot;&gt;&lt;h3&gt;Level planner&lt;/h3&gt;
+  &lt;div class=&quot;calc&quot;&gt;Current level &lt;input type=&quot;number&quot; id=&quot;lp-cur&quot; min=&quot;1&quot; max=&quot;${MAXLV}&quot; value=&quot;${LP.cur}&quot; style=&quot;width:70px&quot;&gt;
+    → target &lt;select id=&quot;lp-tgt&quot;&gt;&lt;option value=&quot;next&quot;&gt;Next stage&lt;/option&gt;${STAGES.map(([l, t]) =&gt; `&lt;option value=&quot;${l}&quot;&gt;Level ${l} · ${t}&lt;/option&gt;`).join(&#x27;&#x27;)}&lt;option value=&quot;custom&quot;&gt;Other level…&lt;/option&gt;&lt;/select&gt;
+    &lt;input type=&quot;number&quot; id=&quot;lp-cus&quot; min=&quot;2&quot; max=&quot;${MAXLV}&quot; value=&quot;${LP.cus || 25}&quot; style=&quot;width:70px&quot; hidden&gt;
+    · EXP I have &lt;input type=&quot;number&quot; id=&quot;lp-have&quot; min=&quot;0&quot; step=&quot;1000&quot; value=&quot;${LP.have || 0}&quot; style=&quot;width:120px&quot;&gt;&lt;/div&gt;
+  &lt;div id=&quot;lp-out&quot;&gt;&lt;/div&gt;&lt;/div&gt;`;
+$(&#x27;lp-tgt&#x27;).value = LP.tgt;
+function lpCalc() {
+  const cur = Math.max(1, Math.min(MAXLV, Math.floor(+$(&#x27;lp-cur&#x27;).value || 1))), tv = $(&#x27;lp-tgt&#x27;).value, have = Math.max(0, +$(&#x27;lp-have&#x27;).value || 0);
+  $(&#x27;lp-cus&#x27;).hidden = tv !== &#x27;custom&#x27;;
+  const nextSt = (STAGES.find(([l]) =&gt; l &gt; cur) || [MAXLV])[0];
+  const tgt = tv === &#x27;next&#x27; ? nextSt : tv === &#x27;custom&#x27; ? Math.max(1, Math.min(MAXLV, Math.floor(+$(&#x27;lp-cus&#x27;).value || 1))) : +tv;
+  LP = { cur, tgt: tv, have, cus: +$(&#x27;lp-cus&#x27;).value || 25 }; try { localStorage.setItem(&#x27;dls-lvplan&#x27;, JSON.stringify(LP)); } catch (e) {}
+  const need = Math.max(0, expAt(tgt) - expAt(cur)), short = Math.max(0, need - have);
+  let reach = cur; while (reach &lt; MAXLV &amp;&amp; expAt(reach + 1) - expAt(cur) &lt;= have) reach++;
+  const pct = need ? Math.min(100, Math.round(have / need * 100)) : 100;
+  let prev = cur;
+  const rows = STAGES.filter(([l]) =&gt; l &gt; cur).map(([l, t]) =&gt; { const step = expAt(l) - expAt(prev), tot = expAt(l) - expAt(cur); prev = l;
+    return `&lt;tr class=&quot;${l &lt;= tgt ? &#x27;in&#x27; : &#x27;&#x27;}&quot;&gt;&lt;td&gt;&lt;b&gt;Level ${l}&lt;/b&gt;&lt;/td&gt;&lt;td&gt;${t}&lt;/td&gt;&lt;td&gt;${res(&#x27;EXP&#x27;, step)}&lt;/td&gt;&lt;td&gt;${res(&#x27;EXP&#x27;, tot, &#x27;tot&#x27;)}&lt;/td&gt;&lt;td&gt;${tot &lt;= have ? &#x27;&lt;b style=&quot;color:var(--ok,#3ddc84)&quot;&gt;✓ covered&lt;/b&gt;&#x27; : n(tot - have) + &#x27; short&#x27;}&lt;/td&gt;&lt;/tr&gt;`; }).join(&#x27;&#x27;);
+  $(&#x27;lp-out&#x27;).innerHTML = tgt &lt;= cur ? `&lt;p class=&quot;muted&quot;&gt;Already at level ${cur}. Pick a higher target.&lt;/p&gt;` : `
+    &lt;div class=&quot;tip&quot;&gt;Level &lt;b&gt;${cur} → ${tgt}&lt;/b&gt; needs &lt;span class=&quot;res&quot;&gt;${res(&#x27;EXP&#x27;, need)}&lt;/span&gt;${have ? `. With your ${n(have)} EXP you&#x27;re &lt;b&gt;${pct}%&lt;/b&gt; there${short ? `, &lt;b&gt;${n(short)}&lt;/b&gt; short` : &#x27;, &lt;b&gt;enough&lt;/b&gt;&#x27;}, and it takes you to &lt;b&gt;level ${reach}&lt;/b&gt;.` : &#x27;.&#x27;}&lt;/div&gt;
+    ${rows ? `&lt;div class=&quot;scroll&quot;&gt;&lt;table class=&quot;tbl&quot;&gt;&lt;tr&gt;&lt;th&gt;Stage&lt;/th&gt;&lt;th&gt;Opens&lt;/th&gt;&lt;th&gt;From the stage before&lt;/th&gt;&lt;th&gt;From level ${cur}&lt;/th&gt;&lt;th&gt;With your EXP&lt;/th&gt;&lt;/tr&gt;${rows}&lt;/table&gt;&lt;/div&gt;` : `&lt;p class=&quot;muted&quot;&gt;All stages passed: level ${cur} is past the last stage.&lt;/p&gt;`}`;
+}
+[&#x27;lp-cur&#x27;, &#x27;lp-tgt&#x27;, &#x27;lp-cus&#x27;, &#x27;lp-have&#x27;].forEach(x =&gt; $(x).addEventListener(&#x27;input&#x27;, lpCalc)); lpCalc();
 
 /* ---------- [COSTS · BEASTS] potential, promotion (tier) and level ---------- */
 Object.assign(IC, { PE: [&#x27;icons/costs/potential-extract.png&#x27;, &#x27;Potential Extract&#x27;], PL: [&#x27;icons/costs/pristine-life.png&#x27;, &#x27;Pristine Life&#x27;],

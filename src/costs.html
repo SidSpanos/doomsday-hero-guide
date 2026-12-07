@@ -60,7 +60,8 @@
   </div>
 
   <div class="pane" id="p-level">
-    <p class="muted small">EXP to raise a Legendary hero's level. From level 50 every level costs the same 3,100,000.</p>
+    <p class="muted small">EXP to raise a Legendary hero's level. From level 50 every level costs the same 3,100,000. Stages: level <b>20</b> opens 3★, <b>30</b> 4★, <b>40</b> 5★, <b>50</b> 6★, and <b>60</b> is the end goal.</p>
+    <div id="lvplan"></div>
     <div id="level"></div>
   </div>
 
@@ -161,6 +162,35 @@ function levelCalc() {
   document.querySelectorAll('#level-card tr[data-i]').forEach(r => r.classList.toggle('in', +r.dataset.i > lo && +r.dataset.i <= hi));
 }
 ['lv-a', 'lv-b'].forEach(x => $(x).onchange = levelCalc); levelCalc();
+
+/* ---------- [COSTS · LEVEL PLANNER] current level → target, with the star-unlock stages 20/30/40/50/60 ---------- */
+const MAXLV = EXP.length + 1, expAt = L => L <= 1 ? 0 : ET[L - 2];
+const STAGES = [[20, 'Unlocks 3★'], [30, 'Unlocks 4★'], [40, 'Unlocks 5★'], [50, 'Unlocks 6★'], [60, 'End goal']];
+let LP = { cur: 1, tgt: 'next', have: 0 }; try { LP = Object.assign(LP, JSON.parse(localStorage.getItem('dls-lvplan') || '{}')); } catch (e) {}
+$('lvplan').innerHTML = `<div class="card" id="lvplan-card"><h3>Level planner</h3>
+  <div class="calc">Current level <input type="number" id="lp-cur" min="1" max="${MAXLV}" value="${LP.cur}" style="width:70px">
+    → target <select id="lp-tgt"><option value="next">Next stage</option>${STAGES.map(([l, t]) => `<option value="${l}">Level ${l} · ${t}</option>`).join('')}<option value="custom">Other level…</option></select>
+    <input type="number" id="lp-cus" min="2" max="${MAXLV}" value="${LP.cus || 25}" style="width:70px" hidden>
+    · EXP I have <input type="number" id="lp-have" min="0" step="1000" value="${LP.have || 0}" style="width:120px"></div>
+  <div id="lp-out"></div></div>`;
+$('lp-tgt').value = LP.tgt;
+function lpCalc() {
+  const cur = Math.max(1, Math.min(MAXLV, Math.floor(+$('lp-cur').value || 1))), tv = $('lp-tgt').value, have = Math.max(0, +$('lp-have').value || 0);
+  $('lp-cus').hidden = tv !== 'custom';
+  const nextSt = (STAGES.find(([l]) => l > cur) || [MAXLV])[0];
+  const tgt = tv === 'next' ? nextSt : tv === 'custom' ? Math.max(1, Math.min(MAXLV, Math.floor(+$('lp-cus').value || 1))) : +tv;
+  LP = { cur, tgt: tv, have, cus: +$('lp-cus').value || 25 }; try { localStorage.setItem('dls-lvplan', JSON.stringify(LP)); } catch (e) {}
+  const need = Math.max(0, expAt(tgt) - expAt(cur)), short = Math.max(0, need - have);
+  let reach = cur; while (reach < MAXLV && expAt(reach + 1) - expAt(cur) <= have) reach++;
+  const pct = need ? Math.min(100, Math.round(have / need * 100)) : 100;
+  let prev = cur;
+  const rows = STAGES.filter(([l]) => l > cur).map(([l, t]) => { const step = expAt(l) - expAt(prev), tot = expAt(l) - expAt(cur); prev = l;
+    return `<tr class="${l <= tgt ? 'in' : ''}"><td><b>Level ${l}</b></td><td>${t}</td><td>${res('EXP', step)}</td><td>${res('EXP', tot, 'tot')}</td><td>${tot <= have ? '<b style="color:var(--ok,#3ddc84)">✓ covered</b>' : n(tot - have) + ' short'}</td></tr>`; }).join('');
+  $('lp-out').innerHTML = tgt <= cur ? `<p class="muted">Already at level ${cur}. Pick a higher target.</p>` : `
+    <div class="tip">Level <b>${cur} → ${tgt}</b> needs <span class="res">${res('EXP', need)}</span>${have ? `. With your ${n(have)} EXP you're <b>${pct}%</b> there${short ? `, <b>${n(short)}</b> short` : ', <b>enough</b>'}, and it takes you to <b>level ${reach}</b>.` : '.'}</div>
+    ${rows ? `<div class="scroll"><table class="tbl"><tr><th>Stage</th><th>Opens</th><th>From the stage before</th><th>From level ${cur}</th><th>With your EXP</th></tr>${rows}</table></div>` : `<p class="muted">All stages passed: level ${cur} is past the last stage.</p>`}`;
+}
+['lp-cur', 'lp-tgt', 'lp-cus', 'lp-have'].forEach(x => $(x).addEventListener('input', lpCalc)); lpCalc();
 
 /* ---------- [COSTS · BEASTS] potential, promotion (tier) and level ---------- */
 Object.assign(IC, { PE: ['icons/costs/potential-extract.png', 'Potential Extract'], PL: ['icons/costs/pristine-life.png', 'Pristine Life'],
