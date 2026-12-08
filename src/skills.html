@@ -75,6 +75,11 @@
   .mski:hover, .mski:focus { border-color: #fff; }
   .mski:hover::after, .mski:focus::after { content: attr(data-tip); white-space: pre-line; position: absolute; z-index: 60; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); width: 280px;
     background: #0c0c14f4; border: 1px solid #5a5068; border-radius: 8px; padding: 8px 10px; font: 500 .76rem/1.4 system-ui; color: #e8e0f0; text-align: left; box-shadow: 0 8px 24px #000c; pointer-events: none; }
+  .tpw { position: relative; cursor: help; outline: none; }
+  .tpop { display: none; position: absolute; z-index: 80; left: 0; top: calc(100% + 6px); width: 420px; background: #0c0c14f6; border: 1px solid #5a5068; border-radius: 10px; padding: 10px 12px;
+    box-shadow: 0 10px 30px #000d; font: 500 .74rem/1.45 system-ui; color: #e8e0f0; text-transform: none; letter-spacing: 0; white-space: normal; text-align: left; }
+  .tpw:hover .tpop, .tpw:focus .tpop { display: block; } .tpop svg { width: 100%; height: auto; display: block; margin: 4px 0; background: #12101a; border-radius: 8px; }
+  .tpop ol { margin: 4px 0; padding-left: 0; list-style: none; display: grid; gap: 1px; } .tpop li small, .tpop .skip { color: #a098b0; } .tpop .skip { display: block; margin-top: 4px; }
   .ttip { position: relative; cursor: help; outline: none; }
   .ttip:hover::after, .ttip:focus::after { content: attr(data-tip); white-space: pre-line; position: absolute; z-index: 60; left: 0; top: calc(100% + 6px); width: 340px;
     background: #0c0c14f4; border: 1px solid #5a5068; border-radius: 8px; padding: 9px 11px; font: 500 .76rem/1.5 system-ui; color: #e8e0f0; text-align: left; box-shadow: 0 8px 24px #000c; text-transform: none; letter-spacing: 0; }
@@ -224,7 +229,7 @@
 </main>
 <script>
 (function () {
-  const S = window.DLS_SKILLS || /* DLS_ADV */ { H: [], TREE: {} }, HS = S.H, TREE = S.TREE;
+  const S = window.DLS_SKILLS || /* DLS_ADV dlsTalentTree */ { H: [], TREE: {} }, HS = S.H, TREE = S.TREE;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const BY = Object.fromEntries(HS.map(h => [h.sl, h]));
   let owned = new Set(); try { owned = new Set(JSON.parse(localStorage.getItem('dls-owned') || '[]') || []); } catch (e) {}
@@ -346,6 +351,24 @@ Skip: Practical Experience (heroes get no EXP in Memory Trip), Perfect Policy (s
 6. Spare points: All Squad HP / ATK / DEF stars
 Skip: Planned Retreat (travel speed), Speed Limit (slows enemies' travel)`
   };
+  // [SKILLS · MT] mini talent-tree diagram on hover (dlsTalentTree, game node graph from strategy.json), numbered in the order to put the points
+  /*__MTTREES__*/
+  const MT_PLAN = {   // [node id, points] in order; null points = only what's needed to pass through
+    'Zombie Hunter': [[1, 2], [2, 2], [5, 4], [4, 4], [8, 2], [9, 3], [12, null], [14, 6]],
+    'Support': [[1, 2], [3, 2], [7, 4], [2, 3], [6, 4], [5, 2], [4, 4], [10, 2], [12, 5], [11, 2], [13, 5]] };
+  const MT_SKIP = { 'Zombie Hunter': 'Skip Practical Experience (no hero EXP in Memory Trip), Perfect Policy (stamina) and Spoils of Battle (loot). Total Destruction only works in rallies: put the least it takes to pass.',
+    'Support': 'Skip Planned Retreat and Speed Limit (travel speed only).' };
+  const _mtPop = {};
+  function mtTreePop(name) {
+    if (_mtPop[name] != null) return _mtPop[name];
+    const t = Object.values(typeof MT_TT !== 'undefined' ? MT_TT : {}).find(x => x.name === name); if (!t || !window.dlsTalentTree) return (_mtPop[name] = `<span class="tpop"><b>${name}</b><br>${esc(MT_TREE[name === 'Support' ? 'sup' : 'zh'])}</span>`);
+    const P = {}; MT_PLAN[name].forEach(([id, p], i) => P[id] = [i + 1, p]);
+    const pool = name === 'Support' ? 'blue' : 'yellow';
+    let svg = dlsTalentTree({ trees: [[t, pool]], dimOff: true, info: (tr, n) => { const x = P[n.id]; return x ? { on: true, badge: `#${x[0]} · ${x[1] == null ? 'pass' : x[1] + '/' + n.max_level}` } : { on: false }; } });
+    svg = svg.replace(/viewBox="[^"]*"/, `viewBox="${pool === 'yellow' ? '70 370 560 420' : '550 370 560 420'}"`);
+    const steps = MT_PLAN[name].map(([id, p], i) => { const n = t.nodes.find(x => x.id === id) || {}; return `<li><b>#${i + 1}</b> ${esc(n.name || '')} ${p == null ? '<i>(pass)</i>' : `${p}/${n.max_level}`}<small> · ${esc(n.max_effect || '')}</small></li>`; }).join('');
+    return (_mtPop[name] = `<span class="tpop"><b>${name} for Memory Trip</b> <small>(leader only)</small>${svg}<ol>${steps}</ol><small class="skip">${MT_SKIP[name]}</small></span>`);
+  }
   function mtRender() {
     let pool = HS.map(h => h.sl).filter(f => owned.has(f)), note = '';
     if (pool.length < 2) { pool = HS.map(h => h.sl); note = 'No owned heroes marked in the Hero Roster, so this uses every hero. Mark yours there for a personal lineup. '; }
@@ -373,7 +396,7 @@ Skip: Planned Retreat (travel speed), Speed Limit (slows enemies' travel)`
     const met = r => ({ kill: r.kill, hl: r.hl, sv: r.sv, tb: r.tb, score: r.score });
     const up = (a, o, k) => o && a[k] > o[k] + 1e-9 ? ' <b class="gup">▲</b>' : '';
     const card = (r, o) => { const M = met(r); r_L = r.L; r_A = r.A;
-      const tree = `${[r.L, r.A].includes('park-dong-wook') ? `<span class="tg c kchip" title="+35% Travel Speed for 10s after leaving a battle (+50% awakened): hit, pull out, heal, go back in"><span class="mi">${window.dlsImg ? dlsImg('park-dong-wook', '') : ''}</span>Kiting</span>` : ''}${r.zh ? `<span class="tg z ttip" tabindex="0" data-tip="${esc(MT_TREE.zh)}">Tree · Zombie Hunter ⓘ</span>` : r.sup ? `<span class="tg h ttip" tabindex="0" data-tip="${esc(MT_TREE.sup)}">Tree · Support ⓘ</span>` : '<span class="tg x">No ZH / Support tree</span>'}`;
+      const tree = `${[r.L, r.A].includes('park-dong-wook') ? `<span class="tg c kchip" title="+35% Travel Speed for 10s after leaving a battle (+50% awakened): hit, pull out, heal, go back in"><span class="mi">${window.dlsImg ? dlsImg('park-dong-wook', '') : ''}</span>Kiting</span>` : ''}${r.zh ? `<span class="tg z tpw" tabindex="0">Tree · Zombie Hunter ⓘ${mtTreePop('Zombie Hunter')}</span>` : r.sup ? `<span class="tg h tpw" tabindex="0">Tree · Support ⓘ${mtTreePop('Support')}</span>` : '<span class="tg x">No ZH / Support tree</span>'}`;
       return `<div class="srcs">${tree}</div>${skRows(r)}
         <div class="gsc"><div class="gtot">${r.score}${up(M, o, 'score')}<small>score</small></div><table>
           <tr><td>Kill</td><td>${n0(r.t.zd)}% zombies · DMG ${n0(r.t.dmg)}</td><td>${n0(r.kill)}${up(M, o, 'kill')}</td></tr>

@@ -535,6 +535,25 @@ def _team_score(tree_name, n, troop):
 _strat['talent_plans'].update(_speed_plans(_strat, 'garrison-', 'Garrison Leader', lambda used, split: f"Built by this guide for garrison and shelter defense: garrison nodes first, then cuts to DMG taken and rage when hit, then DEF and HP. Rally, siege and gathering nodes are skipped. {used} of 74 points ({split}).", _garrison_score))
 _strat['talent_plans'].update(_speed_plans(_strat, 'rally-', 'Rally Leader · PvP', lambda used, split: f"Built by this guide for starting PvP rallies on towers and bases: rally capacity and Inspirit first, then siege nodes, then rage after skills, skill-DMG cuts and healing where points are left. Garrison and gathering nodes are skipped. {used} of 74 points ({split}).", _rally_score))
 _strat['talent_plans'].update(_speed_plans(_strat, 'team-', 'Team Fight Leader', lambda used, split: f"Built by this guide for big alliance field fights: Call to Arms first, then the nodes that only work outside rallies and garrisons, then rage and stats. {used} of 74 points ({split}).", _team_score))
+# [BUILD CHANGE 37] "Memory Trip" plan for every hero with the Zombie Hunter or Support tree (same order as the Memory Trip
+# page's mini diagram): zombie DMG + Post-War Aid heal on Zombie Hunter, healing + skill-DMG cuts + rage on Support.
+MT_PLANS = {'Zombie Hunter': [(1, 2), (2, 2), (5, 4), (4, 4), (8, 2), (9, 3), (12, 1), (14, 6)],
+            'Support': [(1, 2), (3, 2), (7, 4), (2, 3), (6, 4), (5, 2), (4, 4), (10, 2), (12, 5), (11, 2), (13, 5)]}
+def _mt_plans(st):
+    tal = json.load(open(srcf('data/talents.json'), encoding='utf-8'))['heroTrees']
+    cd = json.load(open(srcf('data/compare-data.json'), encoding='utf-8'))
+    ids = _ids(); byname = {t['name']: int(tid) for tid, t in st['talent_trees'].items()}; out = {}
+    for h in cd['heroes']:
+        slug = ids.get(str(h.get('icons', {}).get('iconId')), h['id']); trees = tal.get(h['id'], {}).get('trees', [])
+        tn = next((n for n in ('Zombie Hunter', 'Support') if n in trees and n in byname), None)
+        if not tn: continue
+        tid = byname[tn]; plan = MT_PLANS[tn]
+        out['mt-' + slug] = {'id': 'mt-' + slug, 'guide': True, 'name': 'Memory Trip',
+            'text': f"Built by this guide for Memory Trip (zombie killing with healing, leader only): {tn} tree. " + ("Zombie DMG first, then through Total Destruction (rallies only: the least it takes) to Post-War Aid, which heals after every zombie kill. Skip Practical Experience: heroes get no EXP in Memory Trip." if tn == 'Zombie Hunter' else "Healing received +10% first, then skill-DMG cuts and Rage for more skill casts. Skip the travel-speed talents."),
+            'trees': [tid], 'targets': [{'tree': tid, 'talent': i, 'points': p} for i, p in plan],
+            'path': {str(tid): [i for i, _ in plan]}, 'order': [[tid, i, p] for i, p in plan], 'points': sum(p for _, p in plan)}
+    return out
+_strat['talent_plans'].update(_mt_plans(_strat))
 _obt = _obtain()
 STRAT_JS = ('const STRAT = ' + json.dumps(_strat, ensure_ascii=False) + ';\n  const OBTAIN = ' +
             json.dumps({'names': _obt.get('names', {}), 'heroes': _obt.get('heroes', {})}, ensure_ascii=False) + ';')
@@ -602,6 +621,8 @@ def page_src(fn):
         src = src.replace('/*__ROLES__*/', 'const TREES = ' + json.dumps(tal, ensure_ascii=False, separators=(',', ':')) + ';\nconst WEAPONS = ' + json.dumps(wep, ensure_ascii=False, separators=(',', ':')) + ';')
     if '/*__FARMMARCH__*/' in src:  # [BUILD CHANGE 32]
         src = src.replace('/*__FARMMARCH__*/', 'const FARM = ' + json.dumps(_farm_marches(), ensure_ascii=False, separators=(',', ':')) + ';')
+    if '/*__MTTREES__*/' in src:  # [BUILD CHANGE 36] Zombie Hunter + Support trees (game node graph) for Memory Trip's mini diagrams
+        src = src.replace('/*__MTTREES__*/', 'const MT_TT = ' + json.dumps({k: v for k, v in _strat['talent_trees'].items() if v.get('name') in ('Zombie Hunter', 'Support')}, ensure_ascii=False, separators=(',', ':')) + ';')
     if '/*__TROOPS__*/' in src:  # [BUILD CHANGE 29] per-unit troop costs (doomsday-2 troops_export.py)
         src = src.replace('/*__TROOPS__*/', 'const TROOPS = ' + open(srcf('data/troops.json'), encoding='utf-8').read() + ';')
     if '/*__PVE__*/' in src:  # [BUILD CHANGE 17] PvE Rally: talent trees, hero trees, the game's talent plans
