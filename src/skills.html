@@ -104,6 +104,7 @@
   .gtype img { width: 18px; height: 18px; object-fit: contain; }
   .ltag { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; padding: 2px 7px 2px 4px; border-radius: 999px; border: 1px solid var(--lc); color: var(--text); font: 700 .62rem/1 var(--mono); letter-spacing: .04em; }
   .ltag img { width: 14px; height: 14px; object-fit: contain; }
+  .rsk { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; } .rsk .mski { width: 30px !important; height: 30px !important; }
   .skrow { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; } .skwho { width: 74px; flex: none; font: 700 .58rem/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
   .skwho b { display: block; font: 600 .7rem/1.2 system-ui; letter-spacing: 0; text-transform: none; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .mski:not(.off).k-h { box-shadow: 0 0 8px #3ddc8488; } .mski:not(.off).k-z { box-shadow: 0 0 8px #ff6b4a88; } .mski:not(.off).k-d { box-shadow: 0 0 8px #5aa9ff88; }
@@ -356,11 +357,13 @@
     // leader and deputy rankings on their own
     const lead = pool.map(f => ({ f, r: mt(f, null) })).filter(x => x.r).sort((a, b) => b.r.score - a.r.score).slice(0, 8);
     const depV = f => { const h = BY[f]; let v = 0, why = []; h.skills.filter(useful).forEach(s => { const m = s.kind === 'Active' ? 0.5 : 1;
-      const p = (s.hf / 250 + s.hpct * 0.4) * m + s.heff * 0.3 + s.zd * 0.5 * m + s.dr + (s.cl ? 3 : 0); if (p > 0) { v += p; why.push(s.name); } }); return { v, why }; };
+      const p = (s.hf / 250 + s.hpct * 0.4) * m + s.heff * 0.3 + s.zd * 0.5 * m + s.dr + (s.cl ? 3 : 0); if (p > 0) { v += p; why.push({ s, dep: true, f: m }); } }); return { v, why }; };
     const dep = pool.map(f => ({ f, ...depV(f) })).filter(x => x.v > 0).sort((a, b) => b.v - a.v).slice(0, 8);
-    const li = (i, f, v, sub) => `<li><b class="n">${i + 1}</b>${img(f, 'ic')}<span>${esc(nm(f))}<small>${sub}</small></span><span class="v">${Math.round(v)}</span></li>`;
-    document.getElementById('mt-lead').innerHTML = lead.map((x, i) => li(i, x.f, x.r.score, [x.r.zh ? 'Zombie Hunter tree' : '', x.r.sup ? 'Support tree' : '', ...x.r.used.map(u => u.s.name)].filter(Boolean).join(' · ') || '–')).join('');
-    document.getElementById('mt-dep').innerHTML = dep.map((x, i) => li(i, x.f, x.v, x.why.join(' · '))).join('');
+    // [SKILLS · MT] the counted skills as icons with tooltips
+    const li = (i, f, v, tree, uses, asDep) => { r_L = asDep ? '' : f; r_A = asDep ? f : '';
+      return `<li><b class="n">${i + 1}</b>${img(f, 'ic')}<span>${esc(nm(f))}${tree ? `<small>${tree}</small>` : ''}<span class="rsk">${uses.map(chip).join('') || '<small>–</small>'}</span></span><span class="v">${Math.round(v)}</span></li>`; };
+    document.getElementById('mt-lead').innerHTML = lead.map((x, i) => li(i, x.f, x.r.score, x.r.zh ? 'Zombie Hunter tree' : x.r.sup ? 'Support tree' : '', x.r.used, false)).join('');
+    document.getElementById('mt-dep').innerHTML = dep.map((x, i) => li(i, x.f, x.v, '', x.why, true)).join('');
   }
   // [SKILLS · MT VS] hero picker popover (search, owned first), saved in dls-mt-vs
   let mpPop = null, mpKey = null; const mpClose = () => { if (mpPop) mpPop.remove(); mpPop = null; mpKey = null; };

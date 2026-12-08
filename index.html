@@ -10049,6 +10049,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   .gtype img { width: 18px; height: 18px; object-fit: contain; }
   .ltag { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; padding: 2px 7px 2px 4px; border-radius: 999px; border: 1px solid var(--lc); color: var(--text); font: 700 .62rem/1 var(--mono); letter-spacing: .04em; }
   .ltag img { width: 14px; height: 14px; object-fit: contain; }
+  .rsk { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; } .rsk .mski { width: 30px !important; height: 30px !important; }
   .skrow { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; } .skwho { width: 74px; flex: none; font: 700 .58rem/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
   .skwho b { display: block; font: 600 .7rem/1.2 system-ui; letter-spacing: 0; text-transform: none; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .mski:not(.off).k-h { box-shadow: 0 0 8px #3ddc8488; } .mski:not(.off).k-z { box-shadow: 0 0 8px #ff6b4a88; } .mski:not(.off).k-d { box-shadow: 0 0 8px #5aa9ff88; }
@@ -10301,11 +10302,13 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     // leader and deputy rankings on their own
     const lead = pool.map(f =&gt; ({ f, r: mt(f, null) })).filter(x =&gt; x.r).sort((a, b) =&gt; b.r.score - a.r.score).slice(0, 8);
     const depV = f =&gt; { const h = BY[f]; let v = 0, why = []; h.skills.filter(useful).forEach(s =&gt; { const m = s.kind === &#x27;Active&#x27; ? 0.5 : 1;
-      const p = (s.hf / 250 + s.hpct * 0.4) * m + s.heff * 0.3 + s.zd * 0.5 * m + s.dr + (s.cl ? 3 : 0); if (p &gt; 0) { v += p; why.push(s.name); } }); return { v, why }; };
+      const p = (s.hf / 250 + s.hpct * 0.4) * m + s.heff * 0.3 + s.zd * 0.5 * m + s.dr + (s.cl ? 3 : 0); if (p &gt; 0) { v += p; why.push({ s, dep: true, f: m }); } }); return { v, why }; };
     const dep = pool.map(f =&gt; ({ f, ...depV(f) })).filter(x =&gt; x.v &gt; 0).sort((a, b) =&gt; b.v - a.v).slice(0, 8);
-    const li = (i, f, v, sub) =&gt; `&lt;li&gt;&lt;b class=&quot;n&quot;&gt;${i + 1}&lt;/b&gt;${img(f, &#x27;ic&#x27;)}&lt;span&gt;${esc(nm(f))}&lt;small&gt;${sub}&lt;/small&gt;&lt;/span&gt;&lt;span class=&quot;v&quot;&gt;${Math.round(v)}&lt;/span&gt;&lt;/li&gt;`;
-    document.getElementById(&#x27;mt-lead&#x27;).innerHTML = lead.map((x, i) =&gt; li(i, x.f, x.r.score, [x.r.zh ? &#x27;Zombie Hunter tree&#x27; : &#x27;&#x27;, x.r.sup ? &#x27;Support tree&#x27; : &#x27;&#x27;, ...x.r.used.map(u =&gt; u.s.name)].filter(Boolean).join(&#x27; · &#x27;) || &#x27;–&#x27;)).join(&#x27;&#x27;);
-    document.getElementById(&#x27;mt-dep&#x27;).innerHTML = dep.map((x, i) =&gt; li(i, x.f, x.v, x.why.join(&#x27; · &#x27;))).join(&#x27;&#x27;);
+    // [SKILLS · MT] the counted skills as icons with tooltips
+    const li = (i, f, v, tree, uses, asDep) =&gt; { r_L = asDep ? &#x27;&#x27; : f; r_A = asDep ? f : &#x27;&#x27;;
+      return `&lt;li&gt;&lt;b class=&quot;n&quot;&gt;${i + 1}&lt;/b&gt;${img(f, &#x27;ic&#x27;)}&lt;span&gt;${esc(nm(f))}${tree ? `&lt;small&gt;${tree}&lt;/small&gt;` : &#x27;&#x27;}&lt;span class=&quot;rsk&quot;&gt;${uses.map(chip).join(&#x27;&#x27;) || &#x27;&lt;small&gt;–&lt;/small&gt;&#x27;}&lt;/span&gt;&lt;/span&gt;&lt;span class=&quot;v&quot;&gt;${Math.round(v)}&lt;/span&gt;&lt;/li&gt;`; };
+    document.getElementById(&#x27;mt-lead&#x27;).innerHTML = lead.map((x, i) =&gt; li(i, x.f, x.r.score, x.r.zh ? &#x27;Zombie Hunter tree&#x27; : x.r.sup ? &#x27;Support tree&#x27; : &#x27;&#x27;, x.r.used, false)).join(&#x27;&#x27;);
+    document.getElementById(&#x27;mt-dep&#x27;).innerHTML = dep.map((x, i) =&gt; li(i, x.f, x.v, &#x27;&#x27;, x.why, true)).join(&#x27;&#x27;);
   }
   // [SKILLS · MT VS] hero picker popover (search, owned first), saved in dls-mt-vs
   let mpPop = null, mpKey = null; const mpClose = () =&gt; { if (mpPop) mpPop.remove(); mpPop = null; mpKey = null; };
