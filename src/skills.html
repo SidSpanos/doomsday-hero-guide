@@ -76,6 +76,14 @@
   .mski:hover::after, .mski:focus::after { content: attr(data-tip); white-space: pre-line; position: absolute; z-index: 60; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); width: 280px;
     background: #0c0c14f4; border: 1px solid #5a5068; border-radius: 8px; padding: 8px 10px; font: 500 .76rem/1.4 system-ui; color: #e8e0f0; text-align: left; box-shadow: 0 8px 24px #000c; pointer-events: none; }
   .mski:hover::before, .mski:focus::before { content: ''; position: absolute; z-index: 61; left: 50%; bottom: calc(100% + 3px); transform: translateX(-50%); border: 5px solid transparent; border-top-color: #5a5068; }
+  .mtt { display: grid; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .mtt-in { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .mtt-in label { display: grid; gap: 4px; font: 700 .64rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .mtt-in label span { display: flex; align-items: center; gap: 5px; } .mtt-in i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .mtt-in input { font: 700 1rem system-ui; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--text); width: 100%; }
+  .mtbar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--surface-3); margin-top: 4px; } .mtbar i { display: block; }
+  .mtsplit { font-size: .7rem; color: var(--muted); line-height: 1.35; }
+  @media (max-width: 700px) { .mtt-in { grid-template-columns: repeat(2, 1fr); } }
   [hidden] { display: none !important; }
   .gcmp { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch; }
   .gcmp.ghead { font: 700 .8rem system-ui; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; } .gcmp.ghead b { color: var(--text); font-size: 1rem; }
@@ -142,6 +150,18 @@
     <h2>Memory Trip lineup builder</h2>
     <p class="muted">Memory Trip is heavy zombie killing with healing to stay alive. Each squad is scored on the <b>leader's talent tree</b> (Zombie Hunter and Support) and the <b>zombie-damage, healing and survival skills</b> of the leader and the deputy. Built from the heroes you marked as owned in the Hero Roster.</p>
     <p class="disc" id="mt-note"></p>
+    <!-- [SKILLS · MT TROOPS] troop split per march, like the Farming calculator -->
+    <div class="mtt">
+      <div class="bar"><span class="k">Memory Trip marches</span><button type="button" class="fchip" data-mtn="3">3 marches</button><button type="button" class="fchip" data-mtn="4">4 marches</button><button type="button" class="fchip" data-mtn="5">5 marches</button></div>
+      <div class="mtt-in">
+        <label><span><i style="background:var(--infantry)"></i>Infantry</span><input type="number" min="0" step="1000" data-mtt="Infantry"></label>
+        <label><span><i style="background:var(--rider)"></i>Rider</span><input type="number" min="0" step="1000" data-mtt="Rider"></label>
+        <label><span><i style="background:var(--ranged)"></i>Ranged</span><input type="number" min="0" step="1000" data-mtt="Ranged"></label>
+        <label><span><i style="background:var(--warn)"></i>Engine</span><input type="number" min="0" step="1000" data-mtt="Engine"></label>
+        <label><span>Max march size</span><input type="number" min="1" step="1000" data-mtt="cap"></label>
+      </div>
+      <p class="muted" id="mtt-note" style="font-size:.84rem"></p>
+    </div>
     <!-- [SKILLS] kiting tip -->
     <div class="disc kite"><span class="ic q4 kite-ic" data-icon="park-dong-wook"></span><div><b style="color:var(--text)">Kiting tip: Park Dong-wook.</b> His Crippling Blow gives <b>+35% Travel Speed for 10s after leaving a battle</b> (+50% once awakened), on top of +30% DMG to zombies and the Zombie Hunter tree. Hit a group, pull out before it surrounds you, let the heal tick, then go back in. The speed burst gets you out and back before the zombies catch up, so you lose fewer troops per stage. The score doesn't count this, so he can be worth more than his number here.</div></div>
     <div class="gline" id="mt-out"></div>
@@ -227,11 +247,45 @@
       if (hit) used.push({ s, dep, f }); });
     add(l, false); if (a) add(a, true);
     const kill = Math.min(50, t.zd * 0.5 + t.dmg / 1000), hl = Math.min(50, (t.hf / 250 + t.hpct * 0.4) * (1 + t.heff / 100)), sv = Math.min(15, t.dr + (t.sh ? 3 : 0) + (t.cl ? 3 : 0));
-    return { L, A, zh, sup, t, used, kill, hl, sv, score: Math.round(kill + hl + sv) };
+    // [SKILLS · MT TROOPS] troop-type leader bonus: +8 when the leader's troop type is one you have troops of (it gets that type first)
+    const lt = l.troop, tb = typeof MTT !== 'undefined' && ['Infantry', 'Rider', 'Ranged'].includes(lt) && (+MTT[lt] || 0) > 0 ? 8 : 0;
+    return { L, A, zh, sup, t, used, kill, hl, sv, tb, lt, score: Math.round(kill + hl + sv + tb) };
   }
   const art = f => { const t = typeof dlsArt === 'function' ? dlsArt(f) : [], c = t[0] && /\/round\.png$/.test(t[0]) ? [t[0].replace(/round\.png$/, 'card.png'), ...t] : t;
     return c.length ? `<img src="${c[0]}" alt="" data-alt="${c.slice(1).join('|')}" onerror="const a=(this.dataset.alt||'').split('|').filter(Boolean);if(a.length){this.dataset.alt=a.slice(1).join('|');this.src=a[0]}else{this.remove()}">` : ''; };
   const nm = f => (BY[f] || { name: f }).name;
+  // [SKILLS · MT TROOPS] same split rules as Farming: a march whose LEADER has a troop type gets that type first (shared evenly
+  // with other marches of that type), Engine spreads evenly over every march, leaders with no troop type share the rest evenly
+  // (in proportion when full), leftovers go wherever there's room; a march never goes over max march size.
+  const MT_T = ['Infantry', 'Rider', 'Ranged', 'Engine'], MT_MAIN = ['Infantry', 'Rider', 'Ranged'], MT_C = { Infantry: 'var(--infantry)', Rider: 'var(--rider)', Ranged: 'var(--ranged)', Engine: 'var(--warn)' };
+  let MTN = 5, MTT = { Infantry: 0, Rider: 0, Ranged: 0, Engine: 0, cap: 92111 };
+  try { const x = JSON.parse(localStorage.getItem('dls-mt-troops') || 'null'); if (x) { MTT = Object.assign(MTT, x.t || {}); if ([3, 4, 5].includes(x.n)) MTN = x.n; } } catch (e) {}
+  const mtSaveT = () => { try { localStorage.setItem('dls-mt-troops', JSON.stringify({ n: MTN, t: MTT })); } catch (e) {} };
+  function mtPlan(leads) {
+    const tot = {}; MT_T.forEach(t => tot[t] = Math.max(0, +MTT[t] || 0)); const cap = Math.max(1, +MTT.cap || 1);
+    if (!MT_T.some(t => tot[t])) return null;
+    const ms = leads.slice(0, MTN), bonus = ms.map(L => { const t = L && BY[L] ? BY[L].troop : ''; return MT_MAIN.includes(t) && tot[t] > 0 ? t : null; });
+    const load = ms.map(() => ({})), left = { ...tot }, free = ms.map(() => cap);
+    const add = (i, t, v) => { v = Math.max(0, Math.min(v, free[i], left[t])); if (!v) return; load[i][t] = (load[i][t] || 0) + v; free[i] -= v; left[t] -= v; };
+    const spread = (idx, t) => { for (let pass = 0; pass < 6 && left[t] > 0; pass++) { const open = idx.filter(i => free[i] > 0); if (!open.length) return;
+      const t0 = left[t], b = Math.floor(t0 / open.length); let rem = t0 - b * open.length; open.forEach(i => add(i, t, b + (rem-- > 0 ? 1 : 0))); } };
+    const all = ms.map((_, i) => i), flex = all.filter(i => !bonus[i]);
+    MT_MAIN.forEach(t => spread(all.filter(i => bonus[i] === t), t));
+    spread(all, 'Engine');
+    const space = flex.reduce((a, i) => a + free[i], 0), rest = MT_MAIN.reduce((a, t) => a + left[t], 0), k = rest > space ? space / rest : 1;
+    MT_MAIN.forEach(t => { const want = Math.floor(left[t] * k), keep = left[t] - want; left[t] = want; spread(flex, t); left[t] += keep; });
+    MT_MAIN.forEach(t => spread(all, t));
+    const sent = load.reduce((a, L) => a + MT_T.reduce((b, t) => b + (L[t] || 0), 0), 0), have = MT_T.reduce((a, t) => a + tot[t], 0);
+    return { bonus, load, left, sent, have };
+  }
+  const mtNote = P => !P ? 'Enter how many troops you have of each type to see how they split over the marches.'
+    : `Squads score <b>+8</b> when the leader has a troop type you have troops of, so the ${MTN} suggested marches lean towards troop-type leaders. Marches whose <b>leader</b> has a troop type get that type first. Engine is spread evenly over all ${MTN} marches. Leaders with no troop type share what's left evenly (in proportion when full), so no troop-type march loses its own troops. Max march size is never passed. <b>${P.sent.toLocaleString('en-US')}</b> of ${P.have.toLocaleString('en-US')} troops sent${P.have > P.sent ? `: ${(P.have - P.sent).toLocaleString('en-US')} stay home (raise max march size or add a march)` : ''}.`;
+  function mtTroopsInit() {
+    document.querySelectorAll('[data-mtt]').forEach(el => { el.value = MTT[el.dataset.mtt] || (el.dataset.mtt === 'cap' ? 92111 : 0);
+      el.addEventListener('input', () => { MTT[el.dataset.mtt] = Math.max(0, +el.value || 0); mtSaveT(); mtRender(); }); });
+    const chips = () => document.querySelectorAll('[data-mtn]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.mtn === MTN ? 'true' : 'false'));
+    document.querySelectorAll('[data-mtn]').forEach(b => b.onclick = () => { MTN = +b.dataset.mtn; mtSaveT(); chips(); mtRender(); }); chips();
+  }
   function mtRender() {
     let pool = HS.map(h => h.sl).filter(f => owned.has(f)), note = '';
     if (pool.length < 2) { pool = HS.map(h => h.sl); note = 'No owned heroes marked in the Hero Roster, so this uses every hero. Mark yours there for a personal lineup. '; }
@@ -239,7 +293,7 @@
     const C = []; pool.forEach(L => pool.forEach(A => { if (L !== A) { const r = mt(L, A); if (r) C.push(r); } }));
     C.sort((a, b) => b.score - a.score);
     let beam = [{ sq: [], u: new Set(), v: 0, last: -1 }];
-    for (let lv = 0; lv < 5; lv++) { const nx = [];
+    for (let lv = 0; lv < MTN; lv++) { const nx = [];
       beam.forEach(st => { let k = 0; for (let i = st.last + 1; i < C.length && k < 40; i++) { const c = C[i]; if (st.u.has(c.L) || st.u.has(c.A)) continue; k++;
         const u = new Set(st.u); u.add(c.L); u.add(c.A); nx.push({ sq: st.sq.concat([c]), u, v: st.v + c.score, last: i }); } });
       if (!nx.length) break; nx.sort((a, b) => b.v - a.v); beam = nx.slice(0, 150); }
@@ -250,7 +304,7 @@
     let r_L = '', r_A = '';
     // [SKILLS · MT VS] compact cards like the Roster: suggestion on the left, your own lineup on the right (pickers + green ▲ on the better number)
     let VS = []; try { VS = JSON.parse(localStorage.getItem('dls-mt-vs') || '[]') || []; } catch (e) {}
-    const met = r => ({ kill: r.kill, hl: r.hl, sv: r.sv, score: r.score });
+    const met = r => ({ kill: r.kill, hl: r.hl, sv: r.sv, tb: r.tb, score: r.score });
     const up = (a, o, k) => o && a[k] > o[k] + 1e-9 ? ' <b class="gup">▲</b>' : '';
     const card = (r, o) => { const M = met(r); r_L = r.L; r_A = r.A;
       const tree = `${[r.L, r.A].includes('park-dong-wook') ? `<span class="tg c kchip" title="+35% Travel Speed for 10s after leaving a battle (+50% awakened): hit, pull out, heal, go back in"><span class="mi">${window.dlsImg ? dlsImg('park-dong-wook', '') : ''}</span>Kiting</span>` : ''}${r.zh ? '<span class="tg z">Tree · Zombie Hunter</span>' : r.sup ? '<span class="tg h">Tree · Support</span>' : '<span class="tg x">No ZH / Support tree</span>'}`;
@@ -258,18 +312,25 @@
         <div class="gsc"><div class="gtot">${r.score}${up(M, o, 'score')}<small>score</small></div><table>
           <tr><td>Kill</td><td>${n0(r.t.zd)}% zombies · DMG ${n0(r.t.dmg)}</td><td>${n0(r.kill)}${up(M, o, 'kill')}</td></tr>
           <tr><td>Heal</td><td>Heal ${n0(r.t.hf)}${r.t.hpct ? ` + ${n0(r.t.hpct)}% of DMG` : ''} · +${n0(r.t.heff)}%</td><td>${n0(r.hl)}${up(M, o, 'hl')}</td></tr>
-          <tr><td>Survive</td><td>−${n0(r.t.dr)}% DMG${r.t.sh ? ' · shield' : ''}${r.t.cl ? ' · cleanse' : ''}</td><td>${n0(r.sv)}${up(M, o, 'sv')}</td></tr></table></div>`; };
+          <tr><td>Survive</td><td>−${n0(r.t.dr)}% DMG${r.t.sh ? ' · shield' : ''}${r.t.cl ? ' · cleanse' : ''}</td><td>${n0(r.sv)}${up(M, o, 'sv')}</td></tr>
+          ${MT_T.some(t => +MTT[t] > 0) ? `<tr><td>Troops</td><td>${r.tb ? `${r.lt} leader: leads its own type` : 'leader has no troop type'}</td><td>+${r.tb}${up(M, o, 'tb')}</td></tr>` : ''}</table></div>`; };
     const pair = (i, L, A) => `<div class="gpair"><span class="gn">${i + 1}</span>${L ? `<span class="glead" title="${esc(nm(L))}">${art(L)}</span>` : '<span class="glead gempty">?</span>'}${A ? `<span class="gdep" title="${esc(nm(A))}">${art(A)}</span>` : '<span class="gdep gempty">?</span>'}</div>`;
     const pick = (key, f) => `<button type="button" class="hp-btn" data-mtpick="${key}"><span class="hp-ic">${f && window.dlsImg ? dlsImg(f, '') : ''}</span>${f ? esc(nm(f)) : '— pick'}<span class="hp-car">▾</span></button>`;
     let tS = 0, tV = 0, nV = 0;
-    const rows = [0, 1, 2, 3, 4].map(i => { const r = best[i], q = VS[i] || [], L = q[0] || '', A = q[1] || '', v = L && A ? mt(L, A) : null;
+    // troop split: the suggestion and your lineup each get their own split of the same troops
+    const P = mtPlan(best.map(r => r.L)), PV = mtPlan([...Array(MTN)].map((_, i) => (VS[i] || [])[0] || ''));
+    const bars = (pl, i) => { if (!pl || !pl.load[i]) return ''; const L = pl.load[i], n = MT_T.reduce((a, t) => a + (L[t] || 0), 0); if (!n) return '';
+      return `<div class="mtbar" title="${MT_T.filter(t => L[t]).map(t => `${t} ${L[t].toLocaleString('en-US')}`).join(' · ')}">${MT_T.filter(t => L[t]).map(t => `<i style="flex:${L[t]};background:${MT_C[t]}"></i>`).join('')}</div>
+        <div class="mtsplit">${pl.bonus[i] ? `<b style="color:${MT_C[pl.bonus[i]]}">${pl.bonus[i]} lead: gets ${pl.bonus[i]} first</b> · ` : '<b>No troop-type lead: mixed</b> · '}${MT_T.filter(t => L[t]).map(t => `${t} ${L[t].toLocaleString('en-US')}`).join(' · ')} = <b>${n.toLocaleString('en-US')}</b></div>`; };
+    document.getElementById('mtt-note').innerHTML = mtNote(P);
+    const rows = [...Array(MTN)].map((_, i) => i).map(i => { const r = best[i], q = VS[i] || [], L = q[0] || '', A = q[1] || '', v = L && A ? mt(L, A) : null;
       if (r) tS += r.score; if (v) { tV += v.score; nV++; }
-      const left = r ? `<div class="grow">${pair(i, r.L, r.A)}<div class="ginfo"><span class="k">Squad ${i + 1}</span><div class="duo">${esc(nm(r.L))} <span class="muted">+</span> ${esc(nm(r.A))}</div>${card(r, v && met(v))}</div></div>` : '<div class="grow"><div class="muted">No squad</div></div>';
+      const left = r ? `<div class="grow">${pair(i, r.L, r.A)}<div class="ginfo"><span class="k">Squad ${i + 1}</span><div class="duo">${esc(nm(r.L))} <span class="muted">+</span> ${esc(nm(r.A))}</div>${card(r, v && met(v))}${bars(P, i)}</div></div>` : '<div class="grow"><div class="muted">No squad</div></div>';
       const right = `<div class="grow vs">${pair(i, L, A)}<div class="ginfo"><span class="k">Your squad ${i + 1}</span>
-        <div class="vsel"><label>Leader ${pick(i + '-0', L)}</label><label>Deputy ${pick(i + '-1', A)}</label></div>${v ? card(v, r && met(r)) : `<span class="muted" style="font-size:.8rem">Pick a leader and a deputy to compare with squad ${i + 1}.</span>`}</div></div>`;
+        <div class="vsel"><label>Leader ${pick(i + '-0', L)}</label><label>Deputy ${pick(i + '-1', A)}</label></div>${v ? card(v, r && met(r)) : `<span class="muted" style="font-size:.8rem">Pick a leader and a deputy to compare with squad ${i + 1}.</span>`}${L ? bars(PV, i) : ''}</div></div>`;
       return `<div class="gcmp">${left}${right}</div>`; }).join('');
-    const tu = (a, c) => nV === 5 && a > c ? ' <b class="gup">▲</b>' : '';
-    document.getElementById('mt-out').innerHTML = best.length ? `<div class="gcmp ghead"><div>Suggested · total <b>${tS}</b>${tu(tS, tV)}</div><div>Your lineup (vs) · total <b>${tV}</b>${tu(tV, tS)}${nV && nV < 5 ? ` <span class="muted">(${nV} of 5 picked)</span>` : ''}</div></div>${rows}` : '<div class="disc">Not enough heroes.</div>';
+    const tu = (a, c) => nV === MTN && a > c ? ' <b class="gup">▲</b>' : '';
+    document.getElementById('mt-out').innerHTML = best.length ? `<div class="gcmp ghead"><div>Suggested · total <b>${tS}</b>${tu(tS, tV)}</div><div>Your lineup (vs) · total <b>${tV}</b>${tu(tV, tS)}${nV && nV < MTN ? ` <span class="muted">(${nV} of ${MTN} picked)</span>` : ''}</div></div>${rows}` : '<div class="disc">Not enough heroes.</div>';
     // leader and deputy rankings on their own
     const lead = pool.map(f => ({ f, r: mt(f, null) })).filter(x => x.r).sort((a, b) => b.r.score - a.r.score).slice(0, 8);
     const depV = f => { const h = BY[f]; let v = 0, why = []; h.skills.filter(useful).forEach(s => { const m = s.kind === 'Active' ? 0.5 : 1;
@@ -297,6 +358,7 @@
     const b = e.target.closest('[data-mtpick]'); if (b) { if (mpKey === b.dataset.mtpick) mpClose(); else mpOpen(b); return; } if (mpPop && !e.target.closest('.hp-pop')) mpClose(); });
   window.addEventListener('storage', e => { if (e.key === 'dls-owned') { try { owned = new Set(JSON.parse(e.newValue || '[]')); } catch (er) {} listRender(); if (!document.getElementById('v-mt').hidden) mtRender(); } });
   document.querySelectorAll('[data-icon]').forEach(el => { if (window.dlsImg) el.innerHTML = dlsImg(el.dataset.icon, ''); });
+  mtTroopsInit();
   listRender();
   let v0 = 'list'; try { v0 = localStorage.getItem('dls-skills-view') || 'list'; } catch (e) {} view(v0 === 'mt' ? 'mt' : 'list');
 })();
