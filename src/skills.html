@@ -85,6 +85,12 @@
   .mtsplit { font-size: .7rem; color: var(--muted); line-height: 1.35; }
   @media (max-width: 700px) { .mtt-in { grid-template-columns: repeat(2, 1fr); } }
   .adv { margin-top: 5px; padding-top: 5px; border-top: 1px dashed var(--line); color: var(--muted); } .adv small { color: var(--muted); } .bt { font-size: .8em; }
+  .zvl { display: grid; gap: 8px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px; } .zvl h3 small { color: var(--muted); font-weight: 500; }
+  .zvrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; } .zvlab { width: 100%; font: 700 .7rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .zvc { display: grid; grid-template-columns: 64px 1fr; gap: 8px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; min-width: 260px; flex: 1 1 260px; }
+  .zvc b { display: block; } .zvc small { display: block; color: var(--muted); font-size: .72rem; margin-bottom: 4px; }
+  .zvp { width: 64px; height: 64px; border-radius: 10px; overflow: hidden; border: 2px solid #c9862b; background: #3a2a1a; } .zvp.rq-e { border-color: var(--elite); background: #2a1a3a; } .zvp.rq-o { border-color: var(--line-2); background: #1e1e30; }
+  .zvimg img { width: 64px; height: 64px; object-fit: cover; object-position: top; display: block; }
   [hidden] { display: none !important; }
   .gcmp { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch; }
   .gcmp.ghead { font: 700 .8rem system-ui; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; } .gcmp.ghead b { color: var(--text); font-size: 1rem; }
@@ -126,6 +132,7 @@
   <div class="tabs" role="tablist">
     <button type="button" role="tab" data-tab="list" aria-selected="true">📜 Skill list</button>
     <button type="button" role="tab" data-tab="mt" aria-selected="false">🧟 Memory Trip lineup</button>
+    <button type="button" role="tab" data-tab="zv" aria-selected="false">🧭 Z-Virus Adventure</button>
   </div>
 
   <section id="v-list">
@@ -156,6 +163,24 @@
     </div>
     <p class="disc">Numbers are max skill level. Picking a type sorts by its value, biggest first. Active (Rage) skills are about half as strong when the hero is the deputy (the game says so for damage; healing is treated the same here).</p>
     <div class="tw"><table><thead><tr><th>Hero</th><th>Skill</th><th>What it does (⚔ Battle · 🧭 Adventure)</th><th>Numbers</th><th>Where</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </section>
+
+  <!-- [SKILLS · ZV] Z-Virus Adventure: heroes fight as frontline / back line with their Adventure skills (window.DLS_ADV) -->
+  <section id="v-zv" hidden>
+    <h2>Z-Virus Adventure lineup builder</h2>
+    <p class="muted">Z-Virus Adventure is its own mode: heroes fight as a <b>frontline</b> and a <b>back line</b> and use their <b>Adventure</b> skills, not their Battle skills (the 🧭 tab on a skill in game). Only some heroes take part; the game fixes which line each one stands in. You can also borrow one Support Hero from an alliance member.</p>
+    <div class="mtt"><div class="bar"><span class="k">Frontline slots</span><span id="zv-fn"></span><span class="k" style="margin-left:14px">Back line slots</span><span id="zv-bn"></span>
+      <label style="margin-left:14px"><input type="checkbox" id="zv-own"> Owned heroes only</label></div>
+      <p class="muted" id="zv-note" style="font-size:.84rem"></p></div>
+    <div class="zvl"><h3>Suggested lineup <small id="zv-tot"></small></h3><div class="zvrow" id="zv-front"></div><div class="zvrow" id="zv-back"></div></div>
+    <div class="cols2"><div><h3>Best frontline heroes</h3><ul class="rank" id="zv-lf" style="margin-top:8px"></ul></div><div><h3>Best back line heroes</h3><ul class="rank" id="zv-lb" style="margin-top:8px"></ul></div></div>
+    <details><summary>How the Z-Virus Adventure score works</summary><ul>
+      <li>Each hero's <b>Adventure</b> skill texts (max level) are read for numbers: ATK, ATK SPD, CRIT, Rage Skill DMG and cooldown, skill hits (% ATK as DMG) count as <b>damage</b>; max HP, DEF, DMG taken, shields and healing count as <b>survival</b>.</li>
+      <li>Who gets it matters: "own" buffs count once, "frontline Heroes" buffs count once per frontline hero, "back line Heroes" once per back-line hero, squad-wide buffs once per hero.</li>
+      <li>Frontline heroes value survival fully and damage at half; back-line heroes value damage fully and survival at 0.4.</li>
+      <li>The lineup is built one hero at a time, each time adding the hero that raises the total most, so team buffs (e.g. +26% max HP for the frontline) are counted with the heroes they land on.</li>
+      <li>A hero's awakening skill replaces one of its base skills, so only the awakening one counts. Short buffs that last a few seconds ("for 3s") count at a quarter.</li>
+      <li>An estimate from skill text: it can't see Adventure ATK/DEF/HP, levels, stars or the stage. Slot counts are yours to set to match the game.</li></ul></details>
   </section>
 
   <section id="v-mt" hidden>
@@ -196,7 +221,7 @@
 </main>
 <script>
 (function () {
-  const S = window.DLS_SKILLS || { H: [], TREE: {} }, HS = S.H, TREE = S.TREE;
+  const S = window.DLS_SKILLS || /* DLS_ADV */ { H: [], TREE: {} }, HS = S.H, TREE = S.TREE;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const BY = Object.fromEntries(HS.map(h => [h.sl, h]));
   let owned = new Set(); try { owned = new Set(JSON.parse(localStorage.getItem('dls-owned') || '[]') || []); } catch (e) {}
@@ -214,7 +239,7 @@
   // ---- tabs
   const tabs = document.querySelectorAll('[data-tab]');
   function view(t) { tabs.forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t ? 'true' : 'false'));
-    document.getElementById('v-list').hidden = t !== 'list'; document.getElementById('v-mt').hidden = t !== 'mt';
+    document.getElementById('v-list').hidden = t !== 'list'; document.getElementById('v-mt').hidden = t !== 'mt'; document.getElementById('v-zv').hidden = t !== 'zv'; if (t === 'zv') zvRender();
     try { localStorage.setItem('dls-skills-view', t); } catch (e) {} if (t === 'mt') mtRender(); }
   tabs.forEach(b => b.onclick = () => view(b.dataset.tab));
 
@@ -384,9 +409,64 @@
     const b = e.target.closest('[data-mtpick]'); if (b) { if (mpKey === b.dataset.mtpick) mpClose(); else mpOpen(b); return; } if (mpPop && !e.target.closest('.hp-pop')) mpClose(); });
   window.addEventListener('storage', e => { if (e.key === 'dls-owned') { try { owned = new Set(JSON.parse(e.newValue || '[]')); } catch (er) {} listRender(); if (!document.getElementById('v-mt').hidden) mtRender(); } });
   document.querySelectorAll('[data-icon]').forEach(el => { if (window.dlsImg) el.innerHTML = dlsImg(el.dataset.icon, ''); });
+
+  // ---- [SKILLS · ZV] Z-Virus Adventure ----
+  const ZV = window.DLS_ADV || [], ZBY = Object.fromEntries(ZV.map(h => [h.sl, h]));
+  let ZF = 2, ZB = 3, ZOWN = true; try { const x = JSON.parse(localStorage.getItem('dls-zv') || 'null'); if (x) { ZF = x.f || 2; ZB = x.b || 3; ZOWN = x.own !== false; } } catch (e) {}
+  const zSave = () => { try { localStorage.setItem('dls-zv', JSON.stringify({ f: ZF, b: ZB, own: ZOWN })); } catch (e) {} };
+  const TANK = { hp: 1, def: 0.8, dr: 1.2, shield: 0.5, heal: 1 }, DMG = { atk: 1, aspd: 0.8, crit: 0.6, critdmg: 0.4, rdmg: 0.5, rcd: 0.7, sdmg: 0.5, dmg: 0.8, hit: 1 };
+  function zParse(t) {   // -> [{who: own|front|back|all, st, v}]
+    const out = [], lo = t || '';
+    lo.split(/(?<=\.)\s+|\n/).forEach(sen => { const who = /frontline Heroes/i.test(sen) ? 'front' : /back line Heroes/i.test(sen) ? 'back' : /all Heroes|Heroes in the Squad|Squad's|in \w+'s row/i.test(sen) ? 'all' : 'own';
+      const dur = /for (\d+(?:\.\d+)?)\s*s\b/i.exec(sen), tf = dur && +dur[1] <= 6 ? 0.25 : 1;
+      const re = /(max HP|DEF|ATK SPD|ATK|CRIT Rate|CRIT DMG|Rage Skill cooldown|Rage Skill DMG|DMG taken|Skill DMG|DMG)(?: of [A-Za-z ]*?Heroes)? by (\d+(?:\.\d+)?)%/gi; let m;
+      while ((m = re.exec(sen))) { const before = sen.slice(Math.max(0, m.index - 12), m.index).toLowerCase(); if (/their |enemies|enemy|its /.test(before)) continue;
+        const k = m[1].toLowerCase(), v = +m[2], st = k === 'max hp' ? 'hp' : k === 'def' ? 'def' : k === 'atk spd' ? 'aspd' : k === 'atk' ? 'atk' : k === 'crit rate' ? 'crit' : k === 'crit dmg' ? 'critdmg' : k === 'rage skill cooldown' ? 'rcd' : k === 'rage skill dmg' ? 'rdmg' : k === 'dmg taken' ? (/increases dmg taken/i.test(sen) ? null : 'dr') : k === 'skill dmg' ? 'sdmg' : 'dmg';
+        if (st) out.push({ who, st, v: v * tf }); }
+      let h; const hr = /(\d+(?:\.\d+)?)% ATK as (AoE )?DMG/gi; while ((h = hr.exec(sen))) out.push({ who: 'own', st: 'hit', v: +h[1] / 40 * (h[2] ? 1.3 : 1) });
+      const hl = /recovers (?:an additional )?(\d+(?:\.\d+)?)% (?:of max HP|ATK as HP)/i.exec(sen); if (hl) out.push({ who, st: 'heal', v: /ATK as HP/i.test(sen) ? +hl[1] / 20 : +hl[1] });
+      const sh = /absorbs (\d+(?:\.\d+)?)% of max HP/i.exec(sen); if (sh) out.push({ who, st: 'shield', v: +sh[1] }); });
+    return out; }
+  // the awakening skill replaces one base skill (AwakeningSkillsReplace): count the awakening, not both. Short timed buffs ("for 3s") count at a quarter.
+  const zEff = h => h.skills.filter(k => !(h.repl && k.g === h.repl && h.skills.some(x => x.kind === 'awakening'))).flatMap(k => zParse(k.adv).map(e => ({ ...e, sk: k.name })));
+  const zW = (st, line) => TANK[st] != null ? TANK[st] * (line === 'front' ? 1 : 0.4) : (DMG[st] || 0) * (line === 'front' ? 0.5 : 1);
+  function zTotal(team) {   // team: [slug]; returns {tot, per: {slug: value}}
+    const lines = { front: team.filter(s => ZBY[s].line === 'front'), back: team.filter(s => ZBY[s].line === 'back') }, per = {}; let tot = 0;
+    team.forEach(s => { let v = 0; zEff(ZBY[s]).forEach(e => { const rec = e.who === 'own' ? [s] : e.who === 'all' ? team : lines[e.who];
+      rec.forEach(r => { v += zW(e.st, ZBY[r].line) * e.v; }); }); per[s] = v; tot += v; });
+    return { tot, per }; }
+  const zArt = (sl, cls) => { const t = typeof dlsArt === 'function' ? dlsArt(sl) : [], c = t[0] && /\/round\.png$/.test(t[0]) ? [t[0].replace(/round\.png$/, 'card.png'), ...t] : t;
+    return `<span class="${cls}">${c.length ? `<img src="${c[0]}" alt="" data-alt="${c.slice(1).join('|')}" onerror="const a=(this.dataset.alt||'').split('|').filter(Boolean);if(a.length){this.dataset.alt=a.slice(1).join('|');this.src=a[0]}else{this.remove()}">` : ''}</span>`; };
+  const zSk = (h, used) => h.skills.map(k => { const on = used.has(k.name);
+    const rep = h.repl && k.g === h.repl && h.skills.some(x => x.kind === 'awakening');
+    return `<span class="mski ${on && !rep ? 'k-z' : 'off'}" tabindex="0" data-tip="${esc(`${k.name} · ${h.name}${rep ? ' · replaced by the awakening skill' : ''}\n🧭 Adventure: ${k.adv || '–'}${k.lv && k.lv.length > 1 ? ` (by level ${k.lv.join(' / ')})` : ''}\n⚔ Battle: ${k.battle}`)}"><img loading="lazy" src="${k.icon}" alt="" onerror="this.style.visibility='hidden'">${on ? '<b>✓</b>' : ''}</span>`; }).join('');
+  function zvRender() {
+    const fn = document.getElementById('zv-fn'), bn = document.getElementById('zv-bn'); if (!fn) return;
+    const nums = (k, cur) => [1, 2, 3, 4, 5].map(n => `<button type="button" class="fchip" data-zv="${k}:${n}" aria-pressed="${n === cur}">${n}</button>`).join('');
+    fn.innerHTML = nums('f', ZF); bn.innerHTML = nums('b', ZB); document.getElementById('zv-own').checked = ZOWN;
+    let pool = ZV.map(h => h.sl); const ownN = pool.filter(s => owned.has(s)).length;
+    if (ZOWN && ownN >= 2) pool = pool.filter(s => owned.has(s));
+    document.getElementById('zv-note').innerHTML = `${ZV.length} heroes take part in Z-Virus Adventure (${ZV.filter(h => h.line === 'front').length} frontline, ${ZV.filter(h => h.line === 'back').length} back line). ${ZOWN && ownN >= 2 ? `Built from your ${pool.length} owned ones.` : ZOWN ? 'No owned heroes marked in the Roster yet, so this uses every hero.' : 'Using every hero.'} Set the slot counts to match your game.`;
+    // greedy: add the hero that raises the team total most, respecting slots per line
+    const team = []; const need = { front: ZF, back: ZB };
+    for (let step = 0; step < ZF + ZB; step++) { let best = null, bv = -1, base = zTotal(team).tot;
+      pool.forEach(s => { if (team.includes(s) || team.filter(x => ZBY[x].line === ZBY[s].line).length >= need[ZBY[s].line]) return; const v = zTotal([...team, s]).tot - base; if (v > bv) { bv = v; best = s; } });
+      if (!best) break; team.push(best); }
+    const T = zTotal(team);
+    const card = s => { const h = ZBY[s], used = new Set(zEff(h).map(e => e.sk));
+      return `<div class="zvc"><div class="zvp ${h.q >= 4 ? 'rq-l' : h.q === 3 ? 'rq-e' : 'rq-o'}">${zArt(s, 'zvimg')}</div><div><b>${esc(h.name)}</b><small>${h.line === 'front' ? '🛡 Frontline' : '🎯 Back line'} · adds ${Math.round(T.per[s])}</small><div class="srcs">${zSk(h, used)}</div></div></div>`; };
+    document.getElementById('zv-front').innerHTML = `<span class="zvlab">🛡 Frontline</span>${team.filter(s => ZBY[s].line === 'front').map(card).join('') || '<span class="muted">none available</span>'}`;
+    document.getElementById('zv-back').innerHTML = `<span class="zvlab">🎯 Back line</span>${team.filter(s => ZBY[s].line === 'back').map(card).join('') || '<span class="muted">none available</span>'}`;
+    document.getElementById('zv-tot').textContent = `· team score ${Math.round(T.tot)}`;
+    const solo = line => pool.filter(s => ZBY[s].line === line).map(s => ({ s, v: zTotal([s]).per[s] })).sort((a, b) => b.v - a.v).slice(0, 10);
+    const li = (x, i) => { const h = ZBY[x.s]; return `<li><b class="n">${i + 1}</b>${img(x.s, 'ic')}<span>${esc(h.name)}<span class="rsk">${zSk(h, new Set(zEff(h).map(e => e.sk)))}</span></span><span class="v">${Math.round(x.v)}</span></li>`; };
+    document.getElementById('zv-lf').innerHTML = solo('front').map(li).join(''); document.getElementById('zv-lb').innerHTML = solo('back').map(li).join('');
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-zv]'); if (!b) return; const [k, n] = b.dataset.zv.split(':'); if (k === 'f') ZF = +n; else ZB = +n; zSave(); zvRender(); });
+  document.addEventListener('change', e => { if (e.target.id === 'zv-own') { ZOWN = e.target.checked; zSave(); zvRender(); } });
   mtTroopsInit();
   listRender();
-  let v0 = 'list'; try { v0 = localStorage.getItem('dls-skills-view') || 'list'; } catch (e) {} view(v0 === 'mt' ? 'mt' : 'list');
+  let v0 = 'list'; try { v0 = localStorage.getItem('dls-skills-view') || 'list'; } catch (e) {} view(['mt', 'zv'].includes(v0) ? v0 : 'list');
 })();
 </script>
 </body>
