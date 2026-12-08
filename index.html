@@ -16407,6 +16407,14 @@ window.dlsTalentTree = function (cfg) {
   body.iv-on .wrap &gt; :not(header):not(.subtabs):not(#iv) { display: none !important; }
   body.bv-on .wrap &gt; :not(header):not(.subtabs):not(#bv) { display: none !important; }
   /* [ROSTER CHANGE 46] Beasts */
+  .btops { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 16px; }
+  .btop { border: 1px solid var(--tc); border-radius: 10px; padding: 10px 12px; background: color-mix(in srgb, var(--tc) 6%, var(--surface-2)); display: grid; gap: 8px; align-content: start; }
+  .btop h3 { margin: 0; font-size: 1rem; } .btop h3 small { color: var(--muted); font-weight: 500; font-size: .75rem; margin-left: 6px; }
+  .btop-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .btags { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  .btag { font: 700 .66rem/1 system-ui; padding: 5px 7px; border-radius: 5px; border: 1px solid var(--line-2); background: none; color: var(--muted); cursor: pointer; }
+  .btag[aria-pressed=&quot;true&quot;] { border-color: var(--tc); color: #111; background: var(--tc); }
+  @media (max-width: 720px) { .btops { grid-template-columns: 1fr; } }
   .btl-wrap { display: grid; gap: 8px; margin: 0 0 18px; } .btl-h { margin: 0; font-size: 1.15rem; } .btl-p { margin: 0; color: var(--muted); font-size: .84rem; }
   .btl-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   #btl.tl { display: grid; gap: 3px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--surface-2); }
@@ -18132,6 +18140,12 @@ window.dlsTalentTree = function (cfg) {
   const BATTR = Object.fromEntries((BD.attributes || []).map(a =&gt; [a.name, a]));
   let bOwned = new Set(); try { bOwned = new Set(JSON.parse(localStorage.getItem(`dls-beasts-owned`) || `[]`)); } catch (e) {}
   const bSave = () =&gt; { try { localStorage.setItem(`dls-beasts-owned`, JSON.stringify([...bOwned])); } catch (e) {} };
+  // [ROSTER CHANGE 48] beast tags: ⭐ Track for focus, 💰 Track for investment (shown at the top of the Beasts tab)
+  const BTAGS = [[`focus`, `⭐`, `Track for focus`, `Focus`, `#ffd23f`], [`invest`, `💰`, `Track for investment`, `Investment`, `#3ddc84`]];
+  let bTag = { focus: [], invest: [] }; try { bTag = Object.assign(bTag, JSON.parse(localStorage.getItem(`dls-beast-tags`) || `{}`)); } catch (e) {}
+  const bHas = (t, id) =&gt; (bTag[t] || []).includes(id);
+  const bToggle = (t, id) =&gt; { bTag[t] = bHas(t, id) ? bTag[t].filter(x =&gt; x !== id) : [...(bTag[t] || []), id]; try { localStorage.setItem(`dls-beast-tags`, JSON.stringify(bTag)); } catch (e) {} };
+  const bTagBtns = id =&gt; BTAGS.map(([t, ic, lbl, , c]) =&gt; `&lt;button type=&quot;button&quot; class=&quot;btag&quot; data-bvtag=&quot;${t}:${id}&quot; aria-pressed=&quot;${bHas(t, id)}&quot; style=&quot;--tc:${c}&quot; title=&quot;${lbl}&quot;&gt;${ic} ${bHas(t, id) ? lbl.replace(`Track for `, `Tracked: `) : lbl}&lt;/button&gt;`).join(``);
   const bEsc = t =&gt; String(t == null ? `` : t).replace(/[&amp;&lt;&gt;&quot;]/g, c =&gt; ({ &#x27;&amp;&#x27;: `&amp;amp;`, &#x27;&lt;&#x27;: `&amp;lt;`, &#x27;&gt;&#x27;: `&amp;gt;`, &#x27;&quot;&#x27;: `&amp;quot;` }[c]));
   const bNum = v =&gt; Number(v).toLocaleString(`en-US`);
   const bG = b =&gt; (BGRADE[b.quality] || [b.grade, `#888`]);
@@ -18146,7 +18160,10 @@ window.dlsTalentTree = function (cfg) {
       .sort((a, b) =&gt; b.quality - a.quality || (a.sort || 0) - (b.sort || 0) || a.id - b.id);
     const chip = (k, v, lbl) =&gt; `&lt;button type=&quot;button&quot; class=&quot;chip&quot; data-bvf=&quot;${k}:${v}&quot; aria-pressed=&quot;${String(BV_F[k]) === String(v)}&quot;&gt;${lbl}&lt;/button&gt;`;
     const elIc = n =&gt; { const e = Object.values(BD.elements || {}).find(x =&gt; x.name === n); return e ? `&lt;img src=&quot;${e.badge.small}&quot; alt=&quot;&quot; style=&quot;width:16px;height:16px;vertical-align:-3px&quot;&gt; ` : ``; };
-    box.innerHTML = `&lt;div class=&quot;btl-wrap&quot;&gt;&lt;h3 class=&quot;btl-h&quot;&gt;Beast tier list&lt;/h3&gt;
+    const tagged = BTAGS.map(([t, ic, , name, c]) =&gt; { const L = (bTag[t] || []).map(id =&gt; BD.beasts.find(b =&gt; b.id === id)).filter(Boolean);
+      return `&lt;div class=&quot;btop&quot; style=&quot;--tc:${c}&quot;&gt;&lt;h3&gt;${ic} ${name} &lt;small&gt;${L.length ? `${L.length} beast${L.length &gt; 1 ? `s` : ``}` : `none yet: tag beasts with ${ic} below or on their page`}&lt;/small&gt;&lt;/h3&gt;
+        &lt;div class=&quot;btop-row&quot;&gt;${L.map(b =&gt; { const [g, gc] = bG(b); return `&lt;button type=&quot;button&quot; class=&quot;bth&quot; data-bvopen=&quot;${b.id}&quot; style=&quot;--g:${gc}&quot; title=&quot;${bEsc(b.name)}&quot;&gt;&lt;span class=&quot;bpic&quot;&gt;&lt;img src=&quot;${b.head}&quot; alt=&quot;&quot; onerror=&quot;if(this.dataset.f)this.remove();else{this.dataset.f=1;this.src=&#x27;${b.battle_head}&#x27;}&quot;&gt;&lt;img class=&quot;el&quot; src=&quot;${(b.badge || {}).small || ``}&quot; alt=&quot;&quot; onerror=&quot;this.remove()&quot;&gt;&lt;span class=&quot;gr&quot;&gt;${g}&lt;/span&gt;&lt;/span&gt;${bEsc(b.name)}&lt;/button&gt;`; }).join(``)}&lt;/div&gt;&lt;/div&gt;`; }).join(``);
+    box.innerHTML = `&lt;div class=&quot;btops&quot;&gt;${tagged}&lt;/div&gt;&lt;div class=&quot;btl-wrap&quot;&gt;&lt;h3 class=&quot;btl-h&quot;&gt;Beast tier list&lt;/h3&gt;
         &lt;p class=&quot;btl-p&quot;&gt;Starts from the tier list you shared. Drag a beast to another row to make it yours (saved in this browser); click one to open its page. Beasts that weren&#x27;t in that list wait in the &lt;b&gt;Beasts&lt;/b&gt; row.&lt;/p&gt;
         &lt;div class=&quot;btl-bar&quot;&gt;&lt;span id=&quot;btl-io&quot;&gt;&lt;/span&gt;&lt;button type=&quot;button&quot; class=&quot;tlio&quot; id=&quot;btl-reset&quot; hidden&gt;&lt;/button&gt;&lt;/div&gt;
         &lt;div class=&quot;tl&quot; id=&quot;btl&quot;&gt;&lt;/div&gt;&lt;/div&gt;
@@ -18157,7 +18174,7 @@ window.dlsTalentTree = function (cfg) {
         &lt;div class=&quot;bh&quot;&gt;&lt;img class=&quot;hd&quot; loading=&quot;lazy&quot; src=&quot;${b.head}&quot; alt=&quot;&quot; onerror=&quot;if(this.dataset.f)this.remove();else{this.dataset.f=1;this.src=&#x27;${b.battle_head}&#x27;}&quot;&gt;&lt;img class=&quot;el&quot; src=&quot;${(b.badge || {}).small || ``}&quot; alt=&quot;${bEsc(b.element)}&quot; title=&quot;${bEsc(b.element)}&quot; onerror=&quot;this.remove()&quot;&gt;&lt;span class=&quot;gr&quot;&gt;${g}&lt;/span&gt;&lt;/div&gt;
         &lt;b&gt;${bEsc(b.name)}${b.rare ? ` &lt;span title=&quot;Rare beast&quot;&gt;✦&lt;/span&gt;` : ``}&lt;/b&gt;&lt;small&gt;${bEsc(b.element)} · ${bEsc(b.family)}${b.clips &amp;&amp; b.clips.length ? ` · 🎞 3D` : ``}&lt;/small&gt;
         &lt;div class=&quot;tags&quot;&gt;${(b.labels || []).map(l =&gt; `&lt;span&gt;${bEsc(l)}&lt;/span&gt;`).join(``)}&lt;/div&gt;
-        &lt;button type=&quot;button&quot; class=&quot;ob&quot; data-bvown=&quot;${b.id}&quot;&gt;${bOwned.has(b.id) ? `✓ Owned` : `+ Mark as owned`}&lt;/button&gt;&lt;/div&gt;`; }).join(``) || `&lt;p class=&quot;muted&quot;&gt;No beast matches.&lt;/p&gt;`}&lt;/div&gt;`;
+        &lt;button type=&quot;button&quot; class=&quot;ob&quot; data-bvown=&quot;${b.id}&quot;&gt;${bOwned.has(b.id) ? `✓ Owned` : `+ Mark as owned`}&lt;/button&gt;&lt;div class=&quot;btags&quot;&gt;${bTagBtns(b.id)}&lt;/div&gt;&lt;/div&gt;`; }).join(``) || `&lt;p class=&quot;muted&quot;&gt;No beast matches.&lt;/p&gt;`}&lt;/div&gt;`;
     btlRender();
   }
   // [ROSTER CHANGE 47] beast tier list (drag rows like the Deep Dive tier list). Default = the list Sid shared 2026-12-08.
@@ -18189,7 +18206,7 @@ window.dlsTalentTree = function (cfg) {
             &lt;div class=&quot;sub&quot;&gt;&lt;span class=&quot;gr&quot; style=&quot;--g:${c}&quot;&gt;${g}&lt;/span&gt;&lt;img class=&quot;el&quot; src=&quot;${(b.badge || {}).small || ``}&quot; alt=&quot;&quot; onerror=&quot;this.remove()&quot;&gt;${bEsc(b.element)} · ${bEsc(b.family)}${b.rare ? ` · ✦ Rare` : ``}&lt;/div&gt;
             &lt;div class=&quot;tags&quot; style=&quot;display:flex;gap:3px;flex-wrap:wrap;margin-top:6px&quot;&gt;${(b.labels || []).map(l =&gt; `&lt;span&gt;${bEsc(l)}&lt;/span&gt;`).join(``)}&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
           &lt;p class=&quot;desc&quot;&gt;${bEsc(b.description)}&lt;/p&gt;
-          &lt;button type=&quot;button&quot; class=&quot;chip&quot; data-bvown=&quot;${b.id}&quot; aria-pressed=&quot;${bOwned.has(b.id)}&quot; style=&quot;justify-self:start&quot;&gt;${bOwned.has(b.id) ? `✓ Owned` : `+ Mark as owned`}&lt;/button&gt;
+          &lt;div class=&quot;btags&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;chip&quot; data-bvown=&quot;${b.id}&quot; aria-pressed=&quot;${bOwned.has(b.id)}&quot;&gt;${bOwned.has(b.id) ? `✓ Owned` : `+ Mark as owned`}&lt;/button&gt;&lt;span id=&quot;bp-tags&quot;&gt;${bTagBtns(b.id)}&lt;/span&gt;&lt;/div&gt;
           &lt;div class=&quot;bp-card&quot;&gt;&lt;h3&gt;Stats by level&lt;/h3&gt;
             &lt;div class=&quot;bp-lv&quot;&gt;&lt;input type=&quot;range&quot; id=&quot;bp-lv&quot; min=&quot;1&quot; max=&quot;${mx}&quot; value=&quot;${lv}&quot; aria-label=&quot;Level&quot;&gt;&lt;output id=&quot;bp-lvo&quot;&gt;&lt;/output&gt;&lt;/div&gt;
             &lt;div class=&quot;bp-stats&quot; id=&quot;bp-stats&quot;&gt;&lt;/div&gt;
@@ -18272,11 +18289,13 @@ window.dlsTalentTree = function (cfg) {
     if (!e.target.closest(`#bv`)) return;
     const own = e.target.closest(`[data-bvown]`); if (own) { const id = +own.dataset.bvown; bOwned.has(id) ? bOwned.delete(id) : bOwned.add(id); bSave();
       if (BV_OPEN) { own.setAttribute(`aria-pressed`, bOwned.has(id)); own.textContent = bOwned.has(id) ? `✓ Owned` : `+ Mark as owned`; } else bvRender(); return; }
+    const tg = e.target.closest(`[data-bvtag]`); if (tg) { const [t, id] = tg.dataset.bvtag.split(`:`); bToggle(t, +id);
+      if (BV_OPEN) { const sp = document.getElementById(`bp-tags`); if (sp) sp.innerHTML = bTagBtns(+id); } else bvRender(); return; }
     const f = e.target.closest(`[data-bvf]`); if (f) { const [k, v] = f.dataset.bvf.split(`:`); BV_F[k] = k === `own` ? v === `true` : v; bvRender(); return; }
     if (e.target.closest(`[data-bvback]`)) { BV_OPEN = null; bvRender(); if (window.dlsRouteSub) dlsRouteSub(`beasts`); window.scrollTo(0, 0); return; }
     const o = e.target.closest(`[data-bvopen]`); if (o) { BV_OPEN = +o.dataset.bvopen; bvRender(); if (window.dlsRouteSub) dlsRouteSub(`beasts/${BV_OPEN}`); window.scrollTo(0, 0); }
   });
-  document.addEventListener(`keydown`, e =&gt; { const o = e.target.closest &amp;&amp; e.target.closest(`[data-bvopen]`); if (o &amp;&amp; (e.key === `Enter` || e.key === ` `) &amp;&amp; !e.target.closest(`[data-bvown]`)) { e.preventDefault(); o.click(); } });
+  document.addEventListener(`keydown`, e =&gt; { const o = e.target.closest &amp;&amp; e.target.closest(`[data-bvopen]`); if (o &amp;&amp; (e.key === `Enter` || e.key === ` `) &amp;&amp; !e.target.closest(`[data-bvown]`) &amp;&amp; !e.target.closest(`[data-bvtag]`)) { e.preventDefault(); o.click(); } });
   function rView(v) {
     document.querySelectorAll(`[data-rview]`).forEach(b =&gt; b.setAttribute(`aria-selected`, b.dataset.rview === v ? `true` : `false`));
     document.getElementById(`lb`).hidden = v !== `builder`; document.body.classList.toggle(`lb-on`, v === `builder`);
