@@ -51,7 +51,7 @@
   details ul { margin: 8px 0 0; padding-left: 20px; } details li { margin: 4px 0; }
   /* Memory Trip lineup, same look as the roster's suggested lineups */
   .gline { display: grid; gap: 8px; }
-  .grow { display: grid; grid-template-columns: 132px 1fr 1fr; gap: 14px; align-items: center; background: var(--surface-2); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 8px; padding: 8px 12px 8px 8px; }
+  .grow { display: grid; grid-template-columns: 132px 1fr; gap: 12px; align-items: center; background: var(--surface-2); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 8px; padding: 8px 12px 8px 8px; min-width: 0; }
   .gpair { position: relative; width: 124px; height: 104px; }
   .glead { position: absolute; left: 0; top: 0; width: 96px; height: 96px; border-radius: 10px; overflow: hidden; background: #3a2a1a; border: 2px solid #c9862b; }
   .gdep { position: absolute; right: 0; bottom: 0; width: 52px; height: 52px; border-radius: 8px; overflow: hidden; background: #2a2a3a; border: 2px solid #c9862b; box-shadow: 0 2px 8px #000a; }
@@ -77,7 +77,21 @@
     background: #0c0c14f4; border: 1px solid #5a5068; border-radius: 8px; padding: 8px 10px; font: 500 .76rem/1.4 system-ui; color: #e8e0f0; text-align: left; box-shadow: 0 8px 24px #000c; pointer-events: none; }
   .mski:hover::before, .mski:focus::before { content: ''; position: absolute; z-index: 61; left: 50%; bottom: calc(100% + 3px); transform: translateX(-50%); border: 5px solid transparent; border-top-color: #5a5068; }
   [hidden] { display: none !important; }
-  @media (max-width: 900px) { .grow { grid-template-columns: 124px 1fr; } .grow .gsc { grid-column: 1 / -1; } .cols2 { grid-template-columns: 1fr; } }
+  .gcmp { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch; }
+  .gcmp.ghead { font: 700 .8rem system-ui; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; } .gcmp.ghead b { color: var(--text); font-size: 1rem; }
+  .gup { color: #3ddc84; font-size: .8em; } .gempty { display: grid !important; place-items: center; color: var(--muted); font: 800 1.4rem system-ui; border-style: dashed !important; }
+  .grow.vs { border-left-color: var(--line-2); } .gsc .gtot { font-size: 1.4rem; } .gsc td:nth-child(2) { font-size: .72rem; }
+  .vsel { display: flex; flex-wrap: wrap; gap: 6px; } .vsel label { display: flex; align-items: center; gap: 4px; font-size: .72rem; color: var(--muted); }
+  .hp-btn { display: inline-flex; align-items: center; gap: 6px; font: 600 .78rem system-ui; padding: 3px 8px 3px 3px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--surface); color: var(--text); cursor: pointer; min-width: 140px; }
+  .hp-car { margin-left: auto; color: var(--muted); font-size: .7rem; }
+  .hp-ic { width: 24px; height: 24px; border-radius: 50%; overflow: hidden; flex: none; background: var(--surface-3); display: inline-block; } .hp-ic img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .hp-pop { position: absolute; z-index: 1000; width: 270px; background: var(--surface); border: 1px solid var(--line-2); border-radius: 8px; box-shadow: 0 8px 28px #000c; padding: 6px; }
+  .hp-q { width: 100%; font: 500 .85rem system-ui; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--text); margin-bottom: 6px; }
+  .hp-list { max-height: 330px; overflow-y: auto; display: grid; gap: 1px; }
+  .hp-it { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; font: 600 .82rem system-ui; padding: 4px 6px; border: 0; border-radius: 5px; background: none; color: var(--text); cursor: pointer; } .hp-it:hover { background: var(--surface-2); }
+  .hp-it small { margin-left: auto; color: var(--muted); font-weight: 500; font-size: .68rem; } .hp-sec { font: 700 .64rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 6px 6px 2px; }
+  .mski { width: 32px !important; height: 32px !important; }
+  @media (max-width: 1000px) { .gcmp { grid-template-columns: 1fr; } .cols2 { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -231,15 +245,28 @@
     const chip = u => { const k = u.s.hf || u.s.hpct || u.s.heff ? 'h' : u.s.zd || u.s.dmg ? 'z' : 'd', who = u.dep ? 'Deputy' : 'Leader', h = BY[u.dep ? r_A : r_L];
       return `<span class="mski k-${k}" tabindex="0" data-tip="${esc(`${u.s.name} · ${who}${h ? ` (${h.name})` : ''} · ${u.s.kind}${u.f < 1 ? ' · half strength as deputy' : ''}\n${u.s.text}`)}"><img loading="lazy" src="${u.s.icon}" alt="${esc(u.s.name)}" onerror="this.style.visibility='hidden'"><b>${u.dep ? 'D' : 'L'}${u.f < 1 ? '½' : ''}</b></span>`; };
     let r_L = '', r_A = '';
-    document.getElementById('mt-out').innerHTML = best.map((r, i) => `<div class="grow">
-        <div class="gpair"><span class="gn">${i + 1}</span><span class="glead" title="${esc(nm(r.L))}">${art(r.L)}</span><span class="gdep" title="${esc(nm(r.A))}">${art(r.A)}</span></div>
-        <div class="ginfo"><span class="k">Memory Trip squad ${i + 1}</span><div class="duo">${esc(nm(r.L))} <span class="muted">+</span> ${esc(nm(r.A))}</div>
-          <div class="srcs">${[r.L, r.A].includes('park-dong-wook') ? `<span class="tg c kchip" title="+35% Travel Speed for 10s after leaving a battle (+50% awakened): hit, pull out, heal, go back in"><span class="mi">${window.dlsImg ? dlsImg('park-dong-wook', '') : ''}</span>Kiting: Park</span>` : ''}${r.zh ? '<span class="tg z">Leader tree · Zombie Hunter</span>' : ''}${r.sup ? '<span class="tg h">Leader tree · Support</span>' : ''}${!r.zh && !r.sup ? '<span class="tg x">Leader has no Zombie Hunter / Support tree</span>' : ''}</div>
-          <div class="srcs">${(r_L = r.L, r_A = r.A, r.used.map(chip).join('')) || '<span class="muted">no zombie or healing skills</span>'}</div></div>
-        <div class="gsc"><div class="gtot">${r.score}<small>score</small></div><table>
-          <tr><td>Kill</td><td>${n0(r.t.zd)}% vs zombies, DMG factor ${n0(r.t.dmg)}</td><td>${n0(r.kill)}</td></tr>
-          <tr><td>Heal</td><td>Heal ${n0(r.t.hf)}${r.t.hpct ? ` + ${n0(r.t.hpct)}% of DMG` : ''}, +${n0(r.t.heff)}% healing</td><td>${n0(r.hl)}</td></tr>
-          <tr><td>Survive</td><td>−${n0(r.t.dr)}% DMG taken${r.t.sh ? ', shield' : ''}${r.t.cl ? ', cleanse' : ''}</td><td>${n0(r.sv)}</td></tr></table></div></div>`).join('') || '<div class="disc">Not enough heroes.</div>';
+    // [SKILLS · MT VS] compact cards like the Roster: suggestion on the left, your own lineup on the right (pickers + green ▲ on the better number)
+    let VS = []; try { VS = JSON.parse(localStorage.getItem('dls-mt-vs') || '[]') || []; } catch (e) {}
+    const met = r => ({ kill: r.kill, hl: r.hl, sv: r.sv, score: r.score });
+    const up = (a, o, k) => o && a[k] > o[k] + 1e-9 ? ' <b class="gup">▲</b>' : '';
+    const card = (r, o) => { const M = met(r); r_L = r.L; r_A = r.A;
+      const tree = `${[r.L, r.A].includes('park-dong-wook') ? `<span class="tg c kchip" title="+35% Travel Speed for 10s after leaving a battle (+50% awakened): hit, pull out, heal, go back in"><span class="mi">${window.dlsImg ? dlsImg('park-dong-wook', '') : ''}</span>Kiting</span>` : ''}${r.zh ? '<span class="tg z">Tree · Zombie Hunter</span>' : r.sup ? '<span class="tg h">Tree · Support</span>' : '<span class="tg x">No ZH / Support tree</span>'}`;
+      return `<div class="srcs">${tree}</div><div class="srcs">${r.used.map(chip).join('') || '<span class="muted">no zombie or healing skills</span>'}</div>
+        <div class="gsc"><div class="gtot">${r.score}${up(M, o, 'score')}<small>score</small></div><table>
+          <tr><td>Kill</td><td>${n0(r.t.zd)}% zombies · DMG ${n0(r.t.dmg)}</td><td>${n0(r.kill)}${up(M, o, 'kill')}</td></tr>
+          <tr><td>Heal</td><td>Heal ${n0(r.t.hf)}${r.t.hpct ? ` + ${n0(r.t.hpct)}% of DMG` : ''} · +${n0(r.t.heff)}%</td><td>${n0(r.hl)}${up(M, o, 'hl')}</td></tr>
+          <tr><td>Survive</td><td>−${n0(r.t.dr)}% DMG${r.t.sh ? ' · shield' : ''}${r.t.cl ? ' · cleanse' : ''}</td><td>${n0(r.sv)}${up(M, o, 'sv')}</td></tr></table></div>`; };
+    const pair = (i, L, A) => `<div class="gpair"><span class="gn">${i + 1}</span>${L ? `<span class="glead" title="${esc(nm(L))}">${art(L)}</span>` : '<span class="glead gempty">?</span>'}${A ? `<span class="gdep" title="${esc(nm(A))}">${art(A)}</span>` : '<span class="gdep gempty">?</span>'}</div>`;
+    const pick = (key, f) => `<button type="button" class="hp-btn" data-mtpick="${key}"><span class="hp-ic">${f && window.dlsImg ? dlsImg(f, '') : ''}</span>${f ? esc(nm(f)) : '— pick'}<span class="hp-car">▾</span></button>`;
+    let tS = 0, tV = 0, nV = 0;
+    const rows = [0, 1, 2, 3, 4].map(i => { const r = best[i], q = VS[i] || [], L = q[0] || '', A = q[1] || '', v = L && A ? mt(L, A) : null;
+      if (r) tS += r.score; if (v) { tV += v.score; nV++; }
+      const left = r ? `<div class="grow">${pair(i, r.L, r.A)}<div class="ginfo"><span class="k">Squad ${i + 1}</span><div class="duo">${esc(nm(r.L))} <span class="muted">+</span> ${esc(nm(r.A))}</div>${card(r, v && met(v))}</div></div>` : '<div class="grow"><div class="muted">No squad</div></div>';
+      const right = `<div class="grow vs">${pair(i, L, A)}<div class="ginfo"><span class="k">Your squad ${i + 1}</span>
+        <div class="vsel"><label>Leader ${pick(i + '-0', L)}</label><label>Deputy ${pick(i + '-1', A)}</label></div>${v ? card(v, r && met(r)) : `<span class="muted" style="font-size:.8rem">Pick a leader and a deputy to compare with squad ${i + 1}.</span>`}</div></div>`;
+      return `<div class="gcmp">${left}${right}</div>`; }).join('');
+    const tu = (a, c) => nV === 5 && a > c ? ' <b class="gup">▲</b>' : '';
+    document.getElementById('mt-out').innerHTML = best.length ? `<div class="gcmp ghead"><div>Suggested · total <b>${tS}</b>${tu(tS, tV)}</div><div>Your lineup (vs) · total <b>${tV}</b>${tu(tV, tS)}${nV && nV < 5 ? ` <span class="muted">(${nV} of 5 picked)</span>` : ''}</div></div>${rows}` : '<div class="disc">Not enough heroes.</div>';
     // leader and deputy rankings on their own
     const lead = pool.map(f => ({ f, r: mt(f, null) })).filter(x => x.r).sort((a, b) => b.r.score - a.r.score).slice(0, 8);
     const depV = f => { const h = BY[f]; let v = 0, why = []; h.skills.filter(useful).forEach(s => { const m = s.kind === 'Active' ? 0.5 : 1;
@@ -249,6 +276,22 @@
     document.getElementById('mt-lead').innerHTML = lead.map((x, i) => li(i, x.f, x.r.score, [x.r.zh ? 'Zombie Hunter tree' : '', x.r.sup ? 'Support tree' : '', ...x.r.used.map(u => u.s.name)].filter(Boolean).join(' · ') || '–')).join('');
     document.getElementById('mt-dep').innerHTML = dep.map((x, i) => li(i, x.f, x.v, x.why.join(' · '))).join('');
   }
+  // [SKILLS · MT VS] hero picker popover (search, owned first), saved in dls-mt-vs
+  let mpPop = null, mpKey = null; const mpClose = () => { if (mpPop) mpPop.remove(); mpPop = null; mpKey = null; };
+  const mpSet = (key, f) => { let V = []; try { V = JSON.parse(localStorage.getItem('dls-mt-vs') || '[]') || []; } catch (e) {}
+    const [i, k] = key.split('-').map(Number); V[i] = V[i] || ['', '']; V[i][k] = f; try { localStorage.setItem('dls-mt-vs', JSON.stringify(V)); } catch (e) {} mtRender(); };
+  function mpOpen(btn) { mpClose(); mpKey = btn.dataset.mtpick;
+    const H = [...HS].sort((a, b) => a.name.localeCompare(b.name)), ic = sl => window.dlsImg ? dlsImg(sl, '').replace('<img ', '<img loading="lazy" ') : '';
+    const it = h => { const r = mt(h.sl, null); return `<button type="button" class="hp-it" data-mp="${h.sl}" data-q="${esc(h.name.toLowerCase())}"><span class="hp-ic">${ic(h.sl)}</span>${esc(h.name)}<small>${h.trees.includes('Zombie Hunter') ? 'ZH · ' : h.trees.includes('Support') ? 'Sup · ' : ''}${r ? r.score : ''}</small></button>`; };
+    mpPop = document.createElement('div'); mpPop.className = 'hp-pop';
+    mpPop.innerHTML = `<input type="search" class="hp-q" placeholder="Find a hero…"><div class="hp-list"><button type="button" class="hp-it" data-mp="" data-q="">— none</button><div class="hp-sec">Owned</div>${H.filter(h => owned.has(h.sl)).map(it).join('') || '<div class="hp-sec">none marked yet</div>'}<div class="hp-sec">Not owned</div>${H.filter(h => !owned.has(h.sl)).map(it).join('')}</div>`;
+    document.body.appendChild(mpPop); const rc = btn.getBoundingClientRect();
+    mpPop.style.left = Math.min(window.scrollX + rc.left, window.scrollX + document.documentElement.clientWidth - 280) + 'px'; mpPop.style.top = (window.scrollY + rc.bottom + 4) + 'px';
+    const q = mpPop.querySelector('.hp-q'); q.focus();
+    q.addEventListener('input', () => { const v = q.value.trim().toLowerCase(); mpPop.querySelectorAll('.hp-it').forEach(b => b.hidden = !!v && !b.dataset.q.includes(v)); mpPop.querySelectorAll('.hp-sec').forEach(x => x.hidden = !!v); });
+    q.addEventListener('keydown', e => { if (e.key === 'Escape') mpClose(); if (e.key === 'Enter') { const b = [...mpPop.querySelectorAll('.hp-it')].find(x => !x.hidden && x.dataset.mp); if (b) { const k = mpKey; mpClose(); mpSet(k, b.dataset.mp); } } }); }
+  document.addEventListener('click', e => { const it = e.target.closest('.hp-it'); if (it && mpPop) { const k = mpKey; mpClose(); mpSet(k, it.dataset.mp); return; }
+    const b = e.target.closest('[data-mtpick]'); if (b) { if (mpKey === b.dataset.mtpick) mpClose(); else mpOpen(b); return; } if (mpPop && !e.target.closest('.hp-pop')) mpClose(); });
   window.addEventListener('storage', e => { if (e.key === 'dls-owned') { try { owned = new Set(JSON.parse(e.newValue || '[]')); } catch (er) {} listRender(); if (!document.getElementById('v-mt').hidden) mtRender(); } });
   document.querySelectorAll('[data-icon]').forEach(el => { if (window.dlsImg) el.innerHTML = dlsImg(el.dataset.icon, ''); });
   listRender();
