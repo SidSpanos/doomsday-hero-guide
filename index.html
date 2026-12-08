@@ -10020,6 +10020,9 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   .mski:hover, .mski:focus { border-color: #fff; }
   .mski:hover::after, .mski:focus::after { content: attr(data-tip); white-space: pre-line; position: absolute; z-index: 60; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); width: 280px;
     background: #0c0c14f4; border: 1px solid #5a5068; border-radius: 8px; padding: 8px 10px; font: 500 .76rem/1.4 system-ui; color: #e8e0f0; text-align: left; box-shadow: 0 8px 24px #000c; pointer-events: none; }
+  .ttip { position: relative; cursor: help; outline: none; }
+  .ttip:hover::after, .ttip:focus::after { content: attr(data-tip); white-space: pre-line; position: absolute; z-index: 60; left: 0; top: calc(100% + 6px); width: 340px;
+    background: #0c0c14f4; border: 1px solid #5a5068; border-radius: 8px; padding: 9px 11px; font: 500 .76rem/1.5 system-ui; color: #e8e0f0; text-align: left; box-shadow: 0 8px 24px #000c; text-transform: none; letter-spacing: 0; }
   .mski:hover::before, .mski:focus::before { content: &#x27;&#x27;; position: absolute; z-index: 61; left: 50%; bottom: calc(100% + 3px); transform: translateX(-50%); border: 5px solid transparent; border-top-color: #5a5068; }
   .mtt { display: grid; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
   .mtt-in { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
@@ -10269,6 +10272,25 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     const chips = () =&gt; document.querySelectorAll(&#x27;[data-mtn]&#x27;).forEach(b =&gt; b.setAttribute(&#x27;aria-pressed&#x27;, +b.dataset.mtn === MTN ? &#x27;true&#x27; : &#x27;false&#x27;));
     document.querySelectorAll(&#x27;[data-mtn]&#x27;).forEach(b =&gt; b.onclick = () =&gt; { MTN = +b.dataset.mtn; mtSaveT(); chips(); mtRender(); }); chips();
   }
+  // [SKILLS · MT] where to put the talent points for Memory Trip (zombie killing + healing). Paths follow the tree&#x27;s links from the root.
+  const MT_TREE = {
+    zh: `Zombie Hunter tree for Memory Trip (leader only)
+1. Root: All Squad DEF (2)
+2. All Squad HP (2)
+3. Fatal Attack: skill DMG to zombies +18% (4/4)
+4. Weakness Detection: basic-attack DMG to zombies +10% (4/4)
+5. Through Total Destruction (only works in rallies: minimum to pass) to Post-War Aid: heals after each zombie kill, Heal Factor up to 1800 (6/6)
+6. Spare points: All Squad Speed / ATK / DEF stars
+Skip: Practical Experience (heroes get no EXP in Memory Trip), Perfect Policy (stamina), Spoils of Battle (loot)`,
+    sup: `Support tree for Memory Trip (leader only)
+1. Root: All Squad DEF (2), then All Squad ATK (2)
+2. Recovery Pill: healing +10% (4/4)
+3. Special Defense: skill DMG taken -10% (4/4)
+4. Blazing Rage: +8 Rage on basic attacks (4/4), then Surging Rage: +90 Rage after a skill (5/5) for more skill casts
+5. Effective Resistance: skill DMG taken -15% half the time (5/5)
+6. Spare points: All Squad HP / ATK / DEF stars
+Skip: Planned Retreat (travel speed), Speed Limit (slows enemies&#x27; travel)`
+  };
   function mtRender() {
     let pool = HS.map(h =&gt; h.sl).filter(f =&gt; owned.has(f)), note = &#x27;&#x27;;
     if (pool.length &lt; 2) { pool = HS.map(h =&gt; h.sl); note = &#x27;No owned heroes marked in the Hero Roster, so this uses every hero. Mark yours there for a personal lineup. &#x27;; }
@@ -10296,7 +10318,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     const met = r =&gt; ({ kill: r.kill, hl: r.hl, sv: r.sv, tb: r.tb, score: r.score });
     const up = (a, o, k) =&gt; o &amp;&amp; a[k] &gt; o[k] + 1e-9 ? &#x27; &lt;b class=&quot;gup&quot;&gt;▲&lt;/b&gt;&#x27; : &#x27;&#x27;;
     const card = (r, o) =&gt; { const M = met(r); r_L = r.L; r_A = r.A;
-      const tree = `${[r.L, r.A].includes(&#x27;park-dong-wook&#x27;) ? `&lt;span class=&quot;tg c kchip&quot; title=&quot;+35% Travel Speed for 10s after leaving a battle (+50% awakened): hit, pull out, heal, go back in&quot;&gt;&lt;span class=&quot;mi&quot;&gt;${window.dlsImg ? dlsImg(&#x27;park-dong-wook&#x27;, &#x27;&#x27;) : &#x27;&#x27;}&lt;/span&gt;Kiting&lt;/span&gt;` : &#x27;&#x27;}${r.zh ? &#x27;&lt;span class=&quot;tg z&quot;&gt;Tree · Zombie Hunter&lt;/span&gt;&#x27; : r.sup ? &#x27;&lt;span class=&quot;tg h&quot;&gt;Tree · Support&lt;/span&gt;&#x27; : &#x27;&lt;span class=&quot;tg x&quot;&gt;No ZH / Support tree&lt;/span&gt;&#x27;}`;
+      const tree = `${[r.L, r.A].includes(&#x27;park-dong-wook&#x27;) ? `&lt;span class=&quot;tg c kchip&quot; title=&quot;+35% Travel Speed for 10s after leaving a battle (+50% awakened): hit, pull out, heal, go back in&quot;&gt;&lt;span class=&quot;mi&quot;&gt;${window.dlsImg ? dlsImg(&#x27;park-dong-wook&#x27;, &#x27;&#x27;) : &#x27;&#x27;}&lt;/span&gt;Kiting&lt;/span&gt;` : &#x27;&#x27;}${r.zh ? `&lt;span class=&quot;tg z ttip&quot; tabindex=&quot;0&quot; data-tip=&quot;${esc(MT_TREE.zh)}&quot;&gt;Tree · Zombie Hunter ⓘ&lt;/span&gt;` : r.sup ? `&lt;span class=&quot;tg h ttip&quot; tabindex=&quot;0&quot; data-tip=&quot;${esc(MT_TREE.sup)}&quot;&gt;Tree · Support ⓘ&lt;/span&gt;` : &#x27;&lt;span class=&quot;tg x&quot;&gt;No ZH / Support tree&lt;/span&gt;&#x27;}`;
       return `&lt;div class=&quot;srcs&quot;&gt;${tree}&lt;/div&gt;${skRows(r)}
         &lt;div class=&quot;gsc&quot;&gt;&lt;div class=&quot;gtot&quot;&gt;${r.score}${up(M, o, &#x27;score&#x27;)}&lt;small&gt;score&lt;/small&gt;&lt;/div&gt;&lt;table&gt;
           &lt;tr&gt;&lt;td&gt;Kill&lt;/td&gt;&lt;td&gt;${n0(r.t.zd)}% zombies · DMG ${n0(r.t.dmg)}&lt;/td&gt;&lt;td&gt;${n0(r.kill)}${up(M, o, &#x27;kill&#x27;)}&lt;/td&gt;&lt;/tr&gt;
