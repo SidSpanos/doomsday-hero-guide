@@ -537,7 +537,9 @@ _strat['talent_plans'].update(_speed_plans(_strat, 'rally-', 'Rally Leader · Pv
 _strat['talent_plans'].update(_speed_plans(_strat, 'team-', 'Team Fight Leader', lambda used, split: f"Built by this guide for big alliance field fights: Call to Arms first, then the nodes that only work outside rallies and garrisons, then rage and stats. {used} of 74 points ({split}).", _team_score))
 # [BUILD CHANGE 37] "Memory Trip" plan for every hero with the Zombie Hunter or Support tree (same order as the Memory Trip
 # page's mini diagram): zombie DMG + Post-War Aid heal on Zombie Hunter, healing + skill-DMG cuts + rage on Support.
-MT_PLANS = {'Zombie Hunter': [(1, 2), (2, 2), (5, 4), (4, 4), (8, 2), (9, 3), (12, 1), (14, 6)],
+# Post-War Aid (node 14) only opens once every other Zombie Hunter node is full (Sid, 2026-12-08), so the plan fills the whole
+# tree: zombie DMG first, then the rest, Post-War Aid last (47 points).
+MT_PLANS = {'Zombie Hunter': [(1, 2), (2, 2), (5, 4), (4, 4), (8, 2), (9, 3), (12, 5), (3, 2), (6, 4), (7, 4), (10, 2), (11, 2), (13, 5), (14, 6)],
             'Support': [(1, 2), (3, 2), (7, 4), (2, 3), (6, 4), (5, 2), (4, 4), (10, 2), (12, 5), (11, 2), (13, 5)]}
 def _mt_plans(st):
     tal = json.load(open(srcf('data/talents.json'), encoding='utf-8'))['heroTrees']
@@ -549,7 +551,7 @@ def _mt_plans(st):
         if not tn: continue
         tid = byname[tn]; plan = MT_PLANS[tn]
         out['mt-' + slug] = {'id': 'mt-' + slug, 'guide': True, 'name': 'Memory Trip',
-            'text': f"Built by this guide for Memory Trip (zombie killing with healing, leader only): {tn} tree. " + ("Zombie DMG first, then through Total Destruction (rallies only: the least it takes) to Post-War Aid, which heals after every zombie kill. Skip Practical Experience: heroes get no EXP in Memory Trip." if tn == 'Zombie Hunter' else "Healing received +10% first, then skill-DMG cuts and Rage for more skill casts. Skip the travel-speed talents."),
+            'text': f"Built by this guide for Memory Trip (zombie killing with healing, leader only): {tn} tree. " + ("Zombie DMG first (Fatal Attack, Weakness Detection). Post-War Aid, which heals after every zombie kill, only opens once every other node in the tree is full, so the rest of the tree is filled on the way (47 points): Total Destruction, Practical Experience, Perfect Policy and Spoils of Battle do nothing in Memory Trip and are only there to unlock it." if tn == 'Zombie Hunter' else "Healing received +10% first, then skill-DMG cuts and Rage for more skill casts. Skip the travel-speed talents."),
             'trees': [tid], 'targets': [{'tree': tid, 'talent': i, 'points': p} for i, p in plan],
             'path': {str(tid): [i for i, _ in plan]}, 'order': [[tid, i, p] for i, p in plan], 'points': sum(p for _, p in plan)}
     return out

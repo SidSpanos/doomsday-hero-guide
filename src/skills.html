@@ -339,9 +339,8 @@
 2. All Squad HP (2)
 3. Fatal Attack: skill DMG to zombies +18% (4/4)
 4. Weakness Detection: basic-attack DMG to zombies +10% (4/4)
-5. Through Total Destruction (only works in rallies: minimum to pass) to Post-War Aid: heals after each zombie kill, Heal Factor up to 1800 (6/6)
-6. Spare points: All Squad Speed / ATK / DEF stars
-Skip: Practical Experience (heroes get no EXP in Memory Trip), Perfect Policy (stamina), Spoils of Battle (loot)`,
+5. Fill the rest of the tree (Total Destruction, Practical Experience, Perfect Policy, Spoils of Battle and the stars): they do nothing in Memory Trip, but Post-War Aid only opens once every other node is full
+6. Post-War Aid last: heals after each zombie kill, Heal Factor up to 1800 (6/6). Whole tree: 47 points`,
     sup: `Support tree for Memory Trip (leader only)
 1. Root: All Squad DEF (2), then All Squad ATK (2)
 2. Recovery Pill: healing +10% (4/4)
@@ -354,9 +353,9 @@ Skip: Planned Retreat (travel speed), Speed Limit (slows enemies' travel)`
   // [SKILLS · MT] mini talent-tree diagram on hover (dlsTalentTree, game node graph from strategy.json), numbered in the order to put the points
   /*__MTTREES__*/
   const MT_PLAN = {   // [node id, points] in order; null points = only what's needed to pass through
-    'Zombie Hunter': [[1, 2], [2, 2], [5, 4], [4, 4], [8, 2], [9, 3], [12, null], [14, 6]],
+    'Zombie Hunter': [[1, 2], [2, 2], [5, 4], [4, 4], [8, 2], [9, 3], [12, 5], [3, 2], [6, 4], [7, 4], [10, 2], [11, 2], [13, 5], [14, 6]],   // Post-War Aid opens only with every other node full
     'Support': [[1, 2], [3, 2], [7, 4], [2, 3], [6, 4], [5, 2], [4, 4], [10, 2], [12, 5], [11, 2], [13, 5]] };
-  const MT_SKIP = { 'Zombie Hunter': 'Skip Practical Experience (no hero EXP in Memory Trip), Perfect Policy (stamina) and Spoils of Battle (loot). Total Destruction only works in rallies: put the least it takes to pass.',
+  const MT_SKIP = { 'Zombie Hunter': 'Post-War Aid (the heal) only opens once every other node is full, so the whole tree is 47 points. Steps #1–#6 are the zombie DMG that counts first; Total Destruction (rallies), Practical Experience (no hero EXP in Memory Trip), Perfect Policy (stamina) and Spoils of Battle (loot) do nothing here and are only filled to unlock Post-War Aid.',
     'Support': 'Skip Planned Retreat and Speed Limit (travel speed only).' };
   const _mtPop = {};
   function mtTreePop(name) {
