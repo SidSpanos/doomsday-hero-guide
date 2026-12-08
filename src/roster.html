@@ -1312,9 +1312,9 @@
   // [ROSTER CHANGE 40] the game's "Obtain from" sources for a hero (any of its forms), by name
   // [ROSTER CHANGE 49] source icons (icons/source/) for the hero cards. Sources without an icon show as a short text chip.
   const SRC_ICON = { 'All-Star Night': `all-star_night`, 'Daily Booster Pack': `daily_booster`, 'Leader Roulette': `leader_roulette`, 'Lucky Roulette': `lucky_roulette`,
-    'Memory Store': `memory_store`, 'Police Station': `police_station`, "Sara's Request": `sara's_request`, 'Wall of Titan': `wall_of_titan_doomsday`, 'KOF in Doomsday': `kof_in_doomsday`, 'Lucky Gacha': `lucky_gacha` };
+    'Memory Store': `memory_store`, 'Police Station': `police_station`, "Sara's Request": `sara's_request`, 'Wall of Titan': `wall_of_titan_doomsday`, 'KOF in Doomsday': `kof_in_doomsday`, 'Lucky Gacha': `lucky_gacha`, 'Doomsday Slug': `doomsday_slug` };
   // event-only heroes the game's obtain list doesn't name (Sid, 2026-12-08)
-  const SRC_EXTRA = { 'sara-vandermeer': [`Sara's Request`], 'eren-yeager': [`Wall of Titan`], 'mai-shiranui': [`KOF in Doomsday`] };
+  const SRC_EXTRA = { 'sara-vandermeer': [`Sara's Request`], 'eren-yeager': [`Wall of Titan`], 'mai-shiranui': [`KOF in Doomsday`], 'jack-bronte': [`Lucky Gacha`], 'marco-eri': [`Doomsday Slug`] };
   const sourcesOf = file => [...new Set([...obtainOf(file), ...(SRC_EXTRA[file] || [])])];
   const srcIcons = file => { const L = sourcesOf(file); return L.length ? `<div class="srcics">${L.map(n => SRC_ICON[n]
       ? `<img src="icons/source/${SRC_ICON[n]}.png" alt="${esc(n)}" title="Obtain from: ${esc(n)}" loading="lazy" onerror="this.outerHTML='<span class=&quot;srct&quot;>${esc(n).replace(/'/g, ``)}</span>'">`

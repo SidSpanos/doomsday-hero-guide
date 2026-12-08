@@ -17332,9 +17332,9 @@ window.dlsTalentTree = function (cfg) {
   // [ROSTER CHANGE 40] the game&#x27;s &quot;Obtain from&quot; sources for a hero (any of its forms), by name
   // [ROSTER CHANGE 49] source icons (icons/source/) for the hero cards. Sources without an icon show as a short text chip.
   const SRC_ICON = { &#x27;All-Star Night&#x27;: `all-star_night`, &#x27;Daily Booster Pack&#x27;: `daily_booster`, &#x27;Leader Roulette&#x27;: `leader_roulette`, &#x27;Lucky Roulette&#x27;: `lucky_roulette`,
-    &#x27;Memory Store&#x27;: `memory_store`, &#x27;Police Station&#x27;: `police_station`, &quot;Sara&#x27;s Request&quot;: `sara&#x27;s_request`, &#x27;Wall of Titan&#x27;: `wall_of_titan_doomsday`, &#x27;KOF in Doomsday&#x27;: `kof_in_doomsday`, &#x27;Lucky Gacha&#x27;: `lucky_gacha` };
+    &#x27;Memory Store&#x27;: `memory_store`, &#x27;Police Station&#x27;: `police_station`, &quot;Sara&#x27;s Request&quot;: `sara&#x27;s_request`, &#x27;Wall of Titan&#x27;: `wall_of_titan_doomsday`, &#x27;KOF in Doomsday&#x27;: `kof_in_doomsday`, &#x27;Lucky Gacha&#x27;: `lucky_gacha`, &#x27;Doomsday Slug&#x27;: `doomsday_slug` };
   // event-only heroes the game&#x27;s obtain list doesn&#x27;t name (Sid, 2026-12-08)
-  const SRC_EXTRA = { &#x27;sara-vandermeer&#x27;: [`Sara&#x27;s Request`], &#x27;eren-yeager&#x27;: [`Wall of Titan`], &#x27;mai-shiranui&#x27;: [`KOF in Doomsday`] };
+  const SRC_EXTRA = { &#x27;sara-vandermeer&#x27;: [`Sara&#x27;s Request`], &#x27;eren-yeager&#x27;: [`Wall of Titan`], &#x27;mai-shiranui&#x27;: [`KOF in Doomsday`], &#x27;jack-bronte&#x27;: [`Lucky Gacha`], &#x27;marco-eri&#x27;: [`Doomsday Slug`] };
   const sourcesOf = file =&gt; [...new Set([...obtainOf(file), ...(SRC_EXTRA[file] || [])])];
   const srcIcons = file =&gt; { const L = sourcesOf(file); return L.length ? `&lt;div class=&quot;srcics&quot;&gt;${L.map(n =&gt; SRC_ICON[n]
       ? `&lt;img src=&quot;icons/source/${SRC_ICON[n]}.png&quot; alt=&quot;${esc(n)}&quot; title=&quot;Obtain from: ${esc(n)}&quot; loading=&quot;lazy&quot; onerror=&quot;this.outerHTML=&#x27;&lt;span class=&amp;quot;srct&amp;quot;&gt;${esc(n).replace(/&#x27;/g, ``)}&lt;/span&gt;&#x27;&quot;&gt;`
