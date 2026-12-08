@@ -1,0 +1,29 @@
+{
+ "id": 25,
+ "model": 40025,
+ "root": "Biobeast40025_show",
+ "parts": [
+  {
+   "name": "Biobeast40025_show",
+   "texture": "Biobeast40025_show.png",
+   "vertices": 5736,
+   "indices": 27345,
+   "bones": 74,
+   "fur": false
+  }
+ ],
+ "clips": [],
+ "rest": "rest.bin",
+ "bounds": [
+  [
+   -0.4797246394431821,
+   1.5531841451881105e-05,
+   -1.7297791578427077
+  ],
+  [
+   0.4845024418209957,
+   1.7913094428746126,
+   0.5291399458033041
+  ]
+ ]
+}

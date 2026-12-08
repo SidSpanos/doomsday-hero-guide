@@ -1,0 +1,59 @@
+{
+ "id": 60,
+ "model": 40060,
+ "root": "Biobeast40060_show",
+ "parts": [
+  {
+   "name": "Biobeast40060_show_fur",
+   "texture": "Biobeast40060_show_fur.png",
+   "vertices": 82,
+   "indices": 186,
+   "bones": 1,
+   "fur": true
+  },
+  {
+   "name": "Biobeast40060_show",
+   "texture": "Biobeast40060_show.png",
+   "vertices": 12787,
+   "indices": 56952,
+   "bones": 48,
+   "fur": false
+  }
+ ],
+ "clips": [
+  {
+   "name": "idle",
+   "file": "clip_idle.bin",
+   "frames": 140,
+   "fps": 30.0,
+   "bound_bones": 49
+  },
+  {
+   "name": "in",
+   "file": "clip_in.bin",
+   "frames": 165,
+   "fps": 30.0,
+   "bound_bones": 49
+  },
+  {
+   "name": "wait",
+   "file": "clip_wait.bin",
+   "frames": 60,
+   "fps": 30.0,
+   "bound_bones": 49
+  }
+ ],
+ "rest": "rest.bin",
+ "bounds": [
+  [
+   -1.2047355818854788,
+   -0.00860128266389779,
+   -0.9992484518989708
+  ],
+  [
+   0.41169703476690045,
+   1.3157544925244768,
+   0.9101623661131482
+  ]
+ ]
+}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hero Roster — Owned &amp; Portraits</title>
+<title>Roster — Heroes, Beasts, Owned &amp; Portraits</title>
 <!-- [ROSTER] Every hero from all guides. Two separate checks: OWNED (you mark it) and IMAGE (icons/<file>.png found). -->
 <style>
   :root {
@@ -390,6 +390,45 @@
   body.lb-on .wrap > :not(header):not(.subtabs):not(#lb) { display: none !important; }
   body.fo-on .wrap > :not(header):not(.subtabs):not(#fo) { display: none !important; }
   body.iv-on .wrap > :not(header):not(.subtabs):not(#iv) { display: none !important; }
+  body.bv-on .wrap > :not(header):not(.subtabs):not(#bv) { display: none !important; }
+  /* [ROSTER CHANGE 46] Beasts */
+  .bv-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 12px; }
+  .bv-bar .lab { margin-right: 4px; }
+  .bv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+  .bc { position: relative; display: grid; gap: 6px; padding: 10px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); cursor: pointer; text-align: left; color: var(--text); font: inherit; }
+  .bc:hover { border-color: var(--g, var(--line-2)); } .bc.own { box-shadow: inset 0 0 0 2px var(--g); }
+  .bc .bh { position: relative; height: 130px; border-radius: 8px; overflow: hidden; background: radial-gradient(circle at 50% 70%, color-mix(in srgb, var(--g) 30%, #111) 0%, #0b0b12 75%); }
+  .bc .bh img.hd { width: 100%; height: 100%; object-fit: contain; }
+  .bc .bh img.el { position: absolute; left: 6px; top: 6px; width: 26px; height: 26px; }
+  .gr { font: 900 .72rem/1 system-ui; letter-spacing: .04em; padding: 3px 7px; border-radius: 4px; background: var(--g); color: #111; }
+  .bc .gr { position: absolute; right: 6px; top: 6px; }
+  .bc b { font-size: .95rem; } .bc small { color: var(--muted); font-size: .74rem; }
+  .bc .tags { display: flex; flex-wrap: wrap; gap: 3px; } .bc .tags span, .bp .tags span { font: 700 .62rem/1 ui-monospace, monospace; padding: 3px 5px; border-radius: 3px; background: var(--surface-3, #1e1e30); color: var(--text); }
+  .bc .ob { justify-self: start; font: 700 .7rem/1 system-ui; padding: 5px 8px; border-radius: 5px; border: 1px solid var(--line-2); background: none; color: var(--muted); cursor: pointer; }
+  .bc.own .ob { border-color: var(--g); color: var(--text); }
+  .bp { display: grid; gap: 14px; }
+  .bp-top { display: grid; grid-template-columns: minmax(280px, 1.1fr) 1fr; gap: 16px; align-items: start; }
+  .bp-3d { position: relative; aspect-ratio: 1 / 1; border-radius: 12px; overflow: hidden; background: radial-gradient(circle at 50% 65%, color-mix(in srgb, var(--g) 26%, #15151f) 0%, #08080d 78%); border: 1px solid var(--line); }
+  .bp-3d canvas { display: block; width: 100% !important; height: 100% !important; cursor: grab; } .bp-3d img.fb { width: 100%; height: 100%; object-fit: contain; }
+  .bp-3d .msg { position: absolute; inset: auto 0 10px 0; text-align: center; color: var(--muted); font-size: .8rem; }
+  .bp-clips { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 4px; flex-wrap: wrap; }
+  .bp-clips button { font: 700 .7rem/1 system-ui; padding: 5px 8px; border-radius: 5px; border: 1px solid var(--line-2); background: #000a; color: var(--muted); cursor: pointer; } .bp-clips button[aria-pressed="true"] { color: #111; background: var(--g); border-color: var(--g); }
+  .bp-head { display: flex; gap: 12px; align-items: center; } .bp-head img.hd { width: 84px; height: 84px; object-fit: contain; border-radius: 10px; background: #0008; border: 1px solid var(--g); }
+  .bp-head h2 { margin: 0; font-size: 1.5rem; } .bp-head .sub { color: var(--muted); font-size: .85rem; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .bp-head img.el { width: 22px; height: 22px; }
+  .bp p.desc { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.5; }
+  .bp-card { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 10px; }
+  .bp-card h3 { margin: 0; font-size: 1rem; }
+  .bp-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .bp-stats div { background: var(--surface, #111118); border-radius: 8px; padding: 8px; text-align: center; } .bp-stats img { width: 22px; height: 22px; vertical-align: middle; }
+  .bp-stats b { display: block; font-size: 1.15rem; } .bp-stats small { color: var(--muted); font-size: .7rem; }
+  .bp-lv { display: flex; gap: 10px; align-items: center; } .bp-lv input[type=range] { flex: 1; accent-color: var(--g); } .bp-lv output { font: 800 1rem ui-monospace, monospace; min-width: 70px; }
+  .bp-sk { display: grid; grid-template-columns: 52px 1fr; gap: 10px; align-items: start; padding: 8px 0; border-top: 1px solid var(--line); }
+  .bp-sk:first-of-type { border-top: 0; } .bp-sk img { width: 52px; height: 52px; border-radius: 8px; background: #0006; }
+  .bp-sk b { display: block; } .bp-sk small { color: var(--muted); font-size: .74rem; } .bp-sk p { margin: 3px 0 0; font-size: .86rem; }
+  .bp table { width: 100%; border-collapse: collapse; font-size: .8rem; } .bp th, .bp td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--line); } .bp th { color: var(--muted); font-weight: 600; }
+  .bp td.n { font-family: ui-monospace, monospace; text-align: right; }
+  @media (max-width: 820px) { .bp-top { grid-template-columns: 1fr; } .bp-stats { grid-template-columns: repeat(2, 1fr); } }
   .iv-sec { display: grid; gap: 10px; margin: 0 0 22px; } .iv-sec h3 { margin: 0; display: flex; align-items: center; gap: 8px; } .iv-sec h3 small { font: 600 .75rem system-ui; color: var(--muted, #a098b0); }
   .iv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
   .iv-card { display: grid; grid-template-columns: 56px 1fr auto; gap: 10px; align-items: center; background: #111118; border: 1px solid #302840; border-left: 3px solid var(--fc); border-radius: 8px; padding: 8px 10px; }
@@ -486,7 +525,7 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>Hero Roster</h1>
+    <h1>Roster</h1>
     <!-- [ROSTER CHANGE 35] intro: what the site works out from this list, and how -->
     <p class="sub">Every hero in the guide. Mark the ones you own with <strong>Owned</strong> (click to mark it): the lineups, the Deep Dive picks, the Lineup Builder and <strong>⭐ Focus</strong> are all worked out from that list. <strong>Image</strong> only shows whether the hero's portrait file was found (automatic).</p>
     <details class="calc-how"><summary>How the numbers are worked out</summary>
@@ -510,7 +549,14 @@
     <button type="button" role="tab" data-rview="builder" aria-selected="false">⚔ Lineup builder</button>
     <button type="button" role="tab" data-rview="focus" aria-selected="false">⭐ Focus</button>
     <button type="button" role="tab" data-rview="invest" aria-selected="false">💰 Investment</button>
+    <button type="button" role="tab" data-rview="beasts" aria-selected="false">🐾 Beasts</button>
   </nav>
+  <!-- [ROSTER CHANGE 46] Beasts: overview roster + a page per beast (stats by level, promotion tiers, skills, 3D model). Data: beasts.json via build.py -->
+  <section id="bv" hidden aria-label="Beasts">
+    <div class="lb-where" role="note"><span>🐾 You're in <b>Beasts</b>: every Biochemical Beast in the game. Mark the ones you own; open one for its page.</span>
+      <button type="button" data-rview="roster">← Back to the hero Roster</button></div>
+    <div id="bv-body"></div>
+  </section>
   <!-- [ROSTER CHANGE 39] Investment: heroes tracked for the Roulette Wheel and All-Star Night -->
   <section id="iv" hidden aria-label="Investment">
     <div class="lb-where" role="note"><span>💰 You're in <b>Investment</b>: heroes you plan to get or invest in from the <b>Roulette Wheel</b> and <b>All-Star Night</b>. Tag them with <b>🎡 Track for Roulette Wheel</b> or <b>🌟 Track for All-Star Night</b> on any hero card in the Roster view.</span>
@@ -2045,12 +2091,145 @@
     MY[ti][tk] = f; lbSel = null; lbSave(); lbRender();
   }
   function lbRemove(from) { const [i, k] = lbAt(from); MY[i][k] = ``; lbSel = null; lbSave(); lbRender(); }
+
+  // [ROSTER CHANGE 46] ---- Beasts: overview + one page per beast ----
+  var BV_OPEN = null, BV_F = { el: `all`, gr: `all`, own: false }, BV_RUN = 0;
+  const BD = (typeof BEASTS !== `undefined` && BEASTS) || { beasts: [], attributes: [], elements: {} };
+  const BGRADE = { 1: [`C`, `#a8b0b8`], 2: [`R`, `#3ddc84`], 3: [`SR`, `#b388ff`], 4: [`SSR`, `#ffb020`] };
+  const BATTR = Object.fromEntries((BD.attributes || []).map(a => [a.name, a]));
+  let bOwned = new Set(); try { bOwned = new Set(JSON.parse(localStorage.getItem(`dls-beasts-owned`) || `[]`)); } catch (e) {}
+  const bSave = () => { try { localStorage.setItem(`dls-beasts-owned`, JSON.stringify([...bOwned])); } catch (e) {} };
+  const bEsc = t => String(t == null ? `` : t).replace(/[&<>"]/g, c => ({ '&': `&amp;`, '<': `&lt;`, '>': `&gt;`, '"': `&quot;` }[c]));
+  const bNum = v => Number(v).toLocaleString(`en-US`);
+  const bG = b => (BGRADE[b.quality] || [b.grade, `#888`]);
+  function bvStop() { BV_RUN++; }
+  function bvRender() {
+    const box = document.getElementById(`bv-body`); if (!box) return;
+    bvStop();
+    if (BV_OPEN && BD.beasts.some(b => b.id === BV_OPEN)) return bvPage(box, BD.beasts.find(b => b.id === BV_OPEN));
+    BV_OPEN = null;
+    const els = [`all`, ...Object.values(BD.elements || {}).map(e => e.name)], grs = [`all`, `SSR`, `SR`, `R`, `C`];
+    const list = BD.beasts.filter(b => (BV_F.el === `all` || b.element === BV_F.el) && (BV_F.gr === `all` || b.grade === BV_F.gr) && (!BV_F.own || bOwned.has(b.id)))
+      .sort((a, b) => b.quality - a.quality || (a.sort || 0) - (b.sort || 0) || a.id - b.id);
+    const chip = (k, v, lbl) => `<button type="button" class="chip" data-bvf="${k}:${v}" aria-pressed="${String(BV_F[k]) === String(v)}">${lbl}</button>`;
+    const elIc = n => { const e = Object.values(BD.elements || {}).find(x => x.name === n); return e ? `<img src="${e.badge.small}" alt="" style="width:16px;height:16px;vertical-align:-3px"> ` : ``; };
+    box.innerHTML = `<div class="bv-bar"><span class="lab">Element</span>${els.map(e => chip(`el`, e, e === `all` ? `All` : elIc(e) + e)).join(``)}</div>
+      <div class="bv-bar"><span class="lab">Grade</span>${grs.map(g => chip(`gr`, g, g === `all` ? `All` : g)).join(``)}
+        <span class="lab" style="margin-left:10px">Show</span>${chip(`own`, false, `Every beast`)}${chip(`own`, true, `Owned only (${bOwned.size})`)}</div>
+      <div class="bv-grid">${list.map(b => { const [g, c] = bG(b); return `<div class="bc${bOwned.has(b.id) ? ` own` : ``}" style="--g:${c}" data-bvopen="${b.id}" role="button" tabindex="0">
+        <div class="bh"><img class="hd" loading="lazy" src="${b.head}" alt="" onerror="if(this.dataset.f)this.remove();else{this.dataset.f=1;this.src='${b.battle_head}'}"><img class="el" src="${(b.badge || {}).small || ``}" alt="${bEsc(b.element)}" title="${bEsc(b.element)}" onerror="this.remove()"><span class="gr">${g}</span></div>
+        <b>${bEsc(b.name)}${b.rare ? ` <span title="Rare beast">✦</span>` : ``}</b><small>${bEsc(b.element)} · ${bEsc(b.family)}${b.clips && b.clips.length ? ` · 🎞 3D` : ``}</small>
+        <div class="tags">${(b.labels || []).map(l => `<span>${bEsc(l)}</span>`).join(``)}</div>
+        <button type="button" class="ob" data-bvown="${b.id}">${bOwned.has(b.id) ? `✓ Owned` : `+ Mark as owned`}</button></div>`; }).join(``) || `<p class="muted">No beast matches.</p>`}</div>`;
+  }
+  function bvPage(box, b) {
+    const [g, c] = bG(b), L = b.levels || [], mx = L.length || 1, run = BV_RUN;
+    const lvKey = `dls-beast-lv-${b.id}`; let lv = mx; try { lv = Math.min(mx, Math.max(1, +localStorage.getItem(lvKey) || mx)); } catch (e) {}
+    const st = n => { const a = BATTR[n]; return a ? `<img src="${a.icon}" alt="" onerror="this.remove()">` : ``; };
+    box.innerHTML = `<div class="bp" style="--g:${c}">
+      <div><button type="button" class="chip" data-bvback="1">← All beasts</button></div>
+      <div class="bp-top">
+        <div class="bp-3d" id="bp-3d"><img class="fb" src="${b.head}" alt="" onerror="this.remove()"><div class="msg">${b.model3d ? `Loading 3D model…` : `No 3D model for this beast`}</div></div>
+        <div style="display:grid;gap:12px">
+          <div class="bp-head"><img class="hd" src="${b.head}" alt=""><div><h2>${bEsc(b.name)}</h2>
+            <div class="sub"><span class="gr" style="--g:${c}">${g}</span><img class="el" src="${(b.badge || {}).small || ``}" alt="" onerror="this.remove()">${bEsc(b.element)} · ${bEsc(b.family)}${b.rare ? ` · ✦ Rare` : ``}</div>
+            <div class="tags" style="display:flex;gap:3px;flex-wrap:wrap;margin-top:6px">${(b.labels || []).map(l => `<span>${bEsc(l)}</span>`).join(``)}</div></div></div>
+          <p class="desc">${bEsc(b.description)}</p>
+          <button type="button" class="chip" data-bvown="${b.id}" aria-pressed="${bOwned.has(b.id)}" style="justify-self:start">${bOwned.has(b.id) ? `✓ Owned` : `+ Mark as owned`}</button>
+          <div class="bp-card"><h3>Stats by level</h3>
+            <div class="bp-lv"><input type="range" id="bp-lv" min="1" max="${mx}" value="${lv}" aria-label="Level"><output id="bp-lvo"></output></div>
+            <div class="bp-stats" id="bp-stats"></div>
+            <small class="muted">Level caps at ${(b.level_breaks || []).join(` · `)}: each needs a breakthrough to go past.</small></div>
+        </div>
+      </div>
+      <div class="bp-card"><h3>Skills</h3>${(b.skills || []).map(k => `<div class="bp-sk"><img src="${k.file}" alt="" onerror="this.style.visibility='hidden'"><div><b>${bEsc(k.name)}</b>
+        <small>Skill ${k.slot} · max level ${k.max_level} · unlocks at promotion ${k.unlock_class}</small><p>${bEsc(k.description)}</p></div></div>`).join(``)}</div>
+      <div class="bp-card"><h3>Promotion</h3><div style="overflow-x:auto"><table><tr><th>Step</th><th>Tier</th><th>Bonus</th><th>Skill levels (1–4)</th><th class="n">Might</th></tr>
+        ${(b.classes || []).map(k => `<tr><td>${k.class}</td><td>${k.shown}</td><td>${(k.bonus || []).filter(x => x.value).map(x => `${bEsc(x.stat)} +${bNum(x.value)}${x.percent ? `%` : ``}`).join(`, `) || `–`}</td><td>${(k.skill_levels || []).join(` · `)}</td><td class="n">${bNum(k.might)}</td></tr>`).join(``)}</table></div></div>
+    </div>`;
+    const draw = () => { const v = +document.getElementById(`bp-lv`).value, r = L[v - 1] || {}; document.getElementById(`bp-lvo`).textContent = `Lv ${v}`;
+      document.getElementById(`bp-stats`).innerHTML = [[`HP`, r.hp], [`ATK`, r.atk], [`DEF`, r.def], [`Might`, r.might]].map(([k, x]) => `<div>${st(k)}<b>${x == null ? `–` : bNum(x)}</b><small>${k}</small></div>`).join(``);
+      try { localStorage.setItem(lvKey, v); } catch (e) {} };
+    document.getElementById(`bp-lv`).addEventListener(`input`, draw); draw();
+    if (b.model3d) bv3d(document.getElementById(`bp-3d`), b, run);
+  }
+  // 3D: beasts/<id>/model/{model.json, part_<n>.bin, clip_<name>.bin, rest.bin}; skinned on the CPU, Unity (left-handed) space mirrored on X
+  const bLoad = src => new Promise((ok, no) => { if (document.querySelector(`script[src="${src}"]`)) { const t = setInterval(() => { if (window.THREE && (src.indexOf(`Orbit`) < 0 || THREE.OrbitControls)) { clearInterval(t); ok(); } }, 50); return; }
+    const sc = document.createElement(`script`); sc.src = src; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  async function bv3d(el, b, run) {
+    const msg = t => { const m = el.querySelector(`.msg`); if (m) m.textContent = t; };
+    try {
+      await bLoad(`https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js`);
+      await bLoad(`https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js`);
+      const base = b.model3d.replace(/[^/]+$/, ``), M = await (await fetch(b.model3d)).json();
+      const bufs = await Promise.all(M.parts.map((p, i) => fetch(base + `part_${i}.bin`).then(r => r.arrayBuffer())));
+      const rest = new Float32Array(await (await fetch(base + M.rest)).arrayBuffer());
+      if (run !== BV_RUN) return;
+      const W = el.clientWidth || 500, H = el.clientHeight || 500;
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); renderer.setSize(W, H);
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, W / H, 0.01, 100);
+      scene.add(new THREE.HemisphereLight(0xffffff, 0x334455, 1.1)); const dl = new THREE.DirectionalLight(0xffffff, 0.9); dl.position.set(1.5, 3, 2.5); scene.add(dl);
+      const loader = new THREE.TextureLoader(), parts = [];
+      let boneOff = 0;
+      M.parts.forEach((p, i) => { const buf = bufs[i], V = p.vertices, I = p.indices;
+        const pos = new Float32Array(buf, 0, V * 3), nrm = new Float32Array(buf, V * 12, V * 3), uv = new Float32Array(buf, V * 24, V * 2);
+        const jo = new Uint16Array(buf, V * 32, V * 4), wt = new Float32Array(buf, V * 40, V * 4), idx = new Uint32Array(buf.slice(V * 56, V * 56 + I * 4));
+        for (let t = 0; t < I; t += 3) { const k = idx[t + 1]; idx[t + 1] = idx[t + 2]; idx[t + 2] = k; }   // mirrored X flips the winding
+        const geo = new THREE.BufferGeometry(), P = new Float32Array(V * 3), N = new Float32Array(V * 3);
+        geo.setAttribute(`position`, new THREE.BufferAttribute(P, 3)); geo.setAttribute(`normal`, new THREE.BufferAttribute(N, 3));
+        geo.setAttribute(`uv`, new THREE.BufferAttribute(new Float32Array(uv), 2)); geo.setIndex(new THREE.BufferAttribute(idx, 1));
+        const mat = new THREE.MeshStandardMaterial({ roughness: 0.75, metalness: 0.05, side: THREE.DoubleSide, transparent: !!p.fur, alphaTest: p.fur ? 0.35 : 0 });
+        if (p.texture) loader.load(base + p.texture, tx => { tx.encoding = THREE.sRGBEncoding; mat.map = tx; mat.needsUpdate = true; });
+        const mesh = new THREE.Mesh(geo, mat); scene.add(mesh);
+        parts.push({ V, pos, nrm, jo, wt, P, N, geo, off: boneOff, bones: p.bones }); boneOff += p.bones * 12; });
+      const stride = boneOff;
+      const skin = (F, f) => parts.forEach(q => { const o = f * stride + q.off, { V, pos, nrm, jo, wt, P, N } = q;
+        for (let v = 0; v < V; v++) { const x = pos[v * 3], y = pos[v * 3 + 1], z = pos[v * 3 + 2], nx = nrm[v * 3], ny = nrm[v * 3 + 1], nz = nrm[v * 3 + 2];
+          let ax = 0, ay = 0, az = 0, bx = 0, by = 0, bz = 0;
+          for (let k = 0; k < 4; k++) { const w = wt[v * 4 + k]; if (w <= 0) continue; const m = o + jo[v * 4 + k] * 12;
+            ax += w * (F[m] * x + F[m + 1] * y + F[m + 2] * z + F[m + 3]); ay += w * (F[m + 4] * x + F[m + 5] * y + F[m + 6] * z + F[m + 7]); az += w * (F[m + 8] * x + F[m + 9] * y + F[m + 10] * z + F[m + 11]);
+            bx += w * (F[m] * nx + F[m + 1] * ny + F[m + 2] * nz); by += w * (F[m + 4] * nx + F[m + 5] * ny + F[m + 6] * nz); bz += w * (F[m + 8] * nx + F[m + 9] * ny + F[m + 10] * nz); }
+          P[v * 3] = -ax; P[v * 3 + 1] = ay; P[v * 3 + 2] = az; N[v * 3] = -bx; N[v * 3 + 1] = by; N[v * 3 + 2] = bz; }
+        q.geo.attributes.position.needsUpdate = true; q.geo.attributes.normal.needsUpdate = true; q.geo.computeBoundingSphere(); });
+      skin(rest, 0);
+      const [lo, hi] = M.bounds, cx = -(lo[0] + hi[0]) / 2, cy = (lo[1] + hi[1]) / 2, cz = (lo[2] + hi[2]) / 2, size = Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) || 1;
+      const ctl = new THREE.OrbitControls(cam, renderer.domElement); ctl.target.set(cx, cy, cz);
+      cam.position.set(cx + size * 1.7, cy + size * 0.45, cz + size * 2.2); ctl.enableDamping = true; ctl.minDistance = size * 0.6; ctl.maxDistance = size * 6; ctl.update();
+      el.innerHTML = ``; el.appendChild(renderer.domElement);
+      const clips = M.clips || [], CL = {}; let cur = null, t0 = performance.now(), lastF = -1;
+      if (clips.length) { const bar = document.createElement(`div`); bar.className = `bp-clips`;
+        bar.innerHTML = `<button type="button" data-clip="" aria-pressed="false">Still</button>` + clips.map(c => `<button type="button" data-clip="${bEsc(c.name)}" aria-pressed="false">${bEsc(c.name)}</button>`).join(``);
+        el.appendChild(bar);
+        const pick = async name => { bar.querySelectorAll(`[data-clip]`).forEach(x => x.setAttribute(`aria-pressed`, x.dataset.clip === name ? `true` : `false`));
+          if (!name) { cur = null; skin(rest, 0); return; } const c = clips.find(x => x.name === name);
+          if (!CL[name]) CL[name] = new Float32Array(await (await fetch(base + c.file)).arrayBuffer());
+          cur = c; t0 = performance.now(); lastF = -1; };
+        bar.addEventListener(`click`, e => { const x = e.target.closest(`[data-clip]`); if (x) pick(x.dataset.clip); });
+        pick(clips[0].name); }
+      const loop = () => { if (run !== BV_RUN || !document.body.contains(renderer.domElement)) { renderer.dispose(); return; }
+        if (cur && CL[cur.name]) { const f = Math.floor((performance.now() - t0) / 1000 * cur.fps) % cur.frames; if (f !== lastF) { lastF = f; skin(CL[cur.name], f); } }
+        ctl.update(); renderer.render(scene, cam); requestAnimationFrame(loop); };
+      loop();
+      new ResizeObserver(() => { const w = el.clientWidth, h = el.clientHeight; if (w && h) { renderer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); } }).observe(el);
+    } catch (e) { msg(`3D model couldn't load (${e && e.message || e}). The picture is the beast's portrait.`); }
+  }
+  document.addEventListener(`click`, e => {
+    if (!e.target.closest(`#bv`)) return;
+    const own = e.target.closest(`[data-bvown]`); if (own) { const id = +own.dataset.bvown; bOwned.has(id) ? bOwned.delete(id) : bOwned.add(id); bSave();
+      if (BV_OPEN) { own.setAttribute(`aria-pressed`, bOwned.has(id)); own.textContent = bOwned.has(id) ? `✓ Owned` : `+ Mark as owned`; } else bvRender(); return; }
+    const f = e.target.closest(`[data-bvf]`); if (f) { const [k, v] = f.dataset.bvf.split(`:`); BV_F[k] = k === `own` ? v === `true` : v; bvRender(); return; }
+    if (e.target.closest(`[data-bvback]`)) { BV_OPEN = null; bvRender(); if (window.dlsRouteSub) dlsRouteSub(`beasts`); window.scrollTo(0, 0); return; }
+    const o = e.target.closest(`[data-bvopen]`); if (o) { BV_OPEN = +o.dataset.bvopen; bvRender(); if (window.dlsRouteSub) dlsRouteSub(`beasts/${BV_OPEN}`); window.scrollTo(0, 0); }
+  });
+  document.addEventListener(`keydown`, e => { const o = e.target.closest && e.target.closest(`[data-bvopen]`); if (o && (e.key === `Enter` || e.key === ` `) && !e.target.closest(`[data-bvown]`)) { e.preventDefault(); o.click(); } });
   function rView(v) {
     document.querySelectorAll(`[data-rview]`).forEach(b => b.setAttribute(`aria-selected`, b.dataset.rview === v ? `true` : `false`));
     document.getElementById(`lb`).hidden = v !== `builder`; document.body.classList.toggle(`lb-on`, v === `builder`);
     document.getElementById(`fo`).hidden = v !== `focus`; document.body.classList.toggle(`fo-on`, v === `focus`);
     document.getElementById(`iv`).hidden = v !== `invest`; document.body.classList.toggle(`iv-on`, v === `invest`); if (v === `invest`) ivRender();
-    try { localStorage.setItem(`dls-roster-view`, v); } catch (e) {} if (v === `builder`) lbRender(); if (v === `focus`) foRender(); if (window.dlsRouteSub && !/^#sheet=/.test((window.top || window).location.hash)) dlsRouteSub(v === `roster` ? `` : v);
+    document.getElementById(`bv`).hidden = v !== `beasts`; document.body.classList.toggle(`bv-on`, v === `beasts`); if (v === `beasts`) bvRender(); else bvStop();
+    try { localStorage.setItem(`dls-roster-view`, v); } catch (e) {} if (v === `builder`) lbRender(); if (v === `focus`) foRender(); if (window.dlsRouteSub && !/^#sheet=/.test((window.top || window).location.hash)) dlsRouteSub(v === `roster` ? `` : v === `beasts` && BV_OPEN ? `beasts/${BV_OPEN}` : v);
   }
   document.addEventListener(`click`, e => {
     const rv = e.target.closest(`[data-rview]`); if (rv) { rView(rv.dataset.rview); return; }
@@ -2087,8 +2266,9 @@
   });
   { const _r3 = render; render = function () { _r3(); lbRender(); }; }
   document.addEventListener(`click`, e => { if (e.target.closest(`[data-mdays]`)) lbRender(); });
-  try { const v0 = localStorage.getItem(`dls-roster-view`); if (v0 === `builder` || v0 === `focus` || v0 === `invest`) rView(v0); } catch (e) {}
-  window.dlsOnRoute = r => { if (![`builder`, `focus`, `roster`, `invest`].includes(r)) return false; rView(r); return true; };   // #roster/focus
+  try { const v0 = localStorage.getItem(`dls-roster-view`); if (v0 === `builder` || v0 === `focus` || v0 === `invest` || v0 === `beasts`) rView(v0); } catch (e) {}
+  window.dlsOnRoute = r => { const bm = /^beasts(?:\/(\d+))?$/.exec(r || ``); if (bm) { BV_OPEN = bm[1] ? +bm[1] : null; rView(`beasts`); return true; }
+    if (![`builder`, `focus`, `roster`, `invest`].includes(r)) return false; rView(r); return true; };   // #roster/focus
   /* ---------- [ROSTER CHANGE 36] Focus: add up every page's top picks ---------- */
   const FO_BRIDGE = { raigoro: [`bodala`, `Bodala`], 'park-dong-wook': [`maxwell`, `Maxwell`], louis: [`sophie`, `Sophie`] };
   const FO_EXP = [100, 400, 1000, 1900, 3100, 4700, 6800, 9800, 14800, 20000, 25000, 30000, 35000, 40000, 46000, 53000, 61000, 70000, 80000, 90000, 100000, 110000, 120000, 130000, 140000, 150000, 160000, 170000, 180000, 194000, 212000, 234000, 260000, 290000, 324000, 362000, 404000, 450000, 500000, 580000, 700000, 860000, 1060000, 1300000, 1580000, 1900000, 2260000, 2660000, 3100000, 3100000, 3100000, 3100000, 3100000, 3100000, 3100000, 3100000, 3100000, 3100000, 3100000];   // EXP to reach level 2…60 (Costs)

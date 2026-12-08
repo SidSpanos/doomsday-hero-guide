@@ -1,0 +1,37 @@
+{
+ "id": 55,
+ "model": 40055,
+ "root": "Biobeast40055_show",
+ "parts": [
+  {
+   "name": "Biobeast40055_show",
+   "texture": "Biobeast40055_show.png",
+   "vertices": 7080,
+   "indices": 33144,
+   "bones": 78,
+   "fur": false
+  },
+  {
+   "name": "Biobeast40055_show",
+   "texture": "Biobeast40055_show.png",
+   "vertices": 7080,
+   "indices": 33144,
+   "bones": 78,
+   "fur": false
+  }
+ ],
+ "clips": [],
+ "rest": "rest.bin",
+ "bounds": [
+  [
+   -0.6482781425041217,
+   -8.904333054520906e-06,
+   -1.730224035966828
+  ],
+  [
+   0.649278258192624,
+   1.7329135969293055,
+   0.5298851717099557
+  ]
+ ]
+}

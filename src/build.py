@@ -28,9 +28,9 @@ TABS = [
     ('meta',    'meta.html',    'Arena Meta',          'Arena meta',       '#b388ff'),
     ('compare', 'compare.html', 'Hero Compare',             'Hero compare',     '#00e5ff'),  # [BUILD CHANGE 12] Hero Compare (from doomsday-quest)
     ('marches', 'marches.html', 'Lineup Builder',           'Five-march lineup builder', '#f59e0b'),  # [BUILD CHANGE 13] Five-March Lineup Builder (from doomsday-quest)
-    ('roster',  'roster.html',  'Hero Roster',              'Hero roster',      '#00ffcc'),
+    ('roster',  'roster.html',  'Roster',                   'Heroes and beasts roster', '#00ffcc'),  # [BUILD CHANGE 33] was Hero Roster: heroes + beasts
 ]
-import re, json
+import re, json, os
 # [FIX 2026-12-01] Heroes that are in the game files but not in the game (unreleased). Left out
 # everywhere: roster, sheets, name links, strategy lineups and obtain lists. heroes.json stays as extracted.
 HIDDEN_HEROES = {1123: 'Amir Suleiman'}
@@ -537,7 +537,8 @@ META_JS = 'const META_BUILTIN = ' + json.dumps(_meta_days(), ensure_ascii=False)
 def roster_src():
     src = open(srcf('roster.html'), encoding='utf-8').read()
     assert '/*GAME_DATA*/' in src
-    return src.replace('/*GAME_DATA*/', GAME_JS + '\n  ' + STRAT_JS + '\n  ' + META_JS)
+    bj = json.load(open('beasts.json', encoding='utf-8')) if os.path.exists('beasts.json') else {'beasts': [], 'attributes': [], 'elements': {}}  # [BUILD CHANGE 33] Beasts tab
+    return src.replace('/*GAME_DATA*/', GAME_JS + '\n  ' + STRAT_JS + '\n  ' + META_JS + '\n  const BEASTS = ' + json.dumps(bj, ensure_ascii=False, separators=(',', ':')) + ';')
 # [BUILD CHANGE 15] Shared "not a follow-me guide" disclaimer (Sid, 2026-12-02): pages with hand-written combos.
 # Goes where a page has <!--DISCLAIMER-->, else right after its first </header>.
 DISCLAIMER_PAGES = ['legends.html', 'f2p.html', 'p2p.html', 'p2w.html', 'waterwar.html', 'bounty.html', 'leaders.html']

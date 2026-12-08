@@ -1,0 +1,37 @@
+{
+ "id": 86,
+ "model": 40086,
+ "root": "Biobeast40086_show",
+ "parts": [
+  {
+   "name": "Biobeast40086_show",
+   "texture": "Biobeast40086_show.png",
+   "vertices": 6839,
+   "indices": 29868,
+   "bones": 58,
+   "fur": false
+  }
+ ],
+ "clips": [
+  {
+   "name": "idle",
+   "file": "clip_idle.bin",
+   "frames": 110,
+   "fps": 30.0,
+   "bound_bones": 52
+  }
+ ],
+ "rest": "rest.bin",
+ "bounds": [
+  [
+   -0.6951418164760609,
+   -0.0012639869144118864,
+   -0.523542629432524
+  ],
+  [
+   0.6764380757020455,
+   2.2316005334410858,
+   0.29262185914019284
+  ]
+ ]
+}

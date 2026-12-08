@@ -1,0 +1,37 @@
+{
+ "id": 24,
+ "model": 40024,
+ "root": "Biobeast40024_show",
+ "parts": [
+  {
+   "name": "Biobeast40024_show",
+   "texture": "Biobeast40024_show.png",
+   "vertices": 4762,
+   "indices": 22716,
+   "bones": 38,
+   "fur": false
+  },
+  {
+   "name": "Biobeast40024_show_fur",
+   "texture": "Biobeast40024_show_fur.png",
+   "vertices": 4160,
+   "indices": 9360,
+   "bones": 12,
+   "fur": true
+  }
+ ],
+ "clips": [],
+ "rest": "rest.bin",
+ "bounds": [
+  [
+   -0.3115560738294167,
+   -0.0021221067495525276,
+   -2.1965551454729
+  ],
+  [
+   0.3143702776416145,
+   1.1429070398137717,
+   0.8689348383740877
+  ]
+ ]
+}

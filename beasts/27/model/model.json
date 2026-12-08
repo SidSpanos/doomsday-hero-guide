@@ -1,0 +1,60 @@
+{
+ "id": 27,
+ "model": 40027,
+ "root": "Biobeast40027_show",
+ "parts": [
+  {
+   "name": "Biobeast40027_show_fur",
+   "texture": "Biobeast40027_show.png",
+   "vertices": 2777,
+   "indices": 9768,
+   "bones": 9,
+   "fur": true
+  },
+  {
+   "name": "Biobeast40027_show",
+   "texture": "Biobeast40027_show.png",
+   "vertices": 3568,
+   "indices": 17412,
+   "bones": 25,
+   "fur": false
+  },
+  {
+   "name": "Biobeast40027_show_bird",
+   "texture": "Biobeast40027_show_bird.png",
+   "vertices": 1754,
+   "indices": 6042,
+   "bones": 28,
+   "fur": false
+  }
+ ],
+ "clips": [
+  {
+   "name": "idle",
+   "file": "clip_idle.bin",
+   "frames": 190,
+   "fps": 30.0,
+   "bound_bones": 68
+  },
+  {
+   "name": "wait",
+   "file": "clip_wait.bin",
+   "frames": 120,
+   "fps": 30.0,
+   "bound_bones": 68
+  }
+ ],
+ "rest": "rest.bin",
+ "bounds": [
+  [
+   -0.5180722129639465,
+   1.3823121312157546e-05,
+   -2.1805006531865394
+  ],
+  [
+   0.6446013203727928,
+   2.1523678474122794,
+   0.8125816607754132
+  ]
+ ]
+}

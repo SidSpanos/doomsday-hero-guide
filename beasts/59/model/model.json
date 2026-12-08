@@ -1,0 +1,203 @@
+{
+ "id": 59,
+ "model": 40059,
+ "root": "Biobeast40059_show",
+ "parts": [
+  {
+   "name": "weibamoduan",
+   "texture": "Biobeast40059_show.png",
+   "vertices": 536,
+   "indices": 2472,
+   "bones": 3,
+   "fur": false
+  },
+  {
+   "name": "Biobeast40059_effect",
+   "texture": "Biobeast40059_show.png",
+   "vertices": 1782,
+   "indices": 8358,
+   "bones": 23,
+   "fur": false
+  },
+  {
+   "name": "weiba_fire",
+   "texture": "Biobeast40059_show.png",
+   "vertices": 209,
+   "indices": 933,
+   "bones": 16,
+   "fur": false
+  },
+  {
+   "name": "weiba_moduan",
+   "texture": "Biobeast40059_show.png",
+   "vertices": 424,
+   "indices": 2232,
+   "bones": 3,
+   "fur": false
+  },
+  {
+   "name": "Biobeast40059_show",
+   "texture": "Biobeast40059_show.png",
+   "vertices": 5469,
+   "indices": 26988,
+   "bones": 32,
+   "fur": false
+  },
+  {
+   "name": "toubu_fire2",
+   "texture": "Biobeast40059_show.png",
+   "vertices": 184,
+   "indices": 792,
+   "bones": 9,
+   "fur": false
+  },
+  {
+   "name": "weiba_fire_in",
+   "texture": "Biobeast40059_show.png",
+   "vertices": 939,
+   "indices": 2664,
+   "bones": 3,
+   "fur": false
+  },
+  {
+   "name": "toubu_fire",
+   "texture": "Biobeast40059_show.png",
+   "vertices": 344,
+   "indices": 960,
+   "bones": 23,
+   "fur": false
+  },
+  {
+   "name": "toubu_fire_top",
+   "texture": "Biobeast40059_show.png",
+   "vertices": 81,
+   "indices": 384,
+   "bones": 8,
+   "fur": false
+  },
+  {
+   "name": "head_fire",
+   "texture": "Biobeast40059_show.png",
+   "vertices": 106,
+   "indices": 306,
+   "bones": 7,
+   "fur": false
+  },
+  {
+   "name": "weiba_fire_in",
+   "texture": "Biobeast40059_show.png",
+   "vertices": 939,
+   "indices": 2664,
+   "bones": 3,
+   "fur": false
+  },
+  {
+   "name": "weibamoduan",
+   "texture": "Biobeast40059_show.png",
+   "vertices": 536,
+   "indices": 2472,
+   "bones": 3,
+   "fur": false
+  },
+  {
+   "name": "toubu_fire",
+   "texture": "Biobeast40059_show.png",
+   "vertices": 344,
+   "indices": 960,
+   "bones": 23,
+   "fur": false
+  },
+  {
+   "name": "toubu_fire_top",
+   "texture": "Biobeast40059_show.png",
+   "vertices": 81,
+   "indices": 384,
+   "bones": 8,
+   "fur": false
+  },
+  {
+   "name": "weiba_fire",
+   "texture": "Biobeast40059_show.png",
+   "vertices": 209,
+   "indices": 933,
+   "bones": 16,
+   "fur": false
+  },
+  {
+   "name": "Biobeast40059_show",
+   "texture": "Biobeast40059_show.png",
+   "vertices": 5469,
+   "indices": 26988,
+   "bones": 32,
+   "fur": false
+  },
+  {
+   "name": "weiba_moduan",
+   "texture": "Biobeast40059_show.png",
+   "vertices": 424,
+   "indices": 2232,
+   "bones": 3,
+   "fur": false
+  },
+  {
+   "name": "toubu_fire2",
+   "texture": "Biobeast40059_show.png",
+   "vertices": 184,
+   "indices": 792,
+   "bones": 9,
+   "fur": false
+  },
+  {
+   "name": "Biobeast40059_effect",
+   "texture": "Biobeast40059_show.png",
+   "vertices": 1782,
+   "indices": 8358,
+   "bones": 23,
+   "fur": false
+  },
+  {
+   "name": "head_fire",
+   "texture": "Biobeast40059_show.png",
+   "vertices": 106,
+   "indices": 306,
+   "bones": 7,
+   "fur": false
+  }
+ ],
+ "clips": [
+  {
+   "name": "idle",
+   "file": "clip_idle.bin",
+   "frames": 214,
+   "fps": 30.0,
+   "bound_bones": 59
+  },
+  {
+   "name": "idle2",
+   "file": "clip_idle2.bin",
+   "frames": 100,
+   "fps": 30.0,
+   "bound_bones": 59
+  },
+  {
+   "name": "wait",
+   "file": "clip_wait.bin",
+   "frames": 50,
+   "fps": 30.0,
+   "bound_bones": 55
+  }
+ ],
+ "rest": "rest.bin",
+ "bounds": [
+  [
+   -0.2948394240167721,
+   0.001481205973671486,
+   -1.6715554275394395
+  ],
+  [
+   0.3070458209874585,
+   2.0606287221581843,
+   1.2202662028277829
+  ]
+ ]
+}
