@@ -10005,7 +10005,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   .ginfo { display: grid; gap: 5px; min-width: 0; } .k { font: 700 .66rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); } .duo { font-weight: 700; }
   .gsc { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; } .gtot { font: 800 1.6rem/1 system-ui; text-align: center; } .gtot small { display: block; font: 600 .6rem system-ui; color: var(--muted); text-transform: uppercase; }
   .gsc table { font-size: .76rem; } .gsc td { padding: 1px 6px 1px 0; border: 0; color: var(--muted); } .gsc td:first-child { color: var(--text); font-weight: 600; } .gsc td:last-child { text-align: right; color: var(--text); font-weight: 700; }
-  .srcs { display: flex; flex-wrap: wrap; gap: 3px; }
+  .srcs { display: flex; flex-wrap: wrap; gap: 6px; }
   .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .rank { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
   .rank li { display: grid; grid-template-columns: 22px 34px 1fr auto; gap: 8px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; font-size: .84rem; }
@@ -10013,6 +10013,14 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   .rank li small { display: block; color: var(--muted); font-size: .7rem; }
   .kite { display: flex; gap: 12px; align-items: center; border-left-color: var(--rider); } .kite-ic { width: 48px; height: 48px; }
   .kchip { display: inline-flex; align-items: center; gap: 4px; } .kchip .mi { width: 14px; height: 14px; border-radius: 50%; overflow: hidden; display: inline-block; } .kchip .mi img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .mski { position: relative; width: 38px; height: 38px; border-radius: 8px; border: 2px solid var(--line-2); background: #0008; cursor: help; outline: none; display: inline-block; }
+  .mski img { width: 100%; height: 100%; object-fit: cover; border-radius: 6px; display: block; }
+  .mski.k-h { border-color: #3ddc84; } .mski.k-z { border-color: #ff6b4a; } .mski.k-d { border-color: #5aa9ff; }
+  .mski b { position: absolute; right: -4px; bottom: -4px; font: 800 .56rem/1 system-ui; padding: 2px 3px; border-radius: 4px; background: #000d; color: #fff; }
+  .mski:hover, .mski:focus { border-color: #fff; }
+  .mski:hover::after, .mski:focus::after { content: attr(data-tip); white-space: pre-line; position: absolute; z-index: 60; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); width: 280px;
+    background: #0c0c14f4; border: 1px solid #5a5068; border-radius: 8px; padding: 8px 10px; font: 500 .76rem/1.4 system-ui; color: #e8e0f0; text-align: left; box-shadow: 0 8px 24px #000c; pointer-events: none; }
+  .mski:hover::before, .mski:focus::before { content: &#x27;&#x27;; position: absolute; z-index: 61; left: 50%; bottom: calc(100% + 3px); transform: translateX(-50%); border: 5px solid transparent; border-top-color: #5a5068; }
   [hidden] { display: none !important; }
   @media (max-width: 900px) { .grow { grid-template-columns: 124px 1fr; } .grow .gsc { grid-column: 1 / -1; } .cols2 { grid-template-columns: 1fr; } }
 &lt;/style&gt;
@@ -10164,12 +10172,15 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
         const u = new Set(st.u); u.add(c.L); u.add(c.A); nx.push({ sq: st.sq.concat([c]), u, v: st.v + c.score, last: i }); } });
       if (!nx.length) break; nx.sort((a, b) =&gt; b.v - a.v); beam = nx.slice(0, 150); }
     const best = (beam[0] || { sq: [] }).sq.sort((a, b) =&gt; b.score - a.score);
-    const chip = u =&gt; `&lt;span class=&quot;tg ${u.s.hf || u.s.hpct || u.s.heff ? &#x27;h&#x27; : u.s.zd || u.s.dmg ? &#x27;z&#x27; : &#x27;d&#x27;}&quot; title=&quot;${esc(u.s.text)}&quot;&gt;${u.dep ? &#x27;D&#x27; : &#x27;L&#x27;} · ${esc(u.s.name)}${u.f &lt; 1 ? &#x27; (½)&#x27; : &#x27;&#x27;}&lt;/span&gt;`;
+    // [SKILLS] skill icons with a hover / tap tooltip (L = leader&#x27;s skill, D = deputy&#x27;s; ½ = deputy&#x27;s Rage skill at half)
+    const chip = u =&gt; { const k = u.s.hf || u.s.hpct || u.s.heff ? &#x27;h&#x27; : u.s.zd || u.s.dmg ? &#x27;z&#x27; : &#x27;d&#x27;, who = u.dep ? &#x27;Deputy&#x27; : &#x27;Leader&#x27;, h = BY[u.dep ? r_A : r_L];
+      return `&lt;span class=&quot;mski k-${k}&quot; tabindex=&quot;0&quot; data-tip=&quot;${esc(`${u.s.name} · ${who}${h ? ` (${h.name})` : &#x27;&#x27;} · ${u.s.kind}${u.f &lt; 1 ? &#x27; · half strength as deputy&#x27; : &#x27;&#x27;}\n${u.s.text}`)}&quot;&gt;&lt;img loading=&quot;lazy&quot; src=&quot;${u.s.icon}&quot; alt=&quot;${esc(u.s.name)}&quot; onerror=&quot;this.style.visibility=&#x27;hidden&#x27;&quot;&gt;&lt;b&gt;${u.dep ? &#x27;D&#x27; : &#x27;L&#x27;}${u.f &lt; 1 ? &#x27;½&#x27; : &#x27;&#x27;}&lt;/b&gt;&lt;/span&gt;`; };
+    let r_L = &#x27;&#x27;, r_A = &#x27;&#x27;;
     document.getElementById(&#x27;mt-out&#x27;).innerHTML = best.map((r, i) =&gt; `&lt;div class=&quot;grow&quot;&gt;
         &lt;div class=&quot;gpair&quot;&gt;&lt;span class=&quot;gn&quot;&gt;${i + 1}&lt;/span&gt;&lt;span class=&quot;glead&quot; title=&quot;${esc(nm(r.L))}&quot;&gt;${art(r.L)}&lt;/span&gt;&lt;span class=&quot;gdep&quot; title=&quot;${esc(nm(r.A))}&quot;&gt;${art(r.A)}&lt;/span&gt;&lt;/div&gt;
         &lt;div class=&quot;ginfo&quot;&gt;&lt;span class=&quot;k&quot;&gt;Memory Trip squad ${i + 1}&lt;/span&gt;&lt;div class=&quot;duo&quot;&gt;${esc(nm(r.L))} &lt;span class=&quot;muted&quot;&gt;+&lt;/span&gt; ${esc(nm(r.A))}&lt;/div&gt;
           &lt;div class=&quot;srcs&quot;&gt;${[r.L, r.A].includes(&#x27;park-dong-wook&#x27;) ? `&lt;span class=&quot;tg c kchip&quot; title=&quot;+35% Travel Speed for 10s after leaving a battle (+50% awakened): hit, pull out, heal, go back in&quot;&gt;&lt;span class=&quot;mi&quot;&gt;${window.dlsImg ? dlsImg(&#x27;park-dong-wook&#x27;, &#x27;&#x27;) : &#x27;&#x27;}&lt;/span&gt;Kiting: Park&lt;/span&gt;` : &#x27;&#x27;}${r.zh ? &#x27;&lt;span class=&quot;tg z&quot;&gt;Leader tree · Zombie Hunter&lt;/span&gt;&#x27; : &#x27;&#x27;}${r.sup ? &#x27;&lt;span class=&quot;tg h&quot;&gt;Leader tree · Support&lt;/span&gt;&#x27; : &#x27;&#x27;}${!r.zh &amp;&amp; !r.sup ? &#x27;&lt;span class=&quot;tg x&quot;&gt;Leader has no Zombie Hunter / Support tree&lt;/span&gt;&#x27; : &#x27;&#x27;}&lt;/div&gt;
-          &lt;div class=&quot;srcs&quot;&gt;${r.used.map(chip).join(&#x27;&#x27;) || &#x27;&lt;span class=&quot;muted&quot;&gt;no zombie or healing skills&lt;/span&gt;&#x27;}&lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;srcs&quot;&gt;${(r_L = r.L, r_A = r.A, r.used.map(chip).join(&#x27;&#x27;)) || &#x27;&lt;span class=&quot;muted&quot;&gt;no zombie or healing skills&lt;/span&gt;&#x27;}&lt;/div&gt;&lt;/div&gt;
         &lt;div class=&quot;gsc&quot;&gt;&lt;div class=&quot;gtot&quot;&gt;${r.score}&lt;small&gt;score&lt;/small&gt;&lt;/div&gt;&lt;table&gt;
           &lt;tr&gt;&lt;td&gt;Kill&lt;/td&gt;&lt;td&gt;${n0(r.t.zd)}% vs zombies, DMG factor ${n0(r.t.dmg)}&lt;/td&gt;&lt;td&gt;${n0(r.kill)}&lt;/td&gt;&lt;/tr&gt;
           &lt;tr&gt;&lt;td&gt;Heal&lt;/td&gt;&lt;td&gt;Heal ${n0(r.t.hf)}${r.t.hpct ? ` + ${n0(r.t.hpct)}% of DMG` : &#x27;&#x27;}, +${n0(r.t.heff)}% healing&lt;/td&gt;&lt;td&gt;${n0(r.hl)}&lt;/td&gt;&lt;/tr&gt;

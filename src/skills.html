@@ -60,7 +60,7 @@
   .ginfo { display: grid; gap: 5px; min-width: 0; } .k { font: 700 .66rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); } .duo { font-weight: 700; }
   .gsc { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; } .gtot { font: 800 1.6rem/1 system-ui; text-align: center; } .gtot small { display: block; font: 600 .6rem system-ui; color: var(--muted); text-transform: uppercase; }
   .gsc table { font-size: .76rem; } .gsc td { padding: 1px 6px 1px 0; border: 0; color: var(--muted); } .gsc td:first-child { color: var(--text); font-weight: 600; } .gsc td:last-child { text-align: right; color: var(--text); font-weight: 700; }
-  .srcs { display: flex; flex-wrap: wrap; gap: 3px; }
+  .srcs { display: flex; flex-wrap: wrap; gap: 6px; }
   .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .rank { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
   .rank li { display: grid; grid-template-columns: 22px 34px 1fr auto; gap: 8px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; font-size: .84rem; }
@@ -68,6 +68,14 @@
   .rank li small { display: block; color: var(--muted); font-size: .7rem; }
   .kite { display: flex; gap: 12px; align-items: center; border-left-color: var(--rider); } .kite-ic { width: 48px; height: 48px; }
   .kchip { display: inline-flex; align-items: center; gap: 4px; } .kchip .mi { width: 14px; height: 14px; border-radius: 50%; overflow: hidden; display: inline-block; } .kchip .mi img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .mski { position: relative; width: 38px; height: 38px; border-radius: 8px; border: 2px solid var(--line-2); background: #0008; cursor: help; outline: none; display: inline-block; }
+  .mski img { width: 100%; height: 100%; object-fit: cover; border-radius: 6px; display: block; }
+  .mski.k-h { border-color: #3ddc84; } .mski.k-z { border-color: #ff6b4a; } .mski.k-d { border-color: #5aa9ff; }
+  .mski b { position: absolute; right: -4px; bottom: -4px; font: 800 .56rem/1 system-ui; padding: 2px 3px; border-radius: 4px; background: #000d; color: #fff; }
+  .mski:hover, .mski:focus { border-color: #fff; }
+  .mski:hover::after, .mski:focus::after { content: attr(data-tip); white-space: pre-line; position: absolute; z-index: 60; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); width: 280px;
+    background: #0c0c14f4; border: 1px solid #5a5068; border-radius: 8px; padding: 8px 10px; font: 500 .76rem/1.4 system-ui; color: #e8e0f0; text-align: left; box-shadow: 0 8px 24px #000c; pointer-events: none; }
+  .mski:hover::before, .mski:focus::before { content: ''; position: absolute; z-index: 61; left: 50%; bottom: calc(100% + 3px); transform: translateX(-50%); border: 5px solid transparent; border-top-color: #5a5068; }
   [hidden] { display: none !important; }
   @media (max-width: 900px) { .grow { grid-template-columns: 124px 1fr; } .grow .gsc { grid-column: 1 / -1; } .cols2 { grid-template-columns: 1fr; } }
 </style>
@@ -219,12 +227,15 @@
         const u = new Set(st.u); u.add(c.L); u.add(c.A); nx.push({ sq: st.sq.concat([c]), u, v: st.v + c.score, last: i }); } });
       if (!nx.length) break; nx.sort((a, b) => b.v - a.v); beam = nx.slice(0, 150); }
     const best = (beam[0] || { sq: [] }).sq.sort((a, b) => b.score - a.score);
-    const chip = u => `<span class="tg ${u.s.hf || u.s.hpct || u.s.heff ? 'h' : u.s.zd || u.s.dmg ? 'z' : 'd'}" title="${esc(u.s.text)}">${u.dep ? 'D' : 'L'} · ${esc(u.s.name)}${u.f < 1 ? ' (½)' : ''}</span>`;
+    // [SKILLS] skill icons with a hover / tap tooltip (L = leader's skill, D = deputy's; ½ = deputy's Rage skill at half)
+    const chip = u => { const k = u.s.hf || u.s.hpct || u.s.heff ? 'h' : u.s.zd || u.s.dmg ? 'z' : 'd', who = u.dep ? 'Deputy' : 'Leader', h = BY[u.dep ? r_A : r_L];
+      return `<span class="mski k-${k}" tabindex="0" data-tip="${esc(`${u.s.name} · ${who}${h ? ` (${h.name})` : ''} · ${u.s.kind}${u.f < 1 ? ' · half strength as deputy' : ''}\n${u.s.text}`)}"><img loading="lazy" src="${u.s.icon}" alt="${esc(u.s.name)}" onerror="this.style.visibility='hidden'"><b>${u.dep ? 'D' : 'L'}${u.f < 1 ? '½' : ''}</b></span>`; };
+    let r_L = '', r_A = '';
     document.getElementById('mt-out').innerHTML = best.map((r, i) => `<div class="grow">
         <div class="gpair"><span class="gn">${i + 1}</span><span class="glead" title="${esc(nm(r.L))}">${art(r.L)}</span><span class="gdep" title="${esc(nm(r.A))}">${art(r.A)}</span></div>
         <div class="ginfo"><span class="k">Memory Trip squad ${i + 1}</span><div class="duo">${esc(nm(r.L))} <span class="muted">+</span> ${esc(nm(r.A))}</div>
           <div class="srcs">${[r.L, r.A].includes('park-dong-wook') ? `<span class="tg c kchip" title="+35% Travel Speed for 10s after leaving a battle (+50% awakened): hit, pull out, heal, go back in"><span class="mi">${window.dlsImg ? dlsImg('park-dong-wook', '') : ''}</span>Kiting: Park</span>` : ''}${r.zh ? '<span class="tg z">Leader tree · Zombie Hunter</span>' : ''}${r.sup ? '<span class="tg h">Leader tree · Support</span>' : ''}${!r.zh && !r.sup ? '<span class="tg x">Leader has no Zombie Hunter / Support tree</span>' : ''}</div>
-          <div class="srcs">${r.used.map(chip).join('') || '<span class="muted">no zombie or healing skills</span>'}</div></div>
+          <div class="srcs">${(r_L = r.L, r_A = r.A, r.used.map(chip).join('')) || '<span class="muted">no zombie or healing skills</span>'}</div></div>
         <div class="gsc"><div class="gtot">${r.score}<small>score</small></div><table>
           <tr><td>Kill</td><td>${n0(r.t.zd)}% vs zombies, DMG factor ${n0(r.t.dmg)}</td><td>${n0(r.kill)}</td></tr>
           <tr><td>Heal</td><td>Heal ${n0(r.t.hf)}${r.t.hpct ? ` + ${n0(r.t.hpct)}% of DMG` : ''}, +${n0(r.t.heff)}% healing</td><td>${n0(r.hl)}</td></tr>
