@@ -99,6 +99,7 @@
   .hp-it { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; font: 600 .82rem system-ui; padding: 4px 6px; border: 0; border-radius: 5px; background: none; color: var(--text); cursor: pointer; } .hp-it:hover { background: var(--surface-2); }
   .hp-it small { margin-left: auto; color: var(--muted); font-weight: 500; font-size: .68rem; } .hp-sec { font: 700 .64rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 6px 6px 2px; }
   .mski { width: 32px !important; height: 32px !important; }
+  .glead.rq-e, .gdep.rq-e { border-color: var(--elite); background: #2a1a3a; } .glead.rq-l, .gdep.rq-l { border-color: #c9862b; } .glead.rq-o, .gdep.rq-o { border-color: var(--line-2); background: #1e1e30; }
   .gtype { position: absolute; right: 26px; top: -4px; z-index: 2; width: 28px; height: 28px; border-radius: 50%; background: #0b0b12; border: 2px solid var(--lc); display: grid; place-items: center; }
   .gtype img { width: 18px; height: 18px; object-fit: contain; }
   .ltag { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; padding: 2px 7px 2px 4px; border-radius: 999px; border: 1px solid var(--lc); color: var(--text); font: 700 .62rem/1 var(--mono); letter-spacing: .04em; }
@@ -333,7 +334,9 @@
     // [SKILLS · MT] leader's troop type: icon on the portrait + label (Leader / Overall heroes have no troop type)
     const ltype = L => { const t = L && BY[L] ? BY[L].troop : ''; return t ? { t, ic: window.dlsTroop ? dlsTroop(t, 'lt-ic') : '', col: MT_C[t] || 'var(--line-2)' } : null; };
     const ltag = L => { const x = ltype(L); return x ? `<span class="ltag" style="--lc:${x.col}">${x.ic}${esc(x.t)} lead</span>` : ''; };
-    const pair = (i, L, A) => `<div class="gpair"><span class="gn">${i + 1}</span>${(() => { const x = ltype(L); return x && x.ic ? `<span class="gtype" style="--lc:${x.col}" title="${esc(x.t)} lead">${x.ic}</span>` : ''; })()}${L ? `<span class="glead" title="${esc(nm(L))}">${art(L)}</span>` : '<span class="glead gempty">?</span>'}${A ? `<span class="gdep" title="${esc(nm(A))}">${art(A)}</span>` : '<span class="gdep gempty">?</span>'}</div>`;
+    // frame colour by rarity: Legendary / Transcend gold, Elite (Epic) purple
+    const rq = sl => { const r = (BY[sl] || {}).rar || ''; return r === 'Elite' ? 'rq-e' : r === 'Legendary' || r === 'Transcend' ? 'rq-l' : 'rq-o'; };
+    const pair = (i, L, A) => `<div class="gpair"><span class="gn">${i + 1}</span>${(() => { const x = ltype(L); return x && x.ic ? `<span class="gtype" style="--lc:${x.col}" title="${esc(x.t)} lead">${x.ic}</span>` : ''; })()}${L ? `<span class="glead ${rq(L)}" title="${esc(nm(L))} · ${esc((BY[L] || {}).rar || '')}">${art(L)}</span>` : '<span class="glead gempty">?</span>'}${A ? `<span class="gdep ${rq(A)}" title="${esc(nm(A))} · ${esc((BY[A] || {}).rar || '')}">${art(A)}</span>` : '<span class="gdep gempty">?</span>'}</div>`;
     const pick = (key, f) => `<button type="button" class="hp-btn" data-mtpick="${key}"><span class="hp-ic">${f && window.dlsImg ? dlsImg(f, '') : ''}</span>${f ? esc(nm(f)) : '— pick'}<span class="hp-car">▾</span></button>`;
     let tS = 0, tV = 0, nV = 0;
     // troop split: the suggestion and your lineup each get their own split of the same troops
