@@ -253,7 +253,7 @@ def _skills():  # [BUILD CHANGE 31] every Elite/Legendary skill with parsed numb
     TREE = {'ZH': {'zd': tv('Zombie Hunter', 'Weakness Detection') + tv('Zombie Hunter', 'Fatal Attack'), 'hf': tv('Zombie Hunter', 'Post-War Aid')},
             'SUP': {'heff': tv('Support', 'Recovery Pill'), 'dr': tv('Support', 'Special Defense')}}
     files = {'1': 'skill_1_active', '2': 'skill_2_passive', '3': 'skill_3_passive', '4': 'skill_4_passive', 'awakened': 'skill_5_awakening'}
-    ids = _ids(); out = []
+    ids = _ids(); out = []; A = _adv(); HJ = {x['id']: x for x in _heroes()}; POS = {'1': 0, '2': 1, '3': 2, '4': 3, 'awakened': 4}
     for h in c:
         gid = h['icons']['iconId']; sl = ids.get(str(gid))
         if not sl or gid in HIDDEN_HEROES: continue
@@ -272,7 +272,8 @@ def _skills():  # [BUILD CHANGE 31] every Elite/Legendary skill with parsed numb
                 return 'garrison' if 'garrison' in sen else 'siege' if 'siege' in sen else 'rally' if re.search(r'rall', sen) else ''
             ws = [only_where(i) for i in pos]
             ctx = ws[0] if ws and all(w and w == ws[0] for w in ws) else 'siege' if lo.startswith('during siege') else 'pvp' if re.search(r'defeats? (enemy )?squads', lo) else 'zombie' if 'zombie' in lo else 'any'
-            d = {'k': k, 'kind': x.get('type', ''), 'name': x['name'], 'icon': f'heroes/{gid}/{files.get(k, "skill_1_active")}.png', 'text': txt, 'ctx': ctx,
+            hs = (HJ.get(gid) or {}).get('skills') or []; grp = hs[POS[k]].get('group') if k in POS and POS[k] < len(hs) else None; av = A.get(str(grp)) or {}
+            d = {'k': k, 'adv': av.get('adv') or '', 'adv_lv': av.get('adv_lv') or [], 'kind': x.get('type', ''), 'name': x['name'], 'icon': f'heroes/{gid}/{files.get(k, "skill_1_active")}.png', 'text': txt, 'ctx': ctx,
                  'hf': 0, 'hpct': 0, 'heff': 0, 'zd': 0, 'dr': 0, 'sh': 0, 'rage': 0, 'dmg': 0, 'cl': 1 if 'removes debuff' in lo else 0}
             nb = sum(1 for cp in comps if cp['kind'] == 'DMG bonus')
             for cp, w in zip(comps, ws):
@@ -292,12 +293,14 @@ def _skills():  # [BUILD CHANGE 31] every Elite/Legendary skill with parsed numb
         out.append({'sl': sl, 'name': h['name'], 'rar': h.get('rarity', ''), 'troop': h.get('squadType', ''), 'gid': gid, 'trees': tal.get(h['id'], {}).get('trees', []), 'skills': sk})
     return {'TREE': TREE, 'H': out}
 def skills_js(): return '<script>window.DLS_SKILLS = ' + json.dumps(_skills(), ensure_ascii=False, separators=(',', ':')) + ';</script>'
+def _adv():  # [BUILD CHANGE 34] Adventure text per skill group (skills_adventure.json, from the game's MultiplierSkillDesKey)
+    return json.load(open('skills_adventure.json', encoding='utf-8')) if os.path.exists('skills_adventure.json') else {}
 def skicons_js():  # [BUILD CHANGE 32] every hero's skill icons + text by sheet slug (main form first), for skill strips with hover text
     main = {str(g['id']) for g in GAME}; ids = _ids(); out = {}
     for h in sorted(_heroes(), key=lambda h: (str(h['id']) not in main, -len(h.get('skills') or []))):
         sl = ids.get(str(h['id']))
         if sl and sl not in out and h.get('skills'):
-            out[sl] = [[x.get('file', ''), x.get('name', ''), x.get('kind', ''), x.get('description', '')] for x in h['skills']]
+            A = _adv(); out[sl] = [[x.get('file', ''), x.get('name', ''), x.get('kind', ''), x.get('description', ''), (A.get(str(x.get('group'))) or {}).get('adv') or ''] for x in h['skills']]
     return '<script>window.DLS_SKICONS = ' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';</script>'
 def theory_js(): return '<script>window.DLS_THEORY = ' + json.dumps(_theory(), ensure_ascii=False, separators=(',', ':')) + ';</script>'
 def hero_edit_js():  # built on first use (needs the game data loaded below)

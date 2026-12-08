@@ -1,0 +1,4650 @@
+{
+"10011": {
+"adv": "Increases DEF by 37% and max HP by 37% for frontline Heroes for 3s.",
+"adv_lv": [
+"11%",
+"15%",
+"18%",
+"26%",
+"37%"
+]
+},
+"10013": {
+"adv": "Reduces Rage Skill cooldown by 11%.",
+"adv_lv": [
+"3%",
+"5%",
+"6%",
+"8%",
+"11%"
+]
+},
+"10014": {
+"adv": "Increases own ATK by 6%.",
+"adv_lv": [
+"2%",
+"3%",
+"4%",
+"5%",
+"6%"
+]
+},
+"10016": {
+"adv": "Increases own max HP by 6%.",
+"adv_lv": [
+"2%",
+"3%",
+"4%",
+"5%",
+"6%"
+]
+},
+"12041": {
+"adv": "The Thunder Spear howls, dealing 1000% ATK as DMG to enemies in its path and at the destination.",
+"adv_lv": [
+"300%",
+"300%",
+"400%",
+"400%",
+"500%",
+"500%",
+"700%",
+"700%",
+"1000%",
+"1000%"
+]
+},
+"12043": {
+"adv": "Increases ATK of back line Heroes by 23%.",
+"adv_lv": [
+"7%",
+"9%",
+"12%",
+"16%",
+"23%"
+]
+},
+"12044": {
+"adv": "Reduces DMG taken by 10% and max HP by 16% for frontline Heroes.",
+"adv_lv": [
+"3%",
+"4%",
+"5%",
+"7%",
+"10%"
+]
+},
+"12046": {
+"adv": "Increases Rage Skill DMG by 66%.",
+"adv_lv": [
+"20%",
+"26%",
+"33%",
+"46%",
+"66%"
+]
+},
+"10021": {
+"adv": "Deals 540% ATK as DMG to units in a fan-shaped area in front.",
+"adv_lv": [
+"162%",
+"216%",
+"270%",
+"378%",
+"540%"
+]
+},
+"10023": {
+"adv": "Increases DEF of frontline Heroes by 15%.",
+"adv_lv": [
+"5%",
+"6%",
+"8%",
+"11%",
+"15%"
+]
+},
+"10024": {
+"adv": "Increases own max HP by 18%.",
+"adv_lv": [
+"43%",
+"5%",
+"58%",
+"7%",
+"72%",
+"9%",
+"101%",
+"13%",
+"144%",
+"18%"
+]
+},
+"10025": {
+"adv": "Deals 640% ATK as DMG to units in a fan-shaped area in front and knocks back and stuns the enemy for 2s.",
+"adv_lv": [
+"640%"
+]
+},
+"10031": {
+"adv": "Throws a Molotov cocktail, dealing 480% ATK as AoE DMG.",
+"adv_lv": [
+"144%",
+"192%",
+"240%",
+"336%",
+"480%"
+]
+},
+"10033": {
+"adv": "Increases ATK of back line Heroes by 5%.",
+"adv_lv": [
+"1%",
+"2%",
+"3%",
+"4%",
+"5%"
+]
+},
+"10034": {
+"adv": "Increases own max HP by 6%.",
+"adv_lv": [
+"2%",
+"3%",
+"4%",
+"5%",
+"6%"
+]
+},
+"10036": {
+"adv": "Increases own ATK by 6%.",
+"adv_lv": [
+"2%",
+"3%",
+"4%",
+"5%",
+"6%"
+]
+},
+"10041": {
+"adv": "Fires advanced shots, dealing 117% ATK as DMG.",
+"adv_lv": [
+"35%",
+"47%",
+"58%",
+"82%",
+"117%"
+]
+},
+"10044": {
+"adv": "Reduces Rage Skill cooldown by 17%.",
+"adv_lv": [
+"6%",
+"8%",
+"10%",
+"13%",
+"17%"
+]
+},
+"10043": {
+"adv": "Increases own ATK by 11%.",
+"adv_lv": [
+"3%",
+"4%",
+"5%",
+"7%",
+"11%"
+]
+},
+"10046": {
+"adv": "Increases ATK of back line Heroes by 9%.",
+"adv_lv": [
+"3%",
+"4%",
+"5%",
+"6%",
+"9%"
+]
+},
+"10051": {
+"adv": "Restores 392% ATK as HP to the 3 Heroes in the Squad with the lowest HP percentage.",
+"adv_lv": [
+"118%",
+"157%",
+"196%",
+"274%",
+"392%"
+]
+},
+"10053": {
+"adv": "Increases own max HP by 11%.",
+"adv_lv": [
+"3%",
+"4%",
+"5%",
+"7%",
+"11%"
+]
+},
+"10054": {
+"adv": "Increases own ATK by 11%.",
+"adv_lv": [
+"3%",
+"4%",
+"5%",
+"7%",
+"11%"
+]
+},
+"10056": {
+"adv": "Increases ATK of back line Heroes by 9%.",
+"adv_lv": [
+"3%",
+"4%",
+"5%",
+"6%",
+"9%"
+]
+},
+"10071": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"105%",
+"140%",
+"175%",
+"245%",
+"350%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"10073": {
+"adv": "Increases own ATK by 11%.",
+"adv_lv": [
+"3%",
+"4%",
+"5%",
+"7%",
+"11%"
+]
+},
+"10074": {
+"adv": "Reduces Rage Skill cooldown by 17%.",
+"adv_lv": [
+"6%",
+"8%",
+"10%",
+"13%",
+"17%"
+]
+},
+"10076": {
+"adv": "Increases own max HP by 9%.",
+"adv_lv": [
+"3%",
+"4%",
+"5%",
+"6%",
+"9%"
+]
+},
+"10081": {
+"adv": "Deals 230% ATK as DMG to units in a fan-shaped area in front.",
+"adv_lv": [
+"69%",
+"92%",
+"115%",
+"161%",
+"230%"
+]
+},
+"10083": {
+"adv": "Reduces Rage Skill cooldown by 11%.",
+"adv_lv": [
+"3%",
+"5%",
+"6%",
+"8%",
+"11%"
+]
+},
+"10084": {
+"adv": "Increases max HP of frontline Heroes by 5%.",
+"adv_lv": [
+"1%",
+"2%",
+"3%",
+"4%",
+"5%"
+]
+},
+"10086": {
+"adv": "Increases own ATK by 6%.",
+"adv_lv": [
+"2%",
+"3%",
+"4%",
+"5%",
+"6%"
+]
+},
+"10091": {
+"adv": "Fires a flaming shot, dealing 900% ATK as AoE DMG.",
+"adv_lv": [
+"270%",
+"360%",
+"450%",
+"630%",
+"900%"
+]
+},
+"10093": {
+"adv": "Increases max HP of frontline Heroes by 26%.",
+"adv_lv": [
+"8%",
+"10%",
+"13%",
+"18%",
+"26%"
+]
+},
+"10094": {
+"adv": "Increases ATK of back line Heroes by 21%.",
+"adv_lv": [
+"6%",
+"8%",
+"11%",
+"15%",
+"21%"
+]
+},
+"10096": {
+"adv": "Basic attacks have a 20% chance to deal 300% ATK as DMG to nearby enemies.",
+"adv_lv": [
+"20%",
+"20%",
+"20%",
+"20%",
+"20%"
+]
+},
+"10095": {
+"adv": "Increases ATK by 7.5% and Rage Skill DMG by 15%.",
+"adv_lv": [
+"7.5%"
+]
+},
+"10111": {
+"adv": "Launches a spinning top, dealing 875% ATK as DMG to enemies in its path, and deals 875% ATK as AoE DMG to units at the destination.\nAlso summons 3 circular saw blades around self. ",
+"adv_lv": [
+"263%",
+"263%",
+"350%",
+"350%",
+"438%",
+"438%",
+"613%",
+"613%",
+"875%",
+"875%"
+]
+},
+"10116": {
+"adv": "When attacked, deals 120% ATK as DMG to nearby units and recovers 10% of max HP. This effect can be triggered only once in 8s. \nTotal circular saw blades: 4. Circular saw blades deal 219% ATK as DMG to units hit by the blades. ",
+"adv_lv": [
+"36%",
+"48%",
+"60%",
+"84%",
+"120%"
+]
+},
+"10113": {
+"adv": "Increases own ATK by 15% and CRIT Rate by 15%.",
+"adv_lv": [
+"5%",
+"6%",
+"8%",
+"11%",
+"15%"
+]
+},
+"10114": {
+"adv": "Reduces Rage Skill cooldown by 38%.",
+"adv_lv": [
+"15%",
+"15%",
+"19%",
+"19%",
+"23%",
+"23%",
+"30%",
+"30%",
+"38%",
+"38%"
+]
+},
+"10115": {
+"adv": "Increases the number of tops to 3, dealing 1140% ATK as DMG to enemies in its path. Deals 1140% ATK as AoE DMG to units at the destination and stuns them for 2s.",
+"adv_lv": [
+"1140%",
+"1140%"
+]
+},
+"10121": {
+"adv": "Continuously fire for 2s, dealing 180% ATK as DMG to units in a rectangular area in front, and reduces their MOV SPD by 35% for 3s.",
+"adv_lv": [
+"54%",
+"72%",
+"90%",
+"126%",
+"180%"
+]
+},
+"10123": {
+"adv": "Increases own ATK by 18%.",
+"adv_lv": [
+"5%",
+"7%",
+"9%",
+"13%",
+"18%"
+]
+},
+"10126": {
+"adv": "Reduces Rage Skill cooldown by 26%.",
+"adv_lv": [
+"10%",
+"13%",
+"15%",
+"20%",
+"26%"
+]
+},
+"10124": {
+"adv": "Increases own CRIT Rate by 18%.",
+"adv_lv": [
+"5%",
+"7%",
+"9%",
+"13%",
+"18%"
+]
+},
+"10125": {
+"adv": "Continuously fire for 2s, dealing 198% ATK as DMG to units in a rectangular area in front, and reduces their MOV SPD by 40% for 3s.",
+"adv_lv": [
+"198%"
+]
+},
+"10131": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"100%",
+"383%",
+"133%",
+"167%",
+"233%",
+"333%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"10133": {
+"adv": "When attacked, deals 300% ATK as DMG to nearby units and knocks them back. This effect can be triggered only once in 10s.",
+"adv_lv": [
+"90%",
+"120%",
+"150%",
+"210%",
+"300%"
+]
+},
+"10134": {
+"adv": "Increases own max HP by 30%.",
+"adv_lv": [
+"9%",
+"12%",
+"15%",
+"21%",
+"30%"
+]
+},
+"10136": {
+"adv": "Increases DEF of frontline Heroes by 26%.",
+"adv_lv": [
+"8%",
+"10%",
+"13%",
+"18%",
+"26%"
+]
+},
+"10141": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"42%",
+"112%",
+"56%",
+"112%",
+"70%",
+"112%",
+"98%",
+"112%",
+"140%",
+"112%"
+]
+},
+"10143": {
+"adv": "Increases max HP of frontline Heroes by 15%.",
+"adv_lv": [
+"5%",
+"6%",
+"8%",
+"11%",
+"15%"
+]
+},
+"10144": {
+"adv": "Increases own ATK by 18%.",
+"adv_lv": [
+"5%",
+"7%",
+"9%",
+"13%",
+"18%"
+]
+},
+"10146": {
+"adv": "Increases own max HP by 18%.",
+"adv_lv": [
+"5%",
+"7%",
+"9%",
+"13%",
+"18%"
+]
+},
+"10145": {
+"adv": "Reduces Rage Skill cooldown by 8%.",
+"adv_lv": [
+"8%"
+]
+},
+"10151": {
+"adv": "Restores 420% ATK as HP to all Heroes in the Squad.",
+"adv_lv": [
+"126%",
+"168%",
+"210%",
+"294%",
+"420%"
+]
+},
+"10154": {
+"adv": "Basic attacks have a 20% chance to deal 180% ATK as DMG to units in a rectangular area in front.",
+"adv_lv": [
+"54%",
+"72%",
+"90%",
+"126%",
+"180%"
+]
+},
+"10153": {
+"adv": "Increases own ATK by 18%.",
+"adv_lv": [
+"5%",
+"7%",
+"9%",
+"13%",
+"18%"
+]
+},
+"10156": {
+"adv": "Increases max HP of frontline Heroes by 15%.",
+"adv_lv": [
+"5%",
+"6%",
+"8%",
+"11%",
+"15%"
+]
+},
+"10155": {
+"adv": "Increases ATK SPD of all Heroes in the Squad by 9%.",
+"adv_lv": [
+"9%"
+]
+},
+"10161": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"45%",
+"38%",
+"60%",
+"50%",
+"75%",
+"63%",
+"105%",
+"88%",
+"150%",
+"125%",
+"112%",
+"38%",
+"112%",
+"50%",
+"112%",
+"63%",
+"112%",
+"88%",
+"112%",
+"125%",
+"112%"
+]
+},
+"10163": {
+"adv": "Increases ATK by 13% and CRIT Rate by 13% for Heroes in Norah's row.",
+"adv_lv": [
+"3%",
+"4%",
+"4%",
+"5%",
+"5%",
+"6%",
+"6%",
+"9%",
+"9%",
+"13%"
+]
+},
+"10164": {
+"adv": "Reduces Rage Skill cooldown by 38%.",
+"adv_lv": [
+"10%",
+"15%",
+"20%",
+"12%",
+"19%",
+"15%",
+"23%",
+"20%",
+"30%",
+"26%",
+"38%"
+]
+},
+"10166": {
+"adv": "Increases ATK SPD by 13% for back line Heroes.\nAlso, Norah will throw a military knife like a boomerang every 15s, dealing 120% ATK as DMG to enemies in its path when thrown and returning. ",
+"adv_lv": [
+"4%",
+"4%",
+"5%",
+"5%",
+"6%",
+"6%",
+"9%",
+"9%",
+"13%",
+"13%"
+]
+},
+"10165": {
+"adv": "Reduces Rage Skill cooldown by 35%.",
+"adv_lv": [
+"35%"
+]
+},
+"10181": {
+"adv": "Generates a poison gas around self for 4s, dealing 238% ATK as DMG to units within range every second and reducing their ATK by 12% for 2s.",
+"adv_lv": [
+"71%",
+"95%",
+"119%",
+"166%",
+"238%"
+]
+},
+"10183": {
+"adv": "Increases own DEF by 18%.",
+"adv_lv": [
+"5%",
+"7%",
+"9%",
+"13%",
+"18%"
+]
+},
+"10184": {
+"adv": "Reduces Rage Skill cooldown by 26%.",
+"adv_lv": [
+"10%",
+"13%",
+"15%",
+"20%",
+"26%"
+]
+},
+"10186": {
+"adv": "Increases own max HP by 18%.",
+"adv_lv": [
+"5%",
+"7%",
+"9%",
+"13%",
+"18%"
+]
+},
+"10185": {
+"adv": "Generates poison gas around self for 4s, dealing 274% ATK as DMG to units within range every second and reducing their ATK by 14% for 2s.",
+"adv_lv": [
+"274%"
+]
+},
+"10191": {
+"adv": "Fires 3 homing shots, dealing 267% ATK as AoE DMG.",
+"adv_lv": [
+"80%",
+"107%",
+"133%",
+"187%",
+"267%"
+]
+},
+"10193": {
+"adv": "Basic attacks have a 10 chance to deal 360% ATK as DMG to nearby enemies and stuns them for 1s.",
+"adv_lv": [
+"108%",
+"144%",
+"180%",
+"252%",
+"360%"
+]
+},
+"10194": {
+"adv": "Increases own CRIT Rate by 18%.",
+"adv_lv": [
+"5%",
+"7%",
+"9%",
+"13%",
+"18%"
+]
+},
+"10196": {
+"adv": "Increases ATK of back line Heroes by 15%.",
+"adv_lv": [
+"5%",
+"6%",
+"8%",
+"11%",
+"15%"
+]
+},
+"10195": {
+"adv": "Fires 3 homing shots, dealing 295% ATK as AoE DMG and reducing DEF by 20% for 3s.",
+"adv_lv": [
+"295%"
+]
+},
+"10201": {
+"adv": "Gains a Shield for 3s that absorbs 20% of max HP.",
+"adv_lv": [
+"6%",
+"8%",
+"10%",
+"14%",
+"20%"
+]
+},
+"10203": {
+"adv": "Increases own DEF by 18%.",
+"adv_lv": [
+"5%",
+"7%",
+"9%",
+"13%",
+"18%"
+]
+},
+"10204": {
+"adv": "When attacked, deals 180% ATK as DMG to nearby units. This effect can be triggered only once in 10s.",
+"adv_lv": [
+"54%",
+"72%",
+"90%",
+"126%",
+"180%"
+]
+},
+"10206": {
+"adv": "Increases own max HP by 18%.",
+"adv_lv": [
+"5%",
+"7%",
+"9%",
+"13%",
+"18%"
+]
+},
+"10205": {
+"adv": "When attacked, deals 270% ATK as DMG to nearby units and stuns the enemy for 2s. This effect can be triggered only once in 10s.",
+"adv_lv": [
+"270%"
+]
+},
+"10211": {
+"adv": "Increases ATK by 30% and DEF by 30% for the Squad's back line Heroes for 3s.",
+"adv_lv": [
+"9%",
+"12%",
+"15%",
+"21%",
+"30%"
+]
+},
+"10213": {
+"adv": "Increases own ATK SPD by 11%.",
+"adv_lv": [
+"3%",
+"4%",
+"5%",
+"7%",
+"11%"
+]
+},
+"10216": {
+"adv": "Reduces Rage Skill cooldown by 17%.",
+"adv_lv": [
+"6%",
+"8%",
+"10%",
+"13%",
+"17%"
+]
+},
+"10214": {
+"adv": "Increases DEF of frontline Heroes by 9%.",
+"adv_lv": [
+"3%",
+"4%",
+"5%",
+"6%",
+"9%"
+]
+},
+"10221": {
+"adv": "Launches a poison gas bomb, dealing 440% ATK as AoE DMG.",
+"adv_lv": [
+"132%",
+"176%",
+"220%",
+"308%",
+"440%"
+]
+},
+"10223": {
+"adv": "Increases own DEF by 6%.",
+"adv_lv": [
+"2%",
+"3%",
+"4%",
+"5%",
+"6%"
+]
+},
+"10224": {
+"adv": "Increases own ATK by 6%.",
+"adv_lv": [
+"2%",
+"3%",
+"4%",
+"5%",
+"6%"
+]
+},
+"10226": {
+"adv": "Increases own max HP by 6%.",
+"adv_lv": [
+"2%",
+"3%",
+"4%",
+"5%",
+"6%"
+]
+},
+"10231": {
+"adv": "Increases ATK of the Squad's back line Heroes by 89% for 3s.",
+"adv_lv": [
+"27%",
+"36%",
+"44%",
+"62%",
+"89%"
+]
+},
+"10233": {
+"adv": "Increases own ATK by 30%.",
+"adv_lv": [
+"9%",
+"12%",
+"15%",
+"21%",
+"30%"
+]
+},
+"10234": {
+"adv": "Every 15s, deals 450% ATK as DMG to units in a circular area in front.",
+"adv_lv": [
+"15",
+"15",
+"15",
+"15",
+"15"
+]
+},
+"10236": {
+"adv": "Reduces Rage Skill cooldown by 38%.",
+"adv_lv": [
+"15%",
+"19%",
+"23%",
+"30%",
+"38%"
+]
+},
+"10235": {
+"adv": "Increases CRIT Rate of back line Heroes by 11%.",
+"adv_lv": [
+"11%"
+]
+},
+"10241": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 373% ATK as AoE DMG.",
+"adv_lv": [
+"112%",
+"149%",
+"187%",
+"261%",
+"373%"
+]
+},
+"10243": {
+"adv": "Reduces Rage Skill cooldown by 26%.",
+"adv_lv": [
+"10%",
+"12%",
+"15%",
+"20%",
+"26%"
+]
+},
+"10244": {
+"adv": "Increases max HP of frontline Heroes by 15%.",
+"adv_lv": [
+"5%",
+"6%",
+"8%",
+"11%",
+"15%"
+]
+},
+"10246": {
+"adv": "Increases own ATK by 18%.",
+"adv_lv": [
+"5%",
+"7%",
+"9%",
+"13%",
+"18%"
+]
+},
+"10245": {
+"adv": "Increases max HP by 15% and DEF by 8% for frontline Heroes.",
+"adv_lv": [
+"15%"
+]
+},
+"10251": {
+"adv": "Increases ATK by 40% and DEF by 40% for all Heroes in the Squad for 3s.",
+"adv_lv": [
+"12%",
+"16%",
+"20%",
+"28%",
+"40%"
+]
+},
+"10256": {
+"adv": "Increases CRIT Rate of back line Heroes by 13%.",
+"adv_lv": [
+"4%",
+"5%",
+"6%",
+"9%",
+"13%"
+]
+},
+"10253": {
+"adv": "Reduces Rage Skill cooldown by 26%.",
+"adv_lv": [
+"10%",
+"13%",
+"15%",
+"20%",
+"26%"
+]
+},
+"10254": {
+"adv": "Increases max HP of frontline Heroes by 15%.",
+"adv_lv": [
+"5%",
+"6%",
+"8%",
+"11%",
+"15%"
+]
+},
+"10255": {
+"adv": "Increases ATK by 40%, DEF by 40%, and CRIT Rate by 6% for all Heroes in the Squad for 2s.",
+"adv_lv": [
+"40%"
+]
+},
+"10311": {
+"adv": "Gains a Shield for 3s that absorbs 33% of max HP.",
+"adv_lv": [
+"10%",
+"13%",
+"17%",
+"23%",
+"33%"
+]
+},
+"10313": {
+"adv": "When attacked, deals 300% ATK as DMG to nearby units and stuns the enemy for 2s. This effect can be triggered only once in 10s.",
+"adv_lv": [
+"90%",
+"120%",
+"150%",
+"210%",
+"300%"
+]
+},
+"10314": {
+"adv": "Increases own max HP by 30%.",
+"adv_lv": [
+"9%",
+"12%",
+"15%",
+"21%",
+"30%"
+]
+},
+"10316": {
+"adv": "Increases own ATK by 30%.",
+"adv_lv": [
+"9%",
+"12%",
+"15%",
+"21%",
+"30%"
+]
+},
+"10315": {
+"adv": "Reduces DMG taken by 7.5%. When attacked, deals 325% ATK as DMG to nearby units and stuns the enemy for 1s. This effect can be triggered only once in 6s.",
+"adv_lv": [
+"7.5%"
+]
+},
+"10321": {
+"adv": "Deals 560% ATK as DMG to units in a fan-shaped area in front and recovers 10% of max HP.",
+"adv_lv": [
+"168%",
+"224%",
+"280%",
+"392%",
+"560%"
+]
+},
+"10323": {
+"adv": "Basic attacks have a 20 chance to deal 150% ATK as DMG to nearby enemies and knock them back.",
+"adv_lv": [
+"45%",
+"60%",
+"75%",
+"105%",
+"150%"
+]
+},
+"10324": {
+"adv": "Increases own max HP by 15% and reduces Rage Skill cooldown by 23%.",
+"adv_lv": [
+"5%",
+"6%",
+"8%",
+"11%",
+"15%"
+]
+},
+"10326": {
+"adv": "Increases own DEF by 30%.",
+"adv_lv": [
+"9%",
+"12%",
+"15%",
+"21%",
+"30%"
+]
+},
+"10325": {
+"adv": "Deals 605% ATK as DMG to units in a fan-shaped area in front. Also recovers 34% of max HP and reduces DMG taken by frontline units by 8% for 3s.",
+"adv_lv": [
+"605%"
+]
+},
+"10331": {
+"adv": "Throws an incendiary bomb, dealing 500% ATK as AoE DMG, and also deals 350% ATK as DMG to units within range every second for 3s.",
+"adv_lv": [
+"150%",
+"200%",
+"250%",
+"350%",
+"500%"
+]
+},
+"10333": {
+"adv": "Increases ATK SPD of back line Heroes by 21%.",
+"adv_lv": [
+"6%",
+"8%",
+"11%",
+"15%",
+"21%"
+]
+},
+"10334": {
+"adv": "Increases own ATK by 30%.",
+"adv_lv": [
+"9%",
+"12%",
+"15%",
+"21%",
+"30%"
+]
+},
+"10336": {
+"adv": "Reduces Rage Skill cooldown by 38%.",
+"adv_lv": [
+"15%",
+"19%",
+"23%",
+"30%",
+"38%"
+]
+},
+"10335": {
+"adv": "Reduces MOV SPD by 20% and increases DMG taken by 15% for units inflicted with Burn.",
+"adv_lv": [
+"20%"
+]
+},
+"10341": {
+"adv": "Fires 3 homing shots, dealing 140% ATK as AoE DMG. When enemies are hit by the shots, reduces their ATK by 15% and MOV SPD by 20% for 3s.\nAlso summons 1 double barrel machine gun that fires rapidly. ",
+"adv_lv": [
+"42%",
+"56%",
+"70%",
+"98%",
+"140%"
+]
+},
+"10343": {
+"adv": "Increases own ATK by 30%.\nTotal double barrel machine guns: 4. Machine gun attributes are based on a percentage of their summoner's attributes.\nATK: 13%\nHP: 25%",
+"adv_lv": [
+"9%",
+"12%",
+"15%",
+"21%",
+"30%"
+]
+},
+"10344": {
+"adv": "Reduces Rage Skill cooldown of back line Heroes by 30%.",
+"adv_lv": [
+"11%",
+"11%",
+"14%",
+"14%",
+"17%",
+"17%",
+"23%",
+"23%",
+"30%",
+"30%"
+]
+},
+"10346": {
+"adv": "Increases own ATK SPD by 15% and CRIT Rate by 15%.",
+"adv_lv": [
+"5%",
+"6%",
+"8%",
+"11%",
+"15%"
+]
+},
+"10345": {
+"adv": "Increases Rage Skill projectiles to 5.",
+"adv_lv": [
+"",
+""
+]
+},
+"10361": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"240%",
+"320%",
+"400%",
+"560%",
+"800%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"10363": {
+"adv": "Increases own DEF by 15% and max HP by 15%.",
+"adv_lv": [
+"5%",
+"6%",
+"8%",
+"11%",
+"15%"
+]
+},
+"10364": {
+"adv": "Reduces Rage Skill cooldown by 38%.",
+"adv_lv": [
+"15%",
+"19%",
+"23%",
+"30%",
+"38%"
+]
+},
+"10366": {
+"adv": "Basic attacks have a 20% chance to deal 300% ATK as DMG to nearby enemies.",
+"adv_lv": [
+"20%",
+"20%",
+"20%",
+"20%",
+"20%"
+]
+},
+"10365": {
+"adv": "Deals 920% ATK as DMG to units in a fan-shaped area in front. When enemies are hit by the shots, reduces their ATK by 30% and DEF by 30% for 4s.",
+"adv_lv": [
+"920%"
+]
+},
+"10391": {
+"adv": "Randomly bombs in front 4 times, dealing 440% ATK as AoE DMG for each bomb.",
+"adv_lv": [
+"132%",
+"176%",
+"220%",
+"308%",
+"440%"
+]
+},
+"10393": {
+"adv": "Increases CRIT Rate of back line Heroes by 21%.",
+"adv_lv": [
+"6%",
+"8%",
+"11%",
+"15%",
+"21%"
+]
+},
+"10394": {
+"adv": "Basic attacks have a 20% chance to deal 300% ATK as DMG to nearby enemies and knock them back.",
+"adv_lv": [
+"20%",
+"20%",
+"20%",
+"20%",
+"20%"
+]
+},
+"10396": {
+"adv": "Increases own ATK by 15% and reduces Rage Skill cooldown by 23%.",
+"adv_lv": [
+"5%",
+"6%",
+"8%",
+"11%",
+"15%"
+]
+},
+"10395": {
+"adv": "Randomly bombs in front 4 times, dealing 440% ATK as AoE DMG for each bomb.",
+"adv_lv": [
+"440%",
+"440%"
+]
+},
+"10401": {
+"adv": "Increases ATK by 67% and DEF by 67% for all Heroes in the Squad for 3s.",
+"adv_lv": [
+"20%",
+"27%",
+"33%",
+"47%",
+"67%"
+]
+},
+"10403": {
+"adv": "Increases DEF of frontline Heroes by 26%.",
+"adv_lv": [
+"8%",
+"10%",
+"13%",
+"18%",
+"26%"
+]
+},
+"10404": {
+"adv": "When attacked, recovers 10% of max HP. This effect can be triggered only once in 5s.",
+"adv_lv": [
+"3%",
+"4%",
+"5",
+"7%",
+"10%"
+]
+},
+"10406": {
+"adv": "Increases ATK of back line Heroes by 21%.",
+"adv_lv": [
+"6%",
+"8%",
+"11%",
+"15%",
+"21%"
+]
+},
+"10405": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"78%",
+"112%"
+]
+},
+"10431": {
+"adv": "Deals 600% ATK as DMG to units in a fan-shaped area in front, and reduces their MOV SPD by 30% for 3s.",
+"adv_lv": [
+"180%",
+"240%",
+"300%",
+"420%",
+"600%"
+]
+},
+"10433": {
+"adv": "Increases own ATK by 18%.",
+"adv_lv": [
+"5%",
+"7%",
+"9%",
+"13%",
+"18%"
+]
+},
+"10434": {
+"adv": "Reduces Rage Skill cooldown by 26%.",
+"adv_lv": [
+"10%",
+"13%",
+"15%",
+"20%",
+"26%"
+]
+},
+"10436": {
+"adv": "Basic attacks have a 20% chance to deal 180% ATK as DMG to nearby enemies and reduce their MOV SPD by 16% for 3s.",
+"adv_lv": [
+"20%",
+"20%",
+"20%",
+"20%",
+"20%"
+]
+},
+"10435": {
+"adv": "Increases ATK by 18% and CRIT Rate by 9%.",
+"adv_lv": [
+"18%"
+]
+},
+"10611": {
+"adv": "Summons zombies to spray poison gas, dealing 495% ATK as DMG to units within range every second and reducing their DEF by 20% for 2s.",
+"adv_lv": [
+"149%",
+"198%",
+"248%",
+"347%",
+"495%"
+]
+},
+"10613": {
+"adv": "Increases own DEF by 15% and max HP by 15%.",
+"adv_lv": [
+"5%",
+"6%",
+"8%",
+"11%",
+"15%"
+]
+},
+"10614": {
+"adv": "Reduces own DMG taken by 15%.",
+"adv_lv": [
+"4.5%",
+"6%",
+"7.5%",
+"10.5%",
+"15%"
+]
+},
+"10616": {
+"adv": "Reduces Rage Skill cooldown by 38%.",
+"adv_lv": [
+"15%",
+"19%",
+"23%",
+"30%",
+"38%"
+]
+},
+"10615": {
+"adv": "Summons zombies to spray poison gas, dealing 554% ATK as DMG to units within range every second and reducing their ATK and DEF by 23% for 2s.",
+"adv_lv": [
+"554%"
+]
+},
+"10621": {
+"adv": "Deals 615% ATK as DMG to units in a fan-shaped area in front.",
+"adv_lv": [
+"185%",
+"246%",
+"308%",
+"431%",
+"615%"
+]
+},
+"10623": {
+"adv": "Increases CRIT Rate of back line Heroes by 21%.",
+"adv_lv": [
+"6%",
+"8%",
+"11%",
+"15%",
+"21%"
+]
+},
+"10624": {
+"adv": "Increases max HP of frontline Heroes by 26%.",
+"adv_lv": [
+"8%",
+"10%",
+"13%",
+"18%",
+"26%"
+]
+},
+"10626": {
+"adv": "Increases own ATK by 30%.",
+"adv_lv": [
+"9%",
+"12%",
+"15%",
+"21%",
+"30%"
+]
+},
+"10625": {
+"adv": "Every 10s, restores 150% ATK as HP to the unit with the lowest HP.",
+"adv_lv": [
+"150%"
+]
+},
+"10631": {
+"adv": "Fires a large projectile, dealing 800% ATK as DMG to units in a rectangular area in front. When enemies are hit, reduces their DEF by 20% for 3s.",
+"adv_lv": [
+"240%",
+"320%",
+"400%",
+"560%",
+"800%"
+]
+},
+"10633": {
+"adv": "Increases own ATK SPD by 30%.",
+"adv_lv": [
+"9%",
+"9%",
+"12%",
+"12%",
+"15%",
+"15%",
+"21%",
+"21%",
+"30%",
+"30%"
+]
+},
+"10634": {
+"adv": "Reduces Rage Skill cooldown by 38%.",
+"adv_lv": [
+"15%",
+"19%",
+"23%",
+"30%",
+"38%"
+]
+},
+"10636": {
+"adv": "Increases own ATK by 30%.",
+"adv_lv": [
+"9%",
+"12%",
+"15%",
+"21%",
+"30%"
+]
+},
+"10635": {
+"adv": "Reduces DMG taken by frontline Heroes by 5%.",
+"adv_lv": [
+"5%"
+]
+},
+"10641": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"10642": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"10643": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"10644": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"10651": {
+"adv": "Fires a large, slow-moving ball of electricity, dealing 16 ATK as DMG, and reducing enemy MOV SPD by 510% for 3s.",
+"adv_lv": [
+"8",
+"10",
+"12",
+"14",
+"16"
+]
+},
+"10652": {
+"adv": "Increases ATK by 9% and CRIT Rate by 9%.",
+"adv_lv": [
+"3%",
+"4%",
+"5%",
+"6%",
+"9%"
+]
+},
+"10653": {
+"adv": "Increases own ATK by 18%.",
+"adv_lv": [
+"5%",
+"7%",
+"9%",
+"13%",
+"18%"
+]
+},
+"10654": {
+"adv": "Increases own CRIT Rate by 18%.",
+"adv_lv": [
+"5%",
+"7%",
+"9%",
+"13%",
+"18%"
+]
+},
+"10655": {
+"adv": "Increases ATK by 3% and ATK SPD by 3% for back line Heroes.",
+"adv_lv": [
+"3%"
+]
+},
+"10691": {
+"adv": "Fires a laser beam in a fan-shaped area in front, dealing 1200% ATK as AoE DMG, and reduces their MOV SPD by 30% for 3s.",
+"adv_lv": [
+"360%",
+"15%",
+"480%",
+"600%",
+"840%",
+"1200%"
+]
+},
+"10693": {
+"adv": "Increases own max HP by 9% and DEF by 9%.",
+"adv_lv": [
+"3%",
+"4%",
+"5%",
+"6%",
+"9%"
+]
+},
+"10694": {
+"adv": "Increases max HP of frontline Heroes by 15%.",
+"adv_lv": [
+"5%",
+"6%",
+"8%",
+"11%",
+"15%"
+]
+},
+"10696": {
+"adv": "Increases own ATK by 18%.",
+"adv_lv": [
+"5%",
+"7%",
+"9%",
+"13%",
+"18%"
+]
+},
+"10701": {
+"adv": "Deals 700% ATK as DMG to units in a fan-shaped area in front. Also restores 210% ATK as HP to the 3 Heroes in the Squad with the lowest HP percentage.",
+"adv_lv": [
+"210%",
+"280%",
+"350%",
+"490%",
+"700%"
+]
+},
+"10703": {
+"adv": "Increases max HP of frontline Heroes by 26%.",
+"adv_lv": [
+"8%",
+"10%",
+"13%",
+"18%",
+"26%"
+]
+},
+"10704": {
+"adv": "Basic attacks have a 20% chance to deal 300% ATK as DMG to nearby enemies and knock them back.",
+"adv_lv": [
+"20%",
+"20%",
+"20%",
+"20%",
+"20%"
+]
+},
+"10706": {
+"adv": "Increases own DEF by 30%.",
+"adv_lv": [
+"9%",
+"12%",
+"15%",
+"21%",
+"30%"
+]
+},
+"10705": {
+"adv": "Deals 805% ATK as DMG to units in a fan-shaped area in front and restores 245% ATK as HP to all Heroes in the Squad.",
+"adv_lv": [
+"805%"
+]
+},
+"10801": {
+"adv": "Performs a 3-hit combo, dealing 400% ATK as AoE DMG and knocks back enemies.",
+"adv_lv": [
+"120%",
+"160%",
+"200%",
+"280%",
+"400%"
+]
+},
+"10803": {
+"adv": "Increases own ATK by 30%.",
+"adv_lv": [
+"9%",
+"12%",
+"15%",
+"21%",
+"30%"
+]
+},
+"10804": {
+"adv": "Basic attacks have a 20% chance to deal 300% ATK as DMG to nearby enemies.",
+"adv_lv": [
+"20%",
+"20%",
+"20%",
+"20%",
+"20%"
+]
+},
+"10806": {
+"adv": "Reduces Rage Skill cooldown by 38%.",
+"adv_lv": [
+"15%",
+"19%",
+"23%",
+"30%",
+"38%"
+]
+},
+"10805": {
+"adv": "Performs a 4-hit combo, dealing 400% ATK as AoE DMG and knocks back and stuns the enemy for 1s.",
+"adv_lv": [
+"400%"
+]
+},
+"10811": {
+"adv": "Generates an electromagnetic field around self for 3s, dealing 495% ATK as DMG to units within range every second, reducing their ATK by 20% for 2s, and recovers 14% of max HP.",
+"adv_lv": [
+"149%",
+"198%",
+"248%",
+"347%",
+"495%"
+]
+},
+"10813": {
+"adv": "Increases own max HP by 15% and DEF by 15%.",
+"adv_lv": [
+"5%",
+"6%",
+"8%",
+"11%",
+"15%"
+]
+},
+"10814": {
+"adv": "Reduces DMG taken by frontline Heroes by 13%.",
+"adv_lv": [
+"4%",
+"5%",
+"6%",
+"9%",
+"13%"
+]
+},
+"10816": {
+"adv": "Reduces Rage Skill cooldown by 38%.",
+"adv_lv": [
+"15%",
+"19%",
+"23%",
+"30%",
+"38%"
+]
+},
+"10815": {
+"adv": "Increases ATK of all Heroes in the Squad by 5%.",
+"adv_lv": [
+"5%"
+]
+},
+"10821": {
+"adv": "Launches throwing knives at units in a fan-shaped area in front a total of 3 times, dealing 300% ATK as AoE DMG each time.",
+"adv_lv": [
+"90%",
+"120%",
+"150%",
+"210%",
+"300%"
+]
+},
+"10823": {
+"adv": "Increases ATK by 15% and CRIT Rate by 15%.",
+"adv_lv": [
+"5%",
+"6%",
+"8%",
+"11%",
+"15%"
+]
+},
+"10824": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"11%",
+"112%",
+"14%",
+"112%",
+"16%",
+"112%",
+"21%",
+"112%",
+"26%",
+"112%"
+]
+},
+"10826": {
+"adv": "Basic attacks have a 20% chance to deal 300% ATK as DMG to nearby enemies and reduce their MOV SPD by 16% for 3s.",
+"adv_lv": [
+"20%",
+"20%",
+"20%",
+"20%",
+"20%"
+]
+},
+"10825": {
+"adv": "Launches throwing knives at units in a fan-shaped area in front a total of 3 times, dealing 345% ATK as AoE DMG each time.",
+"adv_lv": [
+"345%"
+]
+},
+"10831": {
+"adv": "Summons a lion. The lion's basic attacks deals DMG in a fan-shaped area in front. Up to 2 lions can be on the battlefield at a time. When no more lions can be summoned, the skill heals the lion with the lower HP to full HP.\nLion attributes are based on a percentage of their summoner's attributes.\nATK: 100%\nHP: 100%",
+"adv_lv": [
+"30%",
+"115%",
+"40%",
+"50%",
+"70%",
+"100%"
+]
+},
+"10833": {
+"adv": "Increases own max HP by 30%.",
+"adv_lv": [
+"9%",
+"12%",
+"15%",
+"21%",
+"30%"
+]
+},
+"10834": {
+"adv": "Increases own ATK by 30%.",
+"adv_lv": [
+"9%",
+"12%",
+"15%",
+"21%",
+"30%"
+]
+},
+"10836": {
+"adv": "Increases ATK of all Heroes in the Squad by 17%.",
+"adv_lv": [
+"5%",
+"7%",
+"8%",
+"12%",
+"17%"
+]
+},
+"10841": {
+"adv": "Summons a wingman to move and attack in sync with Jonathan. Up to 2 wingmen can be on the battlefield at a time. When no more wingmen can be summoned, the skill increases the ATK of Jonathan and the wingmen by 87% for 5s.\nWingmen attributes are based on a percentage of their summoner's attributes.\nATK: 100%\nHP: 100%",
+"adv_lv": [
+"26%",
+"35%",
+"44%",
+"61%",
+"87%"
+]
+},
+"10843": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"5%",
+"112%",
+"6%",
+"112%",
+"8%",
+"112%",
+"11%",
+"112%",
+"15%",
+"112%"
+]
+},
+"10844": {
+"adv": "Increases own ATK by 30%.",
+"adv_lv": [
+"9%",
+"12%",
+"15%",
+"21%",
+"30%"
+]
+},
+"10846": {
+"adv": "Increases max HP of frontline Heroes by 26%.",
+"adv_lv": [
+"8%",
+"10%",
+"13%",
+"18%",
+"26%"
+]
+},
+"10845": {
+"adv": "Summons a wingman to move and attack in sync with Jonathan. Up to 3 wingmen can be on the battlefield at a time. When no more wingmen can be summoned, the skill increases the ATK of Jonathan and the wingmen by 101% for 5s.\nWingmen attributes are based on a percentage of their summoner's attributes.\nATK: 115%\nHP: 115%",
+"adv_lv": [
+"101%"
+]
+},
+"10851": {
+"adv": "Fires a flaming shot, dealing 900% ATK as AoE DMG.",
+"adv_lv": [
+"270%",
+"360%",
+"450%",
+"630%",
+"900%"
+]
+},
+"10853": {
+"adv": "Increases own DEF by 30%.",
+"adv_lv": [
+"9%",
+"12%",
+"15%",
+"21%",
+"30%"
+]
+},
+"10854": {
+"adv": "Increases own ATK SPD by 15% and ATK by 15%.",
+"adv_lv": [
+"5%",
+"6%",
+"8%",
+"11%",
+"15%"
+]
+},
+"10856": {
+"adv": "Reduces Rage Skill cooldown by 38%.",
+"adv_lv": [
+"15%",
+"19%",
+"23%",
+"30%",
+"38%"
+]
+},
+"10855": {
+"adv": "Basic attacks have a 20 chance to deal 150% ATK as DMG to enemies in a fan-shaped area in front and knocks back and stuns them for 2s.",
+"adv_lv": [
+"150%"
+]
+},
+"10861": {
+"adv": "Gains a Shield for 3s that absorbs 33% of max HP.",
+"adv_lv": [
+"10%",
+"13%",
+"17%",
+"23%",
+"33%"
+]
+},
+"10863": {
+"adv": "When attacked, deals 400% ATK as DMG to nearby units every second for 3s. This effect can be triggered only once in 10s.",
+"adv_lv": [
+"120%",
+"160%",
+"200%",
+"280%",
+"400%"
+]
+},
+"10864": {
+"adv": "Basic attacks have a 20% chance to deal 300% ATK as DMG to nearby enemies and knock them back.",
+"adv_lv": [
+"20%",
+"20%",
+"20%",
+"20%",
+"20%"
+]
+},
+"10866": {
+"adv": "Increases own max HP by 30%.",
+"adv_lv": [
+"9%",
+"12%",
+"15%",
+"21%",
+"30%"
+]
+},
+"10865": {
+"adv": "Increases Shield absorption by 8%, and reduces Rage Skill cooldown by 8%.",
+"adv_lv": [
+"8%"
+]
+},
+"10871": {
+"adv": "Gains a Shield for 3s that absorbs 33% of max HP.",
+"adv_lv": [
+"10%",
+"13%",
+"17%",
+"23%",
+"33%"
+]
+},
+"10873": {
+"adv": "Increases own DEF by 30%.",
+"adv_lv": [
+"9%",
+"12%",
+"15%",
+"21%",
+"30%"
+]
+},
+"10874": {
+"adv": "Increases max HP of frontline Heroes by 26%.",
+"adv_lv": [
+"8%",
+"10%",
+"13%",
+"18%",
+"26%"
+]
+},
+"10876": {
+"adv": "Increases own ATK by 30%.",
+"adv_lv": [
+"9%",
+"12%",
+"15%",
+"21%",
+"30%"
+]
+},
+"10875": {
+"adv": "Reduces Rage Skill cooldown by 23%.",
+"adv_lv": [
+"23%"
+]
+},
+"10881": {
+"adv": "Releases a rain of arrows, dealing 1100% ATK as AoE DMG.",
+"adv_lv": [
+"330%",
+"440%",
+"550%",
+"770%",
+"1100%"
+]
+},
+"10883": {
+"adv": "Increases ATK by 11% and CRIT Rate by 11% for back line Heroes.",
+"adv_lv": [
+"3%",
+"4%",
+"5%",
+"7%",
+"11%"
+]
+},
+"10884": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"90%",
+"120%",
+"150%",
+"210%",
+"300%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"10886": {
+"adv": "Reduces Rage Skill cooldown by 38%.",
+"adv_lv": [
+"15%",
+"19%",
+"23%",
+"30%",
+"38%"
+]
+},
+"10885": {
+"adv": "Releases a rain of arrows, dealing 1265% ATK as AoE DMG and stuns for 2s.",
+"adv_lv": [
+"1265%"
+]
+},
+"10891": {
+"adv": "Casts magic, dealing 1600% ATK as AoE DMG and stuns enemies.",
+"adv_lv": [
+"480%",
+"640%",
+"800%",
+"1120%",
+"1600%"
+]
+},
+"10893": {
+"adv": "When attacked, deals 400% ATK as DMG to units in front. This effect can be triggered only once in 10s.",
+"adv_lv": [
+"120%",
+"160%",
+"200%",
+"280%",
+"400%"
+]
+},
+"10894": {
+"adv": "Reduces Rage Skill cooldown by 38%.",
+"adv_lv": [
+"15%",
+"19%",
+"23%",
+"30%",
+"38%"
+]
+},
+"10896": {
+"adv": "Increases own ATK by 15% and max HP by 15%.",
+"adv_lv": [
+"5%",
+"6%",
+"8%",
+"11%",
+"15%"
+]
+},
+"10895": {
+"adv": "Deals 1840% ATK as AoE DMG and stuns the enemy. Also reduces Rage Skill cooldown by 8%.",
+"adv_lv": [
+"1840%"
+]
+},
+"10901": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"10%",
+"13%",
+"17%",
+"23%",
+"33%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"10903": {
+"adv": "Increases ATK SPD of back line Heroes by 21%.",
+"adv_lv": [
+"6%",
+"8%",
+"11%",
+"15%",
+"21%"
+]
+},
+"10904": {
+"adv": "Increases own ATK by 15% and DEF by 15%.",
+"adv_lv": [
+"5%",
+"6%",
+"8%",
+"11%",
+"15%"
+]
+},
+"10906": {
+"adv": "Increases max HP of frontline Heroes by 26%.",
+"adv_lv": [
+"8%",
+"10%",
+"13%",
+"18%",
+"26%"
+]
+},
+"10905": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"38%",
+"112%"
+]
+},
+"10911": {
+"adv": "Increases ATK by 67% and DEF by 67% for all Heroes in the Squad for 3s.",
+"adv_lv": [
+"20%",
+"27%",
+"33%",
+"47%",
+"67%"
+]
+},
+"10913": {
+"adv": "Reduces own DMG taken by 15%.",
+"adv_lv": [
+"5%",
+"6%",
+"8%",
+"11%",
+"15%"
+]
+},
+"10914": {
+"adv": "Increases own ATK by 15% and CRIT Rate by 15%.",
+"adv_lv": [
+"5%",
+"6%",
+"8%",
+"11%",
+"15%"
+]
+},
+"10916": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"20%",
+"20%",
+"20%",
+"20%",
+"20%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"10915": {
+"adv": "Increases ATK by 78% and DEF by 78% for all Heroes in the Squad for 3s.",
+"adv_lv": [
+"78%"
+]
+},
+"10921": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"20%",
+"27%",
+"34%",
+"47%",
+"67%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"10923": {
+"adv": "When attacked, deals 300% ATK as DMG to nearby units, and knocks back and stuns the enemy for 2s. This effect can be triggered only once in 10s.",
+"adv_lv": [
+"90%",
+"120%",
+"150%",
+"210%",
+"300%"
+]
+},
+"10924": {
+"adv": "Increases own max HP by 30%.",
+"adv_lv": [
+"9%",
+"12%",
+"15%",
+"21%",
+"30%"
+]
+},
+"10926": {
+"adv": "Reduces Rage Skill cooldown by 38%.",
+"adv_lv": [
+"15%",
+"19%",
+"23%",
+"30%",
+"38%"
+]
+},
+"10925": {
+"adv": "When attacked, recovers 15% of max HP. This effect can be triggered only once in 10%s.",
+"adv_lv": [
+"15%"
+]
+},
+"10941": {
+"adv": "Increases ATK of the Squad's back line Heroes by 133% for 3s.",
+"adv_lv": [
+"40%",
+"53",
+"67%",
+"93%",
+"133%"
+]
+},
+"10943": {
+"adv": "Reduces DMG taken by frontline Heroes by 13%.",
+"adv_lv": [
+"4%",
+"5%",
+"6%",
+"9%",
+"13%"
+]
+},
+"10944": {
+"adv": "Increases own ATK by 30%.",
+"adv_lv": [
+"9%",
+"12%",
+"15%",
+"21%",
+"30%"
+]
+},
+"10946": {
+"adv": "Increases own max HP by 15% and reduces DMG taken by 7%.",
+"adv_lv": [
+"5%",
+"6%",
+"8%",
+"11%",
+"15%"
+]
+},
+"10945": {
+"adv": "Reduces DMG taken by 13% and max HP by 15% for frontline Heroes.",
+"adv_lv": [
+"13%"
+]
+},
+"10951": {
+"adv": "Releases 3 blasts of sword energies, dealing 367% ATK as AoE DMG.",
+"adv_lv": [
+"110%",
+"147%",
+"183%",
+"257%",
+"367%"
+]
+},
+"10953": {
+"adv": "Increases own CRIT Rate by 15% and ATK SPD by 15%.",
+"adv_lv": [
+"5%",
+"6%",
+"8%",
+"11%",
+"15%"
+]
+},
+"10954": {
+"adv": "Reduces Rage Skill cooldown by 38%.",
+"adv_lv": [
+"15%",
+"19%",
+"23%",
+"30%",
+"38%"
+]
+},
+"10956": {
+"adv": "Increases own max HP by 30%.",
+"adv_lv": [
+"9%",
+"12%",
+"15%",
+"21%",
+"30%"
+]
+},
+"10955": {
+"adv": "Reduces Rage Skill cooldown by 38% and increases Rage Skill DMG by 15%.",
+"adv_lv": [
+"38%",
+"38%"
+]
+},
+"10961": {
+"adv": "Generates an electromagnetic field around self for 2s, dealing 300% ATK as DMG to units within range every second and reducing their MOV SPD by 20% for 2s.",
+"adv_lv": [
+"90%",
+"120%",
+"150%",
+"210%",
+"300%"
+]
+},
+"10963": {
+"adv": "Reduces Rage Skill cooldown by 38%.",
+"adv_lv": [
+"15%",
+"19%",
+"23%",
+"30%",
+"38%"
+]
+},
+"10964": {
+"adv": "Increases own max HP by 15% and DEF by 15%.",
+"adv_lv": [
+"5%",
+"6%",
+"8%",
+"11%",
+"15%"
+]
+},
+"10966": {
+"adv": "Every 5s, recovers 8% of max HP.",
+"adv_lv": [
+"5",
+"5",
+"5",
+"5",
+"5"
+]
+},
+"10965": {
+"adv": "Generates an electromagnetic field around self for 2s, dealing 345% ATK as DMG to units within range every second and stuns the enemy for 2s.",
+"adv_lv": [
+"345%"
+]
+},
+"10971": {
+"adv": "Summons 2 magnetic spiders. The spiders seek out the nearest  enemies by themselves to deal 950% ATK as AoE DMG.",
+"adv_lv": [
+"285%",
+"380%",
+"475%",
+"665%",
+"950%"
+]
+},
+"10973": {
+"adv": "Increases own ATK by 30%.",
+"adv_lv": [
+"9%",
+"12%",
+"15%",
+"21%",
+"30%"
+]
+},
+"10974": {
+"adv": "Basic attacks have a 20% chance to deal 600% ATK as DMG to nearby enemies.",
+"adv_lv": [
+"20%",
+"20%",
+"20%",
+"20%",
+"20%"
+]
+},
+"10976": {
+"adv": "Increases own ATK by 15% and CRIT Rate by 15%.",
+"adv_lv": [
+"5%",
+"6%",
+"8%",
+"11%",
+"15%"
+]
+},
+"10975": {
+"adv": "Increases the number of magnetic spiders increased to 3.",
+"adv_lv": [
+"3"
+]
+},
+"10981": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"22%",
+"30%",
+"37%",
+"52%",
+"74%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"10983": {
+"adv": "Increases CRIT Rate of back line Heroes by 26%.",
+"adv_lv": [
+"8%",
+"10%",
+"13%",
+"18%",
+"26%"
+]
+},
+"10984": {
+"adv": "Basic attacks have a 20% chance to deal 600% ATK as DMG to nearby enemies.",
+"adv_lv": [
+"20%",
+"20%",
+"20%",
+"20%",
+"20%"
+]
+},
+"10986": {
+"adv": "Increases own ATK by 15% and max HP by 15%.",
+"adv_lv": [
+"5%",
+"6%",
+"8%",
+"11%",
+"15%"
+]
+},
+"10985": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"5%",
+"112%"
+]
+},
+"10991": {
+"adv": "Fires a grappling hook to pull in enemies. Deals 900% ATK as AoE DMG and stuns them for 2%s.",
+"adv_lv": [
+"270%",
+"360%",
+"450%",
+"630%",
+"900%",
+"900%"
+]
+},
+"10993": {
+"adv": "Increases CRIT Rate of back line Heroes by 21%.",
+"adv_lv": [
+"6%",
+"8%",
+"11%",
+"15%",
+"21%",
+"21%"
+]
+},
+"10994": {
+"adv": "Increases own ATK by 15% and ATK SPD by 15%.",
+"adv_lv": [
+"5%",
+"6%",
+"8%",
+"11%",
+"15%",
+"15%"
+]
+},
+"10996": {
+"adv": "Basic attacks have a 20% chance to deal 150% ATK as DMG to nearby enemies and reduce their MOV SPD by 30% for 2s.",
+"adv_lv": [
+"20%",
+"20%",
+"20%",
+"20%",
+"20%",
+"20%"
+]
+},
+"10995": {
+"adv": "Increases Rage Skill DMG by 8% and reduces Rage Skill cooldown by 8%.",
+"adv_lv": [
+"8%",
+"8%"
+]
+},
+"11001": {
+"adv": "Throws a musical note, dealing 1200% ATK as AoE DMG to units at the landing point.",
+"adv_lv": [
+"360%",
+"480%",
+"600%",
+"840%",
+"1200%",
+"1200%"
+]
+},
+"11003": {
+"adv": "Increases own ATK by 30%",
+"adv_lv": [
+"9%",
+"12%",
+"15%",
+"21%",
+"30%",
+"30%"
+]
+},
+"11004": {
+"adv": "Increases ATK SPD of back line Heroes by 21%",
+"adv_lv": [
+"6%",
+"8%",
+"11%",
+"15%",
+"21%",
+"21%"
+]
+},
+"11006": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"5%",
+"7%",
+"8%",
+"12%",
+"17%",
+"17%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"11005": {
+"adv": "Reduces cooldown by 23%",
+"adv_lv": [
+"23%",
+"23%",
+"23%",
+"23%"
+]
+},
+"11011": {
+"adv": "Every 15s, grants frontline Heroes a Shield for 5s. The shield absorbs 43% of max HP.",
+"adv_lv": [
+"13%",
+"17%",
+"22%",
+"30%",
+"43%"
+]
+},
+"11013": {
+"adv": "Increases max HP by 30%",
+"adv_lv": [
+"9%",
+"12%",
+"15%",
+"21%",
+"30%"
+]
+},
+"11014": {
+"adv": "Increases DEF of frontline Heroes by 26%",
+"adv_lv": [
+"8%",
+"10%",
+"13%",
+"18%",
+"26%"
+]
+},
+"11016": {
+"adv": "Reduces Rage Skill cooldown by 38%",
+"adv_lv": [
+"15%",
+"19%",
+"23%",
+"30%",
+"38%"
+]
+},
+"11015": {
+"adv": "Every 15s, grants frontline Heroes a Shield that absorbs DMG of 43% max HP for 5s, and increases ATK by 30%.",
+"adv_lv": [
+"15"
+]
+},
+"11021": {
+"adv": "Continuously fire for 2s, dealing 1200% ATK as DMG to units in a rectangular area in front.",
+"adv_lv": [
+"360%",
+"480%",
+"600%",
+"840%",
+"1200%",
+"1200%",
+"360%",
+"480%",
+"600%",
+"840%",
+"1200%",
+"1200%"
+]
+},
+"11023": {
+"adv": "Basic attacks have a 20% chance to deal 300% ATK as DMG to nearby enemies.",
+"adv_lv": [
+"90%",
+"120%",
+"150%",
+"210%",
+"300%",
+"300%"
+]
+},
+"11024": {
+"adv": "Increases max HP of back line Heroes by 15% and reduces DMG taken by 7%.",
+"adv_lv": [
+"5%",
+"6%",
+"8%",
+"11%",
+"15%",
+"15%"
+]
+},
+"11026": {
+"adv": "Increases own ATK SPD by 30%.",
+"adv_lv": [
+"9%",
+"12%",
+"15%",
+"21%",
+"30%",
+"30%"
+]
+},
+"11025": {
+"adv": "Continuously fire for 2s, dealing 1440% ATK as DMG to units in a rectangular area in front, and knocks back and stuns the enemy for 2s.",
+"adv_lv": [
+"1440%",
+"1440%",
+"1440%",
+"1440%"
+]
+},
+"11031": {
+"adv": "Deals 900% ATK as DMG to units in a fan-shaped area in front.",
+"adv_lv": [
+"270%",
+"360%",
+"450%",
+"630%",
+"900%"
+]
+},
+"11033": {
+"adv": "When attacked, deals 180% ATK as DMG to nearby units and reduces their MOV SPD by 40% for 3s. This effect can be triggered only once in 10s.",
+"adv_lv": [
+"54%",
+"72%",
+"90%",
+"126%",
+"180%"
+]
+},
+"11034": {
+"adv": "Increases max HP of back line Heroes by 15% and reduces DMG taken by 7%.",
+"adv_lv": [
+"5%",
+"6%",
+"8%",
+"11%",
+"15%"
+]
+},
+"11036": {
+"adv": "Increases own ATK by 15% and CRIT Rate by 15%.",
+"adv_lv": [
+"5%",
+"6%",
+"8%",
+"11%",
+"15%"
+]
+},
+"11035": {
+"adv": "Deals 1000% ATK as DMG to units in a fan-shaped area in front. Also restores 270% ATK as HP to the 1 Hero in the Squad with the lowest HP percentage.",
+"adv_lv": [
+"1000%"
+]
+},
+"11041": {
+"adv": "Summons a wolf. The wolf's basic attacks deals DMG multiple times in a fan-shaped area in front. Up to 2 wolves can be on the battlefield at a time. When no more wolves can be summoned, the skill heals the wolf with the lower HP to full HP.\nWolf attributes are based on a percentage of their summoner's attributes.\nATK: 550%\nHP: 55%",
+"adv_lv": [
+"165%",
+"220%",
+"275%",
+"385%",
+"550%"
+]
+},
+"11043": {
+"adv": "Increases max HP by 28% for frontline Heroes and ATK by 28% for back line Heroes.",
+"adv_lv": [
+"8%",
+"11%",
+"14%",
+"20%",
+"28%",
+"28%"
+]
+},
+"11044": {
+"adv": "Increases the percentage of ATK the wolf inherits from their summoner to 66%.",
+"adv_lv": [
+"20%",
+"26%",
+"33%",
+"46%",
+"66%",
+"66%",
+"66%",
+"66%"
+]
+},
+"11046": {
+"adv": "Reduces own DMG taken by 17%.",
+"adv_lv": [
+"5%",
+"7%",
+"8%",
+"12%",
+"17%",
+"17%",
+"17%",
+"17%"
+]
+},
+"11045": {
+"adv": "When attacked, recovers 10% of max HP. This effect can be triggered only once in 10s.",
+"adv_lv": [
+"10%",
+"10%"
+]
+},
+"11051": {
+"adv": "Hail falls from the sky to deal 968% ATK as AoE DMG, and reduce the MOV SPD of enemies by 33% for 3s.",
+"adv_lv": [
+"290%",
+"387%",
+"484%",
+"678%",
+"968%"
+]
+},
+"11053": {
+"adv": "Increases own ATK by 17% and CRIT Rate by 17%.",
+"adv_lv": [
+"5%",
+"7%",
+"8%",
+"12%",
+"17%"
+]
+},
+"11054": {
+"adv": "Basic attacks have a 20% chance to deal 165% ATK as DMG to nearby enemies.",
+"adv_lv": [
+"50%",
+"66%",
+"83%",
+"116%",
+"165%"
+]
+},
+"11056": {
+"adv": "Increases DEF of frontline Heroes by 28%.",
+"adv_lv": [
+"8%",
+"11%",
+"14%",
+"20%",
+"28%"
+]
+},
+"11055": {
+"adv": "Increases Rage Skill DMG by 17% and reduces Rage Skill cooldown by 14%.",
+"adv_lv": [
+"17%"
+]
+},
+"11061": {
+"adv": "Emilie summons vines forward, dealing 616% ATK as DMG to enemies in its path and at the destination, and reduces the MOV SPD of enemies by 33% for 2s.",
+"adv_lv": [
+"185%",
+"246%",
+"308%",
+"431%",
+"616%"
+]
+},
+"11063": {
+"adv": "Reduces DMG taken by 10%, and increase DEF by 10% for all Heroes in the Squad.",
+"adv_lv": [
+"3%",
+"4%",
+"5%",
+"7%",
+"10%"
+]
+},
+"11064": {
+"adv": "Basic attacks have a 20% chance to deal 165% ATK as DMG to nearby enemies.",
+"adv_lv": [
+"50%",
+"66%",
+"83%",
+"116%",
+"165%"
+]
+},
+"11066": {
+"adv": "Increases ATK by 12% and CRIT Rate by 12% for Heroes in Claude's row.",
+"adv_lv": [
+"4%",
+"5%",
+"6%",
+"8%",
+"12%"
+]
+},
+"11065": {
+"adv": "Reduces Rage Skill cooldown by 25%.",
+"adv_lv": [
+"25%"
+]
+},
+"11071": {
+"adv": "Summons a wide lightning strike that deals 1320% ATK as DMG to units in a rectangular area in front.",
+"adv_lv": [
+"396%",
+"528%",
+"660%",
+"924%",
+"1320%",
+"396%",
+"528%",
+"660%",
+"924%",
+"1320%"
+]
+},
+"11073": {
+"adv": "Basic attacks have a 20% chance to deal 165% ATK as DMG to nearby enemies.",
+"adv_lv": [
+"50%",
+"66%",
+"83%",
+"116%",
+"165%"
+]
+},
+"11074": {
+"adv": "Reduces Rage Skill cooldown by 40%.",
+"adv_lv": [
+"17%",
+"21%",
+"25%",
+"32%",
+"40%"
+]
+},
+"11076": {
+"adv": "Increases own ATK SPD by 33%.",
+"adv_lv": [
+"10%",
+"13%",
+"17%",
+"23%",
+"33%"
+]
+},
+"11075": {
+"adv": "Increases Rage Skill DMG by 33%.",
+"adv_lv": [
+"33%"
+]
+},
+"11091": {
+"adv": "Emits a sonic wave that deals 1100% ATK as DMG to units in a fan-shaped area in front.",
+"adv_lv": [
+"330%",
+"330%",
+"440%",
+"440%",
+"550%",
+"550%",
+"770%",
+"770%",
+"1100%",
+"1100%",
+"1100%",
+"1100%"
+]
+},
+"11093": {
+"adv": "When attacked, gains a Shield for 3s that absorbs 11% of max HP.",
+"adv_lv": [
+"3%",
+"4%",
+"6%",
+"8%",
+"11%",
+"11%"
+]
+},
+"11094": {
+"adv": "Increases own DEF by 13% and max HP by 20%.",
+"adv_lv": [
+"4%",
+"5%",
+"7%",
+"9%",
+"13%",
+"13%",
+"4%",
+"5%",
+"7%",
+"9%",
+"13%",
+"13%",
+"4%",
+"5%",
+"7%",
+"9%",
+"13%",
+"13%"
+]
+},
+"11096": {
+"adv": "Increases Shield absorption by 50%.",
+"adv_lv": [
+"15%",
+"20%",
+"25%",
+"35%",
+"50%",
+"50%"
+]
+},
+"11095": {
+"adv": "Every 10s, grants frontline Heroes a Shield for 3s. The shield absorbs 9% of max HP.",
+"adv_lv": [
+"10",
+"10"
+]
+},
+"11101": {
+"adv": "Launches umbrella blades, dealing 963% ATK as DMG to enemies in its path. and deals 963% ATK as AoE DMG to units at the destination.",
+"adv_lv": [
+"289%",
+"385%",
+"481%",
+"674%",
+"963%",
+"963%"
+]
+},
+"11103": {
+"adv": "Reduces DMG taken by 8%, and increase ATK by 17%.",
+"adv_lv": [
+"2%",
+"3%",
+"4%",
+"6%",
+"8%",
+"8%"
+]
+},
+"11104": {
+"adv": "Reduces Rage Skill cooldown by 40%.",
+"adv_lv": [
+"17%",
+"21%",
+"25%",
+"32%",
+"40%",
+"40%"
+]
+},
+"11106": {
+"adv": "When attacked, deals 330% ATK as DMG to nearby units and knocks them back. This effect can be triggered only once in 10s.",
+"adv_lv": [
+"99%",
+"132%",
+"165%",
+"231%",
+"330%",
+"330%",
+"330%",
+"330%"
+]
+},
+"11105": {
+"adv": "Increases the number of umbrella blades to 3, dealing 1280% ATK as DMG to enemies in its path. Deals 1280% ATK as AoE DMG to units at the destination and stuns them for 2s.",
+"adv_lv": [
+"1280%",
+"1280%"
+]
+},
+"11111": {
+"adv": "Fires 5 homing shots, dealing 293% ATK as AoE DMG.",
+"adv_lv": [
+"88%",
+"117%",
+"147%",
+"205%",
+"293%"
+]
+},
+"11113": {
+"adv": "Increases own ATK SPD by 33%.",
+"adv_lv": [
+"10%",
+"13%",
+"17%",
+"23%",
+"33%"
+]
+},
+"11114": {
+"adv": "Basic attacks have a 20% chance to deal 165% ATK as DMG to nearby enemies.",
+"adv_lv": [
+"50%",
+"66%",
+"83%",
+"116%",
+"165%"
+]
+},
+"11116": {
+"adv": "Increases ATK by 14% and CRIT Rate by 14% for Heroes in the same row.",
+"adv_lv": [
+"4%",
+"6%",
+"7%",
+"10%",
+"14%"
+]
+},
+"11115": {
+"adv": "Reduces Rage Skill cooldown by 25%.",
+"adv_lv": [
+"25%"
+]
+},
+"11121": {
+"adv": "Summons a shark forward, dealing 770%ATK as DMG to enemies in its path and at the destination",
+"adv_lv": [
+"231%",
+"231%",
+"308%",
+"308%",
+"385%",
+"385%",
+"539%",
+"539%",
+"770%",
+"770%",
+"770%",
+"770%"
+]
+},
+"11123": {
+"adv": "Increases own ATK by 17% and CRIT Rate by 17%.",
+"adv_lv": [
+"5%",
+"6%",
+"8%",
+"12%",
+"17%",
+"17%"
+]
+},
+"11124": {
+"adv": "Increases own ATK SPD by 33%.",
+"adv_lv": [
+"10%",
+"13%",
+"17%",
+"23%",
+"33%",
+"33%"
+]
+},
+"11126": {
+"adv": "Increases max HP by 28% for Heroes in Rick's row.",
+"adv_lv": [
+"8%",
+"11%",
+"14%",
+"20%",
+"28%",
+"28%"
+]
+},
+"11125": {
+"adv": "Increases Rage Skill DMG by 33%.",
+"adv_lv": [
+"33%",
+"33%",
+"33%",
+"33%"
+]
+},
+"11131": {
+"adv": "Throws a paint bomb, dealing 1320%ATK as AoE DMG to units at the landing point.",
+"adv_lv": [
+"396%",
+"396%",
+"528%",
+"528%",
+"660%",
+"660%",
+"924%",
+"924%",
+"1320%",
+"1320%"
+]
+},
+"11133": {
+"adv": "Increases CRIT Rate of back line Heroes by 23%.",
+"adv_lv": [
+"7%",
+"7%",
+"9%",
+"9%",
+"12%",
+"12%",
+"16%",
+"16%",
+"23%",
+"23%"
+]
+},
+"11134": {
+"adv": "Reduces DMG taken by 10%, and increase ATK by 13%.",
+"adv_lv": [
+"2%",
+"4%",
+"5%",
+"7%",
+"10%"
+]
+},
+"11136": {
+"adv": "Reduces Rage Skill cooldown by 40%.",
+"adv_lv": [
+"17%",
+"21%",
+"25%",
+"32%",
+"40%"
+]
+},
+"11135": {
+"adv": "Increases Rage Skill DMG by 33%.",
+"adv_lv": [
+"33%",
+"33%"
+]
+},
+"11141": {
+"adv": "Crimson roses pierce the air, dealing 1100% ATK as DMG to enemies in their path and at the destination.",
+"adv_lv": [
+"330%",
+"440%",
+"550%",
+"770%",
+"1100%",
+"1100%"
+]
+},
+"11143": {
+"adv": "Basic attacks have a 20% chance to deal 165% ATK as DMG to nearby enemies.",
+"adv_lv": [
+"50%",
+"66%",
+"83%",
+"116%",
+"165%",
+"165%"
+]
+},
+"11144": {
+"adv": "Increases max HP of back line Heroes by 10% and reduces DMG taken by 8%.",
+"adv_lv": [
+"3%",
+"4%",
+"5%",
+"7%",
+"10%",
+"10%"
+]
+},
+"11146": {
+"adv": "Increases own ATK SPD by 33%.",
+"adv_lv": [
+"10%",
+"10%",
+"13%",
+"13%",
+"17%",
+"17%",
+"23%",
+"23%",
+"33%",
+"33%",
+"33%",
+"33%"
+]
+},
+"11145": {
+"adv": "Reduces Rage Skill cooldown by 25%.",
+"adv_lv": [
+"25%",
+"25%",
+"25%",
+"25%"
+]
+},
+"11151": {
+"adv": "Every 15s, grants frontline Heroes a Shield for 5s. The shield absorbs 47% of max HP.",
+"adv_lv": [
+"15%",
+"15%",
+"19%",
+"19%",
+"24%",
+"24%",
+"33%",
+"33%",
+"47%",
+"47%"
+]
+},
+"11153": {
+"adv": "Increases own DEF by 33%.",
+"adv_lv": [
+"10%",
+"13%",
+"17%",
+"23%",
+"33%"
+]
+},
+"11154": {
+"adv": "Increases max HP of frontline Heroes by 28%.",
+"adv_lv": [
+"8%",
+"11%",
+"14%",
+"20%",
+"28%"
+]
+},
+"11156": {
+"adv": "Increases own ATK by 33%.",
+"adv_lv": [
+"10%",
+"10%",
+"13%",
+"13%",
+"17%",
+"17%",
+"23%",
+"23%",
+"33%",
+"33%",
+"10%",
+"13%",
+"17%",
+"23%",
+"33%"
+]
+},
+"11155": {
+"adv": "Reduces Rage Skill cooldown by 25%.",
+"adv_lv": [
+"25%",
+"25%"
+]
+},
+"11161": {
+"adv": "Deals 1000% ATK as DMG to units in a fan-shaped area in front.",
+"adv_lv": [
+"300%",
+"300%",
+"400%",
+"400%",
+"500%",
+"500%",
+"700%",
+"700%",
+"1000%",
+"1000%",
+"1000%",
+"1000%"
+]
+},
+"11163": {
+"adv": "Increases own ATK by 17% and CRIT Rate by 17%.",
+"adv_lv": [
+"5%",
+"7%",
+"8%",
+"12%",
+"17%",
+"17%"
+]
+},
+"11164": {
+"adv": "Reduces own DMG taken by 25%.",
+"adv_lv": [
+"9%",
+"12%",
+"14%",
+"19%",
+"25%",
+"25%",
+"9%",
+"12%",
+"14%",
+"19%",
+"25%",
+"25%",
+"9%",
+"12%",
+"14%",
+"19%",
+"25%",
+"25%",
+"9%",
+"12%",
+"14%",
+"19%",
+"25%",
+"25%",
+"9%",
+"12%",
+"14%",
+"19%",
+"25%",
+"25%",
+"9%",
+"12%",
+"14%",
+"19%",
+"25%",
+"25%",
+"25%"
+]
+},
+"11166": {
+"adv": "Increases ATK SPD of Heroes in Sakura's row by 20%.",
+"adv_lv": [
+"6%",
+"8%",
+"10%",
+"14%",
+"20%",
+"20%",
+"6%",
+"8%",
+"10%",
+"14%",
+"20%",
+"20%",
+"6%",
+"8%",
+"10%",
+"14%",
+"20%",
+"20%"
+]
+},
+"11165": {
+"adv": "Increases Rage Skill DMG by 33%.",
+"adv_lv": [
+"33%",
+"33%"
+]
+},
+"11171": {
+"adv": "Fires a lethal shell in a straight line, dealing 1060% ATK as DMG to enemies in its path and at the destination. Stuns units at the destination for 2s.",
+"adv_lv": [
+"320%",
+"430%",
+"530%",
+"740%",
+"1060%"
+]
+},
+"11173": {
+"adv": "Reduces Rage Skill cooldown by 40%.",
+"adv_lv": [
+"17%",
+"17%",
+"21%",
+"21%",
+"25%",
+"25%",
+"32%",
+"32%",
+"40%",
+"40%"
+]
+},
+"11174": {
+"adv": "Increases ATK of back line Heroes by 12% and reduces DMG taken by 10%.",
+"adv_lv": [
+"4%",
+"5%",
+"6%",
+"8%",
+"12%"
+]
+},
+"11176": {
+"adv": "Increases own max HP by 20% and DEF by 13%.",
+"adv_lv": [
+"6%",
+"8%",
+"10%",
+"14%",
+"20%"
+]
+},
+"11175": {
+"adv": "Increases Rage Skill DMG by 25%.",
+"adv_lv": [
+"25%",
+"25%"
+]
+},
+"11181": {
+"adv": "Randomly launches cyber attacks in front 4 times, dealing 440% ATK as AoE DMG each time.",
+"adv_lv": [
+"132%",
+"132%",
+"176%",
+"176%",
+"220%",
+"220%",
+"308%",
+"308%",
+"440%",
+"440%",
+"440%",
+"440%"
+]
+},
+"11183": {
+"adv": "Increases own ATK by 33%.",
+"adv_lv": [
+"10%",
+"13%",
+"17%",
+"23%",
+"33%",
+"33%"
+]
+},
+"11184": {
+"adv": "Increases CRIT Rate of back line Heroes by 23%.",
+"adv_lv": [
+"7%",
+"9%",
+"12%",
+"16%",
+"23%",
+"23%",
+"7%",
+"9%",
+"12%",
+"16%",
+"23%",
+"23%",
+"23%",
+"23%"
+]
+},
+"11186": {
+"adv": "Reduces Rage Skill cooldown by 40%.",
+"adv_lv": [
+"17%",
+"21%",
+"25%",
+"32%",
+"40%",
+"40%",
+"40%"
+]
+},
+"11185": {
+"adv": "Randomly launches cyber attacks in front 6 times, dealing 500% ATK as AoE DMG each time.",
+"adv_lv": [
+"500%",
+"500%",
+"500%",
+"500%",
+"500%",
+"500%",
+"500%",
+"500%",
+"500%",
+"500%",
+"500%",
+"500%"
+]
+},
+"11191": {
+"adv": "A laser cuts through, dealing 924% ATK as DMG to units in a rectangular area in front, and knocks back and stuns the enemy for 2s. ",
+"adv_lv": [
+"277%",
+"277%",
+"370%",
+"370%",
+"462%",
+"462%",
+"647%",
+"647%",
+"924%",
+"924%"
+]
+},
+"11193": {
+"adv": "Reduces DMG taken by frontline Heroes by 16%.",
+"adv_lv": [
+"4%",
+"6%",
+"8%",
+"12%",
+"16%"
+]
+},
+"11194": {
+"adv": "Basic attacks have a 20% chance to deal 165% ATK as DMG to nearby enemies.",
+"adv_lv": [
+"50%",
+"66%",
+"83%",
+"116%",
+"165%"
+]
+},
+"11196": {
+"adv": "Increases ATK SPD of back line Heroes by 20%",
+"adv_lv": [
+"6%",
+"6%",
+"8%",
+"8%",
+"10%",
+"10%",
+"14%",
+"14%",
+"20%",
+"20%"
+]
+},
+"11195": {
+"adv": "Increases Rage Skill DMG by 33%.",
+"adv_lv": [
+"33%"
+]
+},
+"11201": {
+"adv": "Deal 1100% ATK as DMG to units in a rectangular area in front.",
+"adv_lv": [
+"300%",
+"300%",
+"400%",
+"400%",
+"600%",
+"600%",
+"800%",
+"800%",
+"1100%",
+"1100%",
+"1100%",
+"1100%",
+"300%",
+"400%",
+"600%",
+"800%",
+"1100%",
+"1100%",
+"1100%"
+]
+},
+"11203": {
+"adv": "Increases own ATK by 33%.",
+"adv_lv": [
+"10%",
+"13%",
+"17%",
+"23%",
+"33%",
+"33%"
+]
+},
+"11204": {
+"adv": "Recovers an additional 330% ATK as HP when using a Rage Skill. ",
+"adv_lv": [
+"99%",
+"132%",
+"165%",
+"231%",
+"330%",
+"330%"
+]
+},
+"11206": {
+"adv": "Increases own CRIT Rate by 33%.",
+"adv_lv": [
+"10%",
+"13%",
+"17%",
+"23%",
+"33%",
+"33%"
+]
+},
+"11205": {
+"adv": "Reduces Rage Skill cooldown by 25%.",
+"adv_lv": [
+"25%",
+"25%"
+]
+},
+"11211": {
+"adv": "Deal 1100% ATK as DMG to units in a rectangular area in front.",
+"adv_lv": [
+"300%",
+"300%",
+"400%",
+"400%",
+"600%",
+"600%",
+"800%",
+"800%",
+"1100%",
+"1100%",
+"1100%",
+"1100%",
+"1100%",
+"1100%"
+]
+},
+"11213": {
+"adv": "Increases own ATK by 33%.",
+"adv_lv": [
+"10%",
+"13%",
+"17%",
+"23%",
+"33%",
+"33%"
+]
+},
+"11214": {
+"adv": "Recovers an additional 330% ATK as HP when using a Rage Skill. ",
+"adv_lv": [
+"99%",
+"132%",
+"165%",
+"231%",
+"330%",
+"330%",
+"330%"
+]
+},
+"11216": {
+"adv": "Increases own CRIT Rate by 33%.",
+"adv_lv": [
+"10%",
+"13%",
+"17%",
+"23%",
+"33%",
+"33%",
+"33%"
+]
+},
+"11215": {
+"adv": "Reduces Rage Skill cooldown by 25%.",
+"adv_lv": [
+"25%",
+"25%"
+]
+},
+"11221": {
+"adv": "A laser cuts through, dealing 924% ATK as DMG to units in a rectangular area in front, and knocks back and stuns the enemy for 2s. ",
+"adv_lv": [
+"277%",
+"370%",
+"462%",
+"647%",
+"924%"
+]
+},
+"11223": {
+"adv": "Reduces DMG taken by frontline Heroes by 16%.",
+"adv_lv": [
+"4%",
+"6%",
+"8%",
+"12%",
+"16%"
+]
+},
+"11224": {
+"adv": "Basic attacks have a 20% chance to deal 165% ATK as DMG to nearby enemies.",
+"adv_lv": [
+"50%",
+"66%",
+"83%",
+"116%",
+"165%"
+]
+},
+"11226": {
+"adv": "Increases ATK SPD of back line Heroes by 20%",
+"adv_lv": [
+"6%",
+"8%",
+"10%",
+"14%",
+"20%"
+]
+},
+"11225": {
+"adv": "Increases Rage Skill DMG by 33%.",
+"adv_lv": [
+"33%"
+]
+},
+"11231": {
+"adv": "A laser cuts through, dealing 924% ATK as DMG to units in a rectangular area in front, and knocks back and stuns the enemy for 2s. ",
+"adv_lv": [
+"277%",
+"370%",
+"462%",
+"647%",
+"924%"
+]
+},
+"11233": {
+"adv": "Reduces DMG taken by frontline Heroes by 16%.",
+"adv_lv": [
+"4%",
+"6%",
+"8%",
+"12%",
+"16%"
+]
+},
+"11234": {
+"adv": "Basic attacks have a 20% chance to deal 165% ATK as DMG to nearby enemies.",
+"adv_lv": [
+"50%",
+"66%",
+"83%",
+"116%",
+"165%"
+]
+},
+"11236": {
+"adv": "Increases ATK SPD of back line Heroes by 20%",
+"adv_lv": [
+"6%",
+"8%",
+"10%",
+"14%",
+"20%"
+]
+},
+"11235": {
+"adv": "Increases Rage Skill DMG by 33%.",
+"adv_lv": [
+"33%"
+]
+},
+"11241": {
+"adv": "Deal 1100% ATK as DMG to units in a rectangular area in front.",
+"adv_lv": [
+"300%",
+"300%",
+"400%",
+"400%",
+"600%",
+"600%",
+"800%",
+"800%",
+"1100%",
+"1100%",
+"1100%",
+"1100%",
+"300%",
+"400%",
+"600%",
+"800%",
+"1100%",
+"1100%"
+]
+},
+"11243": {
+"adv": "Increases own ATK by 33%.",
+"adv_lv": [
+"10%",
+"13%",
+"17%",
+"23%",
+"33%",
+"33%"
+]
+},
+"11244": {
+"adv": "Recovers an additional 330% ATK as HP when using a Rage Skill. ",
+"adv_lv": [
+"99%",
+"132%",
+"165%",
+"231%",
+"330%",
+"330%",
+"330%"
+]
+},
+"11246": {
+"adv": "Increases own CRIT Rate by 33%.",
+"adv_lv": [
+"10%",
+"13%",
+"17%",
+"23%",
+"33%",
+"33%"
+]
+},
+"11245": {
+"adv": "Reduces Rage Skill cooldown by 25%.",
+"adv_lv": [
+"25%",
+"25%",
+"25%",
+"25%",
+"25%",
+"25%"
+]
+},
+"11251": {
+"adv": "A laser cuts through, dealing 924% ATK as DMG to units in a rectangular area in front, and knocks back and stuns the enemy for 2s. ",
+"adv_lv": [
+"277%",
+"277%",
+"370%",
+"370%",
+"462%",
+"462%",
+"647%",
+"647%",
+"924%",
+"924%"
+]
+},
+"11253": {
+"adv": "Reduces DMG taken by frontline Heroes by 16%.",
+"adv_lv": [
+"4%",
+"4%",
+"6%",
+"6%",
+"8%",
+"8%",
+"12%",
+"12%",
+"16%",
+"16%",
+"4%",
+"6%",
+"8%",
+"12%",
+"16%",
+"4%",
+"6%",
+"8%",
+"12%",
+"16%",
+"4%",
+"6%",
+"8%",
+"12%",
+"16%"
+]
+},
+"11254": {
+"adv": "Basic attacks have a 20% chance to deal 165% ATK as DMG to nearby enemies.",
+"adv_lv": [
+"50%",
+"66%",
+"83%",
+"116%",
+"165%"
+]
+},
+"11256": {
+"adv": "Increases ATK SPD of back line Heroes by 20%",
+"adv_lv": [
+"6%",
+"8%",
+"10%",
+"14%",
+"20%"
+]
+},
+"11255": {
+"adv": "Increases Rage Skill DMG by 33%.",
+"adv_lv": [
+"33%",
+"33%"
+]
+},
+"12011": {
+"adv": "Throws 3 fans, dealing 840% ATK as DMG to units in a rectangular area in front. When enemies are hit, reduces their MOV SPD by 30% for 3s.",
+"adv_lv": [
+"252%",
+"336%",
+"420%",
+"588%",
+"840%"
+]
+},
+"12013": {
+"adv": "When attacked, deals 300% ATK as DMG to nearby units, and knocks back and stuns the enemy for 2s. This effect can be triggered only once in 10s.",
+"adv_lv": [
+"90%",
+"120%",
+"150%",
+"210%",
+"300%"
+]
+},
+"12014": {
+"adv": "Reduces Rage Skill cooldown by 38%.",
+"adv_lv": [
+"15%",
+"19%",
+"23%",
+"30%",
+"38%"
+]
+},
+"12016": {
+"adv": "Increases ATK of back line Heroes by 21%.",
+"adv_lv": [
+"6%",
+"8%",
+"11%",
+"15%",
+"21%"
+]
+},
+"12015": {
+"adv": "Increases CRIT Rate by 5% and ATK by 5% for back line Heroes.",
+"adv_lv": [
+"5%"
+]
+},
+"12021": {
+"adv": "Summons Eri, who remains for 8s. Eri inherits 100% of Marco's ATK. In addition to single-target attacks, Eri throws grenades to deal 350% ATK as AoE DMG.",
+"adv_lv": [
+"8",
+"8",
+"8",
+"8",
+"8"
+]
+},
+"12023": {
+"adv": "Increases CRIT Rate of back line Heroes by 21%.",
+"adv_lv": [
+"6%",
+"8%",
+"11%",
+"15%",
+"21%"
+]
+},
+"12024": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"10",
+"112%",
+"10",
+"112%",
+"10",
+"112%",
+"10",
+"112%",
+"10",
+"112%"
+]
+},
+"12026": {
+"adv": "Increases own ATK by 15% and ATK SPD by 15%.",
+"adv_lv": [
+"5%",
+"6%",
+"8%",
+"11%",
+"15%"
+]
+},
+"12025": {
+"adv": "Reduces Rage Skill cooldown by 10% and increases the duration Eri remains to 10s.",
+"adv_lv": [
+"10%"
+]
+},
+"12031": {
+"adv": "Generates an electrostatic field, dealing 1200% ATK as AoE DMG, pulling enemies together, and stuns them for 1s.",
+"adv_lv": [
+"360%",
+"480%",
+"600%",
+"840%",
+"1200%"
+]
+},
+"12033": {
+"adv": "Increases max HP by 26% for Heroes in Jack's row.",
+"adv_lv": [
+"8%",
+"10%",
+"13%",
+"18%",
+"26%"
+]
+},
+"12034": {
+"adv": "Reduces DMG taken by 8%, and increase ATK by 15%.",
+"adv_lv": [
+"2%",
+"3%",
+"4%",
+"5%",
+"8%"
+]
+},
+"12036": {
+"adv": "Reduces Rage Skill cooldown by 38%.",
+"adv_lv": [
+"15%",
+"19%",
+"23%",
+"30%",
+"38%"
+]
+},
+"12035": {
+"adv": "Increases Rage Skill DMG by 30%, and increases Stun duration to 2s.",
+"adv_lv": [
+"30%"
+]
+},
+"12045": {
+"adv": "Basic attacks have a 20% chance to deal 100% ATK as DMG to nearby enemies.",
+"adv_lv": [
+"100%",
+"100%"
+]
+},
+"50011": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"50021": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"5003": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"5018": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"5022": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"50261": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"50281": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"50291": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"50301": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"50311": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"50321": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"50341": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"50371": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"50372": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"50373": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"50381": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"50382": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"50383": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"50331": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"50332": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"50333": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"50391": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"50392": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"50401": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"50402": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"50841": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"50843": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"50851": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"50853": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+},
+"50012": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"112%"
+]
+},
+"50971": {
+"adv": "Throws grenades at 3 random enemies in front, dealing 112% ATK as AoE DMG.",
+"adv_lv": [
+"112%",
+"112%",
+"112%",
+"112%",
+"112%"
+]
+}
+}

@@ -84,6 +84,7 @@
   .mtbar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--surface-3); margin-top: 4px; } .mtbar i { display: block; }
   .mtsplit { font-size: .7rem; color: var(--muted); line-height: 1.35; }
   @media (max-width: 700px) { .mtt-in { grid-template-columns: repeat(2, 1fr); } }
+  .adv { margin-top: 5px; padding-top: 5px; border-top: 1px dashed var(--line); color: var(--muted); } .adv small { color: var(--muted); } .bt { font-size: .8em; }
   [hidden] { display: none !important; }
   .gcmp { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch; }
   .gcmp.ghead { font: 700 .8rem system-ui; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; } .gcmp.ghead b { color: var(--text); font-size: 1rem; }
@@ -154,7 +155,7 @@
       <button type="button" class="fchip" data-t="rage" aria-pressed="false">⚡ Rage</button>
     </div>
     <p class="disc">Numbers are max skill level. Picking a type sorts by its value, biggest first. Active (Rage) skills are about half as strong when the hero is the deputy (the game says so for damage; healing is treated the same here).</p>
-    <div class="tw"><table><thead><tr><th>Hero</th><th>Skill</th><th>What it does</th><th>Numbers</th><th>Where</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="tw"><table><thead><tr><th>Hero</th><th>Skill</th><th>What it does (⚔ Battle · 🧭 Adventure)</th><th>Numbers</th><th>Where</th></tr></thead><tbody id="rows"></tbody></table></div>
   </section>
 
   <section id="v-mt" hidden>
@@ -226,14 +227,14 @@
     HS.forEach(h => { if (oo && !owned.has(h.sl)) return; h.skills.forEach(s => {
       if (TYPE && !(TYPE === 'heal' ? heal(s) : s[TYPE])) return;
       if (cx === 'field' ? ['garrison', 'siege', 'rally'].includes(s.ctx) : cx && s.ctx !== cx) return;
-      if (qq && !(h.name + ' ' + s.name + ' ' + s.text).toLowerCase().includes(qq)) return;
+      if (qq && !(h.name + ' ' + s.name + ' ' + s.text + ' ' + (s.adv || '')).toLowerCase().includes(qq)) return;
       rows.push({ h, s }); }); });
     rows.sort((a, b) => val(b.s, TYPE) - val(a.s, TYPE) || a.h.name.localeCompare(b.h.name));
     document.getElementById('cnt').textContent = `${rows.length} skills`;
     document.getElementById('rows').innerHTML = rows.map(({ h, s }) => `<tr>
       <td><div class="hero">${img(h.sl, 'ic')}<div>${esc(h.name)}${owned.has(h.sl) ? ' <span class="own">OWNED</span>' : ''}<small>${esc(h.rar)} · ${esc(h.troop)}</small></div></div></td>
       <td><div class="skn">${sImg(s.icon)}<div>${esc(s.name)}<small>${esc(s.kind)}${s.kind === 'Active' ? ' · halved as deputy' : ''}</small></div></div></td>
-      <td>${esc(s.text)}</td><td>${tags(s) || '<span class="muted">–</span>'}</td><td><span class="tg x">${CTX[s.ctx] || s.ctx}</span>${s.part ? `<br><small class="muted">part only in ${s.part}</small>` : ''}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">No skills match.</td></tr>';
+      <td><span class="bt">⚔</span> ${esc(s.text)}${s.adv ? `<div class="adv"><span class="bt">🧭</span> ${esc(s.adv)}${s.adv_lv && s.adv_lv.length > 1 ? ` <small>(by level: ${s.adv_lv.map(esc).join(' / ')})</small>` : ''}</div>` : ''}</td><td>${tags(s) || '<span class="muted">–</span>'}</td><td><span class="tg x">${CTX[s.ctx] || s.ctx}</span>${s.part ? `<br><small class="muted">part only in ${s.part}</small>` : ''}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">No skills match.</td></tr>';
   }
   document.getElementById('types').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; TYPE = b.dataset.t;
     document.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); listRender(); };
@@ -313,7 +314,7 @@
     // [SKILLS] skill icons with a hover / tap tooltip (L = leader's skill, D = deputy's; ½ = deputy's Rage skill at half)
     const chip = u => { const k = u.s.hf || u.s.hpct || u.s.heff ? 'h' : u.s.zd || u.s.dmg ? 'z' : 'd', who = u.dep ? 'Deputy' : 'Leader', h = BY[u.dep ? r_A : r_L];
       const tag = u.off ? 'Not used in Memory Trip' : k === 'h' ? 'Counts: healing / support' : k === 'z' ? 'Counts: zombie killing' : 'Counts: survival';
-      return `<span class="mski k-${k}${u.off ? ' off' : ''}" tabindex="0" data-tip="${esc(`${u.s.name} · ${who}${h ? ` (${h.name})` : ''} · ${u.s.kind}${u.f < 1 && !u.off ? ' · half strength as deputy' : ''}\n${tag}\n${u.s.text}`)}"><img loading="lazy" src="${u.s.icon}" alt="${esc(u.s.name)}" onerror="this.style.visibility='hidden'">${u.off ? '' : `<b>${u.f < 1 ? '½' : '✓'}</b>`}</span>`; };
+      return `<span class="mski k-${k}${u.off ? ' off' : ''}" tabindex="0" data-tip="${esc(`${u.s.name} · ${who}${h ? ` (${h.name})` : ''} · ${u.s.kind}${u.f < 1 && !u.off ? ' · half strength as deputy' : ''}\n${tag}\n⚔ Battle: ${u.s.text}${u.s.adv ? `\n🧭 Adventure: ${u.s.adv}` : ''}`)}"><img loading="lazy" src="${u.s.icon}" alt="${esc(u.s.name)}" onerror="this.style.visibility='hidden'">${u.off ? '' : `<b>${u.f < 1 ? '½' : '✓'}</b>`}</span>`; };
     // [SKILLS · MT] two rows: every skill of the leader, then every skill of the deputy; the ones that count are lit, the rest dimmed
     const skRows = r => [[r.L, false], [r.A, true]].map(([sl, dep]) => { const h = BY[sl]; if (!h) return '';
       const used = new Map(r.used.filter(u => u.dep === dep).map(u => [u.s, u]));

@@ -70,7 +70,7 @@
   .sk img { width: 100%; height: 100%; object-fit: cover; border-radius: 6px; display: block; }
   .sk.k-awakening { border-color: #ffb020; box-shadow: 0 0 6px #ffb02066; } .sk.k-active { border-color: #ff6b4a99; }
   .sk:hover, .sk:focus { border-color: #fff; }
-  .sk:hover::after, .sk:focus::after { content: attr(data-tip); white-space: pre-line; position: absolute; z-index: 50; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); width: 270px;
+  .sk:hover::after, .sk:focus::after { content: attr(data-tip); white-space: pre-line; position: absolute; z-index: 50; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); width: 300px;
     background: #0c0c14f2; border: 1px solid #5a5068; border-radius: 8px; padding: 8px 10px; font: 500 .76rem/1.4 system-ui; color: #e8e0f0; text-align: left; box-shadow: 0 8px 24px #000c; pointer-events: none; }
   .sk:hover::before, .sk:focus::before { content: ''; position: absolute; z-index: 51; left: 50%; bottom: calc(100% + 3px); transform: translateX(-50%); border: 5px solid transparent; border-top-color: #5a5068; }
 </style>
@@ -132,8 +132,8 @@
   // [RANK CHANGE 6] the hero's skills as icons, hover (or tap) for what each does. Data: window.DLS_SKICONS (build.py skicons_js)
   const escA = t => String(t).replace(/&/g, `&amp;`).replace(/"/g, `&quot;`).replace(/</g, `&lt;`);
   const KIND = { active: `Rage skill`, passive: `Passive`, awakening: `Awakening` };
-  const skills = sl => { const L = (window.DLS_SKICONS || {})[sl] || []; return L.length ? `<div class="sks">${L.map(([f, n, k, d]) =>
-    `<span class="sk k-${k}" tabindex="0" data-tip="${escA(`${n} · ${KIND[k] || k}\n${d}`)}"><img loading="lazy" src="${f}" alt="${escA(n)}" onerror="this.style.visibility='hidden'"></span>`).join(``)}</div>` : ``; };
+  const skills = sl => { const L = (window.DLS_SKICONS || {})[sl] || []; return L.length ? `<div class="sks">${L.map(([f, n, k, d, adv]) =>
+    `<span class="sk k-${k}" tabindex="0" data-tip="${escA(`${n} · ${KIND[k] || k}\n⚔ Battle: ${d}${adv ? `\n🧭 Adventure: ${adv}` : ``}`)}"><img loading="lazy" src="${f}" alt="${escA(n)}" onerror="this.style.visibility='hidden'"></span>`).join(``)}</div>` : ``; };
   const slot = (label, sl) => `<div class="slot"><span class="lbl">${label}</span><div class="heroes">${hero(sl)}${mvB(sl)}</div>${skills(sl)}</div>`;
   const squad = (a, b) => `<div class="squad">${slot(`Leader`, a)}<span class="plus" aria-hidden="true">+</span>${slot(`Assistant`, b)}</div>`;
 
