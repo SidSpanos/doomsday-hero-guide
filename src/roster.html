@@ -392,6 +392,19 @@
   body.iv-on .wrap > :not(header):not(.subtabs):not(#iv) { display: none !important; }
   body.bv-on .wrap > :not(header):not(.subtabs):not(#bv) { display: none !important; }
   /* [ROSTER CHANGE 46] Beasts */
+  .btl-wrap { display: grid; gap: 8px; margin: 0 0 18px; } .btl-h { margin: 0; font-size: 1.15rem; } .btl-p { margin: 0; color: var(--muted); font-size: .84rem; }
+  .btl-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  #btl.tl { display: grid; gap: 3px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--surface-2); }
+  #btl .tlr { display: grid; grid-template-columns: 84px 1fr; min-height: 112px; }
+  #btl .tlr > b { display: grid; place-items: center; text-align: center; font: 900 1.3rem/1 system-ui; color: #111; }
+  #btl .tlr > div { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; align-content: flex-start; background: #15161a; }
+  #btl .tlr.empty > div::after { content: '—'; color: var(--muted); padding: 36px 8px; font-size: .8rem; }
+  .bth { position: relative; width: 92px; text-align: center; font: 600 .7rem/1.15 system-ui; color: var(--text); cursor: pointer; background: none; border: 0; padding: 0; }
+  .bth .bpic { position: relative; display: block; width: 84px; height: 84px; margin: 0 auto 3px; border-radius: 10px; overflow: hidden; border: 2px solid var(--g); background: radial-gradient(circle at 50% 70%, color-mix(in srgb, var(--g) 28%, #111) 0%, #0b0b12 78%); }
+  .bth.own .bpic { box-shadow: 0 0 0 2px #fff6 inset; } .bth .bpic img { width: 100%; height: 100%; object-fit: contain; }
+  .bth .bpic img.el { position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; } .bth .gr { position: absolute; right: 3px; top: 3px; font-size: .58rem; padding: 2px 4px; }
+  .bth .mv { position: absolute; left: 3px; bottom: 2px; font-size: .7rem; }
+  @media (max-width: 560px) { #btl .tlr { grid-template-columns: 54px 1fr; } .bth { width: 74px; } .bth .bpic { width: 68px; height: 68px; } }
   .bv-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 12px; }
   .bv-bar .lab { margin-right: 4px; }
   .bv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
@@ -2113,7 +2126,11 @@
       .sort((a, b) => b.quality - a.quality || (a.sort || 0) - (b.sort || 0) || a.id - b.id);
     const chip = (k, v, lbl) => `<button type="button" class="chip" data-bvf="${k}:${v}" aria-pressed="${String(BV_F[k]) === String(v)}">${lbl}</button>`;
     const elIc = n => { const e = Object.values(BD.elements || {}).find(x => x.name === n); return e ? `<img src="${e.badge.small}" alt="" style="width:16px;height:16px;vertical-align:-3px"> ` : ``; };
-    box.innerHTML = `<div class="bv-bar"><span class="lab">Element</span>${els.map(e => chip(`el`, e, e === `all` ? `All` : elIc(e) + e)).join(``)}</div>
+    box.innerHTML = `<div class="btl-wrap"><h3 class="btl-h">Beast tier list</h3>
+        <p class="btl-p">Starts from the tier list you shared. Drag a beast to another row to make it yours (saved in this browser); click one to open its page. Beasts that weren't in that list wait in the <b>Beasts</b> row.</p>
+        <div class="btl-bar"><span id="btl-io"></span><button type="button" class="tlio" id="btl-reset" hidden></button></div>
+        <div class="tl" id="btl"></div></div>
+      <div class="bv-bar"><span class="lab">Element</span>${els.map(e => chip(`el`, e, e === `all` ? `All` : elIc(e) + e)).join(``)}</div>
       <div class="bv-bar"><span class="lab">Grade</span>${grs.map(g => chip(`gr`, g, g === `all` ? `All` : g)).join(``)}
         <span class="lab" style="margin-left:10px">Show</span>${chip(`own`, false, `Every beast`)}${chip(`own`, true, `Owned only (${bOwned.size})`)}</div>
       <div class="bv-grid">${list.map(b => { const [g, c] = bG(b); return `<div class="bc${bOwned.has(b.id) ? ` own` : ``}" style="--g:${c}" data-bvopen="${b.id}" role="button" tabindex="0">
@@ -2121,6 +2138,23 @@
         <b>${bEsc(b.name)}${b.rare ? ` <span title="Rare beast">✦</span>` : ``}</b><small>${bEsc(b.element)} · ${bEsc(b.family)}${b.clips && b.clips.length ? ` · 🎞 3D` : ``}</small>
         <div class="tags">${(b.labels || []).map(l => `<span>${bEsc(l)}</span>`).join(``)}</div>
         <button type="button" class="ob" data-bvown="${b.id}">${bOwned.has(b.id) ? `✓ Owned` : `+ Mark as owned`}</button></div>`; }).join(``) || `<p class="muted">No beast matches.</p>`}</div>`;
+    btlRender();
+  }
+  // [ROSTER CHANGE 47] beast tier list (drag rows like the Deep Dive tier list). Default = the list Sid shared 2026-12-08.
+  const BTIERS = [[`S`, `#ff7f7f`], [`A`, `#ffbf7f`], [`B`, `#ffdf7f`], [`C`, `#ffff7f`], [`Trash`, `#bfff7f`], [`Beasts`, `#ff7fff`]];
+  const BTL_DEF = [[83, 84, 61, 82, 60, 51], [52, 81, 55, 59], [54, 53], [27, 28, 56], [2, 1, 3, 13, 11, 12, 24, 22, 25, 21, 26, 23], []];
+  function btlRender() {
+    const el = document.getElementById(`btl`); if (!el || typeof dlsTierOwn !== `function`) return;
+    const ids = new Set(BD.beasts.map(b => String(b.id))), placed = new Set(BTL_DEF.flat().map(String));
+    const auto = BTL_DEF.map(r => r.map(String).filter(k => ids.has(k)));
+    auto[auto.length - 1] = auto[auto.length - 1].concat([...ids].filter(k => !placed.has(k)));
+    const own = dlsTierOwn(`dls-beast-tiers`), mine = new Set(own.moved()), lay = own.apply(auto), by = Object.fromEntries(BD.beasts.map(b => [String(b.id), b]));
+    el.innerHTML = BTIERS.map(([n, c], i) => `<div class="tlr${lay[i].length ? `` : ` empty`}"><b style="background:${c}">${n}</b><div>${lay[i].map(k => { const b = by[k], [g, gc] = bG(b);
+      return `<button type="button" class="bth${bOwned.has(b.id) ? ` own` : ``}" data-k="${k}" data-bvopen="${b.id}" style="--g:${gc}" title="${bEsc(b.name)} · ${g} · ${bEsc(b.element)}${mine.has(k) ? ` · moved by you` : ``}">
+        <span class="bpic"><img src="${b.head}" alt="" onerror="if(this.dataset.f)this.remove();else{this.dataset.f=1;this.src='${b.battle_head}'}"><img class="el" src="${(b.badge || {}).small || ``}" alt="" onerror="this.remove()"><span class="gr">${g}</span>${mine.has(k) ? `<span class="mv">✋</span>` : ``}</span>${bEsc(b.name)}</button>`; }).join(``)}</div></div>`).join(``);
+    dlsTierDrag(el, (k, t, o) => { own.save(k, t, o); btlRender(); });
+    const rb = document.getElementById(`btl-reset`); rb.hidden = !mine.size; rb.textContent = `↺ Reset to the shared list (${mine.size} moved)`; rb.onclick = () => { own.reset(); btlRender(); };
+    if (typeof dlsTierIO === `function`) dlsTierIO({ bar: document.getElementById(`btl-io`), store: `dls-beast-tiers`, label: `Beasts`, tiers: BTIERS.map(t => t[0]), rows: () => lay, name: k => (by[k] || {}).name || k, onChange: btlRender });
   }
   function bvPage(box, b) {
     const [g, c] = bG(b), L = b.levels || [], mx = L.length || 1, run = BV_RUN;
