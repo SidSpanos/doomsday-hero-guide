@@ -287,7 +287,7 @@ def _skills():  # [BUILD CHANGE 31] every Elite/Legendary skill with parsed numb
                 elif kd == 'Shield': d['sh'] += v
                 elif kd == 'Rage': d['rage'] += v
                 elif kd == 'Damage factor' and x.get('type') in ('Active', 'Awakened'): d['dmg'] = max(d['dmg'], v)
-            if x.get('type') == 'Awakened' and not comps: continue   # awakening notes without numbers: the text is in the base skill
+            # awakening notes without numbers are kept too (shown as the 5th icon; they carry no tags)
             sk.append(d)
         out.append({'sl': sl, 'name': h['name'], 'rar': h.get('rarity', ''), 'troop': h.get('squadType', ''), 'gid': gid, 'trees': tal.get(h['id'], {}).get('trees', []), 'skills': sk})
     return {'TREE': TREE, 'H': out}

@@ -99,6 +99,11 @@
   .hp-it { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; font: 600 .82rem system-ui; padding: 4px 6px; border: 0; border-radius: 5px; background: none; color: var(--text); cursor: pointer; } .hp-it:hover { background: var(--surface-2); }
   .hp-it small { margin-left: auto; color: var(--muted); font-weight: 500; font-size: .68rem; } .hp-sec { font: 700 .64rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 6px 6px 2px; }
   .mski { width: 32px !important; height: 32px !important; }
+  .skrow { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; } .skwho { width: 74px; flex: none; font: 700 .58rem/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .skwho b { display: block; font: 600 .7rem/1.2 system-ui; letter-spacing: 0; text-transform: none; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mski:not(.off).k-h { box-shadow: 0 0 8px #3ddc8488; } .mski:not(.off).k-z { box-shadow: 0 0 8px #ff6b4a88; } .mski:not(.off).k-d { box-shadow: 0 0 8px #5aa9ff88; }
+  .mski.off { border-color: var(--line) !important; } .mski.off img { opacity: .35; filter: grayscale(.8); }
+  .mtkey { display: flex; flex-wrap: wrap; gap: 10px; font-size: .74rem; color: var(--muted); } .mtkey i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
   .gcmp > * { min-width: 0; }
   @media (max-width: 1100px) { .grow { grid-template-columns: 96px 1fr; gap: 8px; padding: 6px 8px 6px 6px; } .gpair { width: 92px; height: 80px; } .glead { width: 72px; height: 72px; } .gdep { width: 40px; height: 40px; }
     .gsc { grid-template-columns: 1fr; gap: 4px; } .gsc .gtot { text-align: left; } .gsc td:nth-child(2) { display: none; } .hp-btn { min-width: 0; } .mski { width: 28px !important; height: 28px !important; } }
@@ -162,6 +167,7 @@
       </div>
       <p class="muted" id="mtt-note" style="font-size:.84rem"></p>
     </div>
+    <div class="mtkey"><span><i style="background:#3ddc84"></i>Healing / support skill that counts</span><span><i style="background:#ff6b4a"></i>Zombie-killing skill that counts</span><span><i style="background:#5aa9ff"></i>Survival skill that counts</span><span><i style="background:#555"></i>Dimmed = doesn't help in Memory Trip</span><span>½ = deputy's Rage skill at half strength</span></div>
     <!-- [SKILLS] kiting tip -->
     <div class="disc kite"><span class="ic q4 kite-ic" data-icon="park-dong-wook"></span><div><b style="color:var(--text)">Kiting tip: Park Dong-wook.</b> His Crippling Blow gives <b>+35% Travel Speed for 10s after leaving a battle</b> (+50% once awakened), on top of +30% DMG to zombies and the Zombie Hunter tree. Hit a group, pull out before it surrounds you, let the heal tick, then go back in. The speed burst gets you out and back before the zombies catch up, so you lose fewer troops per stage. The score doesn't count this, so he can be worth more than his number here.</div></div>
     <div class="gline" id="mt-out"></div>
@@ -300,7 +306,13 @@
     const best = (beam[0] || { sq: [] }).sq.sort((a, b) => b.score - a.score);
     // [SKILLS] skill icons with a hover / tap tooltip (L = leader's skill, D = deputy's; ½ = deputy's Rage skill at half)
     const chip = u => { const k = u.s.hf || u.s.hpct || u.s.heff ? 'h' : u.s.zd || u.s.dmg ? 'z' : 'd', who = u.dep ? 'Deputy' : 'Leader', h = BY[u.dep ? r_A : r_L];
-      return `<span class="mski k-${k}" tabindex="0" data-tip="${esc(`${u.s.name} · ${who}${h ? ` (${h.name})` : ''} · ${u.s.kind}${u.f < 1 ? ' · half strength as deputy' : ''}\n${u.s.text}`)}"><img loading="lazy" src="${u.s.icon}" alt="${esc(u.s.name)}" onerror="this.style.visibility='hidden'"><b>${u.dep ? 'D' : 'L'}${u.f < 1 ? '½' : ''}</b></span>`; };
+      const tag = u.off ? 'Not used in Memory Trip' : k === 'h' ? 'Counts: healing / support' : k === 'z' ? 'Counts: zombie killing' : 'Counts: survival';
+      return `<span class="mski k-${k}${u.off ? ' off' : ''}" tabindex="0" data-tip="${esc(`${u.s.name} · ${who}${h ? ` (${h.name})` : ''} · ${u.s.kind}${u.f < 1 && !u.off ? ' · half strength as deputy' : ''}\n${tag}\n${u.s.text}`)}"><img loading="lazy" src="${u.s.icon}" alt="${esc(u.s.name)}" onerror="this.style.visibility='hidden'">${u.off ? '' : `<b>${u.f < 1 ? '½' : '✓'}</b>`}</span>`; };
+    // [SKILLS · MT] two rows: every skill of the leader, then every skill of the deputy; the ones that count are lit, the rest dimmed
+    const skRows = r => [[r.L, false], [r.A, true]].map(([sl, dep]) => { const h = BY[sl]; if (!h) return '';
+      const used = new Map(r.used.filter(u => u.dep === dep).map(u => [u.s, u]));
+      r_L = r.L; r_A = r.A;
+      return `<div class="skrow"><span class="skwho">${dep ? 'Deputy' : 'Leader'}<b>${esc(h.name)}</b></span>${h.skills.map(sk => chip(used.get(sk) || { s: sk, dep, f: 1, off: true })).join('')}</div>`; }).join('');
     let r_L = '', r_A = '';
     // [SKILLS · MT VS] compact cards like the Roster: suggestion on the left, your own lineup on the right (pickers + green ▲ on the better number)
     let VS = []; try { VS = JSON.parse(localStorage.getItem('dls-mt-vs') || '[]') || []; } catch (e) {}
@@ -308,7 +320,7 @@
     const up = (a, o, k) => o && a[k] > o[k] + 1e-9 ? ' <b class="gup">▲</b>' : '';
     const card = (r, o) => { const M = met(r); r_L = r.L; r_A = r.A;
       const tree = `${[r.L, r.A].includes('park-dong-wook') ? `<span class="tg c kchip" title="+35% Travel Speed for 10s after leaving a battle (+50% awakened): hit, pull out, heal, go back in"><span class="mi">${window.dlsImg ? dlsImg('park-dong-wook', '') : ''}</span>Kiting</span>` : ''}${r.zh ? '<span class="tg z">Tree · Zombie Hunter</span>' : r.sup ? '<span class="tg h">Tree · Support</span>' : '<span class="tg x">No ZH / Support tree</span>'}`;
-      return `<div class="srcs">${tree}</div><div class="srcs">${r.used.map(chip).join('') || '<span class="muted">no zombie or healing skills</span>'}</div>
+      return `<div class="srcs">${tree}</div>${skRows(r)}
         <div class="gsc"><div class="gtot">${r.score}${up(M, o, 'score')}<small>score</small></div><table>
           <tr><td>Kill</td><td>${n0(r.t.zd)}% zombies · DMG ${n0(r.t.dmg)}</td><td>${n0(r.kill)}${up(M, o, 'kill')}</td></tr>
           <tr><td>Heal</td><td>Heal ${n0(r.t.hf)}${r.t.hpct ? ` + ${n0(r.t.hpct)}% of DMG` : ''} · +${n0(r.t.heff)}%</td><td>${n0(r.hl)}${up(M, o, 'hl')}</td></tr>
