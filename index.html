@@ -16087,6 +16087,8 @@ window.dlsTalentTree = function (cfg) {
   .name { font-weight: 700; font-size: 0.98rem; line-height: 1.2; }
   .card .name { cursor: pointer; } .card .name:hover { text-decoration: underline; color: var(--ok); }
   .tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .srcics { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; } .srcics img { width: 30px; height: 30px; object-fit: contain; border-radius: 6px; background: #0006; cursor: help; }
+  .srct { font: 600 .6rem/1.1 system-ui; padding: 3px 5px; border-radius: 4px; border: 1px solid var(--line-2); color: var(--muted); cursor: help; }
   .tag { font: 700 0.64rem/1 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; padding: 4px 6px; border-radius: 3px; border: 1px solid currentColor; }
   .t-rider { color: var(--rider); } .t-infantry { color: var(--infantry); } .t-ranged { color: var(--ranged); } .t-avoid { color: var(--avoid); }
   .r-elite { color: var(--elite); } .r-legendary { color: var(--legendary); }
@@ -16997,6 +16999,7 @@ window.dlsTalentTree = function (cfg) {
             &lt;span class=&quot;tag r-${h.rarity.toLowerCase()}&quot;&gt;${rarLabel(h)}&lt;/span&gt;${arenaUse(h.file) ? `&lt;span class=&quot;tag t-arena&quot; title=&quot;${window.DLS_ARENA.use[h.file]} of ${window.DLS_ARENA.N} captured Arena of Glory top players&quot;&gt;⚔ Meta ${Math.round(arenaUse(h.file) * 100)}%&lt;/span&gt;` : ``}${h.game &amp;&amp; h.game.skins.length &gt; 1 ? `&lt;span class=&quot;tag t-skin&quot; title=&quot;${h.game.skins.length} skins&quot;&gt;🎨 Skins&lt;/span&gt;` : ``}
             ${h.guides.map(g =&gt; `&lt;span class=&quot;tag g-tag&quot;&gt;${g === `Notes` ? `Legendaries` : g === `Farm` ? `Farming` : g}&lt;/span&gt;`).join(``)}
           &lt;/div&gt;
+          ${srcIcons(h.file)}
           ${window.dlsHeroYours &amp;&amp; dlsHeroYours(h.file) ? `&lt;div class=&quot;dls-yours&quot; title=&quot;Your level, stars and skill levels&quot;&gt;✏ ${dlsHeroYours(h.file)}&lt;/div&gt;` : ``}
           &lt;button type=&quot;button&quot; class=&quot;sheet-btn&quot; data-sheet=&quot;${h.file}&quot;&gt;📄 ${SHEETS[h.file] ? `Character sheet` : `Sheet (blank)`}&lt;/button&gt;
           ${window.DLS_HMETA &amp;&amp; DLS_HMETA[h.file] ? `&lt;button type=&quot;button&quot; class=&quot;sheet-btn&quot; data-edit=&quot;${h.file}&quot;&gt;✏ ${dlsHeroYours(h.file) ? `Edit my level, stars &amp; skills` : `Set my level, stars &amp; skills`}&lt;/button&gt;` : ``}  &lt;!-- [ROSTER CHANGE 37] hero editor --&gt;
@@ -17327,6 +17330,15 @@ window.dlsTalentTree = function (cfg) {
   const srcNote = n =&gt; { const N = SOURCE_NOTES[n]; if (!N) return ``;
     return `&lt;div class=&quot;srcnote&quot;&gt;&lt;b&gt;${esc(n)}&lt;/b&gt; · ${N.text}&lt;div class=&quot;srcrows&quot;&gt;${N.rows.map(([r, v]) =&gt; `&lt;span&gt;&lt;i&gt;${r}&lt;/i&gt;${v} fragments&lt;/span&gt;`).join(``)}&lt;/div&gt;&lt;/div&gt;`; };
   // [ROSTER CHANGE 40] the game&#x27;s &quot;Obtain from&quot; sources for a hero (any of its forms), by name
+  // [ROSTER CHANGE 49] source icons (icons/source/) for the hero cards. Sources without an icon show as a short text chip.
+  const SRC_ICON = { &#x27;All-Star Night&#x27;: `all-star_night`, &#x27;Daily Booster Pack&#x27;: `daily_booster`, &#x27;Leader Roulette&#x27;: `leader_roulette`, &#x27;Lucky Roulette&#x27;: `lucky_roulette`,
+    &#x27;Memory Store&#x27;: `memory_store`, &#x27;Police Station&#x27;: `police_station`, &quot;Sara&#x27;s Request&quot;: `sara&#x27;s_request`, &#x27;Wall of Titan&#x27;: `wall_of_titan_doomsday`, &#x27;KOF in Doomsday&#x27;: `kof_in_doomsday`, &#x27;Lucky Gacha&#x27;: `lucky_gacha` };
+  // event-only heroes the game&#x27;s obtain list doesn&#x27;t name (Sid, 2026-12-08)
+  const SRC_EXTRA = { &#x27;sara-vandermeer&#x27;: [`Sara&#x27;s Request`], &#x27;eren-yeager&#x27;: [`Wall of Titan`], &#x27;mai-shiranui&#x27;: [`KOF in Doomsday`] };
+  const sourcesOf = file =&gt; [...new Set([...obtainOf(file), ...(SRC_EXTRA[file] || [])])];
+  const srcIcons = file =&gt; { const L = sourcesOf(file); return L.length ? `&lt;div class=&quot;srcics&quot;&gt;${L.map(n =&gt; SRC_ICON[n]
+      ? `&lt;img src=&quot;icons/source/${SRC_ICON[n]}.png&quot; alt=&quot;${esc(n)}&quot; title=&quot;Obtain from: ${esc(n)}&quot; loading=&quot;lazy&quot; onerror=&quot;this.outerHTML=&#x27;&lt;span class=&amp;quot;srct&amp;quot;&gt;${esc(n).replace(/&#x27;/g, ``)}&lt;/span&gt;&#x27;&quot;&gt;`
+      : `&lt;span class=&quot;srct&quot; title=&quot;Obtain from: ${esc(n)}&quot;&gt;${esc(n)}&lt;/span&gt;`).join(``)}&lt;/div&gt;` : ``; };
   function obtainOf(file) {
     const g = typeof GBY !== `undefined` &amp;&amp; GBY[file]; if (!g || typeof OBTAIN === `undefined`) return [];
     const ids = [g.strategy, ...(g.forms || []).map(f =&gt; f.strategy)].filter(Boolean).flatMap(st =&gt; st.obtain_jump_ids || []);

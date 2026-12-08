@@ -72,6 +72,8 @@
   .name { font-weight: 700; font-size: 0.98rem; line-height: 1.2; }
   .card .name { cursor: pointer; } .card .name:hover { text-decoration: underline; color: var(--ok); }
   .tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .srcics { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; } .srcics img { width: 30px; height: 30px; object-fit: contain; border-radius: 6px; background: #0006; cursor: help; }
+  .srct { font: 600 .6rem/1.1 system-ui; padding: 3px 5px; border-radius: 4px; border: 1px solid var(--line-2); color: var(--muted); cursor: help; }
   .tag { font: 700 0.64rem/1 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; padding: 4px 6px; border-radius: 3px; border: 1px solid currentColor; }
   .t-rider { color: var(--rider); } .t-infantry { color: var(--infantry); } .t-ranged { color: var(--ranged); } .t-avoid { color: var(--avoid); }
   .r-elite { color: var(--elite); } .r-legendary { color: var(--legendary); }
@@ -977,6 +979,7 @@
             <span class="tag r-${h.rarity.toLowerCase()}">${rarLabel(h)}</span>${arenaUse(h.file) ? `<span class="tag t-arena" title="${window.DLS_ARENA.use[h.file]} of ${window.DLS_ARENA.N} captured Arena of Glory top players">⚔ Meta ${Math.round(arenaUse(h.file) * 100)}%</span>` : ``}${h.game && h.game.skins.length > 1 ? `<span class="tag t-skin" title="${h.game.skins.length} skins">🎨 Skins</span>` : ``}
             ${h.guides.map(g => `<span class="tag g-tag">${g === `Notes` ? `Legendaries` : g === `Farm` ? `Farming` : g}</span>`).join(``)}
           </div>
+          ${srcIcons(h.file)}
           ${window.dlsHeroYours && dlsHeroYours(h.file) ? `<div class="dls-yours" title="Your level, stars and skill levels">✏ ${dlsHeroYours(h.file)}</div>` : ``}
           <button type="button" class="sheet-btn" data-sheet="${h.file}">📄 ${SHEETS[h.file] ? `Character sheet` : `Sheet (blank)`}</button>
           ${window.DLS_HMETA && DLS_HMETA[h.file] ? `<button type="button" class="sheet-btn" data-edit="${h.file}">✏ ${dlsHeroYours(h.file) ? `Edit my level, stars & skills` : `Set my level, stars & skills`}</button>` : ``}  <!-- [ROSTER CHANGE 37] hero editor -->
@@ -1307,6 +1310,15 @@
   const srcNote = n => { const N = SOURCE_NOTES[n]; if (!N) return ``;
     return `<div class="srcnote"><b>${esc(n)}</b> · ${N.text}<div class="srcrows">${N.rows.map(([r, v]) => `<span><i>${r}</i>${v} fragments</span>`).join(``)}</div></div>`; };
   // [ROSTER CHANGE 40] the game's "Obtain from" sources for a hero (any of its forms), by name
+  // [ROSTER CHANGE 49] source icons (icons/source/) for the hero cards. Sources without an icon show as a short text chip.
+  const SRC_ICON = { 'All-Star Night': `all-star_night`, 'Daily Booster Pack': `daily_booster`, 'Leader Roulette': `leader_roulette`, 'Lucky Roulette': `lucky_roulette`,
+    'Memory Store': `memory_store`, 'Police Station': `police_station`, "Sara's Request": `sara's_request`, 'Wall of Titan': `wall_of_titan_doomsday`, 'KOF in Doomsday': `kof_in_doomsday`, 'Lucky Gacha': `lucky_gacha` };
+  // event-only heroes the game's obtain list doesn't name (Sid, 2026-12-08)
+  const SRC_EXTRA = { 'sara-vandermeer': [`Sara's Request`], 'eren-yeager': [`Wall of Titan`], 'mai-shiranui': [`KOF in Doomsday`] };
+  const sourcesOf = file => [...new Set([...obtainOf(file), ...(SRC_EXTRA[file] || [])])];
+  const srcIcons = file => { const L = sourcesOf(file); return L.length ? `<div class="srcics">${L.map(n => SRC_ICON[n]
+      ? `<img src="icons/source/${SRC_ICON[n]}.png" alt="${esc(n)}" title="Obtain from: ${esc(n)}" loading="lazy" onerror="this.outerHTML='<span class=&quot;srct&quot;>${esc(n).replace(/'/g, ``)}</span>'">`
+      : `<span class="srct" title="Obtain from: ${esc(n)}">${esc(n)}</span>`).join(``)}</div>` : ``; };
   function obtainOf(file) {
     const g = typeof GBY !== `undefined` && GBY[file]; if (!g || typeof OBTAIN === `undefined`) return [];
     const ids = [g.strategy, ...(g.forms || []).map(f => f.strategy)].filter(Boolean).flatMap(st => st.obtain_jump_ids || []);
