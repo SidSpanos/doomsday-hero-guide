@@ -118,6 +118,11 @@
   td.l { text-align: left; }
   /* [/COMBAT CHANGE 2] */
   @media (max-width: 860px) { .chart-wrap, .radar-wrap { grid-template-columns: 1fr; } }
+  /* [COMBAT CHANGE 2] */
+  .sp-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; } .sp-cols ol { margin: 6px 0 0; padding-left: 20px; } .sp-cols small { color: var(--muted); }
+  .dr-in { display: flex; flex-wrap: wrap; gap: 10px; } .dr-in label { display: grid; gap: 2px; font-size: .75rem; color: var(--muted); }
+  .dr-in input { width: 100px; background: #1e1e30; border: 1px solid #5a5068; color: inherit; border-radius: 4px; padding: 5px 7px; font: inherit; }
+  .dr-out { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-top: 12px; } .dr-out div { background: #1e1e30; border-radius: 6px; padding: 10px; } .dr-out .win { outline: 2px solid #3ddc84; }
 </style>
 </head>
 <body>
@@ -291,6 +296,55 @@
       </ul>
     </div>
   </section>
+
+  <!-- [COMBAT CHANGE 2] Stat priority, Rider pairs, diminishing returns, move-speed cuts: Z - Syndicate [SYND] tips, reworded -->
+  <section>
+    <header><h2><span class="num">06</span>Rider stat priority · by role</h2>
+      <p class="muted" style="margin:0">Riders' base <b>DEF is ~5.5% higher than their ATK</b>, and ATK is their weakest stat. Garrison Riders get a lot from DEF.</p></header>
+    <div class="panel">
+      <div class="sp-cols">
+        <div><b>🛡 Garrison</b><ol><li>Squad DMG Reduction</li><li>Squad DMG</li><li>Block, then Lethality <small>(honing gives what it gives, but Block counts more in garrison)</small></li><li>Basic Attack DMG <small>(Refinery only)</small></li><li>DEF / ATK <small>(lean DEF in Refinery if your Garage/Armaments are ATK-heavy, and the reverse)</small></li></ol></div>
+        <div><b>⚔ Rally / Field</b><ol><li>Squad DMG</li><li>Basic Attack DMG</li><li>Lethality</li><li>ATK</li><li>Squad DMG Reduction</li><li>Block</li><li>DEF</li></ol></div>
+      </div>
+      <ul class="tips" style="margin-top:10px">
+        <li><strong>Skill DMG</strong> fits anywhere, but it's hard to target: it mostly comes from Equipment Parts and Refinery base attributes.</li>
+        <li><strong>Field / counter / flank rally:</strong> go roughly <b>75% offense, 25% defense</b>. Killing faster is your sustain.</li>
+        <li><strong>Garrison / tank rally:</strong> keep a <b>2 : 1</b> ratio. Every 2 upgrades into your focus (damage or tank), put 1 into the other. A pure tank that never hits back still loses by attrition. Ranged can lean harder into damage.</li>
+        <li><strong>Why Chasey works:</strong> most heroes and talents cut <i>skill</i> damage, far fewer cut <i>basic attack</i> damage, so a basic-attack hero slips through.</li>
+      </ul>
+      <h3 style="margin:14px 0 6px;font-size:1rem">Rider pairs that work</h3>
+      <table><tr><th>Pair</th><th>Why</th></tr>
+        <tr><td><b>Chasey + Felix</b></td><td>The proven pair: single-target damage with sustain. With Rick alone it shreds Ranged marches.</td></tr>
+        <tr><td><b>Rick + Isabella</b></td><td>Isabella's Rage regen keeps Rick's basic-attack triggers running nearly nonstop, and her +25% skill DMG hits 3 of Rick's 5 skills.</td></tr>
+        <tr><td><b>Janet + Eren</b></td><td>Eren's AOE and Janet's Graffiti procs on every basic attack during 4 s of high mobility. More targets burn the 5 stacks faster, usually inside 3 s.</td></tr>
+        <tr><td><b>Daryl + Claude</b></td><td>A tanky support march that still threatens AOE. Daryl is one of 3 Riders with DEF on his skills, so he lives long enough to keep Claude's debuff up.</td></tr></table>
+      <p class="cr" style="margin:10px 0 0;font-size:.78rem;color:var(--muted)">Source: <b>Z – Syndicate [SYND]</b> community tips (Jan 2026), reworded for this guide. Thanks!</p>
+    </div>
+  </section>
+  <section>
+    <header><h2><span class="num">07</span>Diminishing returns · ATK or DEF?</h2>
+      <p class="muted" style="margin:0">The same % boost is worth less on a stat that's already high. Enter your numbers (base = white, bonus = green in the game) and see which gives the bigger real gain.</p></header>
+    <div class="panel">
+      <div class="dr-in">
+        <label>Base ATK <input type="number" id="dr-ba" value="219"></label><label>Bonus ATK <input type="number" id="dr-xa" value="500"></label>
+        <label>Base DEF <input type="number" id="dr-bd" value="231"></label><label>Bonus DEF <input type="number" id="dr-xd" value="600"></label>
+        <label>Boost % <input type="number" id="dr-p" value="15"></label></div>
+      <div id="dr-out" class="dr-out"></div>
+      <p class="note" style="margin:8px 0 0">Defaults are the example from the tip (Rider base stats, 500 bonus ATK, 600 bonus DEF): DEF adds more raw points, but ATK gives the bigger % jump.</p>
+      <p class="cr" style="margin:10px 0 0;font-size:.78rem;color:var(--muted)">Source: <b>Z – Syndicate [SYND]</b> community tips (Jan 2026), reworded for this guide. Thanks!</p>
+    </div>
+  </section>
+  <section>
+    <header><h2><span class="num">08</span>Move-speed cuts · worth more than they look</h2></header>
+    <div class="panel">
+      <p>A speed cut works like Squad DMG Reduction: it removes more the faster the enemy already is. Example: base 150 speed, +7.5% hone → 161.25. Your 15% cut takes <b>22.5</b> off the base but <b>24.2</b> off the honed speed, and stacking more cuts compounds it.</p>
+      <ul class="tips" style="margin-top:8px">
+        <li><strong>Your own move speed still wins on its own</strong>: talents and hones give it 100% uptime, while most cuts need a rage skill or a proc.</li>
+        <li><strong>Run both.</strong> A speed-cut talent or transcend skill beats a small flat stat bump, because when it fires it decides the chase.</li>
+      </ul>
+      <p class="cr" style="margin:10px 0 0;font-size:.78rem;color:var(--muted)">Source: <b>Z – Syndicate [SYND]</b> community tips (May 2026), reworded for this guide. Thanks!</p>
+    </div>
+  </section>
 </div>
 
 <script>
@@ -453,6 +507,13 @@
 
   select(`infantry`);
   pickEnemy(`ranged`);
+
+  // [COMBAT CHANGE 2] diminishing returns: +p% of BASE added to (base + bonus)
+  function drCalc() { const v = id => +document.getElementById(id).value || 0, p = v(`dr-p`) / 100;
+    const row = (n, b, x) => { const add = b * p, tot = b + x; return { n, add, tot, pct: tot ? add / tot * 100 : 0 }; };
+    const r = [row(`ATK`, v(`dr-ba`), v(`dr-xa`)), row(`DEF`, v(`dr-bd`), v(`dr-xd`))], best = r[0].pct >= r[1].pct ? 0 : 1;
+    document.getElementById(`dr-out`).innerHTML = r.map((x, i) => `<div class="${i === best ? `win` : ``}"><b>+${v(`dr-p`)}% ${x.n}</b><br>+${x.add.toFixed(1)} points on ${x.tot.toLocaleString()} = <b>+${x.pct.toFixed(1)}%</b> real gain${i === best ? ` ✓ bigger` : ``}</div>`).join(``); }
+  [`dr-ba`, `dr-xa`, `dr-bd`, `dr-xd`, `dr-p`].forEach(id => document.getElementById(id).addEventListener(`input`, drCalc)); drCalc();
 </script>
 </body>
 </html>

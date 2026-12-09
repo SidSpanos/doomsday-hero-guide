@@ -163,6 +163,9 @@
   .fmk-pick { margin-top: 6px; width: 100%; font: 600 .85rem system-ui; padding: 7px 8px; border-radius: 6px; border: 1px solid var(--zh); background: var(--surface-2); color: var(--text); }
   .fmk-exp { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #10301f; border: 1px solid var(--good); color: var(--good); font: 800 .62rem/1 var(--mono); }
   .fmk-split { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 600 .8rem/1.2 system-ui; } .fmk-split i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  /* [FARM CHANGE 9] */
+  .gx-in { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-bottom: 10px; } .gx-in label { display: grid; gap: 2px; font-size: .75rem; color: var(--muted); }
+  .gx-in input { width: 130px; background: #1e1e30; border: 1px solid #5a5068; color: inherit; border-radius: 4px; padding: 5px 7px; font: inherit; } .gx-v { font-weight: 700; font-size: .9rem; }
 </style>
 </head>
 <body>
@@ -316,6 +319,36 @@
         </tbody>
       </table>
       <p class="note" style="margin-top:10px;">Your Peggy + Cynthia fight already earned +13% EXP over Liam + Raigoro at Lv15, so some boost exists in that march too. Worth checking which hero carries it.</p>
+    </div>
+  </section>
+
+  <!-- [FARM CHANGE 9] Gathering speed vs bonus + 2x voucher, Z - Syndicate [SYND] tips, reworded -->
+  <section>
+    <header><h2><span class="num">08</span>Gathering · Refinery speed vs bonus</h2><p class="sub" style="margin:0;">Aim for <b>120–140% Gathering Speed</b> together with <b>20–30% Gathering Bonus</b>. Speed helps a lot at first, then flattens out while your bonus yield collapses.</p></header>
+    <div class="panel" style="overflow-x:auto;">
+      <div class="gx-in"><label>Your Gathering Speed % <input type="number" id="gx-s" placeholder="e.g. 130"></label><label>Your Gathering Bonus % <input type="number" id="gx-b" placeholder="e.g. 25"></label><span id="gx-v" class="gx-v"></span></div>
+      <table>
+        <thead><tr><th>Setup (full Lv7 food node)</th><th>Speed</th><th>Bonus</th><th>Time</th><th>Total</th><th>Per minute</th></tr></thead>
+        <tbody>
+          <tr><td>Bonus-heavy</td><td>59.2%</td><td>56.7%</td><td>1:16:45</td><td>3,961</td><td>51.6</td></tr>
+          <tr><td>Hybrid, bonus-leaning</td><td>104.1%</td><td>44.7%</td><td>1:12:36</td><td>3,924</td><td>54.0</td></tr>
+          <tr style="color:#3ddc84"><td><b>Hybrid, speed-leaning ✓</b></td><td>152.0%</td><td>25.3%</td><td>1:08:40</td><td>4,766</td><td><b>69.4</b></td></tr>
+          <tr><td>Speed-heavy</td><td>188.6%</td><td>11.0%</td><td>1:06:01</td><td>2,516</td><td>38.1</td></tr>
+        </tbody>
+      </table>
+      <p class="note" style="margin-top:8px;">The fastest setup only saved ~2.5 minutes over the best one but lost almost half the resources.</p>
+      <p class="cr" style="margin:10px 0 0;font-size:.78rem;color:var(--muted)">Source: <b>Z – Syndicate [SYND]</b> community tips (May 2026), reworded for this guide. Thanks!</p>
+    </div>
+  </section>
+  <section>
+    <header><h2><span class="num">09</span>Tip · save a 2× voucher for later</h2></header>
+    <div class="panel">
+      <ol style="margin:0;padding-left:20px">
+        <li>In <b>Unite for Rewards</b>, make a trio team, but <b>don't tap the 2× voucher</b> (top right).</li>
+        <li>An unclaimed voucher lands in your <b>inbox</b> when the event ends.</li>
+        <li>Tap <b>☆ Star</b> on that mail to move it to the <b>Book</b> tab, so you can't claim it by accident.</li>
+        <li>Tap the voucher only when you need it: it lasts <b>72 h</b> once claimed.</li></ol>
+      <p class="cr" style="margin:10px 0 0;font-size:.78rem;color:var(--muted)">Source: <b>Z – Syndicate [SYND]</b> community tips (May 2026), reworded for this guide. Thanks!</p>
     </div>
   </section>
 </div>
@@ -607,6 +640,18 @@
   myFarm();
   (document.getElementById(`cap`) || {}).addEventListener && document.getElementById(`cap`).addEventListener(`input`, myFarm);
   window.addEventListener(`storage`, e => { if ([`dls-owned`, `dls-focus`, `dls-track-auto`].includes(e.key)) { myFarm(); if (window.fmkDraw) fmkDraw(); } });
+</script>
+
+<script>
+  // [FARM CHANGE 9] gathering target check (120-140% speed, 20-30% bonus)
+  (() => { const s = document.getElementById(`gx-s`), b = document.getElementById(`gx-b`), o = document.getElementById(`gx-v`);
+    const k = `dls-gather`; try { const j = JSON.parse(localStorage.getItem(k) || `{}`); if (j.s) s.value = j.s; if (j.b) b.value = j.b; } catch (e) {}
+    const f = () => { const S = +s.value, B = +b.value; try { localStorage.setItem(k, JSON.stringify({ s: s.value, b: b.value })); } catch (e) {}
+      if (!s.value && !b.value) { o.textContent = ``; return; }
+      const m = []; if (s.value) m.push(S < 120 ? `speed low (+${120 - S}% to 120)` : S > 140 ? `speed past 140%: swap some speed for bonus` : `speed ✓`);
+      if (b.value) m.push(B < 20 ? `bonus low (+${20 - B}% to 20)` : B > 30 ? `bonus past 30%: swap some for speed` : `bonus ✓`);
+      o.textContent = m.join(` · `); o.style.color = m.every(x => x.endsWith(`✓`)) ? `#3ddc84` : `#ffe04a`; };
+    s.addEventListener(`input`, f); b.addEventListener(`input`, f); f(); })();
 </script>
 </body>
 </html>

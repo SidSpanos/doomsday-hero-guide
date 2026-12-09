@@ -387,6 +387,14 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   .tic .troop-ic { width: 1.25em; height: 1.25em; object-fit: contain; margin: 0; }
   .pick .pl { display: inline-flex; align-items: center; justify-content: center; }
   .pick .tic { width: 22px; } .pick .tic .troop-ic { width: 22px; height: 22px; }
+  /* [GEAR CHANGE 8/9] rare hone + workshop order */
+  .htab { width: 100%; border-collapse: collapse; font-size: .85rem; } .htab td, .htab th { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line, #302840); }
+  .htab th { font: 700 .66rem/1.2 ui-monospace, monospace; text-transform: uppercase; color: var(--muted, #a098b0); }
+  .hdev { display: flex; flex-wrap: wrap; gap: 6px; font-size: .85rem; } .hdev span { background: #1e1e30; border-radius: 4px; padding: 4px 8px; } .hdev small { color: var(--muted, #a098b0); }
+  .hcols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; font-size: .85rem; } .hcols ol { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+  .hcols .tt { display: block; } .tg { font: 800 .66rem/1 ui-monospace, monospace; padding: 2px 5px; border-radius: 3px; color: #111; }
+  .tg.s2 { background: #ff4d6d; } .tg.s1 { background: #ffb020; } .tg.a { background: #3ddc84; }
+  .wsteps { margin: 0; padding-left: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 4px 16px; font-size: .88rem; }
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body data-troop=&quot;infantry&quot;&gt;
@@ -427,6 +435,37 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
       &lt;div class=&quot;aslot&quot; data-arm=&quot;boots&quot; style=&quot;left:28%;top:76%&quot;&gt;&lt;div class=&quot;ring&quot;&gt;&lt;svg viewBox=&quot;0 0 48 48&quot;&gt;&lt;path d=&quot;M14 6h12v20l12 6c2 1 3 3 3 5v3H9V10z&quot;/&gt;&lt;path d=&quot;M14 14h6M14 19h6&quot;/&gt;&lt;/svg&gt;&lt;/div&gt;&lt;span class=&quot;lbl&quot;&gt;Boots&lt;/span&gt;&lt;select class=&quot;arar&quot; aria-label=&quot;Item rarity&quot;&gt;&lt;option value=&quot;&quot;&gt;— none&lt;/option&gt;&lt;option value=&quot;green&quot;&gt;Green&lt;/option&gt;&lt;option value=&quot;blue&quot;&gt;Blue&lt;/option&gt;&lt;option value=&quot;purple&quot;&gt;Purple&lt;/option&gt;&lt;option value=&quot;red&quot;&gt;Red&lt;/option&gt;&lt;option value=&quot;gold&quot;&gt;Gold&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
       &lt;div class=&quot;aslot&quot; data-arm=&quot;pants&quot; style=&quot;left:78%;top:76%&quot;&gt;&lt;div class=&quot;ring&quot;&gt;&lt;svg viewBox=&quot;0 0 48 48&quot;&gt;&lt;path d=&quot;M14 6h20l2 36h-8l-4-22-4 22h-8z&quot;/&gt;&lt;path d=&quot;M14 12h20&quot;/&gt;&lt;/svg&gt;&lt;/div&gt;&lt;span class=&quot;lbl&quot;&gt;Pants&lt;/span&gt;&lt;select class=&quot;arar&quot; aria-label=&quot;Item rarity&quot;&gt;&lt;option value=&quot;&quot;&gt;— none&lt;/option&gt;&lt;option value=&quot;green&quot;&gt;Green&lt;/option&gt;&lt;option value=&quot;blue&quot;&gt;Blue&lt;/option&gt;&lt;option value=&quot;purple&quot;&gt;Purple&lt;/option&gt;&lt;option value=&quot;red&quot;&gt;Red&lt;/option&gt;&lt;option value=&quot;gold&quot;&gt;Gold&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
     &lt;/div&gt;&lt;/div&gt;
+
+    &lt;!-- [GEAR CHANGE 8] Rare hone order, from Z - Syndicate [SYND] community tips (Sid OK&#x27;d republishing, 2026-12-09) --&gt;
+    &lt;div class=&quot;panel hone&quot;&gt;
+      &lt;h2 style=&quot;margin:0 0 6px&quot;&gt;Rare hone order&lt;/h2&gt;
+      &lt;h3 class=&quot;ws-h&quot; style=&quot;margin-top:8px&quot;&gt;Superb armaments · 5th slot&lt;/h3&gt;
+      &lt;table class=&quot;htab&quot;&gt;&lt;tr&gt;&lt;th&gt;Role&lt;/th&gt;&lt;th&gt;Order&lt;/th&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;td&gt;Standard / Garrison / Tank Rally&lt;/td&gt;&lt;td&gt;Weapon → Chest → Pants → Helmet or Backpack → &lt;s&gt;Boots&lt;/s&gt; (skip)&lt;/td&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;td&gt;Counter / Flank Rally&lt;/td&gt;&lt;td&gt;Weapon → Chest → Pants → skip Boots, Helmet and Backpack&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+      &lt;p class=&quot;note&quot; style=&quot;margin:8px 0 0&quot;&gt;Rolled a &lt;b&gt;5% Squad DMG&lt;/b&gt; or &lt;b&gt;5% Squad DMG Reduction&lt;/b&gt; in the 5th slot? Then you can skip rare-honing the devices entirely.&lt;/p&gt;
+      &lt;h3 class=&quot;ws-h&quot;&gt;Armament devices · rare hone?&lt;/h3&gt;
+      &lt;div class=&quot;hdev&quot;&gt;&lt;span&gt;✅ EM Turret&lt;/span&gt;&lt;span&gt;✅ IE Augmenter&lt;/span&gt;&lt;span&gt;✅ War Drone&lt;/span&gt;&lt;span&gt;✅ Comms Radar&lt;/span&gt;&lt;span title=&quot;Worth it only on a hero that heals every 6 s (e.g. Ethan): the Rage regen lines up&quot;&gt;⛔ Optic Camo Net &lt;small&gt;(only for a 6-second healer like Ethan)&lt;/small&gt;&lt;/span&gt;&lt;/div&gt;
+      &lt;h3 class=&quot;ws-h&quot;&gt;New superb sets · which slot first&lt;/h3&gt;
+      &lt;div class=&quot;hcols&quot;&gt;
+        &lt;div&gt;&lt;b class=&quot;tt&quot;&gt;🛡️ Infantry · Odysseus Returns&lt;/b&gt;
+          &lt;ol&gt;&lt;li&gt;&lt;span class=&quot;tg s2&quot;&gt;S+&lt;/span&gt; &lt;b&gt;Boots&lt;/b&gt;: the War Drone debuff on 3 targets, 3 s on a 6 s timer (50% uptime)&lt;/li&gt;
+          &lt;li&gt;&lt;span class=&quot;tg s1&quot;&gt;S&lt;/span&gt; &lt;b&gt;Weapon&lt;/b&gt;: +9% Infantry Squad DMG. Lower than Ranged&#x27;s 12%, but it boosts basic, skill and counter damage&lt;/li&gt;
+          &lt;li&gt;&lt;span class=&quot;tg s1&quot;&gt;S&lt;/span&gt; &lt;b&gt;Vest&lt;/b&gt;: +20% ATK and 15 Rage/s for 3 s every 6 s. &lt;b&gt;S+ with Cassius in garrison&lt;/b&gt;: it lines up with his 3 s of continuous damage&lt;/li&gt;
+          &lt;li&gt;&lt;span class=&quot;tg s1&quot;&gt;S&lt;/span&gt; &lt;b&gt;Pants&lt;/b&gt; (rally / garrison; A for field): −8% skill DMG taken below 50% squad size&lt;/li&gt;
+          &lt;li&gt;&lt;span class=&quot;tg a&quot;&gt;A&lt;/span&gt; &lt;b&gt;Helmet&lt;/b&gt;: −8% Squad DMG taken, but only after you&#x27;re hit&lt;/li&gt;
+          &lt;li&gt;&lt;span class=&quot;tg a&quot;&gt;A&lt;/span&gt; &lt;b&gt;Backpack&lt;/b&gt;: +20% ATK while Rage is over 50%&lt;/li&gt;&lt;/ol&gt;&lt;/div&gt;
+        &lt;div&gt;&lt;b class=&quot;tt&quot;&gt;🎯 Ranged · Section 9&lt;/b&gt;
+          &lt;ol&gt;&lt;li&gt;&lt;span class=&quot;tg s2&quot;&gt;S+&lt;/span&gt; &lt;b&gt;Boots&lt;/b&gt;: the War Drone debuff on 3 targets, 50% uptime&lt;/li&gt;
+          &lt;li&gt;&lt;span class=&quot;tg s1&quot;&gt;S&lt;/span&gt; &lt;b&gt;Weapon&lt;/b&gt;: +12% AOE DMG (most Ranged rage skills are AOE in the field)&lt;/li&gt;
+          &lt;li&gt;&lt;span class=&quot;tg s1&quot;&gt;S&lt;/span&gt; &lt;b&gt;Vest&lt;/b&gt;: +20% ATK and 15 Rage/s, 50% uptime. Pairs with low-Rage procs (Sophie) and Rage regen (Louis)&lt;/li&gt;
+          &lt;li&gt;&lt;span class=&quot;tg s1&quot;&gt;S&lt;/span&gt; &lt;b&gt;Pants&lt;/b&gt;: +8% skill DMG when the target is below 50% squad size, an &quot;execute&quot; that also splashes nearby marches&lt;/li&gt;
+          &lt;li&gt;&lt;span class=&quot;tg a&quot;&gt;A&lt;/span&gt; &lt;b&gt;Helmet&lt;/b&gt;: −8% Squad DMG taken, but only after you&#x27;re hit&lt;/li&gt;
+          &lt;li&gt;&lt;span class=&quot;tg a&quot;&gt;A&lt;/span&gt; &lt;b&gt;Backpack&lt;/b&gt;: +20% DEF while Rage is over 50%&lt;/li&gt;&lt;/ol&gt;&lt;/div&gt;
+        &lt;div&gt;&lt;b class=&quot;tt&quot;&gt;🏍️ Rider&lt;/b&gt;&lt;p class=&quot;note&quot; style=&quot;margin:6px 0 0&quot;&gt;No new set covered yet.&lt;/p&gt;&lt;/div&gt;
+      &lt;/div&gt;
+      &lt;p class=&quot;cr&quot; style=&quot;margin:10px 0 0;font-size:.78rem;color:var(--muted)&quot;&gt;Source: &lt;b&gt;Z – Syndicate [SYND]&lt;/b&gt; community tips (Jan–Aug 2026); &lt;a href=&quot;https://youtu.be/RUiwxI1oOeQ&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot; style=&quot;color:#8ab4f8&quot;&gt;armament tier video&lt;/a&gt;, reworded for this guide. Thanks!&lt;/p&gt;
+    &lt;/div&gt;
   &lt;/div&gt;
   &lt;div id=&quot;gv-ws&quot; hidden&gt;
     &lt;div class=&quot;panel ws-why&quot;&gt;&lt;h2 style=&quot;margin:0 0 6px&quot;&gt;Stick with one troop type&lt;/h2&gt;
@@ -456,6 +495,20 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     &lt;h3 class=&quot;ws-h&quot;&gt;Vehicle parts&lt;/h3&gt;
     &lt;div class=&quot;ws-parts&quot; id=&quot;ws-parts&quot;&gt;&lt;/div&gt;
     &lt;p class=&quot;note&quot; style=&quot;margin:10px 0 0&quot;&gt;Parts listed are the Bourbon 1500&#x27;s. Other parts show the same troop lines once you have them: check the green (helps) and red (cuts) lines in the game.&lt;/p&gt;
+
+    &lt;!-- [GEAR CHANGE 9] Workshop upgrade order + Roxaurell&#x27;s cost worksheet, from Z - Syndicate [SYND] tips --&gt;
+    &lt;div class=&quot;panel wsorder&quot;&gt;
+      &lt;h2 style=&quot;margin:0 0 6px&quot;&gt;Upgrade order&lt;/h2&gt;
+      &lt;p class=&quot;note&quot; style=&quot;margin:0 0 8px&quot;&gt;The point is cost vs stats. Early levels are cheap, so leapfrog: push your main type, bring the others up, then go again.&lt;/p&gt;
+      &lt;ol class=&quot;wsteps&quot;&gt;
+        &lt;li&gt;Every slot to &lt;b&gt;Tier 3&lt;/b&gt;&lt;/li&gt;&lt;li&gt;&lt;b&gt;Main&lt;/b&gt; troop type to &lt;b&gt;12&lt;/b&gt;&lt;/li&gt;&lt;li&gt;Other types to &lt;b&gt;6&lt;/b&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;b&gt;Main&lt;/b&gt; to &lt;b&gt;16&lt;/b&gt;&lt;/li&gt;&lt;li&gt;Others to &lt;b&gt;12&lt;/b&gt;&lt;/li&gt;&lt;li&gt;&lt;b&gt;Main&lt;/b&gt; to &lt;b&gt;22&lt;/b&gt;&lt;/li&gt;&lt;li&gt;Others to &lt;b&gt;16&lt;/b&gt;&lt;/li&gt;&lt;li&gt;&lt;b&gt;Main&lt;/b&gt; to max&lt;/li&gt;&lt;/ol&gt;
+      &lt;h3 class=&quot;ws-h&quot;&gt;Cost planner&lt;/h3&gt;
+      &lt;p class=&quot;note&quot; style=&quot;margin:0&quot;&gt;Roxaurell&#x27;s &lt;a href=&quot;https://docs.google.com/spreadsheets/d/1RwdcPqraqtFPtlFNac4-7-cnEv4GjTLychsJ_iH0tYE/edit?usp=drivesdk&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot; style=&quot;color:#8ab4f8&quot;&gt;Workshop data sheet&lt;/a&gt;:
+        &lt;b&gt;File → Make a copy&lt;/b&gt;, enter each device&#x27;s current level as &lt;b&gt;X-Y&lt;/b&gt; (level, then 1–5 sub-upgrades), then the level you&#x27;re aiming for.
+        It shows the Blueprints, Premium Metal and High-Carbon Steel needed, plus the Firepower/Protection, ATK/DEF and Might gained (handy for hitting TC point caps).&lt;/p&gt;
+      &lt;p class=&quot;cr&quot; style=&quot;margin:10px 0 0;font-size:.78rem;color:var(--muted)&quot;&gt;Source: &lt;b&gt;Z – Syndicate [SYND]&lt;/b&gt; community tips (Jan 2026); worksheet by &lt;b&gt;Roxaurell&lt;/b&gt;, reworded for this guide. Thanks!&lt;/p&gt;
+    &lt;/div&gt;
   &lt;/div&gt;
 
   &lt;div id=&quot;gv-gear&quot;&gt;
@@ -4519,6 +4572,11 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   td.l { text-align: left; }
   /* [/COMBAT CHANGE 2] */
   @media (max-width: 860px) { .chart-wrap, .radar-wrap { grid-template-columns: 1fr; } }
+  /* [COMBAT CHANGE 2] */
+  .sp-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; } .sp-cols ol { margin: 6px 0 0; padding-left: 20px; } .sp-cols small { color: var(--muted); }
+  .dr-in { display: flex; flex-wrap: wrap; gap: 10px; } .dr-in label { display: grid; gap: 2px; font-size: .75rem; color: var(--muted); }
+  .dr-in input { width: 100px; background: #1e1e30; border: 1px solid #5a5068; color: inherit; border-radius: 4px; padding: 5px 7px; font: inherit; }
+  .dr-out { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-top: 12px; } .dr-out div { background: #1e1e30; border-radius: 6px; padding: 10px; } .dr-out .win { outline: 2px solid #3ddc84; }
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
@@ -4692,6 +4750,55 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
       &lt;/ul&gt;
     &lt;/div&gt;
   &lt;/section&gt;
+
+  &lt;!-- [COMBAT CHANGE 2] Stat priority, Rider pairs, diminishing returns, move-speed cuts: Z - Syndicate [SYND] tips, reworded --&gt;
+  &lt;section&gt;
+    &lt;header&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;06&lt;/span&gt;Rider stat priority · by role&lt;/h2&gt;
+      &lt;p class=&quot;muted&quot; style=&quot;margin:0&quot;&gt;Riders&#x27; base &lt;b&gt;DEF is ~5.5% higher than their ATK&lt;/b&gt;, and ATK is their weakest stat. Garrison Riders get a lot from DEF.&lt;/p&gt;&lt;/header&gt;
+    &lt;div class=&quot;panel&quot;&gt;
+      &lt;div class=&quot;sp-cols&quot;&gt;
+        &lt;div&gt;&lt;b&gt;🛡 Garrison&lt;/b&gt;&lt;ol&gt;&lt;li&gt;Squad DMG Reduction&lt;/li&gt;&lt;li&gt;Squad DMG&lt;/li&gt;&lt;li&gt;Block, then Lethality &lt;small&gt;(honing gives what it gives, but Block counts more in garrison)&lt;/small&gt;&lt;/li&gt;&lt;li&gt;Basic Attack DMG &lt;small&gt;(Refinery only)&lt;/small&gt;&lt;/li&gt;&lt;li&gt;DEF / ATK &lt;small&gt;(lean DEF in Refinery if your Garage/Armaments are ATK-heavy, and the reverse)&lt;/small&gt;&lt;/li&gt;&lt;/ol&gt;&lt;/div&gt;
+        &lt;div&gt;&lt;b&gt;⚔ Rally / Field&lt;/b&gt;&lt;ol&gt;&lt;li&gt;Squad DMG&lt;/li&gt;&lt;li&gt;Basic Attack DMG&lt;/li&gt;&lt;li&gt;Lethality&lt;/li&gt;&lt;li&gt;ATK&lt;/li&gt;&lt;li&gt;Squad DMG Reduction&lt;/li&gt;&lt;li&gt;Block&lt;/li&gt;&lt;li&gt;DEF&lt;/li&gt;&lt;/ol&gt;&lt;/div&gt;
+      &lt;/div&gt;
+      &lt;ul class=&quot;tips&quot; style=&quot;margin-top:10px&quot;&gt;
+        &lt;li&gt;&lt;strong&gt;Skill DMG&lt;/strong&gt; fits anywhere, but it&#x27;s hard to target: it mostly comes from Equipment Parts and Refinery base attributes.&lt;/li&gt;
+        &lt;li&gt;&lt;strong&gt;Field / counter / flank rally:&lt;/strong&gt; go roughly &lt;b&gt;75% offense, 25% defense&lt;/b&gt;. Killing faster is your sustain.&lt;/li&gt;
+        &lt;li&gt;&lt;strong&gt;Garrison / tank rally:&lt;/strong&gt; keep a &lt;b&gt;2 : 1&lt;/b&gt; ratio. Every 2 upgrades into your focus (damage or tank), put 1 into the other. A pure tank that never hits back still loses by attrition. Ranged can lean harder into damage.&lt;/li&gt;
+        &lt;li&gt;&lt;strong&gt;Why Chasey works:&lt;/strong&gt; most heroes and talents cut &lt;i&gt;skill&lt;/i&gt; damage, far fewer cut &lt;i&gt;basic attack&lt;/i&gt; damage, so a basic-attack hero slips through.&lt;/li&gt;
+      &lt;/ul&gt;
+      &lt;h3 style=&quot;margin:14px 0 6px;font-size:1rem&quot;&gt;Rider pairs that work&lt;/h3&gt;
+      &lt;table&gt;&lt;tr&gt;&lt;th&gt;Pair&lt;/th&gt;&lt;th&gt;Why&lt;/th&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;td&gt;&lt;b&gt;Chasey + Felix&lt;/b&gt;&lt;/td&gt;&lt;td&gt;The proven pair: single-target damage with sustain. With Rick alone it shreds Ranged marches.&lt;/td&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;td&gt;&lt;b&gt;Rick + Isabella&lt;/b&gt;&lt;/td&gt;&lt;td&gt;Isabella&#x27;s Rage regen keeps Rick&#x27;s basic-attack triggers running nearly nonstop, and her +25% skill DMG hits 3 of Rick&#x27;s 5 skills.&lt;/td&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;td&gt;&lt;b&gt;Janet + Eren&lt;/b&gt;&lt;/td&gt;&lt;td&gt;Eren&#x27;s AOE and Janet&#x27;s Graffiti procs on every basic attack during 4 s of high mobility. More targets burn the 5 stacks faster, usually inside 3 s.&lt;/td&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;td&gt;&lt;b&gt;Daryl + Claude&lt;/b&gt;&lt;/td&gt;&lt;td&gt;A tanky support march that still threatens AOE. Daryl is one of 3 Riders with DEF on his skills, so he lives long enough to keep Claude&#x27;s debuff up.&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+      &lt;p class=&quot;cr&quot; style=&quot;margin:10px 0 0;font-size:.78rem;color:var(--muted)&quot;&gt;Source: &lt;b&gt;Z – Syndicate [SYND]&lt;/b&gt; community tips (Jan 2026), reworded for this guide. Thanks!&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+  &lt;section&gt;
+    &lt;header&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;07&lt;/span&gt;Diminishing returns · ATK or DEF?&lt;/h2&gt;
+      &lt;p class=&quot;muted&quot; style=&quot;margin:0&quot;&gt;The same % boost is worth less on a stat that&#x27;s already high. Enter your numbers (base = white, bonus = green in the game) and see which gives the bigger real gain.&lt;/p&gt;&lt;/header&gt;
+    &lt;div class=&quot;panel&quot;&gt;
+      &lt;div class=&quot;dr-in&quot;&gt;
+        &lt;label&gt;Base ATK &lt;input type=&quot;number&quot; id=&quot;dr-ba&quot; value=&quot;219&quot;&gt;&lt;/label&gt;&lt;label&gt;Bonus ATK &lt;input type=&quot;number&quot; id=&quot;dr-xa&quot; value=&quot;500&quot;&gt;&lt;/label&gt;
+        &lt;label&gt;Base DEF &lt;input type=&quot;number&quot; id=&quot;dr-bd&quot; value=&quot;231&quot;&gt;&lt;/label&gt;&lt;label&gt;Bonus DEF &lt;input type=&quot;number&quot; id=&quot;dr-xd&quot; value=&quot;600&quot;&gt;&lt;/label&gt;
+        &lt;label&gt;Boost % &lt;input type=&quot;number&quot; id=&quot;dr-p&quot; value=&quot;15&quot;&gt;&lt;/label&gt;&lt;/div&gt;
+      &lt;div id=&quot;dr-out&quot; class=&quot;dr-out&quot;&gt;&lt;/div&gt;
+      &lt;p class=&quot;note&quot; style=&quot;margin:8px 0 0&quot;&gt;Defaults are the example from the tip (Rider base stats, 500 bonus ATK, 600 bonus DEF): DEF adds more raw points, but ATK gives the bigger % jump.&lt;/p&gt;
+      &lt;p class=&quot;cr&quot; style=&quot;margin:10px 0 0;font-size:.78rem;color:var(--muted)&quot;&gt;Source: &lt;b&gt;Z – Syndicate [SYND]&lt;/b&gt; community tips (Jan 2026), reworded for this guide. Thanks!&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+  &lt;section&gt;
+    &lt;header&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;08&lt;/span&gt;Move-speed cuts · worth more than they look&lt;/h2&gt;&lt;/header&gt;
+    &lt;div class=&quot;panel&quot;&gt;
+      &lt;p&gt;A speed cut works like Squad DMG Reduction: it removes more the faster the enemy already is. Example: base 150 speed, +7.5% hone → 161.25. Your 15% cut takes &lt;b&gt;22.5&lt;/b&gt; off the base but &lt;b&gt;24.2&lt;/b&gt; off the honed speed, and stacking more cuts compounds it.&lt;/p&gt;
+      &lt;ul class=&quot;tips&quot; style=&quot;margin-top:8px&quot;&gt;
+        &lt;li&gt;&lt;strong&gt;Your own move speed still wins on its own&lt;/strong&gt;: talents and hones give it 100% uptime, while most cuts need a rage skill or a proc.&lt;/li&gt;
+        &lt;li&gt;&lt;strong&gt;Run both.&lt;/strong&gt; A speed-cut talent or transcend skill beats a small flat stat bump, because when it fires it decides the chase.&lt;/li&gt;
+      &lt;/ul&gt;
+      &lt;p class=&quot;cr&quot; style=&quot;margin:10px 0 0;font-size:.78rem;color:var(--muted)&quot;&gt;Source: &lt;b&gt;Z – Syndicate [SYND]&lt;/b&gt; community tips (May 2026), reworded for this guide. Thanks!&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
 &lt;/div&gt;
 
 &lt;script&gt;
@@ -4854,6 +4961,13 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
 
   select(`infantry`);
   pickEnemy(`ranged`);
+
+  // [COMBAT CHANGE 2] diminishing returns: +p% of BASE added to (base + bonus)
+  function drCalc() { const v = id =&gt; +document.getElementById(id).value || 0, p = v(`dr-p`) / 100;
+    const row = (n, b, x) =&gt; { const add = b * p, tot = b + x; return { n, add, tot, pct: tot ? add / tot * 100 : 0 }; };
+    const r = [row(`ATK`, v(`dr-ba`), v(`dr-xa`)), row(`DEF`, v(`dr-bd`), v(`dr-xd`))], best = r[0].pct &gt;= r[1].pct ? 0 : 1;
+    document.getElementById(`dr-out`).innerHTML = r.map((x, i) =&gt; `&lt;div class=&quot;${i === best ? `win` : ``}&quot;&gt;&lt;b&gt;+${v(`dr-p`)}% ${x.n}&lt;/b&gt;&lt;br&gt;+${x.add.toFixed(1)} points on ${x.tot.toLocaleString()} = &lt;b&gt;+${x.pct.toFixed(1)}%&lt;/b&gt; real gain${i === best ? ` ✓ bigger` : ``}&lt;/div&gt;`).join(``); }
+  [`dr-ba`, `dr-xa`, `dr-bd`, `dr-xd`, `dr-p`].forEach(id =&gt; document.getElementById(id).addEventListener(`input`, drCalc)); drCalc();
 &lt;/script&gt;
 &lt;script&gt;/* [COMBINED] click any hero name -&gt; character sheet */
 (function () {
@@ -5421,6 +5535,9 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   .fmk-pick { margin-top: 6px; width: 100%; font: 600 .85rem system-ui; padding: 7px 8px; border-radius: 6px; border: 1px solid var(--zh); background: var(--surface-2); color: var(--text); }
   .fmk-exp { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #10301f; border: 1px solid var(--good); color: var(--good); font: 800 .62rem/1 var(--mono); }
   .fmk-split { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 600 .8rem/1.2 system-ui; } .fmk-split i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  /* [FARM CHANGE 9] */
+  .gx-in { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-bottom: 10px; } .gx-in label { display: grid; gap: 2px; font-size: .75rem; color: var(--muted); }
+  .gx-in input { width: 130px; background: #1e1e30; border: 1px solid #5a5068; color: inherit; border-radius: 4px; padding: 5px 7px; font: inherit; } .gx-v { font-weight: 700; font-size: .9rem; }
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
@@ -5574,6 +5691,36 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
         &lt;/tbody&gt;
       &lt;/table&gt;
       &lt;p class=&quot;note&quot; style=&quot;margin-top:10px;&quot;&gt;Your Peggy + Cynthia fight already earned +13% EXP over Liam + Raigoro at Lv15, so some boost exists in that march too. Worth checking which hero carries it.&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+
+  &lt;!-- [FARM CHANGE 9] Gathering speed vs bonus + 2x voucher, Z - Syndicate [SYND] tips, reworded --&gt;
+  &lt;section&gt;
+    &lt;header&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;08&lt;/span&gt;Gathering · Refinery speed vs bonus&lt;/h2&gt;&lt;p class=&quot;sub&quot; style=&quot;margin:0;&quot;&gt;Aim for &lt;b&gt;120–140% Gathering Speed&lt;/b&gt; together with &lt;b&gt;20–30% Gathering Bonus&lt;/b&gt;. Speed helps a lot at first, then flattens out while your bonus yield collapses.&lt;/p&gt;&lt;/header&gt;
+    &lt;div class=&quot;panel&quot; style=&quot;overflow-x:auto;&quot;&gt;
+      &lt;div class=&quot;gx-in&quot;&gt;&lt;label&gt;Your Gathering Speed % &lt;input type=&quot;number&quot; id=&quot;gx-s&quot; placeholder=&quot;e.g. 130&quot;&gt;&lt;/label&gt;&lt;label&gt;Your Gathering Bonus % &lt;input type=&quot;number&quot; id=&quot;gx-b&quot; placeholder=&quot;e.g. 25&quot;&gt;&lt;/label&gt;&lt;span id=&quot;gx-v&quot; class=&quot;gx-v&quot;&gt;&lt;/span&gt;&lt;/div&gt;
+      &lt;table&gt;
+        &lt;thead&gt;&lt;tr&gt;&lt;th&gt;Setup (full Lv7 food node)&lt;/th&gt;&lt;th&gt;Speed&lt;/th&gt;&lt;th&gt;Bonus&lt;/th&gt;&lt;th&gt;Time&lt;/th&gt;&lt;th&gt;Total&lt;/th&gt;&lt;th&gt;Per minute&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+        &lt;tbody&gt;
+          &lt;tr&gt;&lt;td&gt;Bonus-heavy&lt;/td&gt;&lt;td&gt;59.2%&lt;/td&gt;&lt;td&gt;56.7%&lt;/td&gt;&lt;td&gt;1:16:45&lt;/td&gt;&lt;td&gt;3,961&lt;/td&gt;&lt;td&gt;51.6&lt;/td&gt;&lt;/tr&gt;
+          &lt;tr&gt;&lt;td&gt;Hybrid, bonus-leaning&lt;/td&gt;&lt;td&gt;104.1%&lt;/td&gt;&lt;td&gt;44.7%&lt;/td&gt;&lt;td&gt;1:12:36&lt;/td&gt;&lt;td&gt;3,924&lt;/td&gt;&lt;td&gt;54.0&lt;/td&gt;&lt;/tr&gt;
+          &lt;tr style=&quot;color:#3ddc84&quot;&gt;&lt;td&gt;&lt;b&gt;Hybrid, speed-leaning ✓&lt;/b&gt;&lt;/td&gt;&lt;td&gt;152.0%&lt;/td&gt;&lt;td&gt;25.3%&lt;/td&gt;&lt;td&gt;1:08:40&lt;/td&gt;&lt;td&gt;4,766&lt;/td&gt;&lt;td&gt;&lt;b&gt;69.4&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;
+          &lt;tr&gt;&lt;td&gt;Speed-heavy&lt;/td&gt;&lt;td&gt;188.6%&lt;/td&gt;&lt;td&gt;11.0%&lt;/td&gt;&lt;td&gt;1:06:01&lt;/td&gt;&lt;td&gt;2,516&lt;/td&gt;&lt;td&gt;38.1&lt;/td&gt;&lt;/tr&gt;
+        &lt;/tbody&gt;
+      &lt;/table&gt;
+      &lt;p class=&quot;note&quot; style=&quot;margin-top:8px;&quot;&gt;The fastest setup only saved ~2.5 minutes over the best one but lost almost half the resources.&lt;/p&gt;
+      &lt;p class=&quot;cr&quot; style=&quot;margin:10px 0 0;font-size:.78rem;color:var(--muted)&quot;&gt;Source: &lt;b&gt;Z – Syndicate [SYND]&lt;/b&gt; community tips (May 2026), reworded for this guide. Thanks!&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+  &lt;section&gt;
+    &lt;header&gt;&lt;h2&gt;&lt;span class=&quot;num&quot;&gt;09&lt;/span&gt;Tip · save a 2× voucher for later&lt;/h2&gt;&lt;/header&gt;
+    &lt;div class=&quot;panel&quot;&gt;
+      &lt;ol style=&quot;margin:0;padding-left:20px&quot;&gt;
+        &lt;li&gt;In &lt;b&gt;Unite for Rewards&lt;/b&gt;, make a trio team, but &lt;b&gt;don&#x27;t tap the 2× voucher&lt;/b&gt; (top right).&lt;/li&gt;
+        &lt;li&gt;An unclaimed voucher lands in your &lt;b&gt;inbox&lt;/b&gt; when the event ends.&lt;/li&gt;
+        &lt;li&gt;Tap &lt;b&gt;☆ Star&lt;/b&gt; on that mail to move it to the &lt;b&gt;Book&lt;/b&gt; tab, so you can&#x27;t claim it by accident.&lt;/li&gt;
+        &lt;li&gt;Tap the voucher only when you need it: it lasts &lt;b&gt;72 h&lt;/b&gt; once claimed.&lt;/li&gt;&lt;/ol&gt;
+      &lt;p class=&quot;cr&quot; style=&quot;margin:10px 0 0;font-size:.78rem;color:var(--muted)&quot;&gt;Source: &lt;b&gt;Z – Syndicate [SYND]&lt;/b&gt; community tips (May 2026), reworded for this guide. Thanks!&lt;/p&gt;
     &lt;/div&gt;
   &lt;/section&gt;
 &lt;/div&gt;
@@ -5865,6 +6012,18 @@ const FARM = {&quot;SUP&quot;:{&quot;name&quot;:&quot;Recovery Pill&quot;,&quot;
   myFarm();
   (document.getElementById(`cap`) || {}).addEventListener &amp;&amp; document.getElementById(`cap`).addEventListener(`input`, myFarm);
   window.addEventListener(`storage`, e =&gt; { if ([`dls-owned`, `dls-focus`, `dls-track-auto`].includes(e.key)) { myFarm(); if (window.fmkDraw) fmkDraw(); } });
+&lt;/script&gt;
+
+&lt;script&gt;
+  // [FARM CHANGE 9] gathering target check (120-140% speed, 20-30% bonus)
+  (() =&gt; { const s = document.getElementById(`gx-s`), b = document.getElementById(`gx-b`), o = document.getElementById(`gx-v`);
+    const k = `dls-gather`; try { const j = JSON.parse(localStorage.getItem(k) || `{}`); if (j.s) s.value = j.s; if (j.b) b.value = j.b; } catch (e) {}
+    const f = () =&gt; { const S = +s.value, B = +b.value; try { localStorage.setItem(k, JSON.stringify({ s: s.value, b: b.value })); } catch (e) {}
+      if (!s.value &amp;&amp; !b.value) { o.textContent = ``; return; }
+      const m = []; if (s.value) m.push(S &lt; 120 ? `speed low (+${120 - S}% to 120)` : S &gt; 140 ? `speed past 140%: swap some speed for bonus` : `speed ✓`);
+      if (b.value) m.push(B &lt; 20 ? `bonus low (+${20 - B}% to 20)` : B &gt; 30 ? `bonus past 30%: swap some for speed` : `bonus ✓`);
+      o.textContent = m.join(` · `); o.style.color = m.every(x =&gt; x.endsWith(`✓`)) ? `#3ddc84` : `#ffe04a`; };
+    s.addEventListener(`input`, f); b.addEventListener(`input`, f); f(); })();
 &lt;/script&gt;
 &lt;script&gt;/* [COMBINED] click any hero name -&gt; character sheet */
 (function () {

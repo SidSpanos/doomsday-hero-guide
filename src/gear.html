@@ -158,6 +158,14 @@
   .tic .troop-ic { width: 1.25em; height: 1.25em; object-fit: contain; margin: 0; }
   .pick .pl { display: inline-flex; align-items: center; justify-content: center; }
   .pick .tic { width: 22px; } .pick .tic .troop-ic { width: 22px; height: 22px; }
+  /* [GEAR CHANGE 8/9] rare hone + workshop order */
+  .htab { width: 100%; border-collapse: collapse; font-size: .85rem; } .htab td, .htab th { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line, #302840); }
+  .htab th { font: 700 .66rem/1.2 ui-monospace, monospace; text-transform: uppercase; color: var(--muted, #a098b0); }
+  .hdev { display: flex; flex-wrap: wrap; gap: 6px; font-size: .85rem; } .hdev span { background: #1e1e30; border-radius: 4px; padding: 4px 8px; } .hdev small { color: var(--muted, #a098b0); }
+  .hcols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; font-size: .85rem; } .hcols ol { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+  .hcols .tt { display: block; } .tg { font: 800 .66rem/1 ui-monospace, monospace; padding: 2px 5px; border-radius: 3px; color: #111; }
+  .tg.s2 { background: #ff4d6d; } .tg.s1 { background: #ffb020; } .tg.a { background: #3ddc84; }
+  .wsteps { margin: 0; padding-left: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 4px 16px; font-size: .88rem; }
 </style>
 </head>
 <body data-troop="infantry">
@@ -198,6 +206,37 @@
       <div class="aslot" data-arm="boots" style="left:28%;top:76%"><div class="ring"><svg viewBox="0 0 48 48"><path d="M14 6h12v20l12 6c2 1 3 3 3 5v3H9V10z"/><path d="M14 14h6M14 19h6"/></svg></div><span class="lbl">Boots</span><select class="arar" aria-label="Item rarity"><option value="">— none</option><option value="green">Green</option><option value="blue">Blue</option><option value="purple">Purple</option><option value="red">Red</option><option value="gold">Gold</option></select></div>
       <div class="aslot" data-arm="pants" style="left:78%;top:76%"><div class="ring"><svg viewBox="0 0 48 48"><path d="M14 6h20l2 36h-8l-4-22-4 22h-8z"/><path d="M14 12h20"/></svg></div><span class="lbl">Pants</span><select class="arar" aria-label="Item rarity"><option value="">— none</option><option value="green">Green</option><option value="blue">Blue</option><option value="purple">Purple</option><option value="red">Red</option><option value="gold">Gold</option></select></div>
     </div></div>
+
+    <!-- [GEAR CHANGE 8] Rare hone order, from Z - Syndicate [SYND] community tips (Sid OK'd republishing, 2026-12-09) -->
+    <div class="panel hone">
+      <h2 style="margin:0 0 6px">Rare hone order</h2>
+      <h3 class="ws-h" style="margin-top:8px">Superb armaments · 5th slot</h3>
+      <table class="htab"><tr><th>Role</th><th>Order</th></tr>
+        <tr><td>Standard / Garrison / Tank Rally</td><td>Weapon → Chest → Pants → Helmet or Backpack → <s>Boots</s> (skip)</td></tr>
+        <tr><td>Counter / Flank Rally</td><td>Weapon → Chest → Pants → skip Boots, Helmet and Backpack</td></tr></table>
+      <p class="note" style="margin:8px 0 0">Rolled a <b>5% Squad DMG</b> or <b>5% Squad DMG Reduction</b> in the 5th slot? Then you can skip rare-honing the devices entirely.</p>
+      <h3 class="ws-h">Armament devices · rare hone?</h3>
+      <div class="hdev"><span>✅ EM Turret</span><span>✅ IE Augmenter</span><span>✅ War Drone</span><span>✅ Comms Radar</span><span title="Worth it only on a hero that heals every 6 s (e.g. Ethan): the Rage regen lines up">⛔ Optic Camo Net <small>(only for a 6-second healer like Ethan)</small></span></div>
+      <h3 class="ws-h">New superb sets · which slot first</h3>
+      <div class="hcols">
+        <div><b class="tt">🛡️ Infantry · Odysseus Returns</b>
+          <ol><li><span class="tg s2">S+</span> <b>Boots</b>: the War Drone debuff on 3 targets, 3 s on a 6 s timer (50% uptime)</li>
+          <li><span class="tg s1">S</span> <b>Weapon</b>: +9% Infantry Squad DMG. Lower than Ranged's 12%, but it boosts basic, skill and counter damage</li>
+          <li><span class="tg s1">S</span> <b>Vest</b>: +20% ATK and 15 Rage/s for 3 s every 6 s. <b>S+ with Cassius in garrison</b>: it lines up with his 3 s of continuous damage</li>
+          <li><span class="tg s1">S</span> <b>Pants</b> (rally / garrison; A for field): −8% skill DMG taken below 50% squad size</li>
+          <li><span class="tg a">A</span> <b>Helmet</b>: −8% Squad DMG taken, but only after you're hit</li>
+          <li><span class="tg a">A</span> <b>Backpack</b>: +20% ATK while Rage is over 50%</li></ol></div>
+        <div><b class="tt">🎯 Ranged · Section 9</b>
+          <ol><li><span class="tg s2">S+</span> <b>Boots</b>: the War Drone debuff on 3 targets, 50% uptime</li>
+          <li><span class="tg s1">S</span> <b>Weapon</b>: +12% AOE DMG (most Ranged rage skills are AOE in the field)</li>
+          <li><span class="tg s1">S</span> <b>Vest</b>: +20% ATK and 15 Rage/s, 50% uptime. Pairs with low-Rage procs (Sophie) and Rage regen (Louis)</li>
+          <li><span class="tg s1">S</span> <b>Pants</b>: +8% skill DMG when the target is below 50% squad size, an "execute" that also splashes nearby marches</li>
+          <li><span class="tg a">A</span> <b>Helmet</b>: −8% Squad DMG taken, but only after you're hit</li>
+          <li><span class="tg a">A</span> <b>Backpack</b>: +20% DEF while Rage is over 50%</li></ol></div>
+        <div><b class="tt">🏍️ Rider</b><p class="note" style="margin:6px 0 0">No new set covered yet.</p></div>
+      </div>
+      <p class="cr" style="margin:10px 0 0;font-size:.78rem;color:var(--muted)">Source: <b>Z – Syndicate [SYND]</b> community tips (Jan–Aug 2026); <a href="https://youtu.be/RUiwxI1oOeQ" target="_blank" rel="noopener" style="color:#8ab4f8">armament tier video</a>, reworded for this guide. Thanks!</p>
+    </div>
   </div>
   <div id="gv-ws" hidden>
     <div class="panel ws-why"><h2 style="margin:0 0 6px">Stick with one troop type</h2>
@@ -227,6 +266,20 @@
     <h3 class="ws-h">Vehicle parts</h3>
     <div class="ws-parts" id="ws-parts"></div>
     <p class="note" style="margin:10px 0 0">Parts listed are the Bourbon 1500's. Other parts show the same troop lines once you have them: check the green (helps) and red (cuts) lines in the game.</p>
+
+    <!-- [GEAR CHANGE 9] Workshop upgrade order + Roxaurell's cost worksheet, from Z - Syndicate [SYND] tips -->
+    <div class="panel wsorder">
+      <h2 style="margin:0 0 6px">Upgrade order</h2>
+      <p class="note" style="margin:0 0 8px">The point is cost vs stats. Early levels are cheap, so leapfrog: push your main type, bring the others up, then go again.</p>
+      <ol class="wsteps">
+        <li>Every slot to <b>Tier 3</b></li><li><b>Main</b> troop type to <b>12</b></li><li>Other types to <b>6</b></li>
+        <li><b>Main</b> to <b>16</b></li><li>Others to <b>12</b></li><li><b>Main</b> to <b>22</b></li><li>Others to <b>16</b></li><li><b>Main</b> to max</li></ol>
+      <h3 class="ws-h">Cost planner</h3>
+      <p class="note" style="margin:0">Roxaurell's <a href="https://docs.google.com/spreadsheets/d/1RwdcPqraqtFPtlFNac4-7-cnEv4GjTLychsJ_iH0tYE/edit?usp=drivesdk" target="_blank" rel="noopener" style="color:#8ab4f8">Workshop data sheet</a>:
+        <b>File → Make a copy</b>, enter each device's current level as <b>X-Y</b> (level, then 1–5 sub-upgrades), then the level you're aiming for.
+        It shows the Blueprints, Premium Metal and High-Carbon Steel needed, plus the Firepower/Protection, ATK/DEF and Might gained (handy for hitting TC point caps).</p>
+      <p class="cr" style="margin:10px 0 0;font-size:.78rem;color:var(--muted)">Source: <b>Z – Syndicate [SYND]</b> community tips (Jan 2026); worksheet by <b>Roxaurell</b>, reworded for this guide. Thanks!</p>
+    </div>
   </div>
 
   <div id="gv-gear">
