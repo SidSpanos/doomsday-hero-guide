@@ -189,7 +189,17 @@
   .wss .bar i { display: block; width: 100%; border-radius: 3px 3px 0 0; background: #5a5068; }
   .wss .bar.main i { background: #00ffcc; } .wss .bar.up i { box-shadow: 0 0 10px #ffd23f; outline: 2px solid #ffd23f; } .wss .bar.up { color: #ffd23f; }
   .wsmain { display: flex; gap: 12px; align-items: center; background: #0f2a26; border: 1px solid #00ffcc; border-radius: 8px; padding: 10px 14px; font-size: .9rem; } .wsmain .mt { font-size: 1.8rem; }
-  .wss .bar .tic { font-size: .9rem; } .wss .lab { font-size: .72rem; line-height: 1.2; color: var(--text, #e8e0f0); }
+  .wss .bar .tic { font-size: .9rem; }
+  .wtiers { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; }
+  .wt { width: 210px; border-radius: 8px; padding: 10px; display: grid; gap: 4px; justify-items: center; text-align: center; font-size: .8rem; border: 2px solid; }
+  .wt .rn { font: 900 1.4rem/1 serif; width: 44px; height: 44px; display: grid; place-items: center; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); color: #fff; }
+  .wt.t1 { border-color: #3b82f6; background: #10203a; } .wt.t1 .rn { background: #3b82f6; }
+  .wt.t2 { border-color: #a855f7; background: #24123a; } .wt.t2 .rn { background: #a855f7; }
+  .wt.t3 { border-color: #f5b301; background: #2e2408; } .wt.t3 .rn { background: #f5b301; color: #111; }
+  .wt small { color: var(--muted, #a098b0); } .wt small b { color: #ffd23f; }
+  .wt em { font-style: normal; font-weight: 800; padding: 4px 8px; border-radius: 4px; } .wt em small { font-weight: 500; }
+  .wt em.no { background: #2a1414; color: #ff6b4a; } .wt em.mid { background: #2a2410; color: #ffe04a; } .wt em.yes { background: #13261b; color: #3ddc84; }
+  .wtiers .harr { align-self: center; padding: 0; } .wss .lab { font-size: .72rem; line-height: 1.2; color: var(--text, #e8e0f0); }
 </style>
 </head>
 <body data-troop="infantry">
@@ -282,6 +292,14 @@
       <h2 class="hh">🪜 Upgrade order, step by step</h2>
       <div class="wsmain" id="wsmain"></div>
       <p class="kid">Early levels are cheap, so <b>take turns</b>: push your main troop type a bit, then bring the other two up, then the main again. Tick a step when you've done it. The <b>glowing</b> bar is what that step upgrades.</p>
+      <!-- [GEAR CHANGE 9c] each device has 3 boxes (tiers): blue I, purple II, gold III. Tier 3 = forge the gold box, not "level 3". -->
+      <h3 class="ws-h" style="margin:4px 0 0">First: every device has 3 boxes</h3>
+      <div class="wtiers">
+        <div class="wt t1"><span class="rn">I</span><b>Blue</b><small>Starter device</small><em class="no">⏭ Don't level it</em></div><span class="harr">➜</span>
+        <div class="wt t2"><span class="rn">II</span><b>Purple</b><small>Your device until gold is ready</small><em class="mid">⚖ Level it while it's "In Use"<br><small>recycling gives the metal and steel back</small></em></div><span class="harr">➜</span>
+        <div class="wt t3"><span class="rn">III</span><b>Gold</b><small>Forge it once: <b>100 T3 Device Blueprints</b> + 660 Premium Metal + 18 High-Carbon Steel</small><em class="yes">⭐ The one to level (1 → 26)</em></div>
+      </div>
+      <p class="kid"><b>"Tier 3" = the gold box.</b> Step 1 below means forge the gold box on each device. The numbers after that (12, 16, 22, max) are <b>levels on the gold device</b>. Gold blueprints are only spent on the 1st bar of each level, so save every one.</p>
       <div class="wsl" id="wsl"></div>
     </div>
   </div>
@@ -475,15 +493,15 @@
     const TR = [[`infantry`, `🛡️`], [`rider`, `🏍️`], [`ranged`, `🎯`]];
     const STEPS = [[`T3`, `T3`, `all`], [12, `T3`, `m`], [12, 6, `o`], [16, 6, `m`], [16, 12, `o`], [22, 12, `m`], [22, 16, `o`], [`MAX`, 16, `m`]];
     let done = []; try { done = JSON.parse(localStorage.getItem(`dls-ws-steps`) || `[]`); } catch (e) {}
-    const H = v => v === `T3` ? 10 : v === `MAX` ? 100 : Math.round(v / 26 * 100);
+    const H = v => v === `T3` ? 8 : v === `MAX` ? 100 : Math.round(v / 26 * 100);
     function lad() { let main = `infantry`; try { main = localStorage.getItem(`dls-gear-focus`) || `infantry`; } catch (e) {}
       const now = STEPS.findIndex((_, i) => !done.includes(i)), cap = k => k[0].toUpperCase() + k.slice(1), icon = k => TR.find(t => t[0] === k)[1];
       const others = TR.filter(t => t[0] !== main).map(t => t[1] + ` ` + cap(t[0])).join(` + `);
       document.getElementById(`wsmain`).innerHTML = `<span class="mt">${icon(main)}</span><div><b>Main = the troop type you mainly play: yours is ${cap(main)}.</b><br>Change it on the <b>🎒 Main gear</b> tab or the main troop button in the top bar. "Others" = ${others}.</div>`;
-      const say = (w, v) => w === `all` ? `Every device, all 3 types, to <b>Tier 3</b>` : w === `m` ? `${icon(main)} <b>${cap(main)}</b> (main) to <b>${v}</b>` : `${others} to <b>${v}</b>`;
+      const say = (w, v) => w === `all` ? `Forge the <b>gold</b> box on every device` : w === `m` ? `${icon(main)} <b>${cap(main)}</b> (main) gold to <b>Lv ${v}</b>` : `${others} gold to <b>Lv ${v}</b>`;
       document.getElementById(`wsl`).innerHTML = STEPS.map(([m, o, w], i) => { const lab = say(w, w === `m` ? (m === `MAX` ? `max` : m) : o); const pm = i ? STEPS[i - 1][0] : null, po = i ? STEPS[i - 1][1] : null;
         const bars = TR.map(([k, ic]) => { const isM = k === main, v = isM ? m : o, up = i === 0 || (isM ? pm !== m : po !== o);
-          return `<div class="bar${isM ? ` main` : ``}${up ? ` up` : ``}">${v}<i style="height:${Math.round(H(v) * .55)}px"></i><span class="tic" data-troopic="${k[0].toUpperCase() + k.slice(1)}">${ic}</span></div>`; }).join(``);
+          return `<div class="bar${isM ? ` main` : ``}${up ? ` up` : ``}">${v === `T3` ? `🟨` : v}<i style="height:${Math.round(H(v) * .55)}px"></i><span class="tic" data-troopic="${k[0].toUpperCase() + k.slice(1)}">${ic}</span></div>`; }).join(``);
         return `<div class="wss${done.includes(i) ? ` done` : ``}${i === now ? ` now` : ``}" data-ws="${i}"><div class="top"><span>${i + 1}</span><i>${done.includes(i) ? `✅` : i === now ? `👉` : `⬜`}</i></div><div class="bars">${bars}</div><div class="lab">${lab}</div></div>`; }).join(``);
       if (window.dlsTroopIcons) try { dlsTroopIcons(); } catch (e) {} }
     document.getElementById(`wsl`).addEventListener(`click`, e => { const c = e.target.closest(`[data-ws]`); if (!c) return; const i = +c.dataset.ws;

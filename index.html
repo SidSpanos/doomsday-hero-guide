@@ -418,7 +418,17 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   .wss .bar i { display: block; width: 100%; border-radius: 3px 3px 0 0; background: #5a5068; }
   .wss .bar.main i { background: #00ffcc; } .wss .bar.up i { box-shadow: 0 0 10px #ffd23f; outline: 2px solid #ffd23f; } .wss .bar.up { color: #ffd23f; }
   .wsmain { display: flex; gap: 12px; align-items: center; background: #0f2a26; border: 1px solid #00ffcc; border-radius: 8px; padding: 10px 14px; font-size: .9rem; } .wsmain .mt { font-size: 1.8rem; }
-  .wss .bar .tic { font-size: .9rem; } .wss .lab { font-size: .72rem; line-height: 1.2; color: var(--text, #e8e0f0); }
+  .wss .bar .tic { font-size: .9rem; }
+  .wtiers { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; }
+  .wt { width: 210px; border-radius: 8px; padding: 10px; display: grid; gap: 4px; justify-items: center; text-align: center; font-size: .8rem; border: 2px solid; }
+  .wt .rn { font: 900 1.4rem/1 serif; width: 44px; height: 44px; display: grid; place-items: center; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); color: #fff; }
+  .wt.t1 { border-color: #3b82f6; background: #10203a; } .wt.t1 .rn { background: #3b82f6; }
+  .wt.t2 { border-color: #a855f7; background: #24123a; } .wt.t2 .rn { background: #a855f7; }
+  .wt.t3 { border-color: #f5b301; background: #2e2408; } .wt.t3 .rn { background: #f5b301; color: #111; }
+  .wt small { color: var(--muted, #a098b0); } .wt small b { color: #ffd23f; }
+  .wt em { font-style: normal; font-weight: 800; padding: 4px 8px; border-radius: 4px; } .wt em small { font-weight: 500; }
+  .wt em.no { background: #2a1414; color: #ff6b4a; } .wt em.mid { background: #2a2410; color: #ffe04a; } .wt em.yes { background: #13261b; color: #3ddc84; }
+  .wtiers .harr { align-self: center; padding: 0; } .wss .lab { font-size: .72rem; line-height: 1.2; color: var(--text, #e8e0f0); }
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body data-troop=&quot;infantry&quot;&gt;
@@ -511,6 +521,14 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
       &lt;h2 class=&quot;hh&quot;&gt;🪜 Upgrade order, step by step&lt;/h2&gt;
       &lt;div class=&quot;wsmain&quot; id=&quot;wsmain&quot;&gt;&lt;/div&gt;
       &lt;p class=&quot;kid&quot;&gt;Early levels are cheap, so &lt;b&gt;take turns&lt;/b&gt;: push your main troop type a bit, then bring the other two up, then the main again. Tick a step when you&#x27;ve done it. The &lt;b&gt;glowing&lt;/b&gt; bar is what that step upgrades.&lt;/p&gt;
+      &lt;!-- [GEAR CHANGE 9c] each device has 3 boxes (tiers): blue I, purple II, gold III. Tier 3 = forge the gold box, not &quot;level 3&quot;. --&gt;
+      &lt;h3 class=&quot;ws-h&quot; style=&quot;margin:4px 0 0&quot;&gt;First: every device has 3 boxes&lt;/h3&gt;
+      &lt;div class=&quot;wtiers&quot;&gt;
+        &lt;div class=&quot;wt t1&quot;&gt;&lt;span class=&quot;rn&quot;&gt;I&lt;/span&gt;&lt;b&gt;Blue&lt;/b&gt;&lt;small&gt;Starter device&lt;/small&gt;&lt;em class=&quot;no&quot;&gt;⏭ Don&#x27;t level it&lt;/em&gt;&lt;/div&gt;&lt;span class=&quot;harr&quot;&gt;➜&lt;/span&gt;
+        &lt;div class=&quot;wt t2&quot;&gt;&lt;span class=&quot;rn&quot;&gt;II&lt;/span&gt;&lt;b&gt;Purple&lt;/b&gt;&lt;small&gt;Your device until gold is ready&lt;/small&gt;&lt;em class=&quot;mid&quot;&gt;⚖ Level it while it&#x27;s &quot;In Use&quot;&lt;br&gt;&lt;small&gt;recycling gives the metal and steel back&lt;/small&gt;&lt;/em&gt;&lt;/div&gt;&lt;span class=&quot;harr&quot;&gt;➜&lt;/span&gt;
+        &lt;div class=&quot;wt t3&quot;&gt;&lt;span class=&quot;rn&quot;&gt;III&lt;/span&gt;&lt;b&gt;Gold&lt;/b&gt;&lt;small&gt;Forge it once: &lt;b&gt;100 T3 Device Blueprints&lt;/b&gt; + 660 Premium Metal + 18 High-Carbon Steel&lt;/small&gt;&lt;em class=&quot;yes&quot;&gt;⭐ The one to level (1 → 26)&lt;/em&gt;&lt;/div&gt;
+      &lt;/div&gt;
+      &lt;p class=&quot;kid&quot;&gt;&lt;b&gt;&quot;Tier 3&quot; = the gold box.&lt;/b&gt; Step 1 below means forge the gold box on each device. The numbers after that (12, 16, 22, max) are &lt;b&gt;levels on the gold device&lt;/b&gt;. Gold blueprints are only spent on the 1st bar of each level, so save every one.&lt;/p&gt;
       &lt;div class=&quot;wsl&quot; id=&quot;wsl&quot;&gt;&lt;/div&gt;
     &lt;/div&gt;
   &lt;/div&gt;
@@ -704,15 +722,15 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     const TR = [[`infantry`, `🛡️`], [`rider`, `🏍️`], [`ranged`, `🎯`]];
     const STEPS = [[`T3`, `T3`, `all`], [12, `T3`, `m`], [12, 6, `o`], [16, 6, `m`], [16, 12, `o`], [22, 12, `m`], [22, 16, `o`], [`MAX`, 16, `m`]];
     let done = []; try { done = JSON.parse(localStorage.getItem(`dls-ws-steps`) || `[]`); } catch (e) {}
-    const H = v =&gt; v === `T3` ? 10 : v === `MAX` ? 100 : Math.round(v / 26 * 100);
+    const H = v =&gt; v === `T3` ? 8 : v === `MAX` ? 100 : Math.round(v / 26 * 100);
     function lad() { let main = `infantry`; try { main = localStorage.getItem(`dls-gear-focus`) || `infantry`; } catch (e) {}
       const now = STEPS.findIndex((_, i) =&gt; !done.includes(i)), cap = k =&gt; k[0].toUpperCase() + k.slice(1), icon = k =&gt; TR.find(t =&gt; t[0] === k)[1];
       const others = TR.filter(t =&gt; t[0] !== main).map(t =&gt; t[1] + ` ` + cap(t[0])).join(` + `);
       document.getElementById(`wsmain`).innerHTML = `&lt;span class=&quot;mt&quot;&gt;${icon(main)}&lt;/span&gt;&lt;div&gt;&lt;b&gt;Main = the troop type you mainly play: yours is ${cap(main)}.&lt;/b&gt;&lt;br&gt;Change it on the &lt;b&gt;🎒 Main gear&lt;/b&gt; tab or the main troop button in the top bar. &quot;Others&quot; = ${others}.&lt;/div&gt;`;
-      const say = (w, v) =&gt; w === `all` ? `Every device, all 3 types, to &lt;b&gt;Tier 3&lt;/b&gt;` : w === `m` ? `${icon(main)} &lt;b&gt;${cap(main)}&lt;/b&gt; (main) to &lt;b&gt;${v}&lt;/b&gt;` : `${others} to &lt;b&gt;${v}&lt;/b&gt;`;
+      const say = (w, v) =&gt; w === `all` ? `Forge the &lt;b&gt;gold&lt;/b&gt; box on every device` : w === `m` ? `${icon(main)} &lt;b&gt;${cap(main)}&lt;/b&gt; (main) gold to &lt;b&gt;Lv ${v}&lt;/b&gt;` : `${others} gold to &lt;b&gt;Lv ${v}&lt;/b&gt;`;
       document.getElementById(`wsl`).innerHTML = STEPS.map(([m, o, w], i) =&gt; { const lab = say(w, w === `m` ? (m === `MAX` ? `max` : m) : o); const pm = i ? STEPS[i - 1][0] : null, po = i ? STEPS[i - 1][1] : null;
         const bars = TR.map(([k, ic]) =&gt; { const isM = k === main, v = isM ? m : o, up = i === 0 || (isM ? pm !== m : po !== o);
-          return `&lt;div class=&quot;bar${isM ? ` main` : ``}${up ? ` up` : ``}&quot;&gt;${v}&lt;i style=&quot;height:${Math.round(H(v) * .55)}px&quot;&gt;&lt;/i&gt;&lt;span class=&quot;tic&quot; data-troopic=&quot;${k[0].toUpperCase() + k.slice(1)}&quot;&gt;${ic}&lt;/span&gt;&lt;/div&gt;`; }).join(``);
+          return `&lt;div class=&quot;bar${isM ? ` main` : ``}${up ? ` up` : ``}&quot;&gt;${v === `T3` ? `🟨` : v}&lt;i style=&quot;height:${Math.round(H(v) * .55)}px&quot;&gt;&lt;/i&gt;&lt;span class=&quot;tic&quot; data-troopic=&quot;${k[0].toUpperCase() + k.slice(1)}&quot;&gt;${ic}&lt;/span&gt;&lt;/div&gt;`; }).join(``);
         return `&lt;div class=&quot;wss${done.includes(i) ? ` done` : ``}${i === now ? ` now` : ``}&quot; data-ws=&quot;${i}&quot;&gt;&lt;div class=&quot;top&quot;&gt;&lt;span&gt;${i + 1}&lt;/span&gt;&lt;i&gt;${done.includes(i) ? `✅` : i === now ? `👉` : `⬜`}&lt;/i&gt;&lt;/div&gt;&lt;div class=&quot;bars&quot;&gt;${bars}&lt;/div&gt;&lt;div class=&quot;lab&quot;&gt;${lab}&lt;/div&gt;&lt;/div&gt;`; }).join(``);
       if (window.dlsTroopIcons) try { dlsTroopIcons(); } catch (e) {} }
     document.getElementById(`wsl`).addEventListener(`click`, e =&gt; { const c = e.target.closest(`[data-ws]`); if (!c) return; const i = +c.dataset.ws;
