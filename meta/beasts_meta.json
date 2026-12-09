@@ -1,14 +1,14 @@
 {
  "title": "Arena of Glory - beasts of the top players",
  "day": "2026-12-09",
- "generated": "2026-12-09T12:17:01",
+ "generated": "2026-12-09T12:43:16",
  "saved_days": [],
  "players_with_beasts": 10,
  "players": [
   {
    "rank": 1,
-   "name": "[YALEIGhost-Project",
-   "alliance": "",
+   "name": "Ghost_Project",
+   "alliance": "YALE",
    "squads": [
     {
      "n": 1,
@@ -47,12 +47,37 @@
   },
   {
    "rank": 2,
-   "name": "[KOTAIAToxicZenA",
-   "alliance": "",
+   "name": "AToxicZenA",
+   "alliance": "KOTA",
    "squads": [
     {
+     "n": 1,
+     "leader": {
+      "id": 54,
+      "name": "Blaze Sabretooth"
+     },
+     "support": {
+      "id": 24,
+      "name": "Ash Sabretooth"
+     }
+    },
+    {
+     "n": 2,
+     "leader": {
+      "id": 52,
+      "name": "General Crab"
+     },
+     "support": {
+      "id": 21,
+      "name": "Mimic Jellyfish"
+     }
+    },
+    {
      "n": 3,
-     "leader": null,
+     "leader": {
+      "id": 56,
+      "name": "Hurricane Draco"
+     },
      "support": {
       "id": 28,
       "name": "Crystal Pangolin"
@@ -80,9 +105,9 @@
    ]
   },
   {
-   "rank": 3,
-   "name": "",
-   "alliance": "",
+   "rank": 4,
+   "name": "StarNStrike",
+   "alliance": "RNOX",
    "squads": [
     {
      "n": 1,
@@ -117,8 +142,8 @@
    ]
   },
   {
-   "rank": 4,
-   "name": "[RNOXIStarNStrike",
+   "rank": 5,
+   "name": "",
    "alliance": "",
    "squads": [
     {
@@ -128,33 +153,10 @@
       "name": "Ash Sabretooth"
      },
      "support": {
-      "id": 22,
-      "name": "Giantclaw Crab"
+      "id": 23,
+      "name": "Lava Rhino"
      }
     },
-    {
-     "n": 2,
-     "leader": {
-      "id": 53,
-      "name": "Volcano Rhino"
-     },
-     "support": {
-      "id": 56,
-      "name": "Hurricane Draco"
-     }
-    },
-    {
-     "n": 5,
-     "leader": null,
-     "support": null
-    }
-   ]
-  },
-  {
-   "rank": 5,
-   "name": "[ARv_1CBOVIY",
-   "alliance": "",
-   "squads": [
     {
      "n": 2,
      "leader": {
@@ -190,15 +192,21 @@
     },
     {
      "n": 5,
-     "leader": null,
-     "support": null
+     "leader": {
+      "id": 21,
+      "name": "Mimic Jellyfish"
+     },
+     "support": {
+      "id": 22,
+      "name": "Giantclaw Crab"
+     }
     }
    ]
   },
   {
    "rank": 6,
-   "name": "",
-   "alliance": "",
+   "name": "aeH'4HK13",
+   "alliance": "AMMK",
    "squads": [
     {
      "n": 1,
@@ -243,18 +251,13 @@
       "id": 22,
       "name": "Giantclaw Crab"
      }
-    },
-    {
-     "n": 5,
-     "leader": null,
-     "support": null
     }
    ]
   },
   {
    "rank": 7,
-   "name": "[AotBIJS3GGGGGGGGGGGGGGG",
-   "alliance": "",
+   "name": "JS3GGGGGGGGGGGGGGG",
+   "alliance": "AotB",
    "squads": [
     {
      "n": 1,
@@ -302,16 +305,33 @@
     },
     {
      "n": 5,
-     "leader": null,
-     "support": null
+     "leader": {
+      "id": 54,
+      "name": "Blaze Sabretooth"
+     },
+     "support": {
+      "id": 59,
+      "name": "Kirin"
+     }
     }
    ]
   },
   {
    "rank": 8,
-   "name": "[SHD_101egTheLucky",
-   "alliance": "",
+   "name": "01egTheLucky",
+   "alliance": "SHD_",
    "squads": [
+    {
+     "n": 1,
+     "leader": {
+      "id": 21,
+      "name": "Mimic Jellyfish"
+     },
+     "support": {
+      "id": 11,
+      "name": "Glacier Boar"
+     }
+    },
     {
      "n": 2,
      "leader": {
@@ -347,15 +367,21 @@
     },
     {
      "n": 5,
-     "leader": null,
-     "support": null
+     "leader": {
+      "id": 24,
+      "name": "Ash Sabretooth"
+     },
+     "support": {
+      "id": 54,
+      "name": "Blaze Sabretooth"
+     }
     }
    ]
   },
   {
    "rank": 9,
-   "name": "",
-   "alliance": "",
+   "name": "kIeinTina",
+   "alliance": "HSM",
    "squads": [
     {
      "n": 1,
@@ -382,10 +408,52 @@
    ]
   },
   {
-   "rank": 11,
-   "name": "[991 Olchief2117425294",
-   "alliance": "",
+   "rank": 10,
+   "name": "squa1141",
+   "alliance": "adn",
    "squads": [
+    {
+     "n": 1,
+     "leader": {
+      "id": 13,
+      "name": "Rainforest Boar"
+     },
+     "support": null
+    },
+    {
+     "n": 3,
+     "leader": {
+      "id": 24,
+      "name": "Ash Sabretooth"
+     },
+     "support": {
+      "id": 11,
+      "name": "Glacier Boar"
+     }
+    },
+    {
+     "n": 4,
+     "leader": {
+      "id": 22,
+      "name": "Giantclaw Crab"
+     },
+     "support": null
+    }
+   ]
+  },
+  {
+   "rank": 11,
+   "name": "Olchief2117425294",
+   "alliance": "99",
+   "squads": [
+    {
+     "n": 1,
+     "leader": {
+      "id": 23,
+      "name": "Lava Rhino"
+     },
+     "support": null
+    },
     {
      "n": 2,
      "leader": {
@@ -412,10 +480,10 @@
   {
    "id": 53,
    "name": "Volcano Rhino",
-   "count": 7,
-   "top10": 6,
-   "score": 6.5,
-   "share": 0.7
+   "count": 6,
+   "top10": 5,
+   "score": 5.5,
+   "share": 0.6
   },
   {
    "id": 27,
@@ -428,18 +496,42 @@
   {
    "id": 24,
    "name": "Ash Sabretooth",
+   "count": 5,
+   "top10": 5,
+   "score": 5.0,
+   "share": 0.5
+  },
+  {
+   "id": 21,
+   "name": "Mimic Jellyfish",
+   "count": 4,
+   "top10": 4,
+   "score": 4.0,
+   "share": 0.4
+  },
+  {
+   "id": 52,
+   "name": "General Crab",
    "count": 3,
    "top10": 3,
    "score": 3.0,
    "share": 0.3
   },
   {
-   "id": 52,
-   "name": "General Crab",
-   "count": 2,
-   "top10": 2,
-   "score": 2.0,
-   "share": 0.2
+   "id": 54,
+   "name": "Blaze Sabretooth",
+   "count": 3,
+   "top10": 3,
+   "score": 3.0,
+   "share": 0.3
+  },
+  {
+   "id": 56,
+   "name": "Hurricane Draco",
+   "count": 3,
+   "top10": 3,
+   "score": 3.0,
+   "share": 0.3
   },
   {
    "id": 11,
@@ -450,32 +542,16 @@
    "share": 0.2
   },
   {
-   "id": 21,
-   "name": "Mimic Jellyfish",
+   "id": 22,
+   "name": "Giantclaw Crab",
    "count": 2,
-   "top10": 2,
-   "score": 2.0,
-   "share": 0.2
-  },
-  {
-   "id": 56,
-   "name": "Hurricane Draco",
-   "count": 2,
-   "top10": 2,
-   "score": 2.0,
+   "top10": 1,
+   "score": 1.5,
    "share": 0.2
   },
   {
    "id": 26,
    "name": "Gale Draco",
-   "count": 1,
-   "top10": 1,
-   "score": 1.0,
-   "share": 0.1
-  },
-  {
-   "id": 54,
-   "name": "Blaze Sabretooth",
    "count": 1,
    "top10": 1,
    "score": 1.0,
@@ -498,8 +574,16 @@
    "share": 0.1
   },
   {
-   "id": 22,
-   "name": "Giantclaw Crab",
+   "id": 13,
+   "name": "Rainforest Boar",
+   "count": 1,
+   "top10": 1,
+   "score": 1.0,
+   "share": 0.1
+  },
+  {
+   "id": 23,
+   "name": "Lava Rhino",
    "count": 1,
    "top10": 0,
    "score": 0.5,
@@ -524,28 +608,52 @@
    "share": 0.4
   },
   {
-   "id": 56,
-   "name": "Hurricane Draco",
+   "id": 23,
+   "name": "Lava Rhino",
    "count": 3,
    "top10": 3,
    "score": 3.0,
    "share": 0.3
   },
   {
-   "id": 23,
-   "name": "Lava Rhino",
+   "id": 54,
+   "name": "Blaze Sabretooth",
+   "count": 3,
+   "top10": 2,
+   "score": 2.5,
+   "share": 0.3
+  },
+  {
+   "id": 56,
+   "name": "Hurricane Draco",
    "count": 2,
    "top10": 2,
    "score": 2.0,
    "share": 0.2
   },
   {
-   "id": 54,
-   "name": "Blaze Sabretooth",
+   "id": 11,
+   "name": "Glacier Boar",
    "count": 2,
-   "top10": 1,
-   "score": 1.5,
+   "top10": 2,
+   "score": 2.0,
    "share": 0.2
+  },
+  {
+   "id": 24,
+   "name": "Ash Sabretooth",
+   "count": 1,
+   "top10": 1,
+   "score": 1.0,
+   "share": 0.1
+  },
+  {
+   "id": 21,
+   "name": "Mimic Jellyfish",
+   "count": 1,
+   "top10": 1,
+   "score": 1.0,
+   "share": 0.1
   },
   {
    "id": 1,
@@ -588,6 +696,14 @@
    "share": 0.1
   },
   {
+   "id": 59,
+   "name": "Kirin",
+   "count": 1,
+   "top10": 1,
+   "score": 1.0,
+   "share": 0.1
+  },
+  {
    "id": 2,
    "name": "Bonespur Hound",
    "count": 1,
@@ -615,18 +731,6 @@
  "pairs": [
   {
    "leader": {
-    "id": 24,
-    "name": "Ash Sabretooth"
-   },
-   "support": {
-    "id": 22,
-    "name": "Giantclaw Crab"
-   },
-   "count": 3,
-   "score": 3.0
-  },
-  {
-   "leader": {
     "id": 27,
     "name": "Corpse Bull"
    },
@@ -651,12 +755,12 @@
   },
   {
    "leader": {
-    "id": 53,
-    "name": "Volcano Rhino"
+    "id": 24,
+    "name": "Ash Sabretooth"
    },
    "support": {
-    "id": 56,
-    "name": "Hurricane Draco"
+    "id": 22,
+    "name": "Giantclaw Crab"
    },
    "count": 2,
    "score": 2.0
@@ -675,12 +779,72 @@
   },
   {
    "leader": {
+    "id": 54,
+    "name": "Blaze Sabretooth"
+   },
+   "support": {
+    "id": 24,
+    "name": "Ash Sabretooth"
+   },
+   "count": 1,
+   "score": 1.0
+  },
+  {
+   "leader": {
+    "id": 52,
+    "name": "General Crab"
+   },
+   "support": {
+    "id": 21,
+    "name": "Mimic Jellyfish"
+   },
+   "count": 1,
+   "score": 1.0
+  },
+  {
+   "leader": {
+    "id": 56,
+    "name": "Hurricane Draco"
+   },
+   "support": {
+    "id": 28,
+    "name": "Crystal Pangolin"
+   },
+   "count": 1,
+   "score": 1.0
+  },
+  {
+   "leader": {
     "id": 53,
     "name": "Volcano Rhino"
    },
    "support": {
     "id": 22,
     "name": "Giantclaw Crab"
+   },
+   "count": 1,
+   "score": 1.0
+  },
+  {
+   "leader": {
+    "id": 53,
+    "name": "Volcano Rhino"
+   },
+   "support": {
+    "id": 56,
+    "name": "Hurricane Draco"
+   },
+   "count": 1,
+   "score": 1.0
+  },
+  {
+   "leader": {
+    "id": 24,
+    "name": "Ash Sabretooth"
+   },
+   "support": {
+    "id": 23,
+    "name": "Lava Rhino"
    },
    "count": 1,
    "score": 1.0
@@ -705,6 +869,18 @@
    "support": {
     "id": 56,
     "name": "Hurricane Draco"
+   },
+   "count": 1,
+   "score": 1.0
+  },
+  {
+   "leader": {
+    "id": 21,
+    "name": "Mimic Jellyfish"
+   },
+   "support": {
+    "id": 22,
+    "name": "Giantclaw Crab"
    },
    "count": 1,
    "score": 1.0
@@ -795,6 +971,30 @@
   },
   {
    "leader": {
+    "id": 54,
+    "name": "Blaze Sabretooth"
+   },
+   "support": {
+    "id": 59,
+    "name": "Kirin"
+   },
+   "count": 1,
+   "score": 1.0
+  },
+  {
+   "leader": {
+    "id": 21,
+    "name": "Mimic Jellyfish"
+   },
+   "support": {
+    "id": 11,
+    "name": "Glacier Boar"
+   },
+   "count": 1,
+   "score": 1.0
+  },
+  {
+   "leader": {
     "id": 12,
     "name": "Badlands Boar"
    },
@@ -831,12 +1031,36 @@
   },
   {
    "leader": {
+    "id": 24,
+    "name": "Ash Sabretooth"
+   },
+   "support": {
+    "id": 54,
+    "name": "Blaze Sabretooth"
+   },
+   "count": 1,
+   "score": 1.0
+  },
+  {
+   "leader": {
     "id": 56,
     "name": "Hurricane Draco"
    },
    "support": {
     "id": 26,
     "name": "Gale Draco"
+   },
+   "count": 1,
+   "score": 1.0
+  },
+  {
+   "leader": {
+    "id": 24,
+    "name": "Ash Sabretooth"
+   },
+   "support": {
+    "id": 11,
+    "name": "Glacier Boar"
    },
    "count": 1,
    "score": 1.0
