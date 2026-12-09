@@ -761,7 +761,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     if (!r) { sel.hidden = st.hidden = true; return; }
     const rows = WS_LV[r], n = rows.length; let lv = Math.min(+((WS_LVS[k] || {})[r]) || 1, n);
     sel.innerHTML = rows.map((_, i) =&gt; `&lt;option value=&quot;${i + 1}&quot;&gt;${i === n - 1 ? `Max Lv` : `Lv ${i + 1}`}&lt;/option&gt;`).join(``); sel.value = lv; sel.hidden = false;
-    // same table for all 6 devices: confirmed in game for Infantry DEF/ATK and Rider ATK/DEF (2026-12-10), Ranged per the Workshop sheet
+    // same table for all 6 devices: confirmed in game for Infantry, Rider and Ranged, ATK and DEF (Sid&#x27;s screenshots 2026-12-10)
     const [pp, pct, mt] = rows[lv - 1], role = (sl.querySelector(`.role`) || {}).textContent || ``, def = /DEF/.test(role);
     st.innerHTML = `&lt;b&gt;+${pct}%&lt;/b&gt; ${role} · ${pp.toLocaleString()} ${def ? `Protection` : `Firepower`} · ${mt.toLocaleString()} Might`; st.hidden = false;
     sel.onchange = () =&gt; { (WS_LVS[k] = WS_LVS[k] || {})[r] = +sel.value; try { localStorage.setItem(`dls-ws-lv`, JSON.stringify(WS_LVS)); } catch (e) {} lvShow(sl, k, r); };
