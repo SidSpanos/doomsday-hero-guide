@@ -44,7 +44,11 @@
   .tlr { display: grid; grid-template-columns: 64px 1fr; min-height: 92px; } .tlr > b { display: grid; place-items: center; font: 900 1.6rem/1 system-ui; color: #111; }
   .tlr > div { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px; background: #15161a; align-content: flex-start; } .tlr.none > div::after { content: '—'; color: var(--muted); padding: 28px 8px; }
   .tb { width: 78px; display: grid; justify-items: center; gap: 2px; text-align: center; font-size: .68rem; line-height: 1.15; } .tb .ic { width: 58px; height: 58px; }
-  .tb small { display: flex; gap: 3px; } .lc, .sc { font: 800 .6rem/1 var(--mono); padding: 2px 4px; border-radius: 3px; } .lc { background: #3a2a05; color: var(--lead); } .sc { background: #062a3a; color: var(--sup); }
+  .tb small { display: flex; gap: 3px; }
+  .tb em { font: 700 .58rem/1.1 var(--mono); font-style: normal; padding: 2px 4px; border-radius: 3px; } .tb em.ok { background: #13261b; color: #3ddc84; } .tb em.df { background: #2a1d10; color: #ff9f43; }
+  .und { display: contents; } .tb.ghost { opacity: .32; filter: grayscale(.6); } .tb.ghost .ic { border-style: dashed; } .tb.ghost:hover { opacity: .8; filter: none; } .tb em.gh { background: #1e1e30; color: var(--muted); }
+  .tlr > b small { display: block; font: 700 .55rem/1.2 var(--mono); margin-top: 4px; }
+  .tkey { display: flex; flex-wrap: wrap; gap: 14px; font-size: .78rem; color: var(--muted); margin-top: 4px; } .tkey .tb.ghost { width: auto; display: inline; } .lc, .sc { font: 800 .6rem/1 var(--mono); padding: 2px 4px; border-radius: 3px; } .lc { background: #3a2a05; color: var(--lead); } .sc { background: #062a3a; color: var(--sup); }
   .disc { padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--surface-2); border-radius: 4px; font-size: .85rem; color: var(--muted); }
 </style>
 </head>
@@ -57,7 +61,8 @@
   </header>
   <div id="none" class="empty" hidden>No beast capture yet. Run <b>Arena Pipeline.bat → 5</b> (Beasts) to fill this page.</div>
   <section id="tlsec"><header><h2>🏆 Beast tier list · top 20 players</h2>
-    <p class="muted" style="margin:0">How often each beast shows up in the top 20 players' squads (as leader or support). Ranks 1–10 count full, 11–20 count half. <b class="lc">L</b> = used as leader, <b class="sc">S</b> = used as support.</p></header>
+    <p class="muted" style="margin:0">How often each beast shows up in the top 20 players' squads (as leader or support). Ranks 1–10 count full, 11–20 count half. <b class="lc">L</b> = used as leader, <b class="sc">S</b> = used as support.</p>
+    <div class="tkey"><span>Bright = what the top 20 run</span><span><b style="color:#3ddc84">✓ ours too</b> = same tier in our Roster list</span><span><b style="color:#ff9f43">ours: A</b> = our list has it elsewhere</span><span style="opacity:.55">Faded = in this tier on our list (label shows where the top 20 put it)</span></div></header>
     <div class="tl" id="tl"></div></section>
   <div class="cols" id="cols">
     <section class="lead"><header><h2><span class="tag l">Leader</span> Most used leader beasts</h2></header><div class="list" id="leaders"></div></section>
@@ -91,10 +96,20 @@
         const t = T[b.id] = T[b.id] || { id: b.id, sc: 0, L: 0, S: 0 }; t.sc += w; t[k]++; })); });
     const list = Object.values(T).sort((a, b) => b.sc - a.sc), top = list.length ? list[0].sc : 1;
     const TIERS = [['S', .7, '#ff4d6d'], ['A', .45, '#ff9f43'], ['B', .25, '#ffe04a'], ['C', .1, '#9be15d'], ['D', 0, '#3ddc84']];
+    // [MBEASTS 3] our Roster beast tier list (default + your drags, dls-beast-tiers) as a faded underlay per row.
+    // Roster rows: S, A, B, C, Trash, Beasts (unsorted). Keep BTL_DEF in step with roster.html.
+    const BTL_DEF = [[83, 84, 61, 82, 60, 51], [52, 81, 55, 59], [54, 53], [27, 28, 56], [2, 1, 3, 13, 11, 12, 24, 22, 25, 21, 26, 23], []];
+    const OUR = {}; BTL_DEF.forEach((r, t) => r.forEach(id => OUR[id] = t));
+    Object.keys(BINFO).forEach(id => { if (!(id in OUR)) OUR[id] = 5; });
+    try { const own = JSON.parse(localStorage.getItem('dls-beast-tiers') || 'null'); if (own && own.t) Object.entries(own.t).forEach(([k, t]) => { if (t < 6) OUR[k] = t; }); } catch (e) {}
+    const OUR_N = ['S', 'A', 'B', 'C', 'Trash', 'unsorted'], ROW_OF = t => t === 4 ? 4 : t;   // Trash sits under D
+    const TOF = {}; TIERS.forEach(([n, min], i) => { const hi = i ? TIERS[i - 1][1] : 9; list.forEach(t => { if (t.sc / top >= min && t.sc / top < hi) TOF[t.id] = n; }); });
     document.getElementById('tl').innerHTML = TIERS.map(([n, min, col], i) => { const hi = i ? TIERS[i - 1][1] : 9;
       const row = list.filter(t => t.sc / top >= min && t.sc / top < hi);
-      return `<div class="tlr${row.length ? '' : ' none'}"><b style="background:${col}">${n}</b><div>${row.map(t => { const x = info(t.id);
-        return `<div class="tb" title="${esc(x.name)} · score ${t.sc}">${ic(t.id)}<span>${esc(x.name)}</span><small>${t.L ? `<b class="lc">L${t.L}</b>` : ''}${t.S ? `<b class="sc">S${t.S}</b>` : ''}</small></div>`; }).join('')}</div></div>`; }).join('');
+      const ours = Object.keys(OUR).filter(id => OUR[id] < 5 && ROW_OF(OUR[id]) === i && !row.some(t => String(t.id) === id));
+      return `<div class="tlr"><b style="background:${col}">${n}${i === 4 ? '<small>our Trash</small>' : ''}</b><div>${row.map(t => { const x = info(t.id), o = OUR[t.id], same = o === i || (i === 4 && o === 4);
+        return `<div class="tb" title="${esc(x.name)} · score ${t.sc} · our list: ${OUR_N[o]}">${ic(t.id)}<span>${esc(x.name)}</span><small>${t.L ? `<b class="lc">L${t.L}</b>` : ''}${t.S ? `<b class="sc">S${t.S}</b>` : ''}</small><em class="${same ? 'ok' : 'df'}">${same ? '✓ ours too' : 'ours: ' + OUR_N[o]}</em></div>`; }).join('')}${ours.length ? `<span class="und">${ours.map(id => { const x = info(id);
+        const seen = TOF[id]; return `<div class="tb ghost" title="${esc(x.name)} · our list: ${OUR_N[OUR[id]]} · ${seen ? 'top 20: ' + seen : 'not seen in the top 20'}">${ic(id)}<span>${esc(x.name)}</span><em class="gh">${seen ? 'top 20: ' + seen : 'not seen'}</em></div>`; }).join('')}</span>` : ''}${!row.length && !ours.length ? '<span class="muted" style="padding:28px 8px">—</span>' : ''}</div></div>`; }).join('');
     document.getElementById('pairs').innerHTML = M.pairs.slice(0, 15).map(p =>
       `<div class="pair"><div class="duo">${ic(p.leader.id)}${ic(p.support.id, 1)}</div><div class="nm">${esc(info(p.leader.id).name)} <span class="muted">+</span> ${esc(info(p.support.id).name)}<small>score ${p.score}</small></div><div class="ct">${p.count}×</div></div>`).join('') || '<div class="muted">—</div>';
     document.getElementById('players').innerHTML = '<tr><th>#</th><th>Player</th><th>Squads (leader + support)</th></tr>' + M.players.map(p =>

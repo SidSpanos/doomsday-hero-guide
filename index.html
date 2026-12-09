@@ -11242,7 +11242,11 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   .tlr { display: grid; grid-template-columns: 64px 1fr; min-height: 92px; } .tlr &gt; b { display: grid; place-items: center; font: 900 1.6rem/1 system-ui; color: #111; }
   .tlr &gt; div { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px; background: #15161a; align-content: flex-start; } .tlr.none &gt; div::after { content: &#x27;—&#x27;; color: var(--muted); padding: 28px 8px; }
   .tb { width: 78px; display: grid; justify-items: center; gap: 2px; text-align: center; font-size: .68rem; line-height: 1.15; } .tb .ic { width: 58px; height: 58px; }
-  .tb small { display: flex; gap: 3px; } .lc, .sc { font: 800 .6rem/1 var(--mono); padding: 2px 4px; border-radius: 3px; } .lc { background: #3a2a05; color: var(--lead); } .sc { background: #062a3a; color: var(--sup); }
+  .tb small { display: flex; gap: 3px; }
+  .tb em { font: 700 .58rem/1.1 var(--mono); font-style: normal; padding: 2px 4px; border-radius: 3px; } .tb em.ok { background: #13261b; color: #3ddc84; } .tb em.df { background: #2a1d10; color: #ff9f43; }
+  .und { display: contents; } .tb.ghost { opacity: .32; filter: grayscale(.6); } .tb.ghost .ic { border-style: dashed; } .tb.ghost:hover { opacity: .8; filter: none; } .tb em.gh { background: #1e1e30; color: var(--muted); }
+  .tlr &gt; b small { display: block; font: 700 .55rem/1.2 var(--mono); margin-top: 4px; }
+  .tkey { display: flex; flex-wrap: wrap; gap: 14px; font-size: .78rem; color: var(--muted); margin-top: 4px; } .tkey .tb.ghost { width: auto; display: inline; } .lc, .sc { font: 800 .6rem/1 var(--mono); padding: 2px 4px; border-radius: 3px; } .lc { background: #3a2a05; color: var(--lead); } .sc { background: #062a3a; color: var(--sup); }
   .disc { padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--surface-2); border-radius: 4px; font-size: .85rem; color: var(--muted); }
 &lt;/style&gt;
 &lt;/head&gt;
@@ -11255,7 +11259,8 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   &lt;/header&gt;
   &lt;div id=&quot;none&quot; class=&quot;empty&quot; hidden&gt;No beast capture yet. Run &lt;b&gt;Arena Pipeline.bat → 5&lt;/b&gt; (Beasts) to fill this page.&lt;/div&gt;
   &lt;section id=&quot;tlsec&quot;&gt;&lt;header&gt;&lt;h2&gt;🏆 Beast tier list · top 20 players&lt;/h2&gt;
-    &lt;p class=&quot;muted&quot; style=&quot;margin:0&quot;&gt;How often each beast shows up in the top 20 players&#x27; squads (as leader or support). Ranks 1–10 count full, 11–20 count half. &lt;b class=&quot;lc&quot;&gt;L&lt;/b&gt; = used as leader, &lt;b class=&quot;sc&quot;&gt;S&lt;/b&gt; = used as support.&lt;/p&gt;&lt;/header&gt;
+    &lt;p class=&quot;muted&quot; style=&quot;margin:0&quot;&gt;How often each beast shows up in the top 20 players&#x27; squads (as leader or support). Ranks 1–10 count full, 11–20 count half. &lt;b class=&quot;lc&quot;&gt;L&lt;/b&gt; = used as leader, &lt;b class=&quot;sc&quot;&gt;S&lt;/b&gt; = used as support.&lt;/p&gt;
+    &lt;div class=&quot;tkey&quot;&gt;&lt;span&gt;Bright = what the top 20 run&lt;/span&gt;&lt;span&gt;&lt;b style=&quot;color:#3ddc84&quot;&gt;✓ ours too&lt;/b&gt; = same tier in our Roster list&lt;/span&gt;&lt;span&gt;&lt;b style=&quot;color:#ff9f43&quot;&gt;ours: A&lt;/b&gt; = our list has it elsewhere&lt;/span&gt;&lt;span style=&quot;opacity:.55&quot;&gt;Faded = in this tier on our list (label shows where the top 20 put it)&lt;/span&gt;&lt;/div&gt;&lt;/header&gt;
     &lt;div class=&quot;tl&quot; id=&quot;tl&quot;&gt;&lt;/div&gt;&lt;/section&gt;
   &lt;div class=&quot;cols&quot; id=&quot;cols&quot;&gt;
     &lt;section class=&quot;lead&quot;&gt;&lt;header&gt;&lt;h2&gt;&lt;span class=&quot;tag l&quot;&gt;Leader&lt;/span&gt; Most used leader beasts&lt;/h2&gt;&lt;/header&gt;&lt;div class=&quot;list&quot; id=&quot;leaders&quot;&gt;&lt;/div&gt;&lt;/section&gt;
@@ -11290,10 +11295,20 @@ const BINFO = {&quot;1&quot;:{&quot;name&quot;:&quot;Icespike Hound&quot;,&quot;
         const t = T[b.id] = T[b.id] || { id: b.id, sc: 0, L: 0, S: 0 }; t.sc += w; t[k]++; })); });
     const list = Object.values(T).sort((a, b) =&gt; b.sc - a.sc), top = list.length ? list[0].sc : 1;
     const TIERS = [[&#x27;S&#x27;, .7, &#x27;#ff4d6d&#x27;], [&#x27;A&#x27;, .45, &#x27;#ff9f43&#x27;], [&#x27;B&#x27;, .25, &#x27;#ffe04a&#x27;], [&#x27;C&#x27;, .1, &#x27;#9be15d&#x27;], [&#x27;D&#x27;, 0, &#x27;#3ddc84&#x27;]];
+    // [MBEASTS 3] our Roster beast tier list (default + your drags, dls-beast-tiers) as a faded underlay per row.
+    // Roster rows: S, A, B, C, Trash, Beasts (unsorted). Keep BTL_DEF in step with roster.html.
+    const BTL_DEF = [[83, 84, 61, 82, 60, 51], [52, 81, 55, 59], [54, 53], [27, 28, 56], [2, 1, 3, 13, 11, 12, 24, 22, 25, 21, 26, 23], []];
+    const OUR = {}; BTL_DEF.forEach((r, t) =&gt; r.forEach(id =&gt; OUR[id] = t));
+    Object.keys(BINFO).forEach(id =&gt; { if (!(id in OUR)) OUR[id] = 5; });
+    try { const own = JSON.parse(localStorage.getItem(&#x27;dls-beast-tiers&#x27;) || &#x27;null&#x27;); if (own &amp;&amp; own.t) Object.entries(own.t).forEach(([k, t]) =&gt; { if (t &lt; 6) OUR[k] = t; }); } catch (e) {}
+    const OUR_N = [&#x27;S&#x27;, &#x27;A&#x27;, &#x27;B&#x27;, &#x27;C&#x27;, &#x27;Trash&#x27;, &#x27;unsorted&#x27;], ROW_OF = t =&gt; t === 4 ? 4 : t;   // Trash sits under D
+    const TOF = {}; TIERS.forEach(([n, min], i) =&gt; { const hi = i ? TIERS[i - 1][1] : 9; list.forEach(t =&gt; { if (t.sc / top &gt;= min &amp;&amp; t.sc / top &lt; hi) TOF[t.id] = n; }); });
     document.getElementById(&#x27;tl&#x27;).innerHTML = TIERS.map(([n, min, col], i) =&gt; { const hi = i ? TIERS[i - 1][1] : 9;
       const row = list.filter(t =&gt; t.sc / top &gt;= min &amp;&amp; t.sc / top &lt; hi);
-      return `&lt;div class=&quot;tlr${row.length ? &#x27;&#x27; : &#x27; none&#x27;}&quot;&gt;&lt;b style=&quot;background:${col}&quot;&gt;${n}&lt;/b&gt;&lt;div&gt;${row.map(t =&gt; { const x = info(t.id);
-        return `&lt;div class=&quot;tb&quot; title=&quot;${esc(x.name)} · score ${t.sc}&quot;&gt;${ic(t.id)}&lt;span&gt;${esc(x.name)}&lt;/span&gt;&lt;small&gt;${t.L ? `&lt;b class=&quot;lc&quot;&gt;L${t.L}&lt;/b&gt;` : &#x27;&#x27;}${t.S ? `&lt;b class=&quot;sc&quot;&gt;S${t.S}&lt;/b&gt;` : &#x27;&#x27;}&lt;/small&gt;&lt;/div&gt;`; }).join(&#x27;&#x27;)}&lt;/div&gt;&lt;/div&gt;`; }).join(&#x27;&#x27;);
+      const ours = Object.keys(OUR).filter(id =&gt; OUR[id] &lt; 5 &amp;&amp; ROW_OF(OUR[id]) === i &amp;&amp; !row.some(t =&gt; String(t.id) === id));
+      return `&lt;div class=&quot;tlr&quot;&gt;&lt;b style=&quot;background:${col}&quot;&gt;${n}${i === 4 ? &#x27;&lt;small&gt;our Trash&lt;/small&gt;&#x27; : &#x27;&#x27;}&lt;/b&gt;&lt;div&gt;${row.map(t =&gt; { const x = info(t.id), o = OUR[t.id], same = o === i || (i === 4 &amp;&amp; o === 4);
+        return `&lt;div class=&quot;tb&quot; title=&quot;${esc(x.name)} · score ${t.sc} · our list: ${OUR_N[o]}&quot;&gt;${ic(t.id)}&lt;span&gt;${esc(x.name)}&lt;/span&gt;&lt;small&gt;${t.L ? `&lt;b class=&quot;lc&quot;&gt;L${t.L}&lt;/b&gt;` : &#x27;&#x27;}${t.S ? `&lt;b class=&quot;sc&quot;&gt;S${t.S}&lt;/b&gt;` : &#x27;&#x27;}&lt;/small&gt;&lt;em class=&quot;${same ? &#x27;ok&#x27; : &#x27;df&#x27;}&quot;&gt;${same ? &#x27;✓ ours too&#x27; : &#x27;ours: &#x27; + OUR_N[o]}&lt;/em&gt;&lt;/div&gt;`; }).join(&#x27;&#x27;)}${ours.length ? `&lt;span class=&quot;und&quot;&gt;${ours.map(id =&gt; { const x = info(id);
+        const seen = TOF[id]; return `&lt;div class=&quot;tb ghost&quot; title=&quot;${esc(x.name)} · our list: ${OUR_N[OUR[id]]} · ${seen ? &#x27;top 20: &#x27; + seen : &#x27;not seen in the top 20&#x27;}&quot;&gt;${ic(id)}&lt;span&gt;${esc(x.name)}&lt;/span&gt;&lt;em class=&quot;gh&quot;&gt;${seen ? &#x27;top 20: &#x27; + seen : &#x27;not seen&#x27;}&lt;/em&gt;&lt;/div&gt;`; }).join(&#x27;&#x27;)}&lt;/span&gt;` : &#x27;&#x27;}${!row.length &amp;&amp; !ours.length ? &#x27;&lt;span class=&quot;muted&quot; style=&quot;padding:28px 8px&quot;&gt;—&lt;/span&gt;&#x27; : &#x27;&#x27;}&lt;/div&gt;&lt;/div&gt;`; }).join(&#x27;&#x27;);
     document.getElementById(&#x27;pairs&#x27;).innerHTML = M.pairs.slice(0, 15).map(p =&gt;
       `&lt;div class=&quot;pair&quot;&gt;&lt;div class=&quot;duo&quot;&gt;${ic(p.leader.id)}${ic(p.support.id, 1)}&lt;/div&gt;&lt;div class=&quot;nm&quot;&gt;${esc(info(p.leader.id).name)} &lt;span class=&quot;muted&quot;&gt;+&lt;/span&gt; ${esc(info(p.support.id).name)}&lt;small&gt;score ${p.score}&lt;/small&gt;&lt;/div&gt;&lt;div class=&quot;ct&quot;&gt;${p.count}×&lt;/div&gt;&lt;/div&gt;`).join(&#x27;&#x27;) || &#x27;&lt;div class=&quot;muted&quot;&gt;—&lt;/div&gt;&#x27;;
     document.getElementById(&#x27;players&#x27;).innerHTML = &#x27;&lt;tr&gt;&lt;th&gt;#&lt;/th&gt;&lt;th&gt;Player&lt;/th&gt;&lt;th&gt;Squads (leader + support)&lt;/th&gt;&lt;/tr&gt;&#x27; + M.players.map(p =&gt;
