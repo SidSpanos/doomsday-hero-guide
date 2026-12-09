@@ -88,6 +88,9 @@
   .aslot[data-r="gold"] .ring { background: radial-gradient(circle, #c99a1e 0%, #5c4308 75%); border-color: #ffd23f; box-shadow: 0 0 16px #ffd23f77; }
   .aslot[data-r="red"] .arar { border-color: #ff5a4a; color: #ffb3aa; } .aslot[data-r="gold"] .arar { border-color: #ffd23f; color: #ffe89a; }
   #gv-gear .slot .arar, #gv-ws .slot .arar { margin-top: 2px; }
+  /* [GEAR CHANGE 11] workshop tier badge left of the circle + gold tier colours */
+  #gv-ws .slot .ring { position: relative; overflow: visible; } .tier-ic { position: absolute; left: -50px; top: 50%; transform: translateY(-50%); width: 42px; height: auto; filter: drop-shadow(0 2px 6px #000a); }
+  #gv-ws .slot[data-r="gold"] .ring { background: radial-gradient(circle, #b88a1f 0%, #4d3a0d 75%); border-color: #ffd23f; } #gv-ws .slot[data-r="gold"] .arar { border-color: #ffd23f; color: #ffe89a; }
   #gv-gear .slot[data-r] .ring svg, #gv-ws .slot[data-r] .ring svg { stroke: #fff; }
   #gv-gear .slot[data-r="green"] .ring, #gv-ws .slot[data-r="green"] .ring { background: radial-gradient(circle, #2f7d3a 0%, #173d1d 75%); border-color: #46c35a; }
   #gv-gear .slot[data-r="blue"] .ring, #gv-ws .slot[data-r="blue"] .ring { background: radial-gradient(circle, #2b62b8 0%, #142c55 75%); border-color: #4a9bff; }
@@ -514,8 +517,14 @@
   [[`#gv-gear`, `dls-gear-items`], [`#gv-ws`, `dls-ws-items`]].forEach(([box, key]) => {
     let ITEMS = {}; try { ITEMS = JSON.parse(localStorage.getItem(key) || `{}`) || {}; } catch (e) {}
     document.querySelectorAll(`${box} .slot[data-slot]`).forEach(sl => {
-      sl.insertAdjacentHTML(`beforeend`, `<select class="arar" aria-label="Item rarity"><option value="">— none</option><option value="green">Green</option><option value="blue">Blue</option><option value="purple">Purple</option><option value="red">Red</option></select>`);
-      const sel = sl.querySelector(`.arar`), k = sl.dataset.slot, show = () => { const r = ITEMS[k] || ``; sel.value = r; if (r) sl.dataset.r = r; else delete sl.dataset.r; };
+      // [GEAR CHANGE 11] Workshop devices come in 3 tiers (game boxes I blue / II purple / III gold, same badge for every troop type): tier picker + badge left of the circle
+      if (box === `#gv-ws` && sl.dataset.slot === `pouch`) return;   // the Vehicle has parts, not device tiers
+      const ws = box === `#gv-ws`, T = { blue: [`I`, 1], purple: [`II`, 2], gold: [`III`, 3] };
+      sl.insertAdjacentHTML(`beforeend`, ws ? `<select class="arar" aria-label="Device tier"><option value="">— none</option><option value="blue">I · Blue</option><option value="purple">II · Purple</option><option value="gold">III · Gold</option></select>`
+        : `<select class="arar" aria-label="Item rarity"><option value="">— none</option><option value="green">Green</option><option value="blue">Blue</option><option value="purple">Purple</option><option value="red">Red</option></select>`);
+      if (ws) sl.querySelector(`.ring`).insertAdjacentHTML(`beforeend`, `<img class="tier-ic" alt="" hidden>`);
+      const sel = sl.querySelector(`.arar`), k = sl.dataset.slot, show = () => { let r = ITEMS[k] || ``; if (ws && r && !T[r]) r = ``; sel.value = r; if (r) sl.dataset.r = r; else delete sl.dataset.r;
+        const ti = sl.querySelector(`.tier-ic`); if (ti) { ti.hidden = !r; if (r) { ti.src = `icons/tier/t${T[r][1]}.png`; ti.title = `Tier ${T[r][0]}`; } } };
       sel.addEventListener(`change`, () => { if (sel.value) ITEMS[k] = sel.value; else delete ITEMS[k]; try { localStorage.setItem(key, JSON.stringify(ITEMS)); } catch (e) {} show(); });
       show();
     });
