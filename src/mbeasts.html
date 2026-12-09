@@ -40,6 +40,11 @@
   .sq { display: inline-flex; align-items: flex-end; gap: 2px; margin: 2px 10px 2px 0; } .sq .ic { width: 38px; height: 38px; } .sq .ic.s { width: 28px; height: 28px; }
   .tw { overflow-x: auto; }
   .empty { padding: 18px; border: 1px dashed var(--line-2); border-radius: 8px; color: var(--muted); }
+  .tl { display: grid; gap: 3px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .tlr { display: grid; grid-template-columns: 64px 1fr; min-height: 92px; } .tlr > b { display: grid; place-items: center; font: 900 1.6rem/1 system-ui; color: #111; }
+  .tlr > div { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px; background: #15161a; align-content: flex-start; } .tlr.none > div::after { content: '—'; color: var(--muted); padding: 28px 8px; }
+  .tb { width: 78px; display: grid; justify-items: center; gap: 2px; text-align: center; font-size: .68rem; line-height: 1.15; } .tb .ic { width: 58px; height: 58px; }
+  .tb small { display: flex; gap: 3px; } .lc, .sc { font: 800 .6rem/1 var(--mono); padding: 2px 4px; border-radius: 3px; } .lc { background: #3a2a05; color: var(--lead); } .sc { background: #062a3a; color: var(--sup); }
   .disc { padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--surface-2); border-radius: 4px; font-size: .85rem; color: var(--muted); }
 </style>
 </head>
@@ -51,6 +56,9 @@
     <div class="disc">Read from the <b>Beast</b> tab of each top player's Commander Info in Arena of Glory. Captured less often than heroes. Score weights rank: top 10 = 1, 11–20 = ½, 21–30 = ¼.</div>
   </header>
   <div id="none" class="empty" hidden>No beast capture yet. Run <b>Arena Pipeline.bat → 5</b> (Beasts) to fill this page.</div>
+  <section id="tlsec"><header><h2>🏆 Beast tier list · top 20 players</h2>
+    <p class="muted" style="margin:0">How often each beast shows up in the top 20 players' squads (as leader or support). Ranks 1–10 count full, 11–20 count half. <b class="lc">L</b> = used as leader, <b class="sc">S</b> = used as support.</p></header>
+    <div class="tl" id="tl"></div></section>
   <div class="cols" id="cols">
     <section class="lead"><header><h2><span class="tag l">Leader</span> Most used leader beasts</h2></header><div class="list" id="leaders"></div></section>
     <section class="sup"><header><h2><span class="tag s">Support</span> Most used support beasts</h2></header><div class="list" id="supports"></div></section>
@@ -67,7 +75,7 @@
   const M = BMETA;
   if (!M || !M.players_with_beasts) {
     document.getElementById('none').hidden = false;
-    ['cols', 'pairsec', 'plsec'].forEach(i => document.getElementById(i).hidden = true);
+    ['tlsec', 'cols', 'pairsec', 'plsec'].forEach(i => document.getElementById(i).hidden = true);
   } else {
     const N = M.players_with_beasts;
     document.getElementById('sub').textContent = `${N} top players captured on ${M.day}.`;
@@ -76,6 +84,17 @@
         return `<div class="row">${ic(b.id)}<div><div class="nm">${esc(x.name || b.name)}<small>${esc([x.grade, x.element].filter(Boolean).join(' · '))}</small></div><div class="bar"><i style="width:${Math.round(b.score / top * 100)}%"></i></div></div>
           <div class="ct">${b.count} / ${N}<small>top 10: ${b.top10}</small></div></div>`; }).join('') || '<div class="muted">—</div>'; };
     use(M.leaders, 'leaders'); use(M.supports, 'supports');
+    // [MBEASTS 2] tier list from the top 20: leader or support, rank-weighted (1-10 = 1, 11-20 = 0.5)
+    const T = {};
+    M.players.filter(p => p.rank <= 20).forEach(p => { const w = p.rank <= 10 ? 1 : 0.5;
+      p.squads.forEach(q => [['leader', 'L'], ['support', 'S']].forEach(([r, k]) => { const b = q[r]; if (!b || !b.id) return;
+        const t = T[b.id] = T[b.id] || { id: b.id, sc: 0, L: 0, S: 0 }; t.sc += w; t[k]++; })); });
+    const list = Object.values(T).sort((a, b) => b.sc - a.sc), top = list.length ? list[0].sc : 1;
+    const TIERS = [['S', .7, '#ff4d6d'], ['A', .45, '#ff9f43'], ['B', .25, '#ffe04a'], ['C', .1, '#9be15d'], ['D', 0, '#3ddc84']];
+    document.getElementById('tl').innerHTML = TIERS.map(([n, min, col], i) => { const hi = i ? TIERS[i - 1][1] : 9;
+      const row = list.filter(t => t.sc / top >= min && t.sc / top < hi);
+      return `<div class="tlr${row.length ? '' : ' none'}"><b style="background:${col}">${n}</b><div>${row.map(t => { const x = info(t.id);
+        return `<div class="tb" title="${esc(x.name)} · score ${t.sc}">${ic(t.id)}<span>${esc(x.name)}</span><small>${t.L ? `<b class="lc">L${t.L}</b>` : ''}${t.S ? `<b class="sc">S${t.S}</b>` : ''}</small></div>`; }).join('')}</div></div>`; }).join('');
     document.getElementById('pairs').innerHTML = M.pairs.slice(0, 15).map(p =>
       `<div class="pair"><div class="duo">${ic(p.leader.id)}${ic(p.support.id, 1)}</div><div class="nm">${esc(info(p.leader.id).name)} <span class="muted">+</span> ${esc(info(p.support.id).name)}<small>score ${p.score}</small></div><div class="ct">${p.count}×</div></div>`).join('') || '<div class="muted">—</div>';
     document.getElementById('players').innerHTML = '<tr><th>#</th><th>Player</th><th>Squads (leader + support)</th></tr>' + M.players.map(p =>

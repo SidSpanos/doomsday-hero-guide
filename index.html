@@ -11238,6 +11238,11 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   .sq { display: inline-flex; align-items: flex-end; gap: 2px; margin: 2px 10px 2px 0; } .sq .ic { width: 38px; height: 38px; } .sq .ic.s { width: 28px; height: 28px; }
   .tw { overflow-x: auto; }
   .empty { padding: 18px; border: 1px dashed var(--line-2); border-radius: 8px; color: var(--muted); }
+  .tl { display: grid; gap: 3px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .tlr { display: grid; grid-template-columns: 64px 1fr; min-height: 92px; } .tlr &gt; b { display: grid; place-items: center; font: 900 1.6rem/1 system-ui; color: #111; }
+  .tlr &gt; div { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px; background: #15161a; align-content: flex-start; } .tlr.none &gt; div::after { content: &#x27;—&#x27;; color: var(--muted); padding: 28px 8px; }
+  .tb { width: 78px; display: grid; justify-items: center; gap: 2px; text-align: center; font-size: .68rem; line-height: 1.15; } .tb .ic { width: 58px; height: 58px; }
+  .tb small { display: flex; gap: 3px; } .lc, .sc { font: 800 .6rem/1 var(--mono); padding: 2px 4px; border-radius: 3px; } .lc { background: #3a2a05; color: var(--lead); } .sc { background: #062a3a; color: var(--sup); }
   .disc { padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--surface-2); border-radius: 4px; font-size: .85rem; color: var(--muted); }
 &lt;/style&gt;
 &lt;/head&gt;
@@ -11249,6 +11254,9 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     &lt;div class=&quot;disc&quot;&gt;Read from the &lt;b&gt;Beast&lt;/b&gt; tab of each top player&#x27;s Commander Info in Arena of Glory. Captured less often than heroes. Score weights rank: top 10 = 1, 11–20 = ½, 21–30 = ¼.&lt;/div&gt;
   &lt;/header&gt;
   &lt;div id=&quot;none&quot; class=&quot;empty&quot; hidden&gt;No beast capture yet. Run &lt;b&gt;Arena Pipeline.bat → 5&lt;/b&gt; (Beasts) to fill this page.&lt;/div&gt;
+  &lt;section id=&quot;tlsec&quot;&gt;&lt;header&gt;&lt;h2&gt;🏆 Beast tier list · top 20 players&lt;/h2&gt;
+    &lt;p class=&quot;muted&quot; style=&quot;margin:0&quot;&gt;How often each beast shows up in the top 20 players&#x27; squads (as leader or support). Ranks 1–10 count full, 11–20 count half. &lt;b class=&quot;lc&quot;&gt;L&lt;/b&gt; = used as leader, &lt;b class=&quot;sc&quot;&gt;S&lt;/b&gt; = used as support.&lt;/p&gt;&lt;/header&gt;
+    &lt;div class=&quot;tl&quot; id=&quot;tl&quot;&gt;&lt;/div&gt;&lt;/section&gt;
   &lt;div class=&quot;cols&quot; id=&quot;cols&quot;&gt;
     &lt;section class=&quot;lead&quot;&gt;&lt;header&gt;&lt;h2&gt;&lt;span class=&quot;tag l&quot;&gt;Leader&lt;/span&gt; Most used leader beasts&lt;/h2&gt;&lt;/header&gt;&lt;div class=&quot;list&quot; id=&quot;leaders&quot;&gt;&lt;/div&gt;&lt;/section&gt;
     &lt;section class=&quot;sup&quot;&gt;&lt;header&gt;&lt;h2&gt;&lt;span class=&quot;tag s&quot;&gt;Support&lt;/span&gt; Most used support beasts&lt;/h2&gt;&lt;/header&gt;&lt;div class=&quot;list&quot; id=&quot;supports&quot;&gt;&lt;/div&gt;&lt;/section&gt;
@@ -11266,7 +11274,7 @@ const BINFO = {&quot;1&quot;:{&quot;name&quot;:&quot;Icespike Hound&quot;,&quot;
   const M = BMETA;
   if (!M || !M.players_with_beasts) {
     document.getElementById(&#x27;none&#x27;).hidden = false;
-    [&#x27;cols&#x27;, &#x27;pairsec&#x27;, &#x27;plsec&#x27;].forEach(i =&gt; document.getElementById(i).hidden = true);
+    [&#x27;tlsec&#x27;, &#x27;cols&#x27;, &#x27;pairsec&#x27;, &#x27;plsec&#x27;].forEach(i =&gt; document.getElementById(i).hidden = true);
   } else {
     const N = M.players_with_beasts;
     document.getElementById(&#x27;sub&#x27;).textContent = `${N} top players captured on ${M.day}.`;
@@ -11275,6 +11283,17 @@ const BINFO = {&quot;1&quot;:{&quot;name&quot;:&quot;Icespike Hound&quot;,&quot;
         return `&lt;div class=&quot;row&quot;&gt;${ic(b.id)}&lt;div&gt;&lt;div class=&quot;nm&quot;&gt;${esc(x.name || b.name)}&lt;small&gt;${esc([x.grade, x.element].filter(Boolean).join(&#x27; · &#x27;))}&lt;/small&gt;&lt;/div&gt;&lt;div class=&quot;bar&quot;&gt;&lt;i style=&quot;width:${Math.round(b.score / top * 100)}%&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;/div&gt;
           &lt;div class=&quot;ct&quot;&gt;${b.count} / ${N}&lt;small&gt;top 10: ${b.top10}&lt;/small&gt;&lt;/div&gt;&lt;/div&gt;`; }).join(&#x27;&#x27;) || &#x27;&lt;div class=&quot;muted&quot;&gt;—&lt;/div&gt;&#x27;; };
     use(M.leaders, &#x27;leaders&#x27;); use(M.supports, &#x27;supports&#x27;);
+    // [MBEASTS 2] tier list from the top 20: leader or support, rank-weighted (1-10 = 1, 11-20 = 0.5)
+    const T = {};
+    M.players.filter(p =&gt; p.rank &lt;= 20).forEach(p =&gt; { const w = p.rank &lt;= 10 ? 1 : 0.5;
+      p.squads.forEach(q =&gt; [[&#x27;leader&#x27;, &#x27;L&#x27;], [&#x27;support&#x27;, &#x27;S&#x27;]].forEach(([r, k]) =&gt; { const b = q[r]; if (!b || !b.id) return;
+        const t = T[b.id] = T[b.id] || { id: b.id, sc: 0, L: 0, S: 0 }; t.sc += w; t[k]++; })); });
+    const list = Object.values(T).sort((a, b) =&gt; b.sc - a.sc), top = list.length ? list[0].sc : 1;
+    const TIERS = [[&#x27;S&#x27;, .7, &#x27;#ff4d6d&#x27;], [&#x27;A&#x27;, .45, &#x27;#ff9f43&#x27;], [&#x27;B&#x27;, .25, &#x27;#ffe04a&#x27;], [&#x27;C&#x27;, .1, &#x27;#9be15d&#x27;], [&#x27;D&#x27;, 0, &#x27;#3ddc84&#x27;]];
+    document.getElementById(&#x27;tl&#x27;).innerHTML = TIERS.map(([n, min, col], i) =&gt; { const hi = i ? TIERS[i - 1][1] : 9;
+      const row = list.filter(t =&gt; t.sc / top &gt;= min &amp;&amp; t.sc / top &lt; hi);
+      return `&lt;div class=&quot;tlr${row.length ? &#x27;&#x27; : &#x27; none&#x27;}&quot;&gt;&lt;b style=&quot;background:${col}&quot;&gt;${n}&lt;/b&gt;&lt;div&gt;${row.map(t =&gt; { const x = info(t.id);
+        return `&lt;div class=&quot;tb&quot; title=&quot;${esc(x.name)} · score ${t.sc}&quot;&gt;${ic(t.id)}&lt;span&gt;${esc(x.name)}&lt;/span&gt;&lt;small&gt;${t.L ? `&lt;b class=&quot;lc&quot;&gt;L${t.L}&lt;/b&gt;` : &#x27;&#x27;}${t.S ? `&lt;b class=&quot;sc&quot;&gt;S${t.S}&lt;/b&gt;` : &#x27;&#x27;}&lt;/small&gt;&lt;/div&gt;`; }).join(&#x27;&#x27;)}&lt;/div&gt;&lt;/div&gt;`; }).join(&#x27;&#x27;);
     document.getElementById(&#x27;pairs&#x27;).innerHTML = M.pairs.slice(0, 15).map(p =&gt;
       `&lt;div class=&quot;pair&quot;&gt;&lt;div class=&quot;duo&quot;&gt;${ic(p.leader.id)}${ic(p.support.id, 1)}&lt;/div&gt;&lt;div class=&quot;nm&quot;&gt;${esc(info(p.leader.id).name)} &lt;span class=&quot;muted&quot;&gt;+&lt;/span&gt; ${esc(info(p.support.id).name)}&lt;small&gt;score ${p.score}&lt;/small&gt;&lt;/div&gt;&lt;div class=&quot;ct&quot;&gt;${p.count}×&lt;/div&gt;&lt;/div&gt;`).join(&#x27;&#x27;) || &#x27;&lt;div class=&quot;muted&quot;&gt;—&lt;/div&gt;&#x27;;
     document.getElementById(&#x27;players&#x27;).innerHTML = &#x27;&lt;tr&gt;&lt;th&gt;#&lt;/th&gt;&lt;th&gt;Player&lt;/th&gt;&lt;th&gt;Squads (leader + support)&lt;/th&gt;&lt;/tr&gt;&#x27; + M.players.map(p =&gt;
