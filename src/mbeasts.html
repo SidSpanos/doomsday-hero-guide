@@ -46,7 +46,8 @@
   .tb { width: 78px; display: grid; justify-items: center; gap: 2px; text-align: center; font-size: .68rem; line-height: 1.15; } .tb .ic { width: 58px; height: 58px; }
   .tb small { display: flex; gap: 3px; }
   .tb em { font: 700 .58rem/1.1 var(--mono); font-style: normal; padding: 2px 4px; border-radius: 3px; } .tb em.ok { background: #13261b; color: #3ddc84; } .tb em.df { background: #2a1d10; color: #ff9f43; }
-  .und { display: contents; } .tb.ghost { opacity: .32; filter: grayscale(.6); } .tb.ghost .ic { border-style: dashed; } .tb.ghost:hover { opacity: .8; filter: none; } .tb em.gh { background: #1e1e30; color: var(--muted); }
+  .und { display: contents; } .tb.ghost { opacity: .32; filter: grayscale(.6); } .tb.ghost .ic { border-style: dashed; } .tb.ghost:hover { opacity: .8; filter: none; }
+  .tb { position: relative; } .tb .mm { position: absolute; top: -5px; right: 6px; width: 20px; height: 20px; border-radius: 50%; background: #3ddc84; color: #0a0a12; font: 900 .72rem/20px system-ui; font-style: normal; text-align: center; box-shadow: 0 0 0 2px #0a0a12; } .tb em.gh { background: #1e1e30; color: var(--muted); }
   .tlr > b small { display: block; font: 700 .55rem/1.2 var(--mono); margin-top: 4px; }
   .tkey { display: flex; flex-wrap: wrap; gap: 14px; font-size: .78rem; color: var(--muted); margin-top: 4px; } .tkey .tb.ghost { width: auto; display: inline; } .lc, .sc { font: 800 .6rem/1 var(--mono); padding: 2px 4px; border-radius: 3px; } .lc { background: #3a2a05; color: var(--lead); } .sc { background: #062a3a; color: var(--sup); }
   .disc { padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--surface-2); border-radius: 4px; font-size: .85rem; color: var(--muted); }
@@ -62,7 +63,7 @@
   <div id="none" class="empty" hidden>No beast capture yet. Run <b>Arena Pipeline.bat → 5</b> (Beasts) to fill this page.</div>
   <section id="tlsec"><header><h2>🏆 Beast tier list · top 20 players</h2>
     <p class="muted" style="margin:0">How often each beast shows up in the top 20 players' squads (as leader or support). Ranks 1–10 count full, 11–20 count half. <b class="lc">L</b> = used as leader, <b class="sc">S</b> = used as support.</p>
-    <div class="tkey"><span>Bright = what the top 20 run</span><span><b style="color:#3ddc84">✓ ours too</b> = same tier in our Roster list</span><span><b style="color:#ff9f43">ours: A</b> = our list has it elsewhere</span><span style="opacity:.55">Faded = in this tier on our list (label shows where the top 20 put it)</span></div></header>
+    <div class="tkey"><span>Bright = what the top 20 run</span><span><b style="display:inline-block;width:16px;height:16px;border-radius:50%;background:#3ddc84;color:#0a0a12;text-align:center;font:900 .62rem/16px system-ui">M</b> = match: same tier in our Roster list</span><span><b style="color:#ff9f43">ours: A</b> = our list has it elsewhere</span><span style="opacity:.55">Faded = in this tier on our list (label shows where the top 20 put it)</span></div></header>
     <div class="tl" id="tl"></div></section>
   <div class="cols" id="cols">
     <section class="lead"><header><h2><span class="tag l">Leader</span> Most used leader beasts</h2></header><div class="list" id="leaders"></div></section>
@@ -108,7 +109,7 @@
       const row = list.filter(t => t.sc / top >= min && t.sc / top < hi);
       const ours = Object.keys(OUR).filter(id => OUR[id] < 5 && ROW_OF(OUR[id]) === i && !row.some(t => String(t.id) === id));
       return `<div class="tlr"><b style="background:${col}">${n}${i === 4 ? '<small>our Trash</small>' : ''}</b><div>${row.map(t => { const x = info(t.id), o = OUR[t.id], same = o === i || (i === 4 && o === 4);
-        return `<div class="tb" title="${esc(x.name)} · score ${t.sc} · our list: ${OUR_N[o]}">${ic(t.id)}<span>${esc(x.name)}</span><small>${t.L ? `<b class="lc">L${t.L}</b>` : ''}${t.S ? `<b class="sc">S${t.S}</b>` : ''}</small><em class="${same ? 'ok' : 'df'}">${same ? '✓ ours too' : 'ours: ' + OUR_N[o]}</em></div>`; }).join('')}${ours.length ? `<span class="und">${ours.map(id => { const x = info(id);
+        return `<div class="tb${same ? ' match' : ''}" title="${esc(x.name)} · score ${t.sc} · our list: ${OUR_N[o]}${same ? ' · MATCH' : ''}">${ic(t.id)}${same ? '<i class="mm">M</i>' : ''}<span>${esc(x.name)}</span><small>${t.L ? `<b class="lc">L${t.L}</b>` : ''}${t.S ? `<b class="sc">S${t.S}</b>` : ''}</small>${same ? '' : `<em class="df">ours: ${OUR_N[o]}</em>`}</div>`; }).join('')}${ours.length ? `<span class="und">${ours.map(id => { const x = info(id);
         const seen = TOF[id]; return `<div class="tb ghost" title="${esc(x.name)} · our list: ${OUR_N[OUR[id]]} · ${seen ? 'top 20: ' + seen : 'not seen in the top 20'}">${ic(id)}<span>${esc(x.name)}</span><em class="gh">${seen ? 'top 20: ' + seen : 'not seen'}</em></div>`; }).join('')}</span>` : ''}${!row.length && !ours.length ? '<span class="muted" style="padding:28px 8px">—</span>' : ''}</div></div>`; }).join('');
     document.getElementById('pairs').innerHTML = M.pairs.slice(0, 15).map(p =>
       `<div class="pair"><div class="duo">${ic(p.leader.id)}${ic(p.support.id, 1)}</div><div class="nm">${esc(info(p.leader.id).name)} <span class="muted">+</span> ${esc(info(p.support.id).name)}<small>score ${p.score}</small></div><div class="ct">${p.count}×</div></div>`).join('') || '<div class="muted">—</div>';
