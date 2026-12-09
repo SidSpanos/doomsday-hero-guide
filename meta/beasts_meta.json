@@ -1,0 +1,845 @@
+{
+ "title": "Arena of Glory - beasts of the top players",
+ "day": "2026-12-09",
+ "generated": "2026-12-09T12:17:01",
+ "saved_days": [],
+ "players_with_beasts": 10,
+ "players": [
+  {
+   "rank": 1,
+   "name": "[YALEIGhost-Project",
+   "alliance": "",
+   "squads": [
+    {
+     "n": 1,
+     "leader": {
+      "id": 27,
+      "name": "Corpse Bull"
+     },
+     "support": {
+      "id": 28,
+      "name": "Crystal Pangolin"
+     }
+    },
+    {
+     "n": 2,
+     "leader": {
+      "id": 53,
+      "name": "Volcano Rhino"
+     },
+     "support": {
+      "id": 54,
+      "name": "Blaze Sabretooth"
+     }
+    },
+    {
+     "n": 3,
+     "leader": {
+      "id": 52,
+      "name": "General Crab"
+     },
+     "support": {
+      "id": 22,
+      "name": "Giantclaw Crab"
+     }
+    }
+   ]
+  },
+  {
+   "rank": 2,
+   "name": "[KOTAIAToxicZenA",
+   "alliance": "",
+   "squads": [
+    {
+     "n": 3,
+     "leader": null,
+     "support": {
+      "id": 28,
+      "name": "Crystal Pangolin"
+     }
+    },
+    {
+     "n": 4,
+     "leader": {
+      "id": 53,
+      "name": "Volcano Rhino"
+     },
+     "support": {
+      "id": 22,
+      "name": "Giantclaw Crab"
+     }
+    },
+    {
+     "n": 5,
+     "leader": {
+      "id": 27,
+      "name": "Corpse Bull"
+     },
+     "support": null
+    }
+   ]
+  },
+  {
+   "rank": 3,
+   "name": "",
+   "alliance": "",
+   "squads": [
+    {
+     "n": 1,
+     "leader": {
+      "id": 24,
+      "name": "Ash Sabretooth"
+     },
+     "support": {
+      "id": 22,
+      "name": "Giantclaw Crab"
+     }
+    },
+    {
+     "n": 2,
+     "leader": {
+      "id": 53,
+      "name": "Volcano Rhino"
+     },
+     "support": {
+      "id": 56,
+      "name": "Hurricane Draco"
+     }
+    },
+    {
+     "n": 5,
+     "leader": {
+      "id": 27,
+      "name": "Corpse Bull"
+     },
+     "support": null
+    }
+   ]
+  },
+  {
+   "rank": 4,
+   "name": "[RNOXIStarNStrike",
+   "alliance": "",
+   "squads": [
+    {
+     "n": 1,
+     "leader": {
+      "id": 24,
+      "name": "Ash Sabretooth"
+     },
+     "support": {
+      "id": 22,
+      "name": "Giantclaw Crab"
+     }
+    },
+    {
+     "n": 2,
+     "leader": {
+      "id": 53,
+      "name": "Volcano Rhino"
+     },
+     "support": {
+      "id": 56,
+      "name": "Hurricane Draco"
+     }
+    },
+    {
+     "n": 5,
+     "leader": null,
+     "support": null
+    }
+   ]
+  },
+  {
+   "rank": 5,
+   "name": "[ARv_1CBOVIY",
+   "alliance": "",
+   "squads": [
+    {
+     "n": 2,
+     "leader": {
+      "id": 27,
+      "name": "Corpse Bull"
+     },
+     "support": {
+      "id": 28,
+      "name": "Crystal Pangolin"
+     }
+    },
+    {
+     "n": 3,
+     "leader": {
+      "id": 11,
+      "name": "Glacier Boar"
+     },
+     "support": {
+      "id": 1,
+      "name": "Icespike Hound"
+     }
+    },
+    {
+     "n": 4,
+     "leader": {
+      "id": 26,
+      "name": "Gale Draco"
+     },
+     "support": {
+      "id": 56,
+      "name": "Hurricane Draco"
+     }
+    },
+    {
+     "n": 5,
+     "leader": null,
+     "support": null
+    }
+   ]
+  },
+  {
+   "rank": 6,
+   "name": "",
+   "alliance": "",
+   "squads": [
+    {
+     "n": 1,
+     "leader": {
+      "id": 21,
+      "name": "Mimic Jellyfish"
+     },
+     "support": {
+      "id": 28,
+      "name": "Crystal Pangolin"
+     }
+    },
+    {
+     "n": 2,
+     "leader": {
+      "id": 11,
+      "name": "Glacier Boar"
+     },
+     "support": {
+      "id": 53,
+      "name": "Volcano Rhino"
+     }
+    },
+    {
+     "n": 3,
+     "leader": {
+      "id": 56,
+      "name": "Hurricane Draco"
+     },
+     "support": {
+      "id": 23,
+      "name": "Lava Rhino"
+     }
+    },
+    {
+     "n": 4,
+     "leader": {
+      "id": 54,
+      "name": "Blaze Sabretooth"
+     },
+     "support": {
+      "id": 22,
+      "name": "Giantclaw Crab"
+     }
+    },
+    {
+     "n": 5,
+     "leader": null,
+     "support": null
+    }
+   ]
+  },
+  {
+   "rank": 7,
+   "name": "[AotBIJS3GGGGGGGGGGGGGGG",
+   "alliance": "",
+   "squads": [
+    {
+     "n": 1,
+     "leader": {
+      "id": 21,
+      "name": "Mimic Jellyfish"
+     },
+     "support": {
+      "id": 58,
+      "name": "Hammer Pangolin"
+     }
+    },
+    {
+     "n": 2,
+     "leader": {
+      "id": 24,
+      "name": "Ash Sabretooth"
+     },
+     "support": {
+      "id": 22,
+      "name": "Giantclaw Crab"
+     }
+    },
+    {
+     "n": 3,
+     "leader": {
+      "id": 27,
+      "name": "Corpse Bull"
+     },
+     "support": {
+      "id": 25,
+      "name": "Spore Deer"
+     }
+    },
+    {
+     "n": 4,
+     "leader": {
+      "id": 53,
+      "name": "Volcano Rhino"
+     },
+     "support": {
+      "id": 52,
+      "name": "General Crab"
+     }
+    },
+    {
+     "n": 5,
+     "leader": null,
+     "support": null
+    }
+   ]
+  },
+  {
+   "rank": 8,
+   "name": "[SHD_101egTheLucky",
+   "alliance": "",
+   "squads": [
+    {
+     "n": 2,
+     "leader": {
+      "id": 12,
+      "name": "Badlands Boar"
+     },
+     "support": {
+      "id": 2,
+      "name": "Bonespur Hound"
+     }
+    },
+    {
+     "n": 3,
+     "leader": {
+      "id": 53,
+      "name": "Volcano Rhino"
+     },
+     "support": {
+      "id": 23,
+      "name": "Lava Rhino"
+     }
+    },
+    {
+     "n": 4,
+     "leader": {
+      "id": 25,
+      "name": "Spore Deer"
+     },
+     "support": {
+      "id": 27,
+      "name": "Corpse Bull"
+     }
+    },
+    {
+     "n": 5,
+     "leader": null,
+     "support": null
+    }
+   ]
+  },
+  {
+   "rank": 9,
+   "name": "",
+   "alliance": "",
+   "squads": [
+    {
+     "n": 1,
+     "leader": {
+      "id": 52,
+      "name": "General Crab"
+     },
+     "support": {
+      "id": 22,
+      "name": "Giantclaw Crab"
+     }
+    },
+    {
+     "n": 2,
+     "leader": {
+      "id": 56,
+      "name": "Hurricane Draco"
+     },
+     "support": {
+      "id": 26,
+      "name": "Gale Draco"
+     }
+    }
+   ]
+  },
+  {
+   "rank": 11,
+   "name": "[991 Olchief2117425294",
+   "alliance": "",
+   "squads": [
+    {
+     "n": 2,
+     "leader": {
+      "id": 22,
+      "name": "Giantclaw Crab"
+     },
+     "support": null
+    },
+    {
+     "n": 3,
+     "leader": {
+      "id": 53,
+      "name": "Volcano Rhino"
+     },
+     "support": {
+      "id": 54,
+      "name": "Blaze Sabretooth"
+     }
+    }
+   ]
+  }
+ ],
+ "leaders": [
+  {
+   "id": 53,
+   "name": "Volcano Rhino",
+   "count": 7,
+   "top10": 6,
+   "score": 6.5,
+   "share": 0.7
+  },
+  {
+   "id": 27,
+   "name": "Corpse Bull",
+   "count": 5,
+   "top10": 5,
+   "score": 5.0,
+   "share": 0.5
+  },
+  {
+   "id": 24,
+   "name": "Ash Sabretooth",
+   "count": 3,
+   "top10": 3,
+   "score": 3.0,
+   "share": 0.3
+  },
+  {
+   "id": 52,
+   "name": "General Crab",
+   "count": 2,
+   "top10": 2,
+   "score": 2.0,
+   "share": 0.2
+  },
+  {
+   "id": 11,
+   "name": "Glacier Boar",
+   "count": 2,
+   "top10": 2,
+   "score": 2.0,
+   "share": 0.2
+  },
+  {
+   "id": 21,
+   "name": "Mimic Jellyfish",
+   "count": 2,
+   "top10": 2,
+   "score": 2.0,
+   "share": 0.2
+  },
+  {
+   "id": 56,
+   "name": "Hurricane Draco",
+   "count": 2,
+   "top10": 2,
+   "score": 2.0,
+   "share": 0.2
+  },
+  {
+   "id": 26,
+   "name": "Gale Draco",
+   "count": 1,
+   "top10": 1,
+   "score": 1.0,
+   "share": 0.1
+  },
+  {
+   "id": 54,
+   "name": "Blaze Sabretooth",
+   "count": 1,
+   "top10": 1,
+   "score": 1.0,
+   "share": 0.1
+  },
+  {
+   "id": 12,
+   "name": "Badlands Boar",
+   "count": 1,
+   "top10": 1,
+   "score": 1.0,
+   "share": 0.1
+  },
+  {
+   "id": 25,
+   "name": "Spore Deer",
+   "count": 1,
+   "top10": 1,
+   "score": 1.0,
+   "share": 0.1
+  },
+  {
+   "id": 22,
+   "name": "Giantclaw Crab",
+   "count": 1,
+   "top10": 0,
+   "score": 0.5,
+   "share": 0.1
+  }
+ ],
+ "supports": [
+  {
+   "id": 22,
+   "name": "Giantclaw Crab",
+   "count": 7,
+   "top10": 7,
+   "score": 7.0,
+   "share": 0.7
+  },
+  {
+   "id": 28,
+   "name": "Crystal Pangolin",
+   "count": 4,
+   "top10": 4,
+   "score": 4.0,
+   "share": 0.4
+  },
+  {
+   "id": 56,
+   "name": "Hurricane Draco",
+   "count": 3,
+   "top10": 3,
+   "score": 3.0,
+   "share": 0.3
+  },
+  {
+   "id": 23,
+   "name": "Lava Rhino",
+   "count": 2,
+   "top10": 2,
+   "score": 2.0,
+   "share": 0.2
+  },
+  {
+   "id": 54,
+   "name": "Blaze Sabretooth",
+   "count": 2,
+   "top10": 1,
+   "score": 1.5,
+   "share": 0.2
+  },
+  {
+   "id": 1,
+   "name": "Icespike Hound",
+   "count": 1,
+   "top10": 1,
+   "score": 1.0,
+   "share": 0.1
+  },
+  {
+   "id": 53,
+   "name": "Volcano Rhino",
+   "count": 1,
+   "top10": 1,
+   "score": 1.0,
+   "share": 0.1
+  },
+  {
+   "id": 58,
+   "name": "Hammer Pangolin",
+   "count": 1,
+   "top10": 1,
+   "score": 1.0,
+   "share": 0.1
+  },
+  {
+   "id": 25,
+   "name": "Spore Deer",
+   "count": 1,
+   "top10": 1,
+   "score": 1.0,
+   "share": 0.1
+  },
+  {
+   "id": 52,
+   "name": "General Crab",
+   "count": 1,
+   "top10": 1,
+   "score": 1.0,
+   "share": 0.1
+  },
+  {
+   "id": 2,
+   "name": "Bonespur Hound",
+   "count": 1,
+   "top10": 1,
+   "score": 1.0,
+   "share": 0.1
+  },
+  {
+   "id": 27,
+   "name": "Corpse Bull",
+   "count": 1,
+   "top10": 1,
+   "score": 1.0,
+   "share": 0.1
+  },
+  {
+   "id": 26,
+   "name": "Gale Draco",
+   "count": 1,
+   "top10": 1,
+   "score": 1.0,
+   "share": 0.1
+  }
+ ],
+ "pairs": [
+  {
+   "leader": {
+    "id": 24,
+    "name": "Ash Sabretooth"
+   },
+   "support": {
+    "id": 22,
+    "name": "Giantclaw Crab"
+   },
+   "count": 3,
+   "score": 3.0
+  },
+  {
+   "leader": {
+    "id": 27,
+    "name": "Corpse Bull"
+   },
+   "support": {
+    "id": 28,
+    "name": "Crystal Pangolin"
+   },
+   "count": 2,
+   "score": 2.0
+  },
+  {
+   "leader": {
+    "id": 52,
+    "name": "General Crab"
+   },
+   "support": {
+    "id": 22,
+    "name": "Giantclaw Crab"
+   },
+   "count": 2,
+   "score": 2.0
+  },
+  {
+   "leader": {
+    "id": 53,
+    "name": "Volcano Rhino"
+   },
+   "support": {
+    "id": 56,
+    "name": "Hurricane Draco"
+   },
+   "count": 2,
+   "score": 2.0
+  },
+  {
+   "leader": {
+    "id": 53,
+    "name": "Volcano Rhino"
+   },
+   "support": {
+    "id": 54,
+    "name": "Blaze Sabretooth"
+   },
+   "count": 2,
+   "score": 1.5
+  },
+  {
+   "leader": {
+    "id": 53,
+    "name": "Volcano Rhino"
+   },
+   "support": {
+    "id": 22,
+    "name": "Giantclaw Crab"
+   },
+   "count": 1,
+   "score": 1.0
+  },
+  {
+   "leader": {
+    "id": 11,
+    "name": "Glacier Boar"
+   },
+   "support": {
+    "id": 1,
+    "name": "Icespike Hound"
+   },
+   "count": 1,
+   "score": 1.0
+  },
+  {
+   "leader": {
+    "id": 26,
+    "name": "Gale Draco"
+   },
+   "support": {
+    "id": 56,
+    "name": "Hurricane Draco"
+   },
+   "count": 1,
+   "score": 1.0
+  },
+  {
+   "leader": {
+    "id": 21,
+    "name": "Mimic Jellyfish"
+   },
+   "support": {
+    "id": 28,
+    "name": "Crystal Pangolin"
+   },
+   "count": 1,
+   "score": 1.0
+  },
+  {
+   "leader": {
+    "id": 11,
+    "name": "Glacier Boar"
+   },
+   "support": {
+    "id": 53,
+    "name": "Volcano Rhino"
+   },
+   "count": 1,
+   "score": 1.0
+  },
+  {
+   "leader": {
+    "id": 56,
+    "name": "Hurricane Draco"
+   },
+   "support": {
+    "id": 23,
+    "name": "Lava Rhino"
+   },
+   "count": 1,
+   "score": 1.0
+  },
+  {
+   "leader": {
+    "id": 54,
+    "name": "Blaze Sabretooth"
+   },
+   "support": {
+    "id": 22,
+    "name": "Giantclaw Crab"
+   },
+   "count": 1,
+   "score": 1.0
+  },
+  {
+   "leader": {
+    "id": 21,
+    "name": "Mimic Jellyfish"
+   },
+   "support": {
+    "id": 58,
+    "name": "Hammer Pangolin"
+   },
+   "count": 1,
+   "score": 1.0
+  },
+  {
+   "leader": {
+    "id": 27,
+    "name": "Corpse Bull"
+   },
+   "support": {
+    "id": 25,
+    "name": "Spore Deer"
+   },
+   "count": 1,
+   "score": 1.0
+  },
+  {
+   "leader": {
+    "id": 53,
+    "name": "Volcano Rhino"
+   },
+   "support": {
+    "id": 52,
+    "name": "General Crab"
+   },
+   "count": 1,
+   "score": 1.0
+  },
+  {
+   "leader": {
+    "id": 12,
+    "name": "Badlands Boar"
+   },
+   "support": {
+    "id": 2,
+    "name": "Bonespur Hound"
+   },
+   "count": 1,
+   "score": 1.0
+  },
+  {
+   "leader": {
+    "id": 53,
+    "name": "Volcano Rhino"
+   },
+   "support": {
+    "id": 23,
+    "name": "Lava Rhino"
+   },
+   "count": 1,
+   "score": 1.0
+  },
+  {
+   "leader": {
+    "id": 25,
+    "name": "Spore Deer"
+   },
+   "support": {
+    "id": 27,
+    "name": "Corpse Bull"
+   },
+   "count": 1,
+   "score": 1.0
+  },
+  {
+   "leader": {
+    "id": 56,
+    "name": "Hurricane Draco"
+   },
+   "support": {
+    "id": 26,
+    "name": "Gale Draco"
+   },
+   "count": 1,
+   "score": 1.0
+  }
+ ]
+}
