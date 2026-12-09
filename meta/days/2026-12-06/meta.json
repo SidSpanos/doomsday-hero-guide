@@ -1,0 +1,6242 @@
+{
+ "title": "Arena of Glory - top players",
+ "day": "2026-12-06",
+ "current": false,
+ "saved_days": [
+  "2026-12-06",
+  "2026-12-05",
+  "2026-12-03",
+  "2026-12-02",
+  "2026-11-28",
+  "2026-11-27",
+  "2026-11-26",
+  "2026-11-24"
+ ],
+ "generated": "2026-12-09T07:22:58",
+ "source": "read from the game screen by .tools/arena_capture.py (heroes recognised from their portraits)",
+ "players_listed": 25,
+ "players_with_lineup": 25,
+ "players": [
+  {
+   "rank": 1,
+   "name": "rank 1",
+   "alliance": "sabe",
+   "points": null,
+   "power": 69029601,
+   "lineup": [
+    1063,
+    1095,
+    1034,
+    1204,
+    1009,
+    1062,
+    1114,
+    1012,
+    1108,
+    1203
+   ],
+   "squads": [
+    [
+     1063,
+     1095
+    ],
+    [
+     1034,
+     1204
+    ],
+    [
+     1009,
+     1062
+    ],
+    [
+     1114,
+     1012
+    ],
+    [
+     1108,
+     1203
+    ]
+   ],
+   "squad_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "confirmed": true,
+   "captured_at": "2026-12-06T13:28:44",
+   "screenshot": "meta/days/2026-12-06/captures/key-o-20261206-132844-022-a018.png"
+  },
+  {
+   "rank": 2,
+   "name": "rank 2",
+   "alliance": "",
+   "points": null,
+   "power": null,
+   "lineup": [
+    1203,
+    1097,
+    1103,
+    1111,
+    1117,
+    1118,
+    1102,
+    1039,
+    1106,
+    1114
+   ],
+   "squads": [
+    [
+     1203,
+     1097
+    ],
+    [
+     1103,
+     1111
+    ],
+    [
+     1117,
+     1118
+    ],
+    [
+     1102,
+     1039
+    ],
+    [
+     1106,
+     1114
+    ]
+   ],
+   "squad_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "confirmed": true,
+   "captured_at": "2026-12-06T13:22:53",
+   "screenshot": "meta/days/2026-12-06/captures/key-o-20261206-132253-031-a002.png"
+  },
+  {
+   "rank": 3,
+   "name": "UJKAJIVIK",
+   "alliance": "Ewka",
+   "points": null,
+   "power": 453924728,
+   "lineup": [
+    1116,
+    1115,
+    1023,
+    1089,
+    1103,
+    1118,
+    1107,
+    1061,
+    1095,
+    1013
+   ],
+   "squads": [
+    [
+     1116,
+     1115
+    ],
+    [
+     1023,
+     1089
+    ],
+    [
+     1103,
+     1118
+    ],
+    [
+     1107,
+     1061
+    ],
+    [
+     1095,
+     1013
+    ]
+   ],
+   "squad_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "confirmed": true,
+   "captured_at": "2026-12-06T13:23:14",
+   "screenshot": "meta/days/2026-12-06/captures/key-p-20261206-132314-655-a003.png"
+  },
+  {
+   "rank": 4,
+   "name": "ASAC_2045A",
+   "alliance": "IMPX",
+   "points": null,
+   "power": null,
+   "lineup": [
+    1034,
+    1011,
+    1039,
+    1082,
+    1101,
+    1108,
+    1102,
+    1110,
+    1097
+   ],
+   "squads": [
+    [
+     1034,
+     1011
+    ],
+    [
+     1039,
+     1082
+    ],
+    [
+     1101
+    ],
+    [
+     1108,
+     1102
+    ],
+    [
+     1110,
+     1097
+    ]
+   ],
+   "squad_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "confirmed": true,
+   "captured_at": "2026-12-06T13:23:37",
+   "screenshot": "meta/days/2026-12-06/captures/key-o-20261206-132337-828-a004.png"
+  },
+  {
+   "rank": 5,
+   "name": "ETHAN",
+   "alliance": "JLOI",
+   "points": null,
+   "power": 46980512,
+   "lineup": [
+    1098,
+    1099,
+    1081,
+    1032,
+    1101,
+    1095,
+    1100,
+    1031,
+    1103,
+    1089
+   ],
+   "squads": [
+    [
+     1098,
+     1099
+    ],
+    [
+     1081,
+     1032
+    ],
+    [
+     1101,
+     1095
+    ],
+    [
+     1100,
+     1031
+    ],
+    [
+     1103,
+     1089
+    ]
+   ],
+   "squad_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "confirmed": true,
+   "captured_at": "2026-12-06T13:23:59",
+   "screenshot": "meta/days/2026-12-06/captures/key-p-20261206-132359-716-a005.png"
+  },
+  {
+   "rank": 6,
+   "name": "rank 6",
+   "alliance": "",
+   "points": null,
+   "power": null,
+   "lineup": [
+    1108,
+    1097,
+    1105,
+    1204,
+    1203,
+    1039,
+    1117,
+    1103,
+    1095,
+    1107
+   ],
+   "squads": [
+    [
+     1108,
+     1097
+    ],
+    [
+     1105,
+     1204
+    ],
+    [
+     1203,
+     1039
+    ],
+    [
+     1117,
+     1103
+    ],
+    [
+     1095,
+     1107
+    ]
+   ],
+   "squad_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "confirmed": true,
+   "captured_at": "2026-12-06T13:24:21",
+   "screenshot": "meta/days/2026-12-06/captures/key-o-20261206-132421-303-a006.png"
+  },
+  {
+   "rank": 7,
+   "name": "O Ragnar24",
+   "alliance": "AkAm",
+   "points": null,
+   "power": null,
+   "lineup": [
+    1039,
+    1061,
+    1011,
+    1034,
+    1204,
+    1113,
+    1108,
+    1024,
+    1081,
+    1114
+   ],
+   "squads": [
+    [
+     1039,
+     1061
+    ],
+    [
+     1011,
+     1034
+    ],
+    [
+     1204,
+     1113
+    ],
+    [
+     1108,
+     1024
+    ],
+    [
+     1081,
+     1114
+    ]
+   ],
+   "squad_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "confirmed": true,
+   "captured_at": "2026-12-06T13:24:42",
+   "screenshot": "meta/days/2026-12-06/captures/key-p-20261206-132442-632-a007.png"
+  },
+  {
+   "rank": 8,
+   "name": "LégieR",
+   "alliance": "DzDe",
+   "points": null,
+   "power": 34537445,
+   "lineup": [
+    1117,
+    1106,
+    1095,
+    1107,
+    1114,
+    1089,
+    1011,
+    1039,
+    1115,
+    1108
+   ],
+   "squads": [
+    [
+     1117,
+     1106
+    ],
+    [
+     1095,
+     1107
+    ],
+    [
+     1114,
+     1089
+    ],
+    [
+     1011,
+     1039
+    ],
+    [
+     1115,
+     1108
+    ]
+   ],
+   "squad_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "confirmed": true,
+   "captured_at": "2026-12-06T13:25:03",
+   "screenshot": "meta/days/2026-12-06/captures/key-o-20261206-132503-538-a008.png"
+  },
+  {
+   "rank": 9,
+   "name": "rank 9",
+   "alliance": "",
+   "points": null,
+   "power": null,
+   "lineup": [
+    1012,
+    1061,
+    1039,
+    1108,
+    1034,
+    1062,
+    1101,
+    1065,
+    1095,
+    1002
+   ],
+   "squads": [
+    [
+     1012,
+     1061
+    ],
+    [
+     1039,
+     1108
+    ],
+    [
+     1034,
+     1062
+    ],
+    [
+     1101,
+     1065
+    ],
+    [
+     1095,
+     1002
+    ]
+   ],
+   "squad_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "confirmed": true,
+   "captured_at": "2026-12-06T13:25:24",
+   "screenshot": "meta/days/2026-12-06/captures/key-p-20261206-132524-189-a009.png"
+  },
+  {
+   "rank": 10,
+   "name": "Andryxa1980",
+   "alliance": "RUSh",
+   "points": null,
+   "power": 27764544,
+   "lineup": [
+    1103,
+    1062,
+    1020,
+    1061,
+    1106,
+    1039,
+    1043,
+    1025,
+    1097,
+    1203
+   ],
+   "squads": [
+    [
+     1103,
+     1062
+    ],
+    [
+     1020,
+     1061
+    ],
+    [
+     1106,
+     1039
+    ],
+    [
+     1043,
+     1025
+    ],
+    [
+     1097,
+     1203
+    ]
+   ],
+   "squad_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "confirmed": true,
+   "captured_at": "2026-12-06T13:25:45",
+   "screenshot": "meta/days/2026-12-06/captures/key-o-20261206-132545-827-a010.png"
+  },
+  {
+   "rank": 11,
+   "name": "ZzzFARM01",
+   "alliance": "NOOB",
+   "points": null,
+   "power": null,
+   "lineup": [
+    1025,
+    1095,
+    1070,
+    1065,
+    1069,
+    1039,
+    1108,
+    1062,
+    1107,
+    1015
+   ],
+   "squads": [
+    [
+     1025,
+     1095
+    ],
+    [
+     1070,
+     1065
+    ],
+    [
+     1069,
+     1039
+    ],
+    [
+     1108,
+     1062
+    ],
+    [
+     1107,
+     1015
+    ]
+   ],
+   "squad_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "confirmed": true,
+   "captured_at": "2026-12-06T13:26:10",
+   "screenshot": "meta/days/2026-12-06/captures/key-p-20261206-132610-729-a011.png"
+  },
+  {
+   "rank": 12,
+   "name": "nPRHR",
+   "alliance": "GRus",
+   "points": null,
+   "power": null,
+   "lineup": [
+    1115,
+    1095,
+    1105,
+    1061,
+    1089,
+    1039,
+    1063,
+    1031,
+    1108,
+    1103
+   ],
+   "squads": [
+    [
+     1115,
+     1095
+    ],
+    [
+     1105,
+     1061
+    ],
+    [
+     1089,
+     1039
+    ],
+    [
+     1063,
+     1031
+    ],
+    [
+     1108,
+     1103
+    ]
+   ],
+   "squad_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "confirmed": true,
+   "captured_at": "2026-12-06T13:26:33",
+   "screenshot": "meta/days/2026-12-06/captures/key-o-20261206-132633-159-a012.png"
+  },
+  {
+   "rank": 13,
+   "name": "8a8il",
+   "alliance": "K305",
+   "points": null,
+   "power": null,
+   "lineup": [
+    1108,
+    1089,
+    1082,
+    1114,
+    1204,
+    1094,
+    1061,
+    1101,
+    1034,
+    1062
+   ],
+   "squads": [
+    [
+     1108,
+     1089
+    ],
+    [
+     1082,
+     1114
+    ],
+    [
+     1204,
+     1094
+    ],
+    [
+     1061,
+     1101
+    ],
+    [
+     1034,
+     1062
+    ]
+   ],
+   "squad_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "confirmed": true,
+   "captured_at": "2026-12-06T13:26:55",
+   "screenshot": "meta/days/2026-12-06/captures/key-p-20261206-132655-635-a013.png"
+  },
+  {
+   "rank": 14,
+   "name": "xaH0i",
+   "alliance": "FRUZ",
+   "points": null,
+   "power": 13167253,
+   "lineup": [
+    1024,
+    1111,
+    1013,
+    1063,
+    1039,
+    1082,
+    1034,
+    1011,
+    1117,
+    1061
+   ],
+   "squads": [
+    [
+     1024,
+     1111
+    ],
+    [
+     1013,
+     1063
+    ],
+    [
+     1039,
+     1082
+    ],
+    [
+     1034,
+     1011
+    ],
+    [
+     1117,
+     1061
+    ]
+   ],
+   "squad_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "confirmed": true,
+   "captured_at": "2026-12-06T13:27:17",
+   "screenshot": "meta/days/2026-12-06/captures/key-o-20261206-132717-339-a014.png"
+  },
+  {
+   "rank": 15,
+   "name": "ABCokstar",
+   "alliance": "SOLT",
+   "points": null,
+   "power": null,
+   "lineup": [
+    1020,
+    1024,
+    1061,
+    1082,
+    1039,
+    1107,
+    1108,
+    1033,
+    1002,
+    1113
+   ],
+   "squads": [
+    [
+     1020,
+     1024
+    ],
+    [
+     1061,
+     1082
+    ],
+    [
+     1039,
+     1107
+    ],
+    [
+     1108,
+     1033
+    ],
+    [
+     1002,
+     1113
+    ]
+   ],
+   "squad_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "confirmed": true,
+   "captured_at": "2026-12-06T13:27:39",
+   "screenshot": "meta/days/2026-12-06/captures/key-p-20261206-132738-922-a015.png"
+  },
+  {
+   "rank": 16,
+   "name": "oY1_qee3",
+   "alliance": "DOLC",
+   "points": null,
+   "power": null,
+   "lineup": [
+    1024,
+    1025,
+    1108,
+    1065,
+    1103,
+    1039,
+    1095,
+    1002,
+    1034,
+    1062
+   ],
+   "squads": [
+    [
+     1024,
+     1025
+    ],
+    [
+     1108,
+     1065
+    ],
+    [
+     1103,
+     1039
+    ],
+    [
+     1095,
+     1002
+    ],
+    [
+     1034,
+     1062
+    ]
+   ],
+   "squad_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "confirmed": true,
+   "captured_at": "2026-12-06T13:28:01",
+   "screenshot": "meta/days/2026-12-06/captures/key-o-20261206-132800-924-a016.png"
+  },
+  {
+   "rank": 20,
+   "name": "Atieh_m",
+   "alliance": "viP",
+   "points": null,
+   "power": 13789383,
+   "lineup": [
+    1034,
+    1065,
+    1062,
+    1039,
+    1108,
+    1043,
+    1204,
+    1024,
+    1002,
+    1018
+   ],
+   "squads": [
+    [
+     1034,
+     1065
+    ],
+    [
+     1062,
+     1039
+    ],
+    [
+     1108,
+     1043
+    ],
+    [
+     1204,
+     1024
+    ],
+    [
+     1002,
+     1018
+    ]
+   ],
+   "squad_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "confirmed": true,
+   "captured_at": "2026-12-06T13:29:21",
+   "screenshot": "meta/days/2026-12-06/captures/key-o-20261206-132921-080-a020.png"
+  },
+  {
+   "rank": 21,
+   "name": "abaddon-4",
+   "alliance": "ODLG",
+   "points": null,
+   "power": null,
+   "lineup": [
+    1062,
+    1061,
+    1065,
+    1002,
+    1122,
+    1063,
+    1034,
+    1024,
+    1108,
+    1082
+   ],
+   "squads": [
+    [
+     1062,
+     1061
+    ],
+    [
+     1065,
+     1002
+    ],
+    [
+     1122,
+     1063
+    ],
+    [
+     1034,
+     1024
+    ],
+    [
+     1108,
+     1082
+    ]
+   ],
+   "squad_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "confirmed": true,
+   "captured_at": "2026-12-06T13:29:42",
+   "screenshot": "meta/days/2026-12-06/captures/key-p-20261206-132942-505-a021.png"
+  },
+  {
+   "rank": 22,
+   "name": "StranniK_900",
+   "alliance": "indx",
+   "points": null,
+   "power": null,
+   "lineup": [
+    1063,
+    1013,
+    1085,
+    1002,
+    1039,
+    1108,
+    1034,
+    1011,
+    1107,
+    1111
+   ],
+   "squads": [
+    [
+     1063,
+     1013
+    ],
+    [
+     1085,
+     1002
+    ],
+    [
+     1039,
+     1108
+    ],
+    [
+     1034,
+     1011
+    ],
+    [
+     1107,
+     1111
+    ]
+   ],
+   "squad_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "confirmed": true,
+   "captured_at": "2026-12-06T13:30:03",
+   "screenshot": "meta/days/2026-12-06/captures/key-o-20261206-133003-711-a022.png"
+  },
+  {
+   "rank": 23,
+   "name": "Rafa57",
+   "alliance": "KOIZ",
+   "points": null,
+   "power": null,
+   "lineup": [
+    1122,
+    1018,
+    1020,
+    1033,
+    1039,
+    1062,
+    1113,
+    1034,
+    1011,
+    1061
+   ],
+   "squads": [
+    [
+     1122,
+     1018
+    ],
+    [
+     1020,
+     1033
+    ],
+    [
+     1039,
+     1062
+    ],
+    [
+     1113,
+     1034
+    ],
+    [
+     1011,
+     1061
+    ]
+   ],
+   "squad_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "confirmed": true,
+   "captured_at": "2026-12-06T13:30:25",
+   "screenshot": "meta/days/2026-12-06/captures/key-p-20261206-133025-226-a023.png"
+  },
+  {
+   "rank": 24,
+   "name": "SPBpeterburg2",
+   "alliance": "BCvE",
+   "points": null,
+   "power": null,
+   "lineup": [
+    1020,
+    1062,
+    1002,
+    1061,
+    1105,
+    1034,
+    1108,
+    1024,
+    1063,
+    1065
+   ],
+   "squads": [
+    [
+     1020,
+     1062
+    ],
+    [
+     1002,
+     1061
+    ],
+    [
+     1105,
+     1034
+    ],
+    [
+     1108,
+     1024
+    ],
+    [
+     1063,
+     1065
+    ]
+   ],
+   "squad_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "confirmed": true,
+   "captured_at": "2026-12-06T13:30:47",
+   "screenshot": "meta/days/2026-12-06/captures/key-o-20261206-133046-994-a024.png"
+  },
+  {
+   "rank": 25,
+   "name": "nc12036",
+   "alliance": "MNCL",
+   "points": null,
+   "power": null,
+   "lineup": [
+    1108,
+    1024,
+    1034,
+    1033,
+    1062,
+    1002,
+    1039,
+    1004,
+    1101,
+    1032
+   ],
+   "squads": [
+    [
+     1108,
+     1024
+    ],
+    [
+     1034,
+     1033
+    ],
+    [
+     1062,
+     1002
+    ],
+    [
+     1039,
+     1004
+    ],
+    [
+     1101,
+     1032
+    ]
+   ],
+   "squad_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "confirmed": true,
+   "captured_at": "2026-12-06T13:31:08",
+   "screenshot": "meta/days/2026-12-06/captures/key-p-20261206-133108-447-a025.png"
+  },
+  {
+   "rank": 26,
+   "name": "hJUOXA999",
+   "alliance": "Tik",
+   "points": null,
+   "power": null,
+   "lineup": [
+    1108,
+    1065,
+    1063,
+    1062,
+    1204,
+    1085,
+    1020,
+    1024,
+    1105,
+    1034
+   ],
+   "squads": [
+    [
+     1108,
+     1065
+    ],
+    [
+     1063,
+     1062
+    ],
+    [
+     1204,
+     1085
+    ],
+    [
+     1020,
+     1024
+    ],
+    [
+     1105,
+     1034
+    ]
+   ],
+   "squad_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "confirmed": true,
+   "captured_at": "2026-12-06T13:31:29",
+   "screenshot": "meta/days/2026-12-06/captures/key-o-20261206-133129-610-a026.png"
+  },
+  {
+   "rank": 27,
+   "name": "Atta_Farm",
+   "alliance": "LM4F",
+   "points": null,
+   "power": null,
+   "lineup": [
+    1034,
+    1036,
+    1111,
+    1062,
+    1108,
+    1117,
+    1069,
+    1025,
+    1094,
+    1063
+   ],
+   "squads": [
+    [
+     1034,
+     1036
+    ],
+    [
+     1111,
+     1062
+    ],
+    [
+     1108,
+     1117
+    ],
+    [
+     1069,
+     1025
+    ],
+    [
+     1094,
+     1063
+    ]
+   ],
+   "squad_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "confirmed": true,
+   "captured_at": "2026-12-06T13:31:50",
+   "screenshot": "meta/days/2026-12-06/captures/key-p-20261206-133150-676-a027.png"
+  },
+  {
+   "rank": 29,
+   "name": "isa2",
+   "alliance": "isaa",
+   "points": null,
+   "power": null,
+   "lineup": [
+    1085,
+    1065,
+    1101,
+    1002,
+    1063,
+    1062,
+    1204,
+    1108,
+    1025
+   ],
+   "squads": [
+    [
+     1085,
+     1065
+    ],
+    [
+     1101,
+     1002
+    ],
+    [
+     1063
+    ],
+    [
+     1062,
+     1204
+    ],
+    [
+     1108,
+     1025
+    ]
+   ],
+   "squad_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "confirmed": true,
+   "captured_at": "2026-12-06T13:32:33",
+   "screenshot": "meta/days/2026-12-06/captures/key-p-20261206-133233-498-a029.png"
+  }
+ ],
+ "hero_usage": [
+  {
+   "id": 1108,
+   "name": "Norah",
+   "round": "heroes/1108/round.png",
+   "portrait": "heroes/1108/portrait.png",
+   "quality": 4,
+   "count": 19,
+   "share": 0.76
+  },
+  {
+   "id": 1039,
+   "name": "Louis",
+   "round": "heroes/1039/round.png",
+   "portrait": "heroes/1039/portrait.png",
+   "quality": 4,
+   "count": 16,
+   "share": 0.64
+  },
+  {
+   "id": 1034,
+   "name": "Cynthia Calamity",
+   "round": "heroes/1034/round.png",
+   "portrait": "heroes/1034/portrait.png",
+   "quality": 4,
+   "count": 15,
+   "share": 0.6
+  },
+  {
+   "id": 1062,
+   "name": "Maxine Wincott",
+   "round": "heroes/1062/round.png",
+   "portrait": "heroes/1062/portrait.png",
+   "quality": 4,
+   "count": 14,
+   "share": 0.56
+  },
+  {
+   "id": 1061,
+   "name": "Jaden",
+   "round": "heroes/1061/round.png",
+   "portrait": "heroes/1061/portrait.png",
+   "quality": 4,
+   "count": 11,
+   "share": 0.44
+  },
+  {
+   "id": 1095,
+   "name": "Miyamoto Doichi",
+   "round": "heroes/1095/round.png",
+   "portrait": "heroes/1095/portrait.png",
+   "quality": 4,
+   "count": 9,
+   "share": 0.36
+  },
+  {
+   "id": 1063,
+   "name": "Ammara",
+   "round": "heroes/1063/round.png",
+   "portrait": "heroes/1063/portrait.png",
+   "quality": 4,
+   "count": 9,
+   "share": 0.36
+  },
+  {
+   "id": 1024,
+   "name": "Liam McFadden",
+   "round": "heroes/1024/round.png",
+   "portrait": "heroes/1024/portrait.png",
+   "quality": 3,
+   "count": 9,
+   "share": 0.36
+  },
+  {
+   "id": 1002,
+   "name": "Charlie",
+   "round": "heroes/1002/round.png",
+   "portrait": "heroes/1002/portrait.png",
+   "quality": 3,
+   "count": 9,
+   "share": 0.36
+  },
+  {
+   "id": 1065,
+   "name": "Peggy",
+   "round": "heroes/1065/round.png",
+   "portrait": "heroes/1065/portrait.png",
+   "quality": 3,
+   "count": 8,
+   "share": 0.32
+  },
+  {
+   "id": 1204,
+   "name": "Eren Yeager",
+   "round": "heroes/1204/round.png",
+   "portrait": "heroes/1204/portrait.png",
+   "quality": 4,
+   "count": 7,
+   "share": 0.28
+  },
+  {
+   "id": 1103,
+   "name": "Sophie",
+   "round": "heroes/1103/round.png",
+   "portrait": "heroes/1103/portrait.png",
+   "quality": 4,
+   "count": 7,
+   "share": 0.28
+  },
+  {
+   "id": 1107,
+   "name": "Eileen Volt",
+   "round": "heroes/1107/round.png",
+   "portrait": "heroes/1107/portrait.png",
+   "quality": 4,
+   "count": 6,
+   "share": 0.24
+  },
+  {
+   "id": 1101,
+   "name": "Bodala",
+   "round": "heroes/1101/round.png",
+   "portrait": "heroes/1101/portrait.png",
+   "quality": 4,
+   "count": 6,
+   "share": 0.24
+  },
+  {
+   "id": 1011,
+   "name": "Catherine Calamity",
+   "round": "heroes/1011/round.png",
+   "portrait": "heroes/1011/portrait.png",
+   "quality": 4,
+   "count": 6,
+   "share": 0.24
+  },
+  {
+   "id": 1114,
+   "name": "Isabella Vincens",
+   "round": "heroes/1114/round.png",
+   "portrait": "heroes/1114/portrait.png",
+   "quality": 4,
+   "count": 5,
+   "share": 0.2
+  },
+  {
+   "id": 1117,
+   "name": "Charon",
+   "round": "heroes/1117/round.png",
+   "portrait": "heroes/1117/portrait.png",
+   "quality": 4,
+   "count": 5,
+   "share": 0.2
+  },
+  {
+   "id": 1089,
+   "name": "Julia",
+   "round": "heroes/1089/round.png",
+   "portrait": "heroes/1089/portrait.png",
+   "quality": 4,
+   "count": 5,
+   "share": 0.2
+  },
+  {
+   "id": 1082,
+   "name": "Johnny Kerry",
+   "round": "heroes/1082/round.png",
+   "portrait": "heroes/1082/portrait.png",
+   "quality": 4,
+   "count": 5,
+   "share": 0.2
+  },
+  {
+   "id": 1025,
+   "name": "Alexander Sokolov",
+   "round": "heroes/1025/round.png",
+   "portrait": "heroes/1025/portrait.png",
+   "quality": 3,
+   "count": 5,
+   "share": 0.2
+  },
+  {
+   "id": 1020,
+   "name": "Park Dong-wook",
+   "round": "heroes/1020/round.png",
+   "portrait": "heroes/1020/portrait.png",
+   "quality": 3,
+   "count": 5,
+   "share": 0.2
+  },
+  {
+   "id": 1203,
+   "name": "Jack Bronte",
+   "round": "heroes/1203/round.png",
+   "portrait": "heroes/1203/portrait.png",
+   "quality": 4,
+   "count": 4,
+   "share": 0.16
+  },
+  {
+   "id": 1097,
+   "name": "Lynne",
+   "round": "heroes/1097/round.png",
+   "portrait": "heroes/1097/portrait.png",
+   "quality": 4,
+   "count": 4,
+   "share": 0.16
+  },
+  {
+   "id": 1111,
+   "name": "Spectra",
+   "round": "heroes/1111/round.png",
+   "portrait": "heroes/1111/portrait.png",
+   "quality": 4,
+   "count": 4,
+   "share": 0.16
+  },
+  {
+   "id": 1105,
+   "name": "Daryl",
+   "round": "heroes/1105/round.png",
+   "portrait": "heroes/1105/portrait.png",
+   "quality": 4,
+   "count": 4,
+   "share": 0.16
+  },
+  {
+   "id": 1106,
+   "name": "Claude Le Blanc",
+   "round": "heroes/1106/round.png",
+   "portrait": "heroes/1106/portrait.png",
+   "quality": 4,
+   "count": 3,
+   "share": 0.12
+  },
+  {
+   "id": 1013,
+   "name": "Peter Karelin",
+   "round": "heroes/1013/round.png",
+   "portrait": "heroes/1013/portrait.png",
+   "quality": 4,
+   "count": 3,
+   "share": 0.12
+  },
+  {
+   "id": 1115,
+   "name": "Julien",
+   "round": "heroes/1115/round.png",
+   "portrait": "heroes/1115/portrait.png",
+   "quality": 4,
+   "count": 3,
+   "share": 0.12
+  },
+  {
+   "id": 1113,
+   "name": "Janet Light",
+   "round": "heroes/1113/round.png",
+   "portrait": "heroes/1113/portrait.png",
+   "quality": 4,
+   "count": 3,
+   "share": 0.12
+  },
+  {
+   "id": 1033,
+   "name": "Hank Jannowitz",
+   "round": "heroes/1033/round.png",
+   "portrait": "heroes/1033/portrait.png",
+   "quality": 4,
+   "count": 3,
+   "share": 0.12
+  },
+  {
+   "id": 1085,
+   "name": "Elena",
+   "round": "heroes/1085/round.png",
+   "portrait": "heroes/1085/portrait.png",
+   "quality": 4,
+   "count": 3,
+   "share": 0.12
+  },
+  {
+   "id": 1012,
+   "name": "Freya Herman",
+   "round": "heroes/1012/round.png",
+   "portrait": "heroes/1012/portrait.png",
+   "quality": 3,
+   "count": 2,
+   "share": 0.08
+  },
+  {
+   "id": 1102,
+   "name": "Ethan",
+   "round": "heroes/1102/round.png",
+   "portrait": "heroes/1102/portrait.png",
+   "quality": 4,
+   "count": 2,
+   "share": 0.08
+  },
+  {
+   "id": 1118,
+   "name": "Nova",
+   "round": "heroes/1118/round.png",
+   "portrait": "heroes/1118/portrait.png",
+   "quality": 4,
+   "count": 2,
+   "share": 0.08
+  },
+  {
+   "id": 1032,
+   "name": "Tom",
+   "round": "heroes/1032/round.png",
+   "portrait": "heroes/1032/portrait.png",
+   "quality": 4,
+   "count": 2,
+   "share": 0.08
+  },
+  {
+   "id": 1031,
+   "name": "Raigoro",
+   "round": "heroes/1031/round.png",
+   "portrait": "heroes/1031/portrait.png",
+   "quality": 4,
+   "count": 2,
+   "share": 0.08
+  },
+  {
+   "id": 1081,
+   "name": "Thunder Peterson",
+   "round": "heroes/1081/round.png",
+   "portrait": "heroes/1081/portrait.png",
+   "quality": 4,
+   "count": 2,
+   "share": 0.08
+  },
+  {
+   "id": 1043,
+   "name": "Akemi",
+   "round": "heroes/1043/round.png",
+   "portrait": "heroes/1043/portrait.png",
+   "quality": 3,
+   "count": 2,
+   "share": 0.08
+  },
+  {
+   "id": 1069,
+   "name": "Jeremy",
+   "round": "heroes/1069/round.png",
+   "portrait": "heroes/1069/portrait.png",
+   "quality": 3,
+   "count": 2,
+   "share": 0.08
+  },
+  {
+   "id": 1094,
+   "name": "Sara Vandermeer",
+   "round": "heroes/1094/round.png",
+   "portrait": "heroes/1094/portrait.png",
+   "quality": 4,
+   "count": 2,
+   "share": 0.08
+  },
+  {
+   "id": 1018,
+   "name": "Gwon Hana",
+   "round": "heroes/1018/round.png",
+   "portrait": "heroes/1018/portrait.png",
+   "quality": 3,
+   "count": 2,
+   "share": 0.08
+  },
+  {
+   "id": 1122,
+   "name": "Rozalia",
+   "round": "heroes/1122/round.png",
+   "portrait": "heroes/1122/portrait.png",
+   "quality": 4,
+   "count": 2,
+   "share": 0.08
+  },
+  {
+   "id": 1009,
+   "name": "Sven Schaefer",
+   "round": "heroes/1009/round.png",
+   "portrait": "heroes/1009/portrait.png",
+   "quality": 4,
+   "count": 1,
+   "share": 0.04
+  },
+  {
+   "id": 1116,
+   "name": "Sakura",
+   "round": "heroes/1116/round.png",
+   "portrait": "heroes/1116/portrait.png",
+   "quality": 4,
+   "count": 1,
+   "share": 0.04
+  },
+  {
+   "id": 1023,
+   "name": "Nakano Maaya",
+   "round": "heroes/1023/round.png",
+   "portrait": "heroes/1023/portrait.png",
+   "quality": 4,
+   "count": 1,
+   "share": 0.04
+  },
+  {
+   "id": 1110,
+   "name": "Cedric",
+   "round": "heroes/1110/round.png",
+   "portrait": "heroes/1110/portrait.png",
+   "quality": 4,
+   "count": 1,
+   "share": 0.04
+  },
+  {
+   "id": 1098,
+   "name": "Felix",
+   "round": "heroes/1098/round.png",
+   "portrait": "heroes/1098/portrait.png",
+   "quality": 4,
+   "count": 1,
+   "share": 0.04
+  },
+  {
+   "id": 1099,
+   "name": "Chasey",
+   "round": "heroes/1099/round.png",
+   "portrait": "heroes/1099/portrait.png",
+   "quality": 4,
+   "count": 1,
+   "share": 0.04
+  },
+  {
+   "id": 1100,
+   "name": "Stella",
+   "round": "heroes/1100/round.png",
+   "portrait": "heroes/1100/portrait.png",
+   "quality": 4,
+   "count": 1,
+   "share": 0.04
+  },
+  {
+   "id": 1070,
+   "name": "Martin",
+   "round": "heroes/1070/round.png",
+   "portrait": "heroes/1070/portrait.png",
+   "quality": 4,
+   "count": 1,
+   "share": 0.04
+  },
+  {
+   "id": 1015,
+   "name": "Xia",
+   "round": "heroes/1015/round.png",
+   "portrait": "heroes/1015/portrait.png",
+   "quality": 3,
+   "count": 1,
+   "share": 0.04
+  },
+  {
+   "id": 1004,
+   "name": "Kris",
+   "round": "heroes/1004/round.png",
+   "portrait": "heroes/1004/portrait.png",
+   "quality": 2,
+   "count": 1,
+   "share": 0.04
+  },
+  {
+   "id": 1036,
+   "name": "Lee Seung-won",
+   "round": "heroes/1036/round.png",
+   "portrait": "heroes/1036/portrait.png",
+   "quality": 4,
+   "count": 1,
+   "share": 0.04
+  }
+ ],
+ "pairs": [
+  {
+   "heroes": [
+    {
+     "id": 1034,
+     "name": "Cynthia Calamity",
+     "round": "heroes/1034/round.png",
+     "portrait": "heroes/1034/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1011,
+     "name": "Catherine Calamity",
+     "round": "heroes/1011/round.png",
+     "portrait": "heroes/1011/portrait.png",
+     "quality": 4
+    }
+   ],
+   "count": 3
+  },
+  {
+   "heroes": [
+    {
+     "id": 1108,
+     "name": "Norah",
+     "round": "heroes/1108/round.png",
+     "portrait": "heroes/1108/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1024,
+     "name": "Liam McFadden",
+     "round": "heroes/1024/round.png",
+     "portrait": "heroes/1024/portrait.png",
+     "quality": 3
+    }
+   ],
+   "count": 3
+  },
+  {
+   "heroes": [
+    {
+     "id": 1034,
+     "name": "Cynthia Calamity",
+     "round": "heroes/1034/round.png",
+     "portrait": "heroes/1034/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1062,
+     "name": "Maxine Wincott",
+     "round": "heroes/1062/round.png",
+     "portrait": "heroes/1062/portrait.png",
+     "quality": 4
+    }
+   ],
+   "count": 3
+  },
+  {
+   "heroes": [
+    {
+     "id": 1039,
+     "name": "Louis",
+     "round": "heroes/1039/round.png",
+     "portrait": "heroes/1039/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1082,
+     "name": "Johnny Kerry",
+     "round": "heroes/1082/round.png",
+     "portrait": "heroes/1082/portrait.png",
+     "quality": 4
+    }
+   ],
+   "count": 2
+  },
+  {
+   "heroes": [
+    {
+     "id": 1095,
+     "name": "Miyamoto Doichi",
+     "round": "heroes/1095/round.png",
+     "portrait": "heroes/1095/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1107,
+     "name": "Eileen Volt",
+     "round": "heroes/1107/round.png",
+     "portrait": "heroes/1107/portrait.png",
+     "quality": 4
+    }
+   ],
+   "count": 2
+  },
+  {
+   "heroes": [
+    {
+     "id": 1039,
+     "name": "Louis",
+     "round": "heroes/1039/round.png",
+     "portrait": "heroes/1039/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1108,
+     "name": "Norah",
+     "round": "heroes/1108/round.png",
+     "portrait": "heroes/1108/portrait.png",
+     "quality": 4
+    }
+   ],
+   "count": 2
+  },
+  {
+   "heroes": [
+    {
+     "id": 1095,
+     "name": "Miyamoto Doichi",
+     "round": "heroes/1095/round.png",
+     "portrait": "heroes/1095/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1002,
+     "name": "Charlie",
+     "round": "heroes/1002/round.png",
+     "portrait": "heroes/1002/portrait.png",
+     "quality": 3
+    }
+   ],
+   "count": 2
+  },
+  {
+   "heroes": [
+    {
+     "id": 1020,
+     "name": "Park Dong-wook",
+     "round": "heroes/1020/round.png",
+     "portrait": "heroes/1020/portrait.png",
+     "quality": 3
+    },
+    {
+     "id": 1024,
+     "name": "Liam McFadden",
+     "round": "heroes/1024/round.png",
+     "portrait": "heroes/1024/portrait.png",
+     "quality": 3
+    }
+   ],
+   "count": 2
+  },
+  {
+   "heroes": [
+    {
+     "id": 1108,
+     "name": "Norah",
+     "round": "heroes/1108/round.png",
+     "portrait": "heroes/1108/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1065,
+     "name": "Peggy",
+     "round": "heroes/1065/round.png",
+     "portrait": "heroes/1065/portrait.png",
+     "quality": 3
+    }
+   ],
+   "count": 2
+  },
+  {
+   "heroes": [
+    {
+     "id": 1105,
+     "name": "Daryl",
+     "round": "heroes/1105/round.png",
+     "portrait": "heroes/1105/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1034,
+     "name": "Cynthia Calamity",
+     "round": "heroes/1034/round.png",
+     "portrait": "heroes/1034/portrait.png",
+     "quality": 4
+    }
+   ],
+   "count": 2
+  },
+  {
+   "heroes": [
+    {
+     "id": 1063,
+     "name": "Ammara",
+     "round": "heroes/1063/round.png",
+     "portrait": "heroes/1063/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1095,
+     "name": "Miyamoto Doichi",
+     "round": "heroes/1095/round.png",
+     "portrait": "heroes/1095/portrait.png",
+     "quality": 4
+    }
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1034,
+     "name": "Cynthia Calamity",
+     "round": "heroes/1034/round.png",
+     "portrait": "heroes/1034/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1204,
+     "name": "Eren Yeager",
+     "round": "heroes/1204/round.png",
+     "portrait": "heroes/1204/portrait.png",
+     "quality": 4
+    }
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1009,
+     "name": "Sven Schaefer",
+     "round": "heroes/1009/round.png",
+     "portrait": "heroes/1009/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1062,
+     "name": "Maxine Wincott",
+     "round": "heroes/1062/round.png",
+     "portrait": "heroes/1062/portrait.png",
+     "quality": 4
+    }
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1114,
+     "name": "Isabella Vincens",
+     "round": "heroes/1114/round.png",
+     "portrait": "heroes/1114/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1012,
+     "name": "Freya Herman",
+     "round": "heroes/1012/round.png",
+     "portrait": "heroes/1012/portrait.png",
+     "quality": 3
+    }
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1108,
+     "name": "Norah",
+     "round": "heroes/1108/round.png",
+     "portrait": "heroes/1108/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1203,
+     "name": "Jack Bronte",
+     "round": "heroes/1203/round.png",
+     "portrait": "heroes/1203/portrait.png",
+     "quality": 4
+    }
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1203,
+     "name": "Jack Bronte",
+     "round": "heroes/1203/round.png",
+     "portrait": "heroes/1203/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1097,
+     "name": "Lynne",
+     "round": "heroes/1097/round.png",
+     "portrait": "heroes/1097/portrait.png",
+     "quality": 4
+    }
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1103,
+     "name": "Sophie",
+     "round": "heroes/1103/round.png",
+     "portrait": "heroes/1103/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1111,
+     "name": "Spectra",
+     "round": "heroes/1111/round.png",
+     "portrait": "heroes/1111/portrait.png",
+     "quality": 4
+    }
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1117,
+     "name": "Charon",
+     "round": "heroes/1117/round.png",
+     "portrait": "heroes/1117/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1118,
+     "name": "Nova",
+     "round": "heroes/1118/round.png",
+     "portrait": "heroes/1118/portrait.png",
+     "quality": 4
+    }
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1102,
+     "name": "Ethan",
+     "round": "heroes/1102/round.png",
+     "portrait": "heroes/1102/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1039,
+     "name": "Louis",
+     "round": "heroes/1039/round.png",
+     "portrait": "heroes/1039/portrait.png",
+     "quality": 4
+    }
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1106,
+     "name": "Claude Le Blanc",
+     "round": "heroes/1106/round.png",
+     "portrait": "heroes/1106/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1114,
+     "name": "Isabella Vincens",
+     "round": "heroes/1114/round.png",
+     "portrait": "heroes/1114/portrait.png",
+     "quality": 4
+    }
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1116,
+     "name": "Sakura",
+     "round": "heroes/1116/round.png",
+     "portrait": "heroes/1116/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1115,
+     "name": "Julien",
+     "round": "heroes/1115/round.png",
+     "portrait": "heroes/1115/portrait.png",
+     "quality": 4
+    }
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1023,
+     "name": "Nakano Maaya",
+     "round": "heroes/1023/round.png",
+     "portrait": "heroes/1023/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1089,
+     "name": "Julia",
+     "round": "heroes/1089/round.png",
+     "portrait": "heroes/1089/portrait.png",
+     "quality": 4
+    }
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1103,
+     "name": "Sophie",
+     "round": "heroes/1103/round.png",
+     "portrait": "heroes/1103/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1118,
+     "name": "Nova",
+     "round": "heroes/1118/round.png",
+     "portrait": "heroes/1118/portrait.png",
+     "quality": 4
+    }
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1107,
+     "name": "Eileen Volt",
+     "round": "heroes/1107/round.png",
+     "portrait": "heroes/1107/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1061,
+     "name": "Jaden",
+     "round": "heroes/1061/round.png",
+     "portrait": "heroes/1061/portrait.png",
+     "quality": 4
+    }
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1095,
+     "name": "Miyamoto Doichi",
+     "round": "heroes/1095/round.png",
+     "portrait": "heroes/1095/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1013,
+     "name": "Peter Karelin",
+     "round": "heroes/1013/round.png",
+     "portrait": "heroes/1013/portrait.png",
+     "quality": 4
+    }
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1108,
+     "name": "Norah",
+     "round": "heroes/1108/round.png",
+     "portrait": "heroes/1108/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1102,
+     "name": "Ethan",
+     "round": "heroes/1102/round.png",
+     "portrait": "heroes/1102/portrait.png",
+     "quality": 4
+    }
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1110,
+     "name": "Cedric",
+     "round": "heroes/1110/round.png",
+     "portrait": "heroes/1110/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1097,
+     "name": "Lynne",
+     "round": "heroes/1097/round.png",
+     "portrait": "heroes/1097/portrait.png",
+     "quality": 4
+    }
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1098,
+     "name": "Felix",
+     "round": "heroes/1098/round.png",
+     "portrait": "heroes/1098/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1099,
+     "name": "Chasey",
+     "round": "heroes/1099/round.png",
+     "portrait": "heroes/1099/portrait.png",
+     "quality": 4
+    }
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1081,
+     "name": "Thunder Peterson",
+     "round": "heroes/1081/round.png",
+     "portrait": "heroes/1081/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1032,
+     "name": "Tom",
+     "round": "heroes/1032/round.png",
+     "portrait": "heroes/1032/portrait.png",
+     "quality": 4
+    }
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1101,
+     "name": "Bodala",
+     "round": "heroes/1101/round.png",
+     "portrait": "heroes/1101/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1095,
+     "name": "Miyamoto Doichi",
+     "round": "heroes/1095/round.png",
+     "portrait": "heroes/1095/portrait.png",
+     "quality": 4
+    }
+   ],
+   "count": 1
+  }
+ ],
+ "combos": [
+  {
+   "heroes": [
+    {
+     "id": 1009,
+     "name": "Sven Schaefer",
+     "round": "heroes/1009/round.png",
+     "portrait": "heroes/1009/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1062,
+     "name": "Maxine Wincott",
+     "round": "heroes/1062/round.png",
+     "portrait": "heroes/1062/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1034,
+     "name": "Cynthia Calamity",
+     "round": "heroes/1034/round.png",
+     "portrait": "heroes/1034/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1204,
+     "name": "Eren Yeager",
+     "round": "heroes/1204/round.png",
+     "portrait": "heroes/1204/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1063,
+     "name": "Ammara",
+     "round": "heroes/1063/round.png",
+     "portrait": "heroes/1063/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1095,
+     "name": "Miyamoto Doichi",
+     "round": "heroes/1095/round.png",
+     "portrait": "heroes/1095/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1108,
+     "name": "Norah",
+     "round": "heroes/1108/round.png",
+     "portrait": "heroes/1108/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1203,
+     "name": "Jack Bronte",
+     "round": "heroes/1203/round.png",
+     "portrait": "heroes/1203/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1114,
+     "name": "Isabella Vincens",
+     "round": "heroes/1114/round.png",
+     "portrait": "heroes/1114/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1012,
+     "name": "Freya Herman",
+     "round": "heroes/1012/round.png",
+     "portrait": "heroes/1012/portrait.png",
+     "quality": 3
+    }
+   ],
+   "squads": [
+    [
+     {
+      "id": 1009,
+      "name": "Sven Schaefer",
+      "round": "heroes/1009/round.png",
+      "portrait": "heroes/1009/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1062,
+      "name": "Maxine Wincott",
+      "round": "heroes/1062/round.png",
+      "portrait": "heroes/1062/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1034,
+      "name": "Cynthia Calamity",
+      "round": "heroes/1034/round.png",
+      "portrait": "heroes/1034/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1204,
+      "name": "Eren Yeager",
+      "round": "heroes/1204/round.png",
+      "portrait": "heroes/1204/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1063,
+      "name": "Ammara",
+      "round": "heroes/1063/round.png",
+      "portrait": "heroes/1063/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1095,
+      "name": "Miyamoto Doichi",
+      "round": "heroes/1095/round.png",
+      "portrait": "heroes/1095/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1108,
+      "name": "Norah",
+      "round": "heroes/1108/round.png",
+      "portrait": "heroes/1108/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1203,
+      "name": "Jack Bronte",
+      "round": "heroes/1203/round.png",
+      "portrait": "heroes/1203/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1114,
+      "name": "Isabella Vincens",
+      "round": "heroes/1114/round.png",
+      "portrait": "heroes/1114/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1012,
+      "name": "Freya Herman",
+      "round": "heroes/1012/round.png",
+      "portrait": "heroes/1012/portrait.png",
+      "quality": 3
+     }
+    ]
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1102,
+     "name": "Ethan",
+     "round": "heroes/1102/round.png",
+     "portrait": "heroes/1102/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1039,
+     "name": "Louis",
+     "round": "heroes/1039/round.png",
+     "portrait": "heroes/1039/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1103,
+     "name": "Sophie",
+     "round": "heroes/1103/round.png",
+     "portrait": "heroes/1103/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1111,
+     "name": "Spectra",
+     "round": "heroes/1111/round.png",
+     "portrait": "heroes/1111/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1106,
+     "name": "Claude Le Blanc",
+     "round": "heroes/1106/round.png",
+     "portrait": "heroes/1106/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1114,
+     "name": "Isabella Vincens",
+     "round": "heroes/1114/round.png",
+     "portrait": "heroes/1114/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1117,
+     "name": "Charon",
+     "round": "heroes/1117/round.png",
+     "portrait": "heroes/1117/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1118,
+     "name": "Nova",
+     "round": "heroes/1118/round.png",
+     "portrait": "heroes/1118/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1203,
+     "name": "Jack Bronte",
+     "round": "heroes/1203/round.png",
+     "portrait": "heroes/1203/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1097,
+     "name": "Lynne",
+     "round": "heroes/1097/round.png",
+     "portrait": "heroes/1097/portrait.png",
+     "quality": 4
+    }
+   ],
+   "squads": [
+    [
+     {
+      "id": 1102,
+      "name": "Ethan",
+      "round": "heroes/1102/round.png",
+      "portrait": "heroes/1102/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1039,
+      "name": "Louis",
+      "round": "heroes/1039/round.png",
+      "portrait": "heroes/1039/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1103,
+      "name": "Sophie",
+      "round": "heroes/1103/round.png",
+      "portrait": "heroes/1103/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1111,
+      "name": "Spectra",
+      "round": "heroes/1111/round.png",
+      "portrait": "heroes/1111/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1106,
+      "name": "Claude Le Blanc",
+      "round": "heroes/1106/round.png",
+      "portrait": "heroes/1106/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1114,
+      "name": "Isabella Vincens",
+      "round": "heroes/1114/round.png",
+      "portrait": "heroes/1114/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1117,
+      "name": "Charon",
+      "round": "heroes/1117/round.png",
+      "portrait": "heroes/1117/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1118,
+      "name": "Nova",
+      "round": "heroes/1118/round.png",
+      "portrait": "heroes/1118/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1203,
+      "name": "Jack Bronte",
+      "round": "heroes/1203/round.png",
+      "portrait": "heroes/1203/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1097,
+      "name": "Lynne",
+      "round": "heroes/1097/round.png",
+      "portrait": "heroes/1097/portrait.png",
+      "quality": 4
+     }
+    ]
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1023,
+     "name": "Nakano Maaya",
+     "round": "heroes/1023/round.png",
+     "portrait": "heroes/1023/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1089,
+     "name": "Julia",
+     "round": "heroes/1089/round.png",
+     "portrait": "heroes/1089/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1095,
+     "name": "Miyamoto Doichi",
+     "round": "heroes/1095/round.png",
+     "portrait": "heroes/1095/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1013,
+     "name": "Peter Karelin",
+     "round": "heroes/1013/round.png",
+     "portrait": "heroes/1013/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1103,
+     "name": "Sophie",
+     "round": "heroes/1103/round.png",
+     "portrait": "heroes/1103/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1118,
+     "name": "Nova",
+     "round": "heroes/1118/round.png",
+     "portrait": "heroes/1118/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1107,
+     "name": "Eileen Volt",
+     "round": "heroes/1107/round.png",
+     "portrait": "heroes/1107/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1061,
+     "name": "Jaden",
+     "round": "heroes/1061/round.png",
+     "portrait": "heroes/1061/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1116,
+     "name": "Sakura",
+     "round": "heroes/1116/round.png",
+     "portrait": "heroes/1116/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1115,
+     "name": "Julien",
+     "round": "heroes/1115/round.png",
+     "portrait": "heroes/1115/portrait.png",
+     "quality": 4
+    }
+   ],
+   "squads": [
+    [
+     {
+      "id": 1023,
+      "name": "Nakano Maaya",
+      "round": "heroes/1023/round.png",
+      "portrait": "heroes/1023/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1089,
+      "name": "Julia",
+      "round": "heroes/1089/round.png",
+      "portrait": "heroes/1089/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1095,
+      "name": "Miyamoto Doichi",
+      "round": "heroes/1095/round.png",
+      "portrait": "heroes/1095/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1013,
+      "name": "Peter Karelin",
+      "round": "heroes/1013/round.png",
+      "portrait": "heroes/1013/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1103,
+      "name": "Sophie",
+      "round": "heroes/1103/round.png",
+      "portrait": "heroes/1103/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1118,
+      "name": "Nova",
+      "round": "heroes/1118/round.png",
+      "portrait": "heroes/1118/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1107,
+      "name": "Eileen Volt",
+      "round": "heroes/1107/round.png",
+      "portrait": "heroes/1107/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1061,
+      "name": "Jaden",
+      "round": "heroes/1061/round.png",
+      "portrait": "heroes/1061/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1116,
+      "name": "Sakura",
+      "round": "heroes/1116/round.png",
+      "portrait": "heroes/1116/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1115,
+      "name": "Julien",
+      "round": "heroes/1115/round.png",
+      "portrait": "heroes/1115/portrait.png",
+      "quality": 4
+     }
+    ]
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1034,
+     "name": "Cynthia Calamity",
+     "round": "heroes/1034/round.png",
+     "portrait": "heroes/1034/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1011,
+     "name": "Catherine Calamity",
+     "round": "heroes/1011/round.png",
+     "portrait": "heroes/1011/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1039,
+     "name": "Louis",
+     "round": "heroes/1039/round.png",
+     "portrait": "heroes/1039/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1082,
+     "name": "Johnny Kerry",
+     "round": "heroes/1082/round.png",
+     "portrait": "heroes/1082/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1101,
+     "name": "Bodala",
+     "round": "heroes/1101/round.png",
+     "portrait": "heroes/1101/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1108,
+     "name": "Norah",
+     "round": "heroes/1108/round.png",
+     "portrait": "heroes/1108/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1102,
+     "name": "Ethan",
+     "round": "heroes/1102/round.png",
+     "portrait": "heroes/1102/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1110,
+     "name": "Cedric",
+     "round": "heroes/1110/round.png",
+     "portrait": "heroes/1110/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1097,
+     "name": "Lynne",
+     "round": "heroes/1097/round.png",
+     "portrait": "heroes/1097/portrait.png",
+     "quality": 4
+    }
+   ],
+   "squads": [
+    [
+     {
+      "id": 1034,
+      "name": "Cynthia Calamity",
+      "round": "heroes/1034/round.png",
+      "portrait": "heroes/1034/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1011,
+      "name": "Catherine Calamity",
+      "round": "heroes/1011/round.png",
+      "portrait": "heroes/1011/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1039,
+      "name": "Louis",
+      "round": "heroes/1039/round.png",
+      "portrait": "heroes/1039/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1082,
+      "name": "Johnny Kerry",
+      "round": "heroes/1082/round.png",
+      "portrait": "heroes/1082/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1101,
+      "name": "Bodala",
+      "round": "heroes/1101/round.png",
+      "portrait": "heroes/1101/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1108,
+      "name": "Norah",
+      "round": "heroes/1108/round.png",
+      "portrait": "heroes/1108/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1102,
+      "name": "Ethan",
+      "round": "heroes/1102/round.png",
+      "portrait": "heroes/1102/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1110,
+      "name": "Cedric",
+      "round": "heroes/1110/round.png",
+      "portrait": "heroes/1110/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1097,
+      "name": "Lynne",
+      "round": "heroes/1097/round.png",
+      "portrait": "heroes/1097/portrait.png",
+      "quality": 4
+     }
+    ]
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1081,
+     "name": "Thunder Peterson",
+     "round": "heroes/1081/round.png",
+     "portrait": "heroes/1081/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1032,
+     "name": "Tom",
+     "round": "heroes/1032/round.png",
+     "portrait": "heroes/1032/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1098,
+     "name": "Felix",
+     "round": "heroes/1098/round.png",
+     "portrait": "heroes/1098/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1099,
+     "name": "Chasey",
+     "round": "heroes/1099/round.png",
+     "portrait": "heroes/1099/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1100,
+     "name": "Stella",
+     "round": "heroes/1100/round.png",
+     "portrait": "heroes/1100/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1031,
+     "name": "Raigoro",
+     "round": "heroes/1031/round.png",
+     "portrait": "heroes/1031/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1101,
+     "name": "Bodala",
+     "round": "heroes/1101/round.png",
+     "portrait": "heroes/1101/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1095,
+     "name": "Miyamoto Doichi",
+     "round": "heroes/1095/round.png",
+     "portrait": "heroes/1095/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1103,
+     "name": "Sophie",
+     "round": "heroes/1103/round.png",
+     "portrait": "heroes/1103/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1089,
+     "name": "Julia",
+     "round": "heroes/1089/round.png",
+     "portrait": "heroes/1089/portrait.png",
+     "quality": 4
+    }
+   ],
+   "squads": [
+    [
+     {
+      "id": 1081,
+      "name": "Thunder Peterson",
+      "round": "heroes/1081/round.png",
+      "portrait": "heroes/1081/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1032,
+      "name": "Tom",
+      "round": "heroes/1032/round.png",
+      "portrait": "heroes/1032/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1098,
+      "name": "Felix",
+      "round": "heroes/1098/round.png",
+      "portrait": "heroes/1098/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1099,
+      "name": "Chasey",
+      "round": "heroes/1099/round.png",
+      "portrait": "heroes/1099/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1100,
+      "name": "Stella",
+      "round": "heroes/1100/round.png",
+      "portrait": "heroes/1100/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1031,
+      "name": "Raigoro",
+      "round": "heroes/1031/round.png",
+      "portrait": "heroes/1031/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1101,
+      "name": "Bodala",
+      "round": "heroes/1101/round.png",
+      "portrait": "heroes/1101/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1095,
+      "name": "Miyamoto Doichi",
+      "round": "heroes/1095/round.png",
+      "portrait": "heroes/1095/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1103,
+      "name": "Sophie",
+      "round": "heroes/1103/round.png",
+      "portrait": "heroes/1103/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1089,
+      "name": "Julia",
+      "round": "heroes/1089/round.png",
+      "portrait": "heroes/1089/portrait.png",
+      "quality": 4
+     }
+    ]
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1095,
+     "name": "Miyamoto Doichi",
+     "round": "heroes/1095/round.png",
+     "portrait": "heroes/1095/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1107,
+     "name": "Eileen Volt",
+     "round": "heroes/1107/round.png",
+     "portrait": "heroes/1107/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1105,
+     "name": "Daryl",
+     "round": "heroes/1105/round.png",
+     "portrait": "heroes/1105/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1204,
+     "name": "Eren Yeager",
+     "round": "heroes/1204/round.png",
+     "portrait": "heroes/1204/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1108,
+     "name": "Norah",
+     "round": "heroes/1108/round.png",
+     "portrait": "heroes/1108/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1097,
+     "name": "Lynne",
+     "round": "heroes/1097/round.png",
+     "portrait": "heroes/1097/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1117,
+     "name": "Charon",
+     "round": "heroes/1117/round.png",
+     "portrait": "heroes/1117/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1103,
+     "name": "Sophie",
+     "round": "heroes/1103/round.png",
+     "portrait": "heroes/1103/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1203,
+     "name": "Jack Bronte",
+     "round": "heroes/1203/round.png",
+     "portrait": "heroes/1203/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1039,
+     "name": "Louis",
+     "round": "heroes/1039/round.png",
+     "portrait": "heroes/1039/portrait.png",
+     "quality": 4
+    }
+   ],
+   "squads": [
+    [
+     {
+      "id": 1095,
+      "name": "Miyamoto Doichi",
+      "round": "heroes/1095/round.png",
+      "portrait": "heroes/1095/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1107,
+      "name": "Eileen Volt",
+      "round": "heroes/1107/round.png",
+      "portrait": "heroes/1107/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1105,
+      "name": "Daryl",
+      "round": "heroes/1105/round.png",
+      "portrait": "heroes/1105/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1204,
+      "name": "Eren Yeager",
+      "round": "heroes/1204/round.png",
+      "portrait": "heroes/1204/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1108,
+      "name": "Norah",
+      "round": "heroes/1108/round.png",
+      "portrait": "heroes/1108/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1097,
+      "name": "Lynne",
+      "round": "heroes/1097/round.png",
+      "portrait": "heroes/1097/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1117,
+      "name": "Charon",
+      "round": "heroes/1117/round.png",
+      "portrait": "heroes/1117/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1103,
+      "name": "Sophie",
+      "round": "heroes/1103/round.png",
+      "portrait": "heroes/1103/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1203,
+      "name": "Jack Bronte",
+      "round": "heroes/1203/round.png",
+      "portrait": "heroes/1203/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1039,
+      "name": "Louis",
+      "round": "heroes/1039/round.png",
+      "portrait": "heroes/1039/portrait.png",
+      "quality": 4
+     }
+    ]
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1011,
+     "name": "Catherine Calamity",
+     "round": "heroes/1011/round.png",
+     "portrait": "heroes/1011/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1034,
+     "name": "Cynthia Calamity",
+     "round": "heroes/1034/round.png",
+     "portrait": "heroes/1034/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1039,
+     "name": "Louis",
+     "round": "heroes/1039/round.png",
+     "portrait": "heroes/1039/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1061,
+     "name": "Jaden",
+     "round": "heroes/1061/round.png",
+     "portrait": "heroes/1061/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1081,
+     "name": "Thunder Peterson",
+     "round": "heroes/1081/round.png",
+     "portrait": "heroes/1081/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1114,
+     "name": "Isabella Vincens",
+     "round": "heroes/1114/round.png",
+     "portrait": "heroes/1114/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1108,
+     "name": "Norah",
+     "round": "heroes/1108/round.png",
+     "portrait": "heroes/1108/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1024,
+     "name": "Liam McFadden",
+     "round": "heroes/1024/round.png",
+     "portrait": "heroes/1024/portrait.png",
+     "quality": 3
+    },
+    {
+     "id": 1204,
+     "name": "Eren Yeager",
+     "round": "heroes/1204/round.png",
+     "portrait": "heroes/1204/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1113,
+     "name": "Janet Light",
+     "round": "heroes/1113/round.png",
+     "portrait": "heroes/1113/portrait.png",
+     "quality": 4
+    }
+   ],
+   "squads": [
+    [
+     {
+      "id": 1011,
+      "name": "Catherine Calamity",
+      "round": "heroes/1011/round.png",
+      "portrait": "heroes/1011/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1034,
+      "name": "Cynthia Calamity",
+      "round": "heroes/1034/round.png",
+      "portrait": "heroes/1034/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1039,
+      "name": "Louis",
+      "round": "heroes/1039/round.png",
+      "portrait": "heroes/1039/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1061,
+      "name": "Jaden",
+      "round": "heroes/1061/round.png",
+      "portrait": "heroes/1061/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1081,
+      "name": "Thunder Peterson",
+      "round": "heroes/1081/round.png",
+      "portrait": "heroes/1081/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1114,
+      "name": "Isabella Vincens",
+      "round": "heroes/1114/round.png",
+      "portrait": "heroes/1114/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1108,
+      "name": "Norah",
+      "round": "heroes/1108/round.png",
+      "portrait": "heroes/1108/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1024,
+      "name": "Liam McFadden",
+      "round": "heroes/1024/round.png",
+      "portrait": "heroes/1024/portrait.png",
+      "quality": 3
+     }
+    ],
+    [
+     {
+      "id": 1204,
+      "name": "Eren Yeager",
+      "round": "heroes/1204/round.png",
+      "portrait": "heroes/1204/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1113,
+      "name": "Janet Light",
+      "round": "heroes/1113/round.png",
+      "portrait": "heroes/1113/portrait.png",
+      "quality": 4
+     }
+    ]
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1011,
+     "name": "Catherine Calamity",
+     "round": "heroes/1011/round.png",
+     "portrait": "heroes/1011/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1039,
+     "name": "Louis",
+     "round": "heroes/1039/round.png",
+     "portrait": "heroes/1039/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1095,
+     "name": "Miyamoto Doichi",
+     "round": "heroes/1095/round.png",
+     "portrait": "heroes/1095/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1107,
+     "name": "Eileen Volt",
+     "round": "heroes/1107/round.png",
+     "portrait": "heroes/1107/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1114,
+     "name": "Isabella Vincens",
+     "round": "heroes/1114/round.png",
+     "portrait": "heroes/1114/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1089,
+     "name": "Julia",
+     "round": "heroes/1089/round.png",
+     "portrait": "heroes/1089/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1115,
+     "name": "Julien",
+     "round": "heroes/1115/round.png",
+     "portrait": "heroes/1115/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1108,
+     "name": "Norah",
+     "round": "heroes/1108/round.png",
+     "portrait": "heroes/1108/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1117,
+     "name": "Charon",
+     "round": "heroes/1117/round.png",
+     "portrait": "heroes/1117/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1106,
+     "name": "Claude Le Blanc",
+     "round": "heroes/1106/round.png",
+     "portrait": "heroes/1106/portrait.png",
+     "quality": 4
+    }
+   ],
+   "squads": [
+    [
+     {
+      "id": 1011,
+      "name": "Catherine Calamity",
+      "round": "heroes/1011/round.png",
+      "portrait": "heroes/1011/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1039,
+      "name": "Louis",
+      "round": "heroes/1039/round.png",
+      "portrait": "heroes/1039/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1095,
+      "name": "Miyamoto Doichi",
+      "round": "heroes/1095/round.png",
+      "portrait": "heroes/1095/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1107,
+      "name": "Eileen Volt",
+      "round": "heroes/1107/round.png",
+      "portrait": "heroes/1107/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1114,
+      "name": "Isabella Vincens",
+      "round": "heroes/1114/round.png",
+      "portrait": "heroes/1114/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1089,
+      "name": "Julia",
+      "round": "heroes/1089/round.png",
+      "portrait": "heroes/1089/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1115,
+      "name": "Julien",
+      "round": "heroes/1115/round.png",
+      "portrait": "heroes/1115/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1108,
+      "name": "Norah",
+      "round": "heroes/1108/round.png",
+      "portrait": "heroes/1108/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1117,
+      "name": "Charon",
+      "round": "heroes/1117/round.png",
+      "portrait": "heroes/1117/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1106,
+      "name": "Claude Le Blanc",
+      "round": "heroes/1106/round.png",
+      "portrait": "heroes/1106/portrait.png",
+      "quality": 4
+     }
+    ]
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1012,
+     "name": "Freya Herman",
+     "round": "heroes/1012/round.png",
+     "portrait": "heroes/1012/portrait.png",
+     "quality": 3
+    },
+    {
+     "id": 1061,
+     "name": "Jaden",
+     "round": "heroes/1061/round.png",
+     "portrait": "heroes/1061/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1034,
+     "name": "Cynthia Calamity",
+     "round": "heroes/1034/round.png",
+     "portrait": "heroes/1034/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1062,
+     "name": "Maxine Wincott",
+     "round": "heroes/1062/round.png",
+     "portrait": "heroes/1062/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1039,
+     "name": "Louis",
+     "round": "heroes/1039/round.png",
+     "portrait": "heroes/1039/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1108,
+     "name": "Norah",
+     "round": "heroes/1108/round.png",
+     "portrait": "heroes/1108/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1095,
+     "name": "Miyamoto Doichi",
+     "round": "heroes/1095/round.png",
+     "portrait": "heroes/1095/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1002,
+     "name": "Charlie",
+     "round": "heroes/1002/round.png",
+     "portrait": "heroes/1002/portrait.png",
+     "quality": 3
+    },
+    {
+     "id": 1101,
+     "name": "Bodala",
+     "round": "heroes/1101/round.png",
+     "portrait": "heroes/1101/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1065,
+     "name": "Peggy",
+     "round": "heroes/1065/round.png",
+     "portrait": "heroes/1065/portrait.png",
+     "quality": 3
+    }
+   ],
+   "squads": [
+    [
+     {
+      "id": 1012,
+      "name": "Freya Herman",
+      "round": "heroes/1012/round.png",
+      "portrait": "heroes/1012/portrait.png",
+      "quality": 3
+     },
+     {
+      "id": 1061,
+      "name": "Jaden",
+      "round": "heroes/1061/round.png",
+      "portrait": "heroes/1061/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1034,
+      "name": "Cynthia Calamity",
+      "round": "heroes/1034/round.png",
+      "portrait": "heroes/1034/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1062,
+      "name": "Maxine Wincott",
+      "round": "heroes/1062/round.png",
+      "portrait": "heroes/1062/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1039,
+      "name": "Louis",
+      "round": "heroes/1039/round.png",
+      "portrait": "heroes/1039/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1108,
+      "name": "Norah",
+      "round": "heroes/1108/round.png",
+      "portrait": "heroes/1108/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1095,
+      "name": "Miyamoto Doichi",
+      "round": "heroes/1095/round.png",
+      "portrait": "heroes/1095/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1002,
+      "name": "Charlie",
+      "round": "heroes/1002/round.png",
+      "portrait": "heroes/1002/portrait.png",
+      "quality": 3
+     }
+    ],
+    [
+     {
+      "id": 1101,
+      "name": "Bodala",
+      "round": "heroes/1101/round.png",
+      "portrait": "heroes/1101/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1065,
+      "name": "Peggy",
+      "round": "heroes/1065/round.png",
+      "portrait": "heroes/1065/portrait.png",
+      "quality": 3
+     }
+    ]
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1020,
+     "name": "Park Dong-wook",
+     "round": "heroes/1020/round.png",
+     "portrait": "heroes/1020/portrait.png",
+     "quality": 3
+    },
+    {
+     "id": 1061,
+     "name": "Jaden",
+     "round": "heroes/1061/round.png",
+     "portrait": "heroes/1061/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1043,
+     "name": "Akemi",
+     "round": "heroes/1043/round.png",
+     "portrait": "heroes/1043/portrait.png",
+     "quality": 3
+    },
+    {
+     "id": 1025,
+     "name": "Alexander Sokolov",
+     "round": "heroes/1025/round.png",
+     "portrait": "heroes/1025/portrait.png",
+     "quality": 3
+    },
+    {
+     "id": 1097,
+     "name": "Lynne",
+     "round": "heroes/1097/round.png",
+     "portrait": "heroes/1097/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1203,
+     "name": "Jack Bronte",
+     "round": "heroes/1203/round.png",
+     "portrait": "heroes/1203/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1103,
+     "name": "Sophie",
+     "round": "heroes/1103/round.png",
+     "portrait": "heroes/1103/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1062,
+     "name": "Maxine Wincott",
+     "round": "heroes/1062/round.png",
+     "portrait": "heroes/1062/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1106,
+     "name": "Claude Le Blanc",
+     "round": "heroes/1106/round.png",
+     "portrait": "heroes/1106/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1039,
+     "name": "Louis",
+     "round": "heroes/1039/round.png",
+     "portrait": "heroes/1039/portrait.png",
+     "quality": 4
+    }
+   ],
+   "squads": [
+    [
+     {
+      "id": 1020,
+      "name": "Park Dong-wook",
+      "round": "heroes/1020/round.png",
+      "portrait": "heroes/1020/portrait.png",
+      "quality": 3
+     },
+     {
+      "id": 1061,
+      "name": "Jaden",
+      "round": "heroes/1061/round.png",
+      "portrait": "heroes/1061/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1043,
+      "name": "Akemi",
+      "round": "heroes/1043/round.png",
+      "portrait": "heroes/1043/portrait.png",
+      "quality": 3
+     },
+     {
+      "id": 1025,
+      "name": "Alexander Sokolov",
+      "round": "heroes/1025/round.png",
+      "portrait": "heroes/1025/portrait.png",
+      "quality": 3
+     }
+    ],
+    [
+     {
+      "id": 1097,
+      "name": "Lynne",
+      "round": "heroes/1097/round.png",
+      "portrait": "heroes/1097/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1203,
+      "name": "Jack Bronte",
+      "round": "heroes/1203/round.png",
+      "portrait": "heroes/1203/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1103,
+      "name": "Sophie",
+      "round": "heroes/1103/round.png",
+      "portrait": "heroes/1103/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1062,
+      "name": "Maxine Wincott",
+      "round": "heroes/1062/round.png",
+      "portrait": "heroes/1062/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1106,
+      "name": "Claude Le Blanc",
+      "round": "heroes/1106/round.png",
+      "portrait": "heroes/1106/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1039,
+      "name": "Louis",
+      "round": "heroes/1039/round.png",
+      "portrait": "heroes/1039/portrait.png",
+      "quality": 4
+     }
+    ]
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1025,
+     "name": "Alexander Sokolov",
+     "round": "heroes/1025/round.png",
+     "portrait": "heroes/1025/portrait.png",
+     "quality": 3
+    },
+    {
+     "id": 1095,
+     "name": "Miyamoto Doichi",
+     "round": "heroes/1095/round.png",
+     "portrait": "heroes/1095/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1069,
+     "name": "Jeremy",
+     "round": "heroes/1069/round.png",
+     "portrait": "heroes/1069/portrait.png",
+     "quality": 3
+    },
+    {
+     "id": 1039,
+     "name": "Louis",
+     "round": "heroes/1039/round.png",
+     "portrait": "heroes/1039/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1070,
+     "name": "Martin",
+     "round": "heroes/1070/round.png",
+     "portrait": "heroes/1070/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1065,
+     "name": "Peggy",
+     "round": "heroes/1065/round.png",
+     "portrait": "heroes/1065/portrait.png",
+     "quality": 3
+    },
+    {
+     "id": 1107,
+     "name": "Eileen Volt",
+     "round": "heroes/1107/round.png",
+     "portrait": "heroes/1107/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1015,
+     "name": "Xia",
+     "round": "heroes/1015/round.png",
+     "portrait": "heroes/1015/portrait.png",
+     "quality": 3
+    },
+    {
+     "id": 1108,
+     "name": "Norah",
+     "round": "heroes/1108/round.png",
+     "portrait": "heroes/1108/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1062,
+     "name": "Maxine Wincott",
+     "round": "heroes/1062/round.png",
+     "portrait": "heroes/1062/portrait.png",
+     "quality": 4
+    }
+   ],
+   "squads": [
+    [
+     {
+      "id": 1025,
+      "name": "Alexander Sokolov",
+      "round": "heroes/1025/round.png",
+      "portrait": "heroes/1025/portrait.png",
+      "quality": 3
+     },
+     {
+      "id": 1095,
+      "name": "Miyamoto Doichi",
+      "round": "heroes/1095/round.png",
+      "portrait": "heroes/1095/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1069,
+      "name": "Jeremy",
+      "round": "heroes/1069/round.png",
+      "portrait": "heroes/1069/portrait.png",
+      "quality": 3
+     },
+     {
+      "id": 1039,
+      "name": "Louis",
+      "round": "heroes/1039/round.png",
+      "portrait": "heroes/1039/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1070,
+      "name": "Martin",
+      "round": "heroes/1070/round.png",
+      "portrait": "heroes/1070/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1065,
+      "name": "Peggy",
+      "round": "heroes/1065/round.png",
+      "portrait": "heroes/1065/portrait.png",
+      "quality": 3
+     }
+    ],
+    [
+     {
+      "id": 1107,
+      "name": "Eileen Volt",
+      "round": "heroes/1107/round.png",
+      "portrait": "heroes/1107/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1015,
+      "name": "Xia",
+      "round": "heroes/1015/round.png",
+      "portrait": "heroes/1015/portrait.png",
+      "quality": 3
+     }
+    ],
+    [
+     {
+      "id": 1108,
+      "name": "Norah",
+      "round": "heroes/1108/round.png",
+      "portrait": "heroes/1108/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1062,
+      "name": "Maxine Wincott",
+      "round": "heroes/1062/round.png",
+      "portrait": "heroes/1062/portrait.png",
+      "quality": 4
+     }
+    ]
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1063,
+     "name": "Ammara",
+     "round": "heroes/1063/round.png",
+     "portrait": "heroes/1063/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1031,
+     "name": "Raigoro",
+     "round": "heroes/1031/round.png",
+     "portrait": "heroes/1031/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1089,
+     "name": "Julia",
+     "round": "heroes/1089/round.png",
+     "portrait": "heroes/1089/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1039,
+     "name": "Louis",
+     "round": "heroes/1039/round.png",
+     "portrait": "heroes/1039/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1105,
+     "name": "Daryl",
+     "round": "heroes/1105/round.png",
+     "portrait": "heroes/1105/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1061,
+     "name": "Jaden",
+     "round": "heroes/1061/round.png",
+     "portrait": "heroes/1061/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1108,
+     "name": "Norah",
+     "round": "heroes/1108/round.png",
+     "portrait": "heroes/1108/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1103,
+     "name": "Sophie",
+     "round": "heroes/1103/round.png",
+     "portrait": "heroes/1103/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1115,
+     "name": "Julien",
+     "round": "heroes/1115/round.png",
+     "portrait": "heroes/1115/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1095,
+     "name": "Miyamoto Doichi",
+     "round": "heroes/1095/round.png",
+     "portrait": "heroes/1095/portrait.png",
+     "quality": 4
+    }
+   ],
+   "squads": [
+    [
+     {
+      "id": 1063,
+      "name": "Ammara",
+      "round": "heroes/1063/round.png",
+      "portrait": "heroes/1063/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1031,
+      "name": "Raigoro",
+      "round": "heroes/1031/round.png",
+      "portrait": "heroes/1031/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1089,
+      "name": "Julia",
+      "round": "heroes/1089/round.png",
+      "portrait": "heroes/1089/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1039,
+      "name": "Louis",
+      "round": "heroes/1039/round.png",
+      "portrait": "heroes/1039/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1105,
+      "name": "Daryl",
+      "round": "heroes/1105/round.png",
+      "portrait": "heroes/1105/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1061,
+      "name": "Jaden",
+      "round": "heroes/1061/round.png",
+      "portrait": "heroes/1061/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1108,
+      "name": "Norah",
+      "round": "heroes/1108/round.png",
+      "portrait": "heroes/1108/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1103,
+      "name": "Sophie",
+      "round": "heroes/1103/round.png",
+      "portrait": "heroes/1103/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1115,
+      "name": "Julien",
+      "round": "heroes/1115/round.png",
+      "portrait": "heroes/1115/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1095,
+      "name": "Miyamoto Doichi",
+      "round": "heroes/1095/round.png",
+      "portrait": "heroes/1095/portrait.png",
+      "quality": 4
+     }
+    ]
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1034,
+     "name": "Cynthia Calamity",
+     "round": "heroes/1034/round.png",
+     "portrait": "heroes/1034/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1062,
+     "name": "Maxine Wincott",
+     "round": "heroes/1062/round.png",
+     "portrait": "heroes/1062/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1061,
+     "name": "Jaden",
+     "round": "heroes/1061/round.png",
+     "portrait": "heroes/1061/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1101,
+     "name": "Bodala",
+     "round": "heroes/1101/round.png",
+     "portrait": "heroes/1101/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1082,
+     "name": "Johnny Kerry",
+     "round": "heroes/1082/round.png",
+     "portrait": "heroes/1082/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1114,
+     "name": "Isabella Vincens",
+     "round": "heroes/1114/round.png",
+     "portrait": "heroes/1114/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1108,
+     "name": "Norah",
+     "round": "heroes/1108/round.png",
+     "portrait": "heroes/1108/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1089,
+     "name": "Julia",
+     "round": "heroes/1089/round.png",
+     "portrait": "heroes/1089/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1204,
+     "name": "Eren Yeager",
+     "round": "heroes/1204/round.png",
+     "portrait": "heroes/1204/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1094,
+     "name": "Sara Vandermeer",
+     "round": "heroes/1094/round.png",
+     "portrait": "heroes/1094/portrait.png",
+     "quality": 4
+    }
+   ],
+   "squads": [
+    [
+     {
+      "id": 1034,
+      "name": "Cynthia Calamity",
+      "round": "heroes/1034/round.png",
+      "portrait": "heroes/1034/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1062,
+      "name": "Maxine Wincott",
+      "round": "heroes/1062/round.png",
+      "portrait": "heroes/1062/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1061,
+      "name": "Jaden",
+      "round": "heroes/1061/round.png",
+      "portrait": "heroes/1061/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1101,
+      "name": "Bodala",
+      "round": "heroes/1101/round.png",
+      "portrait": "heroes/1101/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1082,
+      "name": "Johnny Kerry",
+      "round": "heroes/1082/round.png",
+      "portrait": "heroes/1082/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1114,
+      "name": "Isabella Vincens",
+      "round": "heroes/1114/round.png",
+      "portrait": "heroes/1114/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1108,
+      "name": "Norah",
+      "round": "heroes/1108/round.png",
+      "portrait": "heroes/1108/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1089,
+      "name": "Julia",
+      "round": "heroes/1089/round.png",
+      "portrait": "heroes/1089/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1204,
+      "name": "Eren Yeager",
+      "round": "heroes/1204/round.png",
+      "portrait": "heroes/1204/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1094,
+      "name": "Sara Vandermeer",
+      "round": "heroes/1094/round.png",
+      "portrait": "heroes/1094/portrait.png",
+      "quality": 4
+     }
+    ]
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1013,
+     "name": "Peter Karelin",
+     "round": "heroes/1013/round.png",
+     "portrait": "heroes/1013/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1063,
+     "name": "Ammara",
+     "round": "heroes/1063/round.png",
+     "portrait": "heroes/1063/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1024,
+     "name": "Liam McFadden",
+     "round": "heroes/1024/round.png",
+     "portrait": "heroes/1024/portrait.png",
+     "quality": 3
+    },
+    {
+     "id": 1111,
+     "name": "Spectra",
+     "round": "heroes/1111/round.png",
+     "portrait": "heroes/1111/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1034,
+     "name": "Cynthia Calamity",
+     "round": "heroes/1034/round.png",
+     "portrait": "heroes/1034/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1011,
+     "name": "Catherine Calamity",
+     "round": "heroes/1011/round.png",
+     "portrait": "heroes/1011/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1039,
+     "name": "Louis",
+     "round": "heroes/1039/round.png",
+     "portrait": "heroes/1039/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1082,
+     "name": "Johnny Kerry",
+     "round": "heroes/1082/round.png",
+     "portrait": "heroes/1082/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1117,
+     "name": "Charon",
+     "round": "heroes/1117/round.png",
+     "portrait": "heroes/1117/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1061,
+     "name": "Jaden",
+     "round": "heroes/1061/round.png",
+     "portrait": "heroes/1061/portrait.png",
+     "quality": 4
+    }
+   ],
+   "squads": [
+    [
+     {
+      "id": 1013,
+      "name": "Peter Karelin",
+      "round": "heroes/1013/round.png",
+      "portrait": "heroes/1013/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1063,
+      "name": "Ammara",
+      "round": "heroes/1063/round.png",
+      "portrait": "heroes/1063/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1024,
+      "name": "Liam McFadden",
+      "round": "heroes/1024/round.png",
+      "portrait": "heroes/1024/portrait.png",
+      "quality": 3
+     },
+     {
+      "id": 1111,
+      "name": "Spectra",
+      "round": "heroes/1111/round.png",
+      "portrait": "heroes/1111/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1034,
+      "name": "Cynthia Calamity",
+      "round": "heroes/1034/round.png",
+      "portrait": "heroes/1034/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1011,
+      "name": "Catherine Calamity",
+      "round": "heroes/1011/round.png",
+      "portrait": "heroes/1011/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1039,
+      "name": "Louis",
+      "round": "heroes/1039/round.png",
+      "portrait": "heroes/1039/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1082,
+      "name": "Johnny Kerry",
+      "round": "heroes/1082/round.png",
+      "portrait": "heroes/1082/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1117,
+      "name": "Charon",
+      "round": "heroes/1117/round.png",
+      "portrait": "heroes/1117/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1061,
+      "name": "Jaden",
+      "round": "heroes/1061/round.png",
+      "portrait": "heroes/1061/portrait.png",
+      "quality": 4
+     }
+    ]
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1002,
+     "name": "Charlie",
+     "round": "heroes/1002/round.png",
+     "portrait": "heroes/1002/portrait.png",
+     "quality": 3
+    },
+    {
+     "id": 1113,
+     "name": "Janet Light",
+     "round": "heroes/1113/round.png",
+     "portrait": "heroes/1113/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1020,
+     "name": "Park Dong-wook",
+     "round": "heroes/1020/round.png",
+     "portrait": "heroes/1020/portrait.png",
+     "quality": 3
+    },
+    {
+     "id": 1024,
+     "name": "Liam McFadden",
+     "round": "heroes/1024/round.png",
+     "portrait": "heroes/1024/portrait.png",
+     "quality": 3
+    },
+    {
+     "id": 1039,
+     "name": "Louis",
+     "round": "heroes/1039/round.png",
+     "portrait": "heroes/1039/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1107,
+     "name": "Eileen Volt",
+     "round": "heroes/1107/round.png",
+     "portrait": "heroes/1107/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1061,
+     "name": "Jaden",
+     "round": "heroes/1061/round.png",
+     "portrait": "heroes/1061/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1082,
+     "name": "Johnny Kerry",
+     "round": "heroes/1082/round.png",
+     "portrait": "heroes/1082/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1108,
+     "name": "Norah",
+     "round": "heroes/1108/round.png",
+     "portrait": "heroes/1108/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1033,
+     "name": "Hank Jannowitz",
+     "round": "heroes/1033/round.png",
+     "portrait": "heroes/1033/portrait.png",
+     "quality": 4
+    }
+   ],
+   "squads": [
+    [
+     {
+      "id": 1002,
+      "name": "Charlie",
+      "round": "heroes/1002/round.png",
+      "portrait": "heroes/1002/portrait.png",
+      "quality": 3
+     },
+     {
+      "id": 1113,
+      "name": "Janet Light",
+      "round": "heroes/1113/round.png",
+      "portrait": "heroes/1113/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1020,
+      "name": "Park Dong-wook",
+      "round": "heroes/1020/round.png",
+      "portrait": "heroes/1020/portrait.png",
+      "quality": 3
+     },
+     {
+      "id": 1024,
+      "name": "Liam McFadden",
+      "round": "heroes/1024/round.png",
+      "portrait": "heroes/1024/portrait.png",
+      "quality": 3
+     }
+    ],
+    [
+     {
+      "id": 1039,
+      "name": "Louis",
+      "round": "heroes/1039/round.png",
+      "portrait": "heroes/1039/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1107,
+      "name": "Eileen Volt",
+      "round": "heroes/1107/round.png",
+      "portrait": "heroes/1107/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1061,
+      "name": "Jaden",
+      "round": "heroes/1061/round.png",
+      "portrait": "heroes/1061/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1082,
+      "name": "Johnny Kerry",
+      "round": "heroes/1082/round.png",
+      "portrait": "heroes/1082/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1108,
+      "name": "Norah",
+      "round": "heroes/1108/round.png",
+      "portrait": "heroes/1108/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1033,
+      "name": "Hank Jannowitz",
+      "round": "heroes/1033/round.png",
+      "portrait": "heroes/1033/portrait.png",
+      "quality": 4
+     }
+    ]
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1024,
+     "name": "Liam McFadden",
+     "round": "heroes/1024/round.png",
+     "portrait": "heroes/1024/portrait.png",
+     "quality": 3
+    },
+    {
+     "id": 1025,
+     "name": "Alexander Sokolov",
+     "round": "heroes/1025/round.png",
+     "portrait": "heroes/1025/portrait.png",
+     "quality": 3
+    },
+    {
+     "id": 1034,
+     "name": "Cynthia Calamity",
+     "round": "heroes/1034/round.png",
+     "portrait": "heroes/1034/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1062,
+     "name": "Maxine Wincott",
+     "round": "heroes/1062/round.png",
+     "portrait": "heroes/1062/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1095,
+     "name": "Miyamoto Doichi",
+     "round": "heroes/1095/round.png",
+     "portrait": "heroes/1095/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1002,
+     "name": "Charlie",
+     "round": "heroes/1002/round.png",
+     "portrait": "heroes/1002/portrait.png",
+     "quality": 3
+    },
+    {
+     "id": 1103,
+     "name": "Sophie",
+     "round": "heroes/1103/round.png",
+     "portrait": "heroes/1103/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1039,
+     "name": "Louis",
+     "round": "heroes/1039/round.png",
+     "portrait": "heroes/1039/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1108,
+     "name": "Norah",
+     "round": "heroes/1108/round.png",
+     "portrait": "heroes/1108/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1065,
+     "name": "Peggy",
+     "round": "heroes/1065/round.png",
+     "portrait": "heroes/1065/portrait.png",
+     "quality": 3
+    }
+   ],
+   "squads": [
+    [
+     {
+      "id": 1024,
+      "name": "Liam McFadden",
+      "round": "heroes/1024/round.png",
+      "portrait": "heroes/1024/portrait.png",
+      "quality": 3
+     },
+     {
+      "id": 1025,
+      "name": "Alexander Sokolov",
+      "round": "heroes/1025/round.png",
+      "portrait": "heroes/1025/portrait.png",
+      "quality": 3
+     }
+    ],
+    [
+     {
+      "id": 1034,
+      "name": "Cynthia Calamity",
+      "round": "heroes/1034/round.png",
+      "portrait": "heroes/1034/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1062,
+      "name": "Maxine Wincott",
+      "round": "heroes/1062/round.png",
+      "portrait": "heroes/1062/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1095,
+      "name": "Miyamoto Doichi",
+      "round": "heroes/1095/round.png",
+      "portrait": "heroes/1095/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1002,
+      "name": "Charlie",
+      "round": "heroes/1002/round.png",
+      "portrait": "heroes/1002/portrait.png",
+      "quality": 3
+     }
+    ],
+    [
+     {
+      "id": 1103,
+      "name": "Sophie",
+      "round": "heroes/1103/round.png",
+      "portrait": "heroes/1103/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1039,
+      "name": "Louis",
+      "round": "heroes/1039/round.png",
+      "portrait": "heroes/1039/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1108,
+      "name": "Norah",
+      "round": "heroes/1108/round.png",
+      "portrait": "heroes/1108/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1065,
+      "name": "Peggy",
+      "round": "heroes/1065/round.png",
+      "portrait": "heroes/1065/portrait.png",
+      "quality": 3
+     }
+    ]
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1002,
+     "name": "Charlie",
+     "round": "heroes/1002/round.png",
+     "portrait": "heroes/1002/portrait.png",
+     "quality": 3
+    },
+    {
+     "id": 1018,
+     "name": "Gwon Hana",
+     "round": "heroes/1018/round.png",
+     "portrait": "heroes/1018/portrait.png",
+     "quality": 3
+    },
+    {
+     "id": 1034,
+     "name": "Cynthia Calamity",
+     "round": "heroes/1034/round.png",
+     "portrait": "heroes/1034/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1065,
+     "name": "Peggy",
+     "round": "heroes/1065/round.png",
+     "portrait": "heroes/1065/portrait.png",
+     "quality": 3
+    },
+    {
+     "id": 1062,
+     "name": "Maxine Wincott",
+     "round": "heroes/1062/round.png",
+     "portrait": "heroes/1062/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1039,
+     "name": "Louis",
+     "round": "heroes/1039/round.png",
+     "portrait": "heroes/1039/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1108,
+     "name": "Norah",
+     "round": "heroes/1108/round.png",
+     "portrait": "heroes/1108/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1043,
+     "name": "Akemi",
+     "round": "heroes/1043/round.png",
+     "portrait": "heroes/1043/portrait.png",
+     "quality": 3
+    },
+    {
+     "id": 1204,
+     "name": "Eren Yeager",
+     "round": "heroes/1204/round.png",
+     "portrait": "heroes/1204/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1024,
+     "name": "Liam McFadden",
+     "round": "heroes/1024/round.png",
+     "portrait": "heroes/1024/portrait.png",
+     "quality": 3
+    }
+   ],
+   "squads": [
+    [
+     {
+      "id": 1002,
+      "name": "Charlie",
+      "round": "heroes/1002/round.png",
+      "portrait": "heroes/1002/portrait.png",
+      "quality": 3
+     },
+     {
+      "id": 1018,
+      "name": "Gwon Hana",
+      "round": "heroes/1018/round.png",
+      "portrait": "heroes/1018/portrait.png",
+      "quality": 3
+     }
+    ],
+    [
+     {
+      "id": 1034,
+      "name": "Cynthia Calamity",
+      "round": "heroes/1034/round.png",
+      "portrait": "heroes/1034/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1065,
+      "name": "Peggy",
+      "round": "heroes/1065/round.png",
+      "portrait": "heroes/1065/portrait.png",
+      "quality": 3
+     }
+    ],
+    [
+     {
+      "id": 1062,
+      "name": "Maxine Wincott",
+      "round": "heroes/1062/round.png",
+      "portrait": "heroes/1062/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1039,
+      "name": "Louis",
+      "round": "heroes/1039/round.png",
+      "portrait": "heroes/1039/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1108,
+      "name": "Norah",
+      "round": "heroes/1108/round.png",
+      "portrait": "heroes/1108/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1043,
+      "name": "Akemi",
+      "round": "heroes/1043/round.png",
+      "portrait": "heroes/1043/portrait.png",
+      "quality": 3
+     }
+    ],
+    [
+     {
+      "id": 1204,
+      "name": "Eren Yeager",
+      "round": "heroes/1204/round.png",
+      "portrait": "heroes/1204/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1024,
+      "name": "Liam McFadden",
+      "round": "heroes/1024/round.png",
+      "portrait": "heroes/1024/portrait.png",
+      "quality": 3
+     }
+    ]
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1034,
+     "name": "Cynthia Calamity",
+     "round": "heroes/1034/round.png",
+     "portrait": "heroes/1034/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1024,
+     "name": "Liam McFadden",
+     "round": "heroes/1024/round.png",
+     "portrait": "heroes/1024/portrait.png",
+     "quality": 3
+    },
+    {
+     "id": 1062,
+     "name": "Maxine Wincott",
+     "round": "heroes/1062/round.png",
+     "portrait": "heroes/1062/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1061,
+     "name": "Jaden",
+     "round": "heroes/1061/round.png",
+     "portrait": "heroes/1061/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1065,
+     "name": "Peggy",
+     "round": "heroes/1065/round.png",
+     "portrait": "heroes/1065/portrait.png",
+     "quality": 3
+    },
+    {
+     "id": 1002,
+     "name": "Charlie",
+     "round": "heroes/1002/round.png",
+     "portrait": "heroes/1002/portrait.png",
+     "quality": 3
+    },
+    {
+     "id": 1108,
+     "name": "Norah",
+     "round": "heroes/1108/round.png",
+     "portrait": "heroes/1108/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1082,
+     "name": "Johnny Kerry",
+     "round": "heroes/1082/round.png",
+     "portrait": "heroes/1082/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1122,
+     "name": "Rozalia",
+     "round": "heroes/1122/round.png",
+     "portrait": "heroes/1122/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1063,
+     "name": "Ammara",
+     "round": "heroes/1063/round.png",
+     "portrait": "heroes/1063/portrait.png",
+     "quality": 4
+    }
+   ],
+   "squads": [
+    [
+     {
+      "id": 1034,
+      "name": "Cynthia Calamity",
+      "round": "heroes/1034/round.png",
+      "portrait": "heroes/1034/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1024,
+      "name": "Liam McFadden",
+      "round": "heroes/1024/round.png",
+      "portrait": "heroes/1024/portrait.png",
+      "quality": 3
+     }
+    ],
+    [
+     {
+      "id": 1062,
+      "name": "Maxine Wincott",
+      "round": "heroes/1062/round.png",
+      "portrait": "heroes/1062/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1061,
+      "name": "Jaden",
+      "round": "heroes/1061/round.png",
+      "portrait": "heroes/1061/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1065,
+      "name": "Peggy",
+      "round": "heroes/1065/round.png",
+      "portrait": "heroes/1065/portrait.png",
+      "quality": 3
+     },
+     {
+      "id": 1002,
+      "name": "Charlie",
+      "round": "heroes/1002/round.png",
+      "portrait": "heroes/1002/portrait.png",
+      "quality": 3
+     }
+    ],
+    [
+     {
+      "id": 1108,
+      "name": "Norah",
+      "round": "heroes/1108/round.png",
+      "portrait": "heroes/1108/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1082,
+      "name": "Johnny Kerry",
+      "round": "heroes/1082/round.png",
+      "portrait": "heroes/1082/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1122,
+      "name": "Rozalia",
+      "round": "heroes/1122/round.png",
+      "portrait": "heroes/1122/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1063,
+      "name": "Ammara",
+      "round": "heroes/1063/round.png",
+      "portrait": "heroes/1063/portrait.png",
+      "quality": 4
+     }
+    ]
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1034,
+     "name": "Cynthia Calamity",
+     "round": "heroes/1034/round.png",
+     "portrait": "heroes/1034/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1011,
+     "name": "Catherine Calamity",
+     "round": "heroes/1011/round.png",
+     "portrait": "heroes/1011/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1039,
+     "name": "Louis",
+     "round": "heroes/1039/round.png",
+     "portrait": "heroes/1039/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1108,
+     "name": "Norah",
+     "round": "heroes/1108/round.png",
+     "portrait": "heroes/1108/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1063,
+     "name": "Ammara",
+     "round": "heroes/1063/round.png",
+     "portrait": "heroes/1063/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1013,
+     "name": "Peter Karelin",
+     "round": "heroes/1013/round.png",
+     "portrait": "heroes/1013/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1085,
+     "name": "Elena",
+     "round": "heroes/1085/round.png",
+     "portrait": "heroes/1085/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1002,
+     "name": "Charlie",
+     "round": "heroes/1002/round.png",
+     "portrait": "heroes/1002/portrait.png",
+     "quality": 3
+    },
+    {
+     "id": 1107,
+     "name": "Eileen Volt",
+     "round": "heroes/1107/round.png",
+     "portrait": "heroes/1107/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1111,
+     "name": "Spectra",
+     "round": "heroes/1111/round.png",
+     "portrait": "heroes/1111/portrait.png",
+     "quality": 4
+    }
+   ],
+   "squads": [
+    [
+     {
+      "id": 1034,
+      "name": "Cynthia Calamity",
+      "round": "heroes/1034/round.png",
+      "portrait": "heroes/1034/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1011,
+      "name": "Catherine Calamity",
+      "round": "heroes/1011/round.png",
+      "portrait": "heroes/1011/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1039,
+      "name": "Louis",
+      "round": "heroes/1039/round.png",
+      "portrait": "heroes/1039/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1108,
+      "name": "Norah",
+      "round": "heroes/1108/round.png",
+      "portrait": "heroes/1108/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1063,
+      "name": "Ammara",
+      "round": "heroes/1063/round.png",
+      "portrait": "heroes/1063/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1013,
+      "name": "Peter Karelin",
+      "round": "heroes/1013/round.png",
+      "portrait": "heroes/1013/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1085,
+      "name": "Elena",
+      "round": "heroes/1085/round.png",
+      "portrait": "heroes/1085/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1002,
+      "name": "Charlie",
+      "round": "heroes/1002/round.png",
+      "portrait": "heroes/1002/portrait.png",
+      "quality": 3
+     }
+    ],
+    [
+     {
+      "id": 1107,
+      "name": "Eileen Volt",
+      "round": "heroes/1107/round.png",
+      "portrait": "heroes/1107/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1111,
+      "name": "Spectra",
+      "round": "heroes/1111/round.png",
+      "portrait": "heroes/1111/portrait.png",
+      "quality": 4
+     }
+    ]
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1011,
+     "name": "Catherine Calamity",
+     "round": "heroes/1011/round.png",
+     "portrait": "heroes/1011/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1061,
+     "name": "Jaden",
+     "round": "heroes/1061/round.png",
+     "portrait": "heroes/1061/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1020,
+     "name": "Park Dong-wook",
+     "round": "heroes/1020/round.png",
+     "portrait": "heroes/1020/portrait.png",
+     "quality": 3
+    },
+    {
+     "id": 1033,
+     "name": "Hank Jannowitz",
+     "round": "heroes/1033/round.png",
+     "portrait": "heroes/1033/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1039,
+     "name": "Louis",
+     "round": "heroes/1039/round.png",
+     "portrait": "heroes/1039/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1062,
+     "name": "Maxine Wincott",
+     "round": "heroes/1062/round.png",
+     "portrait": "heroes/1062/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1113,
+     "name": "Janet Light",
+     "round": "heroes/1113/round.png",
+     "portrait": "heroes/1113/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1034,
+     "name": "Cynthia Calamity",
+     "round": "heroes/1034/round.png",
+     "portrait": "heroes/1034/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1122,
+     "name": "Rozalia",
+     "round": "heroes/1122/round.png",
+     "portrait": "heroes/1122/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1018,
+     "name": "Gwon Hana",
+     "round": "heroes/1018/round.png",
+     "portrait": "heroes/1018/portrait.png",
+     "quality": 3
+    }
+   ],
+   "squads": [
+    [
+     {
+      "id": 1011,
+      "name": "Catherine Calamity",
+      "round": "heroes/1011/round.png",
+      "portrait": "heroes/1011/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1061,
+      "name": "Jaden",
+      "round": "heroes/1061/round.png",
+      "portrait": "heroes/1061/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1020,
+      "name": "Park Dong-wook",
+      "round": "heroes/1020/round.png",
+      "portrait": "heroes/1020/portrait.png",
+      "quality": 3
+     },
+     {
+      "id": 1033,
+      "name": "Hank Jannowitz",
+      "round": "heroes/1033/round.png",
+      "portrait": "heroes/1033/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1039,
+      "name": "Louis",
+      "round": "heroes/1039/round.png",
+      "portrait": "heroes/1039/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1062,
+      "name": "Maxine Wincott",
+      "round": "heroes/1062/round.png",
+      "portrait": "heroes/1062/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1113,
+      "name": "Janet Light",
+      "round": "heroes/1113/round.png",
+      "portrait": "heroes/1113/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1034,
+      "name": "Cynthia Calamity",
+      "round": "heroes/1034/round.png",
+      "portrait": "heroes/1034/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1122,
+      "name": "Rozalia",
+      "round": "heroes/1122/round.png",
+      "portrait": "heroes/1122/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1018,
+      "name": "Gwon Hana",
+      "round": "heroes/1018/round.png",
+      "portrait": "heroes/1018/portrait.png",
+      "quality": 3
+     }
+    ]
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1002,
+     "name": "Charlie",
+     "round": "heroes/1002/round.png",
+     "portrait": "heroes/1002/portrait.png",
+     "quality": 3
+    },
+    {
+     "id": 1061,
+     "name": "Jaden",
+     "round": "heroes/1061/round.png",
+     "portrait": "heroes/1061/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1020,
+     "name": "Park Dong-wook",
+     "round": "heroes/1020/round.png",
+     "portrait": "heroes/1020/portrait.png",
+     "quality": 3
+    },
+    {
+     "id": 1062,
+     "name": "Maxine Wincott",
+     "round": "heroes/1062/round.png",
+     "portrait": "heroes/1062/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1063,
+     "name": "Ammara",
+     "round": "heroes/1063/round.png",
+     "portrait": "heroes/1063/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1065,
+     "name": "Peggy",
+     "round": "heroes/1065/round.png",
+     "portrait": "heroes/1065/portrait.png",
+     "quality": 3
+    },
+    {
+     "id": 1105,
+     "name": "Daryl",
+     "round": "heroes/1105/round.png",
+     "portrait": "heroes/1105/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1034,
+     "name": "Cynthia Calamity",
+     "round": "heroes/1034/round.png",
+     "portrait": "heroes/1034/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1108,
+     "name": "Norah",
+     "round": "heroes/1108/round.png",
+     "portrait": "heroes/1108/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1024,
+     "name": "Liam McFadden",
+     "round": "heroes/1024/round.png",
+     "portrait": "heroes/1024/portrait.png",
+     "quality": 3
+    }
+   ],
+   "squads": [
+    [
+     {
+      "id": 1002,
+      "name": "Charlie",
+      "round": "heroes/1002/round.png",
+      "portrait": "heroes/1002/portrait.png",
+      "quality": 3
+     },
+     {
+      "id": 1061,
+      "name": "Jaden",
+      "round": "heroes/1061/round.png",
+      "portrait": "heroes/1061/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1020,
+      "name": "Park Dong-wook",
+      "round": "heroes/1020/round.png",
+      "portrait": "heroes/1020/portrait.png",
+      "quality": 3
+     },
+     {
+      "id": 1062,
+      "name": "Maxine Wincott",
+      "round": "heroes/1062/round.png",
+      "portrait": "heroes/1062/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1063,
+      "name": "Ammara",
+      "round": "heroes/1063/round.png",
+      "portrait": "heroes/1063/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1065,
+      "name": "Peggy",
+      "round": "heroes/1065/round.png",
+      "portrait": "heroes/1065/portrait.png",
+      "quality": 3
+     }
+    ],
+    [
+     {
+      "id": 1105,
+      "name": "Daryl",
+      "round": "heroes/1105/round.png",
+      "portrait": "heroes/1105/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1034,
+      "name": "Cynthia Calamity",
+      "round": "heroes/1034/round.png",
+      "portrait": "heroes/1034/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1108,
+      "name": "Norah",
+      "round": "heroes/1108/round.png",
+      "portrait": "heroes/1108/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1024,
+      "name": "Liam McFadden",
+      "round": "heroes/1024/round.png",
+      "portrait": "heroes/1024/portrait.png",
+      "quality": 3
+     }
+    ]
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1034,
+     "name": "Cynthia Calamity",
+     "round": "heroes/1034/round.png",
+     "portrait": "heroes/1034/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1033,
+     "name": "Hank Jannowitz",
+     "round": "heroes/1033/round.png",
+     "portrait": "heroes/1033/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1039,
+     "name": "Louis",
+     "round": "heroes/1039/round.png",
+     "portrait": "heroes/1039/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1004,
+     "name": "Kris",
+     "round": "heroes/1004/round.png",
+     "portrait": "heroes/1004/portrait.png",
+     "quality": 2
+    },
+    {
+     "id": 1062,
+     "name": "Maxine Wincott",
+     "round": "heroes/1062/round.png",
+     "portrait": "heroes/1062/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1002,
+     "name": "Charlie",
+     "round": "heroes/1002/round.png",
+     "portrait": "heroes/1002/portrait.png",
+     "quality": 3
+    },
+    {
+     "id": 1101,
+     "name": "Bodala",
+     "round": "heroes/1101/round.png",
+     "portrait": "heroes/1101/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1032,
+     "name": "Tom",
+     "round": "heroes/1032/round.png",
+     "portrait": "heroes/1032/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1108,
+     "name": "Norah",
+     "round": "heroes/1108/round.png",
+     "portrait": "heroes/1108/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1024,
+     "name": "Liam McFadden",
+     "round": "heroes/1024/round.png",
+     "portrait": "heroes/1024/portrait.png",
+     "quality": 3
+    }
+   ],
+   "squads": [
+    [
+     {
+      "id": 1034,
+      "name": "Cynthia Calamity",
+      "round": "heroes/1034/round.png",
+      "portrait": "heroes/1034/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1033,
+      "name": "Hank Jannowitz",
+      "round": "heroes/1033/round.png",
+      "portrait": "heroes/1033/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1039,
+      "name": "Louis",
+      "round": "heroes/1039/round.png",
+      "portrait": "heroes/1039/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1004,
+      "name": "Kris",
+      "round": "heroes/1004/round.png",
+      "portrait": "heroes/1004/portrait.png",
+      "quality": 2
+     }
+    ],
+    [
+     {
+      "id": 1062,
+      "name": "Maxine Wincott",
+      "round": "heroes/1062/round.png",
+      "portrait": "heroes/1062/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1002,
+      "name": "Charlie",
+      "round": "heroes/1002/round.png",
+      "portrait": "heroes/1002/portrait.png",
+      "quality": 3
+     }
+    ],
+    [
+     {
+      "id": 1101,
+      "name": "Bodala",
+      "round": "heroes/1101/round.png",
+      "portrait": "heroes/1101/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1032,
+      "name": "Tom",
+      "round": "heroes/1032/round.png",
+      "portrait": "heroes/1032/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1108,
+      "name": "Norah",
+      "round": "heroes/1108/round.png",
+      "portrait": "heroes/1108/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1024,
+      "name": "Liam McFadden",
+      "round": "heroes/1024/round.png",
+      "portrait": "heroes/1024/portrait.png",
+      "quality": 3
+     }
+    ]
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1020,
+     "name": "Park Dong-wook",
+     "round": "heroes/1020/round.png",
+     "portrait": "heroes/1020/portrait.png",
+     "quality": 3
+    },
+    {
+     "id": 1024,
+     "name": "Liam McFadden",
+     "round": "heroes/1024/round.png",
+     "portrait": "heroes/1024/portrait.png",
+     "quality": 3
+    },
+    {
+     "id": 1063,
+     "name": "Ammara",
+     "round": "heroes/1063/round.png",
+     "portrait": "heroes/1063/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1062,
+     "name": "Maxine Wincott",
+     "round": "heroes/1062/round.png",
+     "portrait": "heroes/1062/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1105,
+     "name": "Daryl",
+     "round": "heroes/1105/round.png",
+     "portrait": "heroes/1105/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1034,
+     "name": "Cynthia Calamity",
+     "round": "heroes/1034/round.png",
+     "portrait": "heroes/1034/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1108,
+     "name": "Norah",
+     "round": "heroes/1108/round.png",
+     "portrait": "heroes/1108/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1065,
+     "name": "Peggy",
+     "round": "heroes/1065/round.png",
+     "portrait": "heroes/1065/portrait.png",
+     "quality": 3
+    },
+    {
+     "id": 1204,
+     "name": "Eren Yeager",
+     "round": "heroes/1204/round.png",
+     "portrait": "heroes/1204/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1085,
+     "name": "Elena",
+     "round": "heroes/1085/round.png",
+     "portrait": "heroes/1085/portrait.png",
+     "quality": 4
+    }
+   ],
+   "squads": [
+    [
+     {
+      "id": 1020,
+      "name": "Park Dong-wook",
+      "round": "heroes/1020/round.png",
+      "portrait": "heroes/1020/portrait.png",
+      "quality": 3
+     },
+     {
+      "id": 1024,
+      "name": "Liam McFadden",
+      "round": "heroes/1024/round.png",
+      "portrait": "heroes/1024/portrait.png",
+      "quality": 3
+     }
+    ],
+    [
+     {
+      "id": 1063,
+      "name": "Ammara",
+      "round": "heroes/1063/round.png",
+      "portrait": "heroes/1063/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1062,
+      "name": "Maxine Wincott",
+      "round": "heroes/1062/round.png",
+      "portrait": "heroes/1062/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1105,
+      "name": "Daryl",
+      "round": "heroes/1105/round.png",
+      "portrait": "heroes/1105/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1034,
+      "name": "Cynthia Calamity",
+      "round": "heroes/1034/round.png",
+      "portrait": "heroes/1034/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1108,
+      "name": "Norah",
+      "round": "heroes/1108/round.png",
+      "portrait": "heroes/1108/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1065,
+      "name": "Peggy",
+      "round": "heroes/1065/round.png",
+      "portrait": "heroes/1065/portrait.png",
+      "quality": 3
+     }
+    ],
+    [
+     {
+      "id": 1204,
+      "name": "Eren Yeager",
+      "round": "heroes/1204/round.png",
+      "portrait": "heroes/1204/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1085,
+      "name": "Elena",
+      "round": "heroes/1085/round.png",
+      "portrait": "heroes/1085/portrait.png",
+      "quality": 4
+     }
+    ]
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1034,
+     "name": "Cynthia Calamity",
+     "round": "heroes/1034/round.png",
+     "portrait": "heroes/1034/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1036,
+     "name": "Lee Seung-won",
+     "round": "heroes/1036/round.png",
+     "portrait": "heroes/1036/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1069,
+     "name": "Jeremy",
+     "round": "heroes/1069/round.png",
+     "portrait": "heroes/1069/portrait.png",
+     "quality": 3
+    },
+    {
+     "id": 1025,
+     "name": "Alexander Sokolov",
+     "round": "heroes/1025/round.png",
+     "portrait": "heroes/1025/portrait.png",
+     "quality": 3
+    },
+    {
+     "id": 1094,
+     "name": "Sara Vandermeer",
+     "round": "heroes/1094/round.png",
+     "portrait": "heroes/1094/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1063,
+     "name": "Ammara",
+     "round": "heroes/1063/round.png",
+     "portrait": "heroes/1063/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1108,
+     "name": "Norah",
+     "round": "heroes/1108/round.png",
+     "portrait": "heroes/1108/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1117,
+     "name": "Charon",
+     "round": "heroes/1117/round.png",
+     "portrait": "heroes/1117/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1111,
+     "name": "Spectra",
+     "round": "heroes/1111/round.png",
+     "portrait": "heroes/1111/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1062,
+     "name": "Maxine Wincott",
+     "round": "heroes/1062/round.png",
+     "portrait": "heroes/1062/portrait.png",
+     "quality": 4
+    }
+   ],
+   "squads": [
+    [
+     {
+      "id": 1034,
+      "name": "Cynthia Calamity",
+      "round": "heroes/1034/round.png",
+      "portrait": "heroes/1034/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1036,
+      "name": "Lee Seung-won",
+      "round": "heroes/1036/round.png",
+      "portrait": "heroes/1036/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1069,
+      "name": "Jeremy",
+      "round": "heroes/1069/round.png",
+      "portrait": "heroes/1069/portrait.png",
+      "quality": 3
+     },
+     {
+      "id": 1025,
+      "name": "Alexander Sokolov",
+      "round": "heroes/1025/round.png",
+      "portrait": "heroes/1025/portrait.png",
+      "quality": 3
+     }
+    ],
+    [
+     {
+      "id": 1094,
+      "name": "Sara Vandermeer",
+      "round": "heroes/1094/round.png",
+      "portrait": "heroes/1094/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1063,
+      "name": "Ammara",
+      "round": "heroes/1063/round.png",
+      "portrait": "heroes/1063/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1108,
+      "name": "Norah",
+      "round": "heroes/1108/round.png",
+      "portrait": "heroes/1108/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1117,
+      "name": "Charon",
+      "round": "heroes/1117/round.png",
+      "portrait": "heroes/1117/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1111,
+      "name": "Spectra",
+      "round": "heroes/1111/round.png",
+      "portrait": "heroes/1111/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1062,
+      "name": "Maxine Wincott",
+      "round": "heroes/1062/round.png",
+      "portrait": "heroes/1062/portrait.png",
+      "quality": 4
+     }
+    ]
+   ],
+   "count": 1
+  },
+  {
+   "heroes": [
+    {
+     "id": 1062,
+     "name": "Maxine Wincott",
+     "round": "heroes/1062/round.png",
+     "portrait": "heroes/1062/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1204,
+     "name": "Eren Yeager",
+     "round": "heroes/1204/round.png",
+     "portrait": "heroes/1204/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1063,
+     "name": "Ammara",
+     "round": "heroes/1063/round.png",
+     "portrait": "heroes/1063/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1085,
+     "name": "Elena",
+     "round": "heroes/1085/round.png",
+     "portrait": "heroes/1085/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1065,
+     "name": "Peggy",
+     "round": "heroes/1065/round.png",
+     "portrait": "heroes/1065/portrait.png",
+     "quality": 3
+    },
+    {
+     "id": 1101,
+     "name": "Bodala",
+     "round": "heroes/1101/round.png",
+     "portrait": "heroes/1101/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1002,
+     "name": "Charlie",
+     "round": "heroes/1002/round.png",
+     "portrait": "heroes/1002/portrait.png",
+     "quality": 3
+    },
+    {
+     "id": 1108,
+     "name": "Norah",
+     "round": "heroes/1108/round.png",
+     "portrait": "heroes/1108/portrait.png",
+     "quality": 4
+    },
+    {
+     "id": 1025,
+     "name": "Alexander Sokolov",
+     "round": "heroes/1025/round.png",
+     "portrait": "heroes/1025/portrait.png",
+     "quality": 3
+    }
+   ],
+   "squads": [
+    [
+     {
+      "id": 1062,
+      "name": "Maxine Wincott",
+      "round": "heroes/1062/round.png",
+      "portrait": "heroes/1062/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1204,
+      "name": "Eren Yeager",
+      "round": "heroes/1204/round.png",
+      "portrait": "heroes/1204/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1063,
+      "name": "Ammara",
+      "round": "heroes/1063/round.png",
+      "portrait": "heroes/1063/portrait.png",
+      "quality": 4
+     }
+    ],
+    [
+     {
+      "id": 1085,
+      "name": "Elena",
+      "round": "heroes/1085/round.png",
+      "portrait": "heroes/1085/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1065,
+      "name": "Peggy",
+      "round": "heroes/1065/round.png",
+      "portrait": "heroes/1065/portrait.png",
+      "quality": 3
+     }
+    ],
+    [
+     {
+      "id": 1101,
+      "name": "Bodala",
+      "round": "heroes/1101/round.png",
+      "portrait": "heroes/1101/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1002,
+      "name": "Charlie",
+      "round": "heroes/1002/round.png",
+      "portrait": "heroes/1002/portrait.png",
+      "quality": 3
+     }
+    ],
+    [
+     {
+      "id": 1108,
+      "name": "Norah",
+      "round": "heroes/1108/round.png",
+      "portrait": "heroes/1108/portrait.png",
+      "quality": 4
+     },
+     {
+      "id": 1025,
+      "name": "Alexander Sokolov",
+      "round": "heroes/1025/round.png",
+      "portrait": "heroes/1025/portrait.png",
+      "quality": 3
+     }
+    ]
+   ],
+   "count": 1
+  }
+ ]
+}
