@@ -1,13 +1,13 @@
 {
  "title": "Arena of Glory - beasts of the top players",
  "day": "2026-12-09",
- "generated": "2026-12-09T12:43:16",
+ "generated": "2026-12-09T12:59:27",
  "saved_days": [],
- "players_with_beasts": 10,
+ "players_with_beasts": 11,
  "players": [
   {
    "rank": 1,
-   "name": "Ghost_Project",
+   "name": "[YALEIGhost-Project",
    "alliance": "YALE",
    "squads": [
     {
@@ -47,7 +47,7 @@
   },
   {
    "rank": 2,
-   "name": "AToxicZenA",
+   "name": "[KOTAIAToxicZenA",
    "alliance": "KOTA",
    "squads": [
     {
@@ -105,8 +105,70 @@
    ]
   },
   {
+   "rank": 3,
+   "name": "[PHR11KaI\"1hTaH_",
+   "alliance": "PHR",
+   "squads": [
+    {
+     "n": 1,
+     "leader": {
+      "id": 56,
+      "name": "Hurricane Draco"
+     },
+     "support": {
+      "id": 23,
+      "name": "Lava Rhino"
+     }
+    },
+    {
+     "n": 2,
+     "leader": {
+      "id": 59,
+      "name": "Kirin"
+     },
+     "support": {
+      "id": 24,
+      "name": "Ash Sabretooth"
+     }
+    },
+    {
+     "n": 3,
+     "leader": {
+      "id": 83,
+      "name": "Kong"
+     },
+     "support": {
+      "id": 53,
+      "name": "Volcano Rhino"
+     }
+    },
+    {
+     "n": 4,
+     "leader": {
+      "id": 86,
+      "name": "Fraudrin"
+     },
+     "support": {
+      "id": 21,
+      "name": "Mimic Jellyfish"
+     }
+    },
+    {
+     "n": 5,
+     "leader": {
+      "id": 58,
+      "name": "Hammer Pangolin"
+     },
+     "support": {
+      "id": 57,
+      "name": "Undead Bull"
+     }
+    }
+   ]
+  },
+  {
    "rank": 4,
-   "name": "StarNStrike",
+   "name": "[RNOXIStarNStrike",
    "alliance": "RNOX",
    "squads": [
     {
@@ -143,7 +205,7 @@
   },
   {
    "rank": 5,
-   "name": "",
+   "name": "[ARv_1CBOVIY",
    "alliance": "",
    "squads": [
     {
@@ -251,12 +313,23 @@
       "id": 22,
       "name": "Giantclaw Crab"
      }
+    },
+    {
+     "n": 5,
+     "leader": {
+      "id": 27,
+      "name": "Corpse Bull"
+     },
+     "support": {
+      "id": 24,
+      "name": "Ash Sabretooth"
+     }
     }
    ]
   },
   {
    "rank": 7,
-   "name": "JS3GGGGGGGGGGGGGGG",
+   "name": "[AotBIJS3GGGGGGGGGGGGGGG",
    "alliance": "AotB",
    "squads": [
     {
@@ -318,7 +391,7 @@
   },
   {
    "rank": 8,
-   "name": "01egTheLucky",
+   "name": "OIegTheLucky",
    "alliance": "SHD_",
    "squads": [
     {
@@ -443,7 +516,7 @@
   },
   {
    "rank": 11,
-   "name": "Olchief2117425294",
+   "name": "[991 Olchief2117425294",
    "alliance": "99",
    "squads": [
     {
@@ -478,20 +551,20 @@
  ],
  "leaders": [
   {
+   "id": 27,
+   "name": "Corpse Bull",
+   "count": 6,
+   "top10": 6,
+   "score": 6.0,
+   "share": 0.545
+  },
+  {
    "id": 53,
    "name": "Volcano Rhino",
    "count": 6,
    "top10": 5,
    "score": 5.5,
-   "share": 0.6
-  },
-  {
-   "id": 27,
-   "name": "Corpse Bull",
-   "count": 5,
-   "top10": 5,
-   "score": 5.0,
-   "share": 0.5
+   "share": 0.545
   },
   {
    "id": 24,
@@ -499,7 +572,15 @@
    "count": 5,
    "top10": 5,
    "score": 5.0,
-   "share": 0.5
+   "share": 0.455
+  },
+  {
+   "id": 56,
+   "name": "Hurricane Draco",
+   "count": 4,
+   "top10": 4,
+   "score": 4.0,
+   "share": 0.364
   },
   {
    "id": 21,
@@ -507,7 +588,7 @@
    "count": 4,
    "top10": 4,
    "score": 4.0,
-   "share": 0.4
+   "share": 0.364
   },
   {
    "id": 52,
@@ -515,7 +596,7 @@
    "count": 3,
    "top10": 3,
    "score": 3.0,
-   "share": 0.3
+   "share": 0.273
   },
   {
    "id": 54,
@@ -523,15 +604,7 @@
    "count": 3,
    "top10": 3,
    "score": 3.0,
-   "share": 0.3
-  },
-  {
-   "id": 56,
-   "name": "Hurricane Draco",
-   "count": 3,
-   "top10": 3,
-   "score": 3.0,
-   "share": 0.3
+   "share": 0.273
   },
   {
    "id": 11,
@@ -539,7 +612,7 @@
    "count": 2,
    "top10": 2,
    "score": 2.0,
-   "share": 0.2
+   "share": 0.182
   },
   {
    "id": 22,
@@ -547,7 +620,39 @@
    "count": 2,
    "top10": 1,
    "score": 1.5,
-   "share": 0.2
+   "share": 0.182
+  },
+  {
+   "id": 59,
+   "name": "Kirin",
+   "count": 1,
+   "top10": 1,
+   "score": 1.0,
+   "share": 0.091
+  },
+  {
+   "id": 83,
+   "name": "Kong",
+   "count": 1,
+   "top10": 1,
+   "score": 1.0,
+   "share": 0.091
+  },
+  {
+   "id": 86,
+   "name": "Fraudrin",
+   "count": 1,
+   "top10": 1,
+   "score": 1.0,
+   "share": 0.091
+  },
+  {
+   "id": 58,
+   "name": "Hammer Pangolin",
+   "count": 1,
+   "top10": 1,
+   "score": 1.0,
+   "share": 0.091
   },
   {
    "id": 26,
@@ -555,7 +660,7 @@
    "count": 1,
    "top10": 1,
    "score": 1.0,
-   "share": 0.1
+   "share": 0.091
   },
   {
    "id": 12,
@@ -563,7 +668,7 @@
    "count": 1,
    "top10": 1,
    "score": 1.0,
-   "share": 0.1
+   "share": 0.091
   },
   {
    "id": 25,
@@ -571,7 +676,7 @@
    "count": 1,
    "top10": 1,
    "score": 1.0,
-   "share": 0.1
+   "share": 0.091
   },
   {
    "id": 13,
@@ -579,7 +684,7 @@
    "count": 1,
    "top10": 1,
    "score": 1.0,
-   "share": 0.1
+   "share": 0.091
   },
   {
    "id": 23,
@@ -587,7 +692,7 @@
    "count": 1,
    "top10": 0,
    "score": 0.5,
-   "share": 0.1
+   "share": 0.091
   }
  ],
  "supports": [
@@ -597,7 +702,7 @@
    "count": 7,
    "top10": 7,
    "score": 7.0,
-   "share": 0.7
+   "share": 0.636
   },
   {
    "id": 28,
@@ -605,15 +710,23 @@
    "count": 4,
    "top10": 4,
    "score": 4.0,
-   "share": 0.4
+   "share": 0.364
   },
   {
    "id": 23,
    "name": "Lava Rhino",
+   "count": 4,
+   "top10": 4,
+   "score": 4.0,
+   "share": 0.364
+  },
+  {
+   "id": 24,
+   "name": "Ash Sabretooth",
    "count": 3,
    "top10": 3,
    "score": 3.0,
-   "share": 0.3
+   "share": 0.273
   },
   {
    "id": 54,
@@ -621,7 +734,23 @@
    "count": 3,
    "top10": 2,
    "score": 2.5,
-   "share": 0.3
+   "share": 0.273
+  },
+  {
+   "id": 21,
+   "name": "Mimic Jellyfish",
+   "count": 2,
+   "top10": 2,
+   "score": 2.0,
+   "share": 0.182
+  },
+  {
+   "id": 53,
+   "name": "Volcano Rhino",
+   "count": 2,
+   "top10": 2,
+   "score": 2.0,
+   "share": 0.182
   },
   {
    "id": 56,
@@ -629,7 +758,7 @@
    "count": 2,
    "top10": 2,
    "score": 2.0,
-   "share": 0.2
+   "share": 0.182
   },
   {
    "id": 11,
@@ -637,23 +766,15 @@
    "count": 2,
    "top10": 2,
    "score": 2.0,
-   "share": 0.2
+   "share": 0.182
   },
   {
-   "id": 24,
-   "name": "Ash Sabretooth",
+   "id": 57,
+   "name": "Undead Bull",
    "count": 1,
    "top10": 1,
    "score": 1.0,
-   "share": 0.1
-  },
-  {
-   "id": 21,
-   "name": "Mimic Jellyfish",
-   "count": 1,
-   "top10": 1,
-   "score": 1.0,
-   "share": 0.1
+   "share": 0.091
   },
   {
    "id": 1,
@@ -661,15 +782,7 @@
    "count": 1,
    "top10": 1,
    "score": 1.0,
-   "share": 0.1
-  },
-  {
-   "id": 53,
-   "name": "Volcano Rhino",
-   "count": 1,
-   "top10": 1,
-   "score": 1.0,
-   "share": 0.1
+   "share": 0.091
   },
   {
    "id": 58,
@@ -677,7 +790,7 @@
    "count": 1,
    "top10": 1,
    "score": 1.0,
-   "share": 0.1
+   "share": 0.091
   },
   {
    "id": 25,
@@ -685,7 +798,7 @@
    "count": 1,
    "top10": 1,
    "score": 1.0,
-   "share": 0.1
+   "share": 0.091
   },
   {
    "id": 52,
@@ -693,7 +806,7 @@
    "count": 1,
    "top10": 1,
    "score": 1.0,
-   "share": 0.1
+   "share": 0.091
   },
   {
    "id": 59,
@@ -701,7 +814,7 @@
    "count": 1,
    "top10": 1,
    "score": 1.0,
-   "share": 0.1
+   "share": 0.091
   },
   {
    "id": 2,
@@ -709,7 +822,7 @@
    "count": 1,
    "top10": 1,
    "score": 1.0,
-   "share": 0.1
+   "share": 0.091
   },
   {
    "id": 27,
@@ -717,7 +830,7 @@
    "count": 1,
    "top10": 1,
    "score": 1.0,
-   "share": 0.1
+   "share": 0.091
   },
   {
    "id": 26,
@@ -725,7 +838,7 @@
    "count": 1,
    "top10": 1,
    "score": 1.0,
-   "share": 0.1
+   "share": 0.091
   }
  ],
  "pairs": [
@@ -749,6 +862,18 @@
    "support": {
     "id": 22,
     "name": "Giantclaw Crab"
+   },
+   "count": 2,
+   "score": 2.0
+  },
+  {
+   "leader": {
+    "id": 56,
+    "name": "Hurricane Draco"
+   },
+   "support": {
+    "id": 23,
+    "name": "Lava Rhino"
    },
    "count": 2,
    "score": 2.0
@@ -821,6 +946,54 @@
    "support": {
     "id": 22,
     "name": "Giantclaw Crab"
+   },
+   "count": 1,
+   "score": 1.0
+  },
+  {
+   "leader": {
+    "id": 59,
+    "name": "Kirin"
+   },
+   "support": {
+    "id": 24,
+    "name": "Ash Sabretooth"
+   },
+   "count": 1,
+   "score": 1.0
+  },
+  {
+   "leader": {
+    "id": 83,
+    "name": "Kong"
+   },
+   "support": {
+    "id": 53,
+    "name": "Volcano Rhino"
+   },
+   "count": 1,
+   "score": 1.0
+  },
+  {
+   "leader": {
+    "id": 86,
+    "name": "Fraudrin"
+   },
+   "support": {
+    "id": 21,
+    "name": "Mimic Jellyfish"
+   },
+   "count": 1,
+   "score": 1.0
+  },
+  {
+   "leader": {
+    "id": 58,
+    "name": "Hammer Pangolin"
+   },
+   "support": {
+    "id": 57,
+    "name": "Undead Bull"
    },
    "count": 1,
    "score": 1.0
@@ -911,24 +1084,24 @@
   },
   {
    "leader": {
-    "id": 56,
-    "name": "Hurricane Draco"
-   },
-   "support": {
-    "id": 23,
-    "name": "Lava Rhino"
-   },
-   "count": 1,
-   "score": 1.0
-  },
-  {
-   "leader": {
     "id": 54,
     "name": "Blaze Sabretooth"
    },
    "support": {
     "id": 22,
     "name": "Giantclaw Crab"
+   },
+   "count": 1,
+   "score": 1.0
+  },
+  {
+   "leader": {
+    "id": 27,
+    "name": "Corpse Bull"
+   },
+   "support": {
+    "id": 24,
+    "name": "Ash Sabretooth"
    },
    "count": 1,
    "score": 1.0
@@ -1025,42 +1198,6 @@
    "support": {
     "id": 27,
     "name": "Corpse Bull"
-   },
-   "count": 1,
-   "score": 1.0
-  },
-  {
-   "leader": {
-    "id": 24,
-    "name": "Ash Sabretooth"
-   },
-   "support": {
-    "id": 54,
-    "name": "Blaze Sabretooth"
-   },
-   "count": 1,
-   "score": 1.0
-  },
-  {
-   "leader": {
-    "id": 56,
-    "name": "Hurricane Draco"
-   },
-   "support": {
-    "id": 26,
-    "name": "Gale Draco"
-   },
-   "count": 1,
-   "score": 1.0
-  },
-  {
-   "leader": {
-    "id": 24,
-    "name": "Ash Sabretooth"
-   },
-   "support": {
-    "id": 11,
-    "name": "Glacier Boar"
    },
    "count": 1,
    "score": 1.0
