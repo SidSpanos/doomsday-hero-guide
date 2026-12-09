@@ -61,7 +61,7 @@
   @media (max-width: 640px) { .ws-slot { width: 96px; } .ws-slot .ring { width: 46px; height: 46px; } .ws-slot .ring img { width: 24px; height: 24px; } .ws-slot .lbl { font-size: .7rem; } .ws-map { aspect-ratio: 4 / 5; max-height: none; } .ws-car { width: 70%; } }
   .ws-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   .ws-col { border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: 8px; padding: 12px; background: var(--surface-2); display: grid; gap: 8px; align-content: start; }
-  .ws-col.off { opacity: .45; } .ws-col .k { font: 700 .7rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--c); }
+  .ws-col.off { opacity: .8; } .ws-col .k { font: 700 .7rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--c); }
   .ws-dev { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; } .ws-dev span { font: 700 .7rem/1.4 var(--mono); color: var(--muted); }
   .ws-col p { margin: 0; font-size: .85rem; color: var(--muted); }
   .ws-parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
@@ -125,6 +125,7 @@
   .slot .lbl { font-weight: 700; font-size: 0.85rem; }
   .slot .role { font: 700 0.62rem/1 var(--mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
   .slot.dim { opacity: 0.28; }
+  #gv-ws .slot.dim { opacity: .8; }   /* [GEAR CHANGE 13] other troop types get levelled too (upgrade order), so they stay readable */
   .slot.focus .ring { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent), 0 0 22px color-mix(in srgb, var(--accent) 45%, transparent); }
   .slot.focus .ring svg { stroke: var(--accent); }
   .slot.focus .role { color: var(--accent); }
@@ -286,7 +287,7 @@
         <div class="slot r3b" data-slot="jeans"><div class="ring"><span class="badge">DEF</span><span class="tic wsic" data-troopic="Rider">🏍️</span></div>
           <span class="lbl">Power Mod Tech</span><span class="role">Rider DEF</span></div>
       </div>
-      <div class="legend"><span><i style="border-color: var(--accent);"></i>Your troop type: upgrade these</span><span><i style="border-color: var(--all); border-style: dashed;"></i>Vehicle: check its parts</span><span><i style="border-color: var(--line-2); opacity: .4;"></i>Other troop types: later</span></div></div>
+      <div class="legend"><span><i style="border-color: var(--accent);"></i>Your troop type: upgrade these</span><span><i style="border-color: var(--all); border-style: dashed;"></i>Vehicle: check its parts</span><span><i style="border-color: var(--line-2); opacity: .8;"></i>Other troop types: level them after your main (see Upgrade order)</span></div></div>
     <h3 class="ws-h">Workshop devices</h3>
     <div class="ws-cols" id="ws-dev"></div>
     <h3 class="ws-h">Vehicle parts</h3>
