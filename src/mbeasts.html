@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meta Beasts — what the Arena top players run</title>
+<!-- [MBEASTS 2026-12-09] Meta Beasts: Leader / Support beasts of the Arena of Glory top players.
+     Data: meta/beasts_meta.json (doomsday-2 arena_auto --beasts -> beast_build.py), injected by build.py. -->
+<style>
+  :root { color-scheme: dark; --bg: #0a0a12; --surface: #111118; --surface-2: #161624; --surface-3: #1e1e30;
+    --text: #e8e0f0; --muted: #a098b0; --line: #302840; --line-2: #5a5068; --accent: #ff9f43; --lead: #ffb020; --sup: #4dc3ff;
+    --mono: ui-monospace, "Space Mono", Consolas, monospace; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 system-ui, "Inter", sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 24px; display: grid; gap: 28px; }
+  h1 { margin: 0; font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem); letter-spacing: -0.02em; line-height: 1.1; }
+  h2 { margin: 0; font-size: 1.2rem; display: flex; align-items: center; gap: 10px; }
+  p { margin: 0; max-width: 80ch; } .muted { color: var(--muted); }
+  section { display: grid; gap: 12px; }
+  section > header { border-bottom: 1px solid var(--line); padding-bottom: 8px; display: grid; gap: 4px; }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 18px; }
+  .list { display: grid; gap: 6px; }
+  .row { display: grid; grid-template-columns: 52px 1fr auto; gap: 10px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+  .ic { width: 52px; height: 52px; border-radius: 8px; overflow: hidden; background: var(--surface-3); border: 2px solid var(--line-2); display: grid; place-items: center; font: 700 .7rem/1 var(--mono); color: var(--muted); }
+  .ic img { width: 100%; height: 100%; object-fit: cover; }
+  .ic.g-SSR { border-color: #ffb020; } .ic.g-SR { border-color: #b388ff; } .ic.g-R { border-color: #4dc3ff; } .ic.g-C { border-color: #3ddc84; }
+  .nm { font-weight: 700; line-height: 1.2; } .nm small { display: block; font: 600 .7rem/1.3 var(--mono); color: var(--muted); }
+  .bar { height: 6px; background: var(--surface-3); border-radius: 3px; overflow: hidden; margin-top: 4px; } .bar i { display: block; height: 100%; }
+  .lead .bar i { background: var(--lead); } .sup .bar i { background: var(--sup); }
+  .ct { text-align: right; font: 700 .8rem/1.3 var(--mono); } .ct small { display: block; color: var(--muted); font-weight: 600; font-size: .68rem; }
+  .pair { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  .duo { display: flex; align-items: flex-end; gap: 4px; } .duo .ic.s { width: 38px; height: 38px; }
+  .tag { font: 800 .62rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 3px 6px; border-radius: 3px; }
+  .tag.l { background: #3a2a05; color: var(--lead); } .tag.s { background: #062a3a; color: var(--sup); }
+  table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { font: 700 .66rem/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  td.r { font-family: var(--mono); color: var(--muted); width: 40px; }
+  .sq { display: inline-flex; align-items: flex-end; gap: 2px; margin: 2px 10px 2px 0; } .sq .ic { width: 38px; height: 38px; } .sq .ic.s { width: 28px; height: 28px; }
+  .tw { overflow-x: auto; }
+  .empty { padding: 18px; border: 1px dashed var(--line-2); border-radius: 8px; color: var(--muted); }
+  .disc { padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--surface-2); border-radius: 4px; font-size: .85rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header style="display:grid;gap:8px">
+    <h1>Meta Beasts</h1>
+    <p class="muted" id="sub"></p>
+    <div class="disc">Read from the <b>Beast</b> tab of each top player's Commander Info in Arena of Glory. Captured less often than heroes. Score weights rank: top 10 = 1, 11–20 = ½, 21–30 = ¼.</div>
+  </header>
+  <div id="none" class="empty" hidden>No beast capture yet. Run <b>Arena Pipeline.bat → 5</b> (Beasts) to fill this page.</div>
+  <div class="cols" id="cols">
+    <section class="lead"><header><h2><span class="tag l">Leader</span> Most used leader beasts</h2></header><div class="list" id="leaders"></div></section>
+    <section class="sup"><header><h2><span class="tag s">Support</span> Most used support beasts</h2></header><div class="list" id="supports"></div></section>
+  </div>
+  <section id="pairsec"><header><h2>Leader + Support pairs</h2><p class="muted">The same squad's two beasts, together.</p></header><div class="list" id="pairs"></div></section>
+  <section id="plsec"><header><h2>What the top players run</h2></header><div class="tw"><table id="players"></table></div></section>
+</div>
+<script>
+  /*__BEASTMETA__*/
+  const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const info = id => BINFO[id] || { name: '#' + id };
+  const ic = (id, small) => { const b = info(id); return `<span class="ic g-${b.grade || ''}${small ? ' s' : ''}" title="${esc(b.name)}${b.grade ? ' · ' + b.grade : ''}">${b.head ? `<img src="${b.head}" alt="" loading="lazy" onerror="this.remove()">` : esc((b.name || '?').slice(0, 2))}</span>`;
+  };
+  const M = BMETA;
+  if (!M || !M.players_with_beasts) {
+    document.getElementById('none').hidden = false;
+    ['cols', 'pairsec', 'plsec'].forEach(i => document.getElementById(i).hidden = true);
+  } else {
+    const N = M.players_with_beasts;
+    document.getElementById('sub').textContent = `${N} top players captured on ${M.day}.`;
+    const use = (arr, el) => { const top = Math.max(...arr.map(b => b.score), 0.01);
+      document.getElementById(el).innerHTML = arr.map(b => { const x = info(b.id);
+        return `<div class="row">${ic(b.id)}<div><div class="nm">${esc(x.name || b.name)}<small>${esc([x.grade, x.element].filter(Boolean).join(' · '))}</small></div><div class="bar"><i style="width:${Math.round(b.score / top * 100)}%"></i></div></div>
+          <div class="ct">${b.count} / ${N}<small>top 10: ${b.top10}</small></div></div>`; }).join('') || '<div class="muted">—</div>'; };
+    use(M.leaders, 'leaders'); use(M.supports, 'supports');
+    document.getElementById('pairs').innerHTML = M.pairs.slice(0, 15).map(p =>
+      `<div class="pair"><div class="duo">${ic(p.leader.id)}${ic(p.support.id, 1)}</div><div class="nm">${esc(info(p.leader.id).name)} <span class="muted">+</span> ${esc(info(p.support.id).name)}<small>score ${p.score}</small></div><div class="ct">${p.count}×</div></div>`).join('') || '<div class="muted">—</div>';
+    document.getElementById('players').innerHTML = '<tr><th>#</th><th>Player</th><th>Squads (leader + support)</th></tr>' + M.players.map(p =>
+      `<tr><td class="r">${p.rank}</td><td>${p.alliance ? `<span class="muted">[${esc(p.alliance)}]</span> ` : ''}${esc(p.name)}</td><td>${p.squads.map(q =>
+        `<span class="sq">${q.leader ? ic(q.leader.id) : ''}${q.support ? ic(q.support.id, 1) : ''}</span>`).join('')}</td></tr>`).join('');
+  }
+</script>
+</body>
+</html>
