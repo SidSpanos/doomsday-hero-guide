@@ -99,6 +99,8 @@
   .zvc b { display: block; } .zvc small { display: block; color: var(--muted); font-size: .72rem; margin-bottom: 4px; }
   .zvp { width: 64px; height: 64px; border-radius: 10px; overflow: hidden; border: 2px solid #c9862b; background: #3a2a1a; } .zvp.rq-e { border-color: var(--elite); background: #2a1a3a; } .zvp.rq-o { border-color: var(--line-2); background: #1e1e30; }
   .zvimg img { width: 64px; height: 64px; object-fit: cover; object-position: top; display: block; }
+  .glead[data-hero], .gdep[data-hero] { cursor: pointer; }
+  .hlink { cursor: pointer; text-decoration: underline dotted #ffffff55; text-underline-offset: 3px; } .hlink:hover { color: var(--accent); text-decoration-color: currentColor; }
   [hidden] { display: none !important; }
   .gcmp { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch; }
   .gcmp.ghead { font: 700 .8rem system-ui; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; } .gcmp.ghead b { color: var(--text); font-size: 1rem; }
@@ -237,6 +239,8 @@
   const img = (sl, cls) => `<span class="${cls} q${q((BY[sl] || {}).rar)}">${window.dlsImg ? dlsImg(sl, '').replace('<img ', '<img loading="lazy" ') : ''}</span>`;
   const sImg = src => `<span class="si"><img loading="lazy" src="${src}" alt="" onerror="this.remove()"></span>`;
   const n0 = v => Math.round(v * 10) / 10;
+  // [SKILLS] hero names open the character sheet (the site's [data-hero] link)
+  const hl = (sl, name) => `<span class="hlink" data-hero="${sl}">${esc(name)}</span>`;
   const heal = s => s.hf || s.hpct;
   const tags = s => [
     s.hf ? `<span class="tg h">Heal ${s.hf}</span>` : '', s.hpct ? `<span class="tg h">Heal ${s.hpct}% of DMG</span>` : '', s.heff ? `<span class="tg h">+${s.heff}% healing</span>` : '',
@@ -265,7 +269,7 @@
     rows.sort((a, b) => val(b.s, TYPE) - val(a.s, TYPE) || a.h.name.localeCompare(b.h.name));
     document.getElementById('cnt').textContent = `${rows.length} skills`;
     document.getElementById('rows').innerHTML = rows.map(({ h, s }) => `<tr>
-      <td><div class="hero">${img(h.sl, 'ic')}<div>${esc(h.name)}${owned.has(h.sl) ? ' <span class="own">OWNED</span>' : ''}<small>${esc(h.rar)} · ${esc(h.troop)}</small></div></div></td>
+      <td><div class="hero">${img(h.sl, 'ic')}<div>${hl(h.sl, h.name)}${owned.has(h.sl) ? ' <span class="own">OWNED</span>' : ''}<small>${esc(h.rar)} · ${esc(h.troop)}</small></div></div></td>
       <td><div class="skn">${sImg(s.icon)}<div>${esc(s.name)}<small>${esc(s.kind)}${s.kind === 'Active' ? ' · halved as deputy' : ''}</small></div></div></td>
       <td><span class="bt">⚔</span> ${esc(s.text)}${s.adv ? `<div class="adv"><span class="bt">🧭</span> ${esc(s.adv)}${s.adv_lv && s.adv_lv.length > 1 ? ` <small>(by level: ${s.adv_lv.map(esc).join(' / ')})</small>` : ''}</div>` : ''}</td><td>${tags(s) || '<span class="muted">–</span>'}</td><td><span class="tg x">${CTX[s.ctx] || s.ctx}</span>${s.part ? `<br><small class="muted">part only in ${s.part}</small>` : ''}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">No skills match.</td></tr>';
   }
@@ -392,7 +396,7 @@ Skip: Planned Retreat (travel speed), Speed Limit (slows enemies' travel)`
     const skRows = r => [[r.L, false], [r.A, true]].map(([sl, dep]) => { const h = BY[sl]; if (!h) return '';
       const used = new Map(r.used.filter(u => u.dep === dep).map(u => [u.s, u]));
       r_L = r.L; r_A = r.A;
-      return `<div class="skrow"><span class="skwho">${dep ? 'Deputy' : 'Leader'}<b>${esc(h.name)}</b></span>${h.skills.map(sk => chip(used.get(sk) || { s: sk, dep, f: 1, off: true })).join('')}</div>`; }).join('');
+      return `<div class="skrow"><span class="skwho">${dep ? 'Deputy' : 'Leader'}<b>${hl(sl, h.name)}</b></span>${h.skills.map(sk => chip(used.get(sk) || { s: sk, dep, f: 1, off: true })).join('')}</div>`; }).join('');
     let r_L = '', r_A = '';
     // [SKILLS · MT VS] compact cards like the Roster: suggestion on the left, your own lineup on the right (pickers + green ▲ on the better number)
     let VS = []; try { VS = JSON.parse(localStorage.getItem('dls-mt-vs') || '[]') || []; } catch (e) {}
@@ -411,7 +415,7 @@ Skip: Planned Retreat (travel speed), Speed Limit (slows enemies' travel)`
     const ltag = L => { const x = ltype(L); return x ? `<span class="ltag" style="--lc:${x.col}">${x.ic}${esc(x.t)} lead</span>` : ''; };
     // frame colour by rarity: Legendary / Transcend gold, Elite (Epic) purple
     const rq = sl => { const r = (BY[sl] || {}).rar || ''; return r === 'Elite' ? 'rq-e' : r === 'Legendary' || r === 'Transcend' ? 'rq-l' : 'rq-o'; };
-    const pair = (i, L, A) => `<div class="gpair"><span class="gn">${i + 1}</span>${(() => { const x = ltype(L); return x && x.ic ? `<span class="gtype" style="--lc:${x.col}" title="${esc(x.t)} lead">${x.ic}</span>` : ''; })()}${L ? `<span class="glead ${rq(L)}" title="${esc(nm(L))} · ${esc((BY[L] || {}).rar || '')}">${art(L)}</span>` : '<span class="glead gempty">?</span>'}${A ? `<span class="gdep ${rq(A)}" title="${esc(nm(A))} · ${esc((BY[A] || {}).rar || '')}">${art(A)}</span>` : '<span class="gdep gempty">?</span>'}</div>`;
+    const pair = (i, L, A) => `<div class="gpair"><span class="gn">${i + 1}</span>${(() => { const x = ltype(L); return x && x.ic ? `<span class="gtype" style="--lc:${x.col}" title="${esc(x.t)} lead">${x.ic}</span>` : ''; })()}${L ? `<span class="glead ${rq(L)}" data-hero="${L}" title="${esc(nm(L))} · ${esc((BY[L] || {}).rar || '')}">${art(L)}</span>` : '<span class="glead gempty">?</span>'}${A ? `<span class="gdep ${rq(A)}" data-hero="${A}" title="${esc(nm(A))} · ${esc((BY[A] || {}).rar || '')}">${art(A)}</span>` : '<span class="gdep gempty">?</span>'}</div>`;
     const pick = (key, f) => `<button type="button" class="hp-btn" data-mtpick="${key}"><span class="hp-ic">${f && window.dlsImg ? dlsImg(f, '') : ''}</span>${f ? esc(nm(f)) : '— pick'}<span class="hp-car">▾</span></button>`;
     let tS = 0, tV = 0, nV = 0;
     // troop split: the suggestion and your lineup each get their own split of the same troops
@@ -422,7 +426,7 @@ Skip: Planned Retreat (travel speed), Speed Limit (slows enemies' travel)`
     document.getElementById('mtt-note').innerHTML = mtNote(P);
     const rows = [...Array(MTN)].map((_, i) => i).map(i => { const r = best[i], q = VS[i] || [], L = q[0] || '', A = q[1] || '', v = L && A ? mt(L, A) : null;
       if (r) tS += r.score; if (v) { tV += v.score; nV++; }
-      const left = r ? `<div class="grow">${pair(i, r.L, r.A)}<div class="ginfo"><span class="k">Squad ${i + 1} ${ltag(r.L)}</span><div class="duo">${esc(nm(r.L))} <span class="muted">+</span> ${esc(nm(r.A))}</div>${card(r, v && met(v))}${bars(P, i)}</div></div>` : '<div class="grow"><div class="muted">No squad</div></div>';
+      const left = r ? `<div class="grow">${pair(i, r.L, r.A)}<div class="ginfo"><span class="k">Squad ${i + 1} ${ltag(r.L)}</span><div class="duo">${hl(r.L, nm(r.L))} <span class="muted">+</span> ${hl(r.A, nm(r.A))}</div>${card(r, v && met(v))}${bars(P, i)}</div></div>` : '<div class="grow"><div class="muted">No squad</div></div>';
       const right = `<div class="grow vs">${pair(i, L, A)}<div class="ginfo"><span class="k">Your squad ${i + 1} ${ltag(L)}</span>
         <div class="vsel"><label>Leader ${pick(i + '-0', L)}</label><label>Deputy ${pick(i + '-1', A)}</label></div>${v ? card(v, r && met(r)) : `<span class="muted" style="font-size:.8rem">Pick a leader and a deputy to compare with squad ${i + 1}.</span>`}${L ? bars(PV, i) : ''}</div></div>`;
       return `<div class="gcmp">${left}${right}</div>`; }).join('');
@@ -435,7 +439,7 @@ Skip: Planned Retreat (travel speed), Speed Limit (slows enemies' travel)`
     const dep = pool.map(f => ({ f, ...depV(f) })).filter(x => x.v > 0).sort((a, b) => b.v - a.v).slice(0, 8);
     // [SKILLS · MT] the counted skills as icons with tooltips
     const li = (i, f, v, tree, uses, asDep) => { r_L = asDep ? '' : f; r_A = asDep ? f : '';
-      return `<li><b class="n">${i + 1}</b>${img(f, 'ic')}<span>${esc(nm(f))}${tree ? `<small>${tree}</small>` : ''}<span class="rsk">${uses.map(chip).join('') || '<small>–</small>'}</span></span><span class="v">${Math.round(v)}</span></li>`; };
+      return `<li><b class="n">${i + 1}</b>${img(f, 'ic')}<span>${hl(f, nm(f))}${tree ? `<small>${tree}</small>` : ''}<span class="rsk">${uses.map(chip).join('') || '<small>–</small>'}</span></span><span class="v">${Math.round(v)}</span></li>`; };
     document.getElementById('mt-lead').innerHTML = lead.map((x, i) => li(i, x.f, x.r.score, x.r.zh ? (x.r.sup ? 'Zombie Hunter 47 + Support 27 pts' : 'Zombie Hunter tree') : x.r.sup ? 'Support tree' : '', x.r.used, false)).join('');
     document.getElementById('mt-dep').innerHTML = dep.map((x, i) => li(i, x.f, x.v, '', x.why, true)).join('');
   }
@@ -502,12 +506,12 @@ Skip: Planned Retreat (travel speed), Speed Limit (slows enemies' travel)`
       if (!best) break; team.push(best); }
     const T = zTotal(team);
     const card = s => { const h = ZBY[s], used = new Set(zEff(h).map(e => e.sk));
-      return `<div class="zvc"><div class="zvp ${h.q >= 4 ? 'rq-l' : h.q === 3 ? 'rq-e' : 'rq-o'}">${zArt(s, 'zvimg')}</div><div><b>${esc(h.name)}</b><small>${h.line === 'front' ? '🛡 Frontline' : '🎯 Back line'} · adds ${Math.round(T.per[s])}</small><div class="srcs">${zSk(h, used)}</div></div></div>`; };
+      return `<div class="zvc"><div class="zvp ${h.q >= 4 ? 'rq-l' : h.q === 3 ? 'rq-e' : 'rq-o'}">${zArt(s, 'zvimg')}</div><div><b>${hl(s, h.name)}</b><small>${h.line === 'front' ? '🛡 Frontline' : '🎯 Back line'} · adds ${Math.round(T.per[s])}</small><div class="srcs">${zSk(h, used)}</div></div></div>`; };
     document.getElementById('zv-front').innerHTML = `<span class="zvlab">🛡 Frontline</span>${team.filter(s => ZBY[s].line === 'front').map(card).join('') || '<span class="muted">none available</span>'}`;
     document.getElementById('zv-back').innerHTML = `<span class="zvlab">🎯 Back line</span>${team.filter(s => ZBY[s].line === 'back').map(card).join('') || '<span class="muted">none available</span>'}`;
     document.getElementById('zv-tot').textContent = `· team score ${Math.round(T.tot)}`;
     const solo = line => pool.filter(s => ZBY[s].line === line).map(s => ({ s, v: zTotal([s]).per[s] })).sort((a, b) => b.v - a.v).slice(0, 10);
-    const li = (x, i) => { const h = ZBY[x.s]; return `<li><b class="n">${i + 1}</b>${img(x.s, 'ic')}<span>${esc(h.name)}<span class="rsk">${zSk(h, new Set(zEff(h).map(e => e.sk)))}</span></span><span class="v">${Math.round(x.v)}</span></li>`; };
+    const li = (x, i) => { const h = ZBY[x.s]; return `<li><b class="n">${i + 1}</b>${img(x.s, 'ic')}<span>${hl(x.s, h.name)}<span class="rsk">${zSk(h, new Set(zEff(h).map(e => e.sk)))}</span></span><span class="v">${Math.round(x.v)}</span></li>`; };
     document.getElementById('zv-lf').innerHTML = solo('front').map(li).join(''); document.getElementById('zv-lb').innerHTML = solo('back').map(li).join('');
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-zv]'); if (!b) return; const [k, n] = b.dataset.zv.split(':'); if (k === 'f') ZF = +n; else ZB = +n; zSave(); zvRender(); });

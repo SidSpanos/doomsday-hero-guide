@@ -10086,6 +10086,8 @@ window.dlsTalentTree = function (cfg) {
   .zvc b { display: block; } .zvc small { display: block; color: var(--muted); font-size: .72rem; margin-bottom: 4px; }
   .zvp { width: 64px; height: 64px; border-radius: 10px; overflow: hidden; border: 2px solid #c9862b; background: #3a2a1a; } .zvp.rq-e { border-color: var(--elite); background: #2a1a3a; } .zvp.rq-o { border-color: var(--line-2); background: #1e1e30; }
   .zvimg img { width: 64px; height: 64px; object-fit: cover; object-position: top; display: block; }
+  .glead[data-hero], .gdep[data-hero] { cursor: pointer; }
+  .hlink { cursor: pointer; text-decoration: underline dotted #ffffff55; text-underline-offset: 3px; } .hlink:hover { color: var(--accent); text-decoration-color: currentColor; }
   [hidden] { display: none !important; }
   .gcmp { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch; }
   .gcmp.ghead { font: 700 .8rem system-ui; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; } .gcmp.ghead b { color: var(--text); font-size: 1rem; }
@@ -10224,6 +10226,8 @@ window.dlsTalentTree = function (cfg) {
   const img = (sl, cls) =&gt; `&lt;span class=&quot;${cls} q${q((BY[sl] || {}).rar)}&quot;&gt;${window.dlsImg ? dlsImg(sl, &#x27;&#x27;).replace(&#x27;&lt;img &#x27;, &#x27;&lt;img loading=&quot;lazy&quot; &#x27;) : &#x27;&#x27;}&lt;/span&gt;`;
   const sImg = src =&gt; `&lt;span class=&quot;si&quot;&gt;&lt;img loading=&quot;lazy&quot; src=&quot;${src}&quot; alt=&quot;&quot; onerror=&quot;this.remove()&quot;&gt;&lt;/span&gt;`;
   const n0 = v =&gt; Math.round(v * 10) / 10;
+  // [SKILLS] hero names open the character sheet (the site&#x27;s [data-hero] link)
+  const hl = (sl, name) =&gt; `&lt;span class=&quot;hlink&quot; data-hero=&quot;${sl}&quot;&gt;${esc(name)}&lt;/span&gt;`;
   const heal = s =&gt; s.hf || s.hpct;
   const tags = s =&gt; [
     s.hf ? `&lt;span class=&quot;tg h&quot;&gt;Heal ${s.hf}&lt;/span&gt;` : &#x27;&#x27;, s.hpct ? `&lt;span class=&quot;tg h&quot;&gt;Heal ${s.hpct}% of DMG&lt;/span&gt;` : &#x27;&#x27;, s.heff ? `&lt;span class=&quot;tg h&quot;&gt;+${s.heff}% healing&lt;/span&gt;` : &#x27;&#x27;,
@@ -10252,7 +10256,7 @@ window.dlsTalentTree = function (cfg) {
     rows.sort((a, b) =&gt; val(b.s, TYPE) - val(a.s, TYPE) || a.h.name.localeCompare(b.h.name));
     document.getElementById(&#x27;cnt&#x27;).textContent = `${rows.length} skills`;
     document.getElementById(&#x27;rows&#x27;).innerHTML = rows.map(({ h, s }) =&gt; `&lt;tr&gt;
-      &lt;td&gt;&lt;div class=&quot;hero&quot;&gt;${img(h.sl, &#x27;ic&#x27;)}&lt;div&gt;${esc(h.name)}${owned.has(h.sl) ? &#x27; &lt;span class=&quot;own&quot;&gt;OWNED&lt;/span&gt;&#x27; : &#x27;&#x27;}&lt;small&gt;${esc(h.rar)} · ${esc(h.troop)}&lt;/small&gt;&lt;/div&gt;&lt;/div&gt;&lt;/td&gt;
+      &lt;td&gt;&lt;div class=&quot;hero&quot;&gt;${img(h.sl, &#x27;ic&#x27;)}&lt;div&gt;${hl(h.sl, h.name)}${owned.has(h.sl) ? &#x27; &lt;span class=&quot;own&quot;&gt;OWNED&lt;/span&gt;&#x27; : &#x27;&#x27;}&lt;small&gt;${esc(h.rar)} · ${esc(h.troop)}&lt;/small&gt;&lt;/div&gt;&lt;/div&gt;&lt;/td&gt;
       &lt;td&gt;&lt;div class=&quot;skn&quot;&gt;${sImg(s.icon)}&lt;div&gt;${esc(s.name)}&lt;small&gt;${esc(s.kind)}${s.kind === &#x27;Active&#x27; ? &#x27; · halved as deputy&#x27; : &#x27;&#x27;}&lt;/small&gt;&lt;/div&gt;&lt;/div&gt;&lt;/td&gt;
       &lt;td&gt;&lt;span class=&quot;bt&quot;&gt;⚔&lt;/span&gt; ${esc(s.text)}${s.adv ? `&lt;div class=&quot;adv&quot;&gt;&lt;span class=&quot;bt&quot;&gt;🧭&lt;/span&gt; ${esc(s.adv)}${s.adv_lv &amp;&amp; s.adv_lv.length &gt; 1 ? ` &lt;small&gt;(by level: ${s.adv_lv.map(esc).join(&#x27; / &#x27;)})&lt;/small&gt;` : &#x27;&#x27;}&lt;/div&gt;` : &#x27;&#x27;}&lt;/td&gt;&lt;td&gt;${tags(s) || &#x27;&lt;span class=&quot;muted&quot;&gt;–&lt;/span&gt;&#x27;}&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;tg x&quot;&gt;${CTX[s.ctx] || s.ctx}&lt;/span&gt;${s.part ? `&lt;br&gt;&lt;small class=&quot;muted&quot;&gt;part only in ${s.part}&lt;/small&gt;` : &#x27;&#x27;}&lt;/td&gt;&lt;/tr&gt;`).join(&#x27;&#x27;) || &#x27;&lt;tr&gt;&lt;td colspan=&quot;5&quot; class=&quot;muted&quot;&gt;No skills match.&lt;/td&gt;&lt;/tr&gt;&#x27;;
   }
@@ -10379,7 +10383,7 @@ Skip: Planned Retreat (travel speed), Speed Limit (slows enemies&#x27; travel)`
     const skRows = r =&gt; [[r.L, false], [r.A, true]].map(([sl, dep]) =&gt; { const h = BY[sl]; if (!h) return &#x27;&#x27;;
       const used = new Map(r.used.filter(u =&gt; u.dep === dep).map(u =&gt; [u.s, u]));
       r_L = r.L; r_A = r.A;
-      return `&lt;div class=&quot;skrow&quot;&gt;&lt;span class=&quot;skwho&quot;&gt;${dep ? &#x27;Deputy&#x27; : &#x27;Leader&#x27;}&lt;b&gt;${esc(h.name)}&lt;/b&gt;&lt;/span&gt;${h.skills.map(sk =&gt; chip(used.get(sk) || { s: sk, dep, f: 1, off: true })).join(&#x27;&#x27;)}&lt;/div&gt;`; }).join(&#x27;&#x27;);
+      return `&lt;div class=&quot;skrow&quot;&gt;&lt;span class=&quot;skwho&quot;&gt;${dep ? &#x27;Deputy&#x27; : &#x27;Leader&#x27;}&lt;b&gt;${hl(sl, h.name)}&lt;/b&gt;&lt;/span&gt;${h.skills.map(sk =&gt; chip(used.get(sk) || { s: sk, dep, f: 1, off: true })).join(&#x27;&#x27;)}&lt;/div&gt;`; }).join(&#x27;&#x27;);
     let r_L = &#x27;&#x27;, r_A = &#x27;&#x27;;
     // [SKILLS · MT VS] compact cards like the Roster: suggestion on the left, your own lineup on the right (pickers + green ▲ on the better number)
     let VS = []; try { VS = JSON.parse(localStorage.getItem(&#x27;dls-mt-vs&#x27;) || &#x27;[]&#x27;) || []; } catch (e) {}
@@ -10398,7 +10402,7 @@ Skip: Planned Retreat (travel speed), Speed Limit (slows enemies&#x27; travel)`
     const ltag = L =&gt; { const x = ltype(L); return x ? `&lt;span class=&quot;ltag&quot; style=&quot;--lc:${x.col}&quot;&gt;${x.ic}${esc(x.t)} lead&lt;/span&gt;` : &#x27;&#x27;; };
     // frame colour by rarity: Legendary / Transcend gold, Elite (Epic) purple
     const rq = sl =&gt; { const r = (BY[sl] || {}).rar || &#x27;&#x27;; return r === &#x27;Elite&#x27; ? &#x27;rq-e&#x27; : r === &#x27;Legendary&#x27; || r === &#x27;Transcend&#x27; ? &#x27;rq-l&#x27; : &#x27;rq-o&#x27;; };
-    const pair = (i, L, A) =&gt; `&lt;div class=&quot;gpair&quot;&gt;&lt;span class=&quot;gn&quot;&gt;${i + 1}&lt;/span&gt;${(() =&gt; { const x = ltype(L); return x &amp;&amp; x.ic ? `&lt;span class=&quot;gtype&quot; style=&quot;--lc:${x.col}&quot; title=&quot;${esc(x.t)} lead&quot;&gt;${x.ic}&lt;/span&gt;` : &#x27;&#x27;; })()}${L ? `&lt;span class=&quot;glead ${rq(L)}&quot; title=&quot;${esc(nm(L))} · ${esc((BY[L] || {}).rar || &#x27;&#x27;)}&quot;&gt;${art(L)}&lt;/span&gt;` : &#x27;&lt;span class=&quot;glead gempty&quot;&gt;?&lt;/span&gt;&#x27;}${A ? `&lt;span class=&quot;gdep ${rq(A)}&quot; title=&quot;${esc(nm(A))} · ${esc((BY[A] || {}).rar || &#x27;&#x27;)}&quot;&gt;${art(A)}&lt;/span&gt;` : &#x27;&lt;span class=&quot;gdep gempty&quot;&gt;?&lt;/span&gt;&#x27;}&lt;/div&gt;`;
+    const pair = (i, L, A) =&gt; `&lt;div class=&quot;gpair&quot;&gt;&lt;span class=&quot;gn&quot;&gt;${i + 1}&lt;/span&gt;${(() =&gt; { const x = ltype(L); return x &amp;&amp; x.ic ? `&lt;span class=&quot;gtype&quot; style=&quot;--lc:${x.col}&quot; title=&quot;${esc(x.t)} lead&quot;&gt;${x.ic}&lt;/span&gt;` : &#x27;&#x27;; })()}${L ? `&lt;span class=&quot;glead ${rq(L)}&quot; data-hero=&quot;${L}&quot; title=&quot;${esc(nm(L))} · ${esc((BY[L] || {}).rar || &#x27;&#x27;)}&quot;&gt;${art(L)}&lt;/span&gt;` : &#x27;&lt;span class=&quot;glead gempty&quot;&gt;?&lt;/span&gt;&#x27;}${A ? `&lt;span class=&quot;gdep ${rq(A)}&quot; data-hero=&quot;${A}&quot; title=&quot;${esc(nm(A))} · ${esc((BY[A] || {}).rar || &#x27;&#x27;)}&quot;&gt;${art(A)}&lt;/span&gt;` : &#x27;&lt;span class=&quot;gdep gempty&quot;&gt;?&lt;/span&gt;&#x27;}&lt;/div&gt;`;
     const pick = (key, f) =&gt; `&lt;button type=&quot;button&quot; class=&quot;hp-btn&quot; data-mtpick=&quot;${key}&quot;&gt;&lt;span class=&quot;hp-ic&quot;&gt;${f &amp;&amp; window.dlsImg ? dlsImg(f, &#x27;&#x27;) : &#x27;&#x27;}&lt;/span&gt;${f ? esc(nm(f)) : &#x27;— pick&#x27;}&lt;span class=&quot;hp-car&quot;&gt;▾&lt;/span&gt;&lt;/button&gt;`;
     let tS = 0, tV = 0, nV = 0;
     // troop split: the suggestion and your lineup each get their own split of the same troops
@@ -10409,7 +10413,7 @@ Skip: Planned Retreat (travel speed), Speed Limit (slows enemies&#x27; travel)`
     document.getElementById(&#x27;mtt-note&#x27;).innerHTML = mtNote(P);
     const rows = [...Array(MTN)].map((_, i) =&gt; i).map(i =&gt; { const r = best[i], q = VS[i] || [], L = q[0] || &#x27;&#x27;, A = q[1] || &#x27;&#x27;, v = L &amp;&amp; A ? mt(L, A) : null;
       if (r) tS += r.score; if (v) { tV += v.score; nV++; }
-      const left = r ? `&lt;div class=&quot;grow&quot;&gt;${pair(i, r.L, r.A)}&lt;div class=&quot;ginfo&quot;&gt;&lt;span class=&quot;k&quot;&gt;Squad ${i + 1} ${ltag(r.L)}&lt;/span&gt;&lt;div class=&quot;duo&quot;&gt;${esc(nm(r.L))} &lt;span class=&quot;muted&quot;&gt;+&lt;/span&gt; ${esc(nm(r.A))}&lt;/div&gt;${card(r, v &amp;&amp; met(v))}${bars(P, i)}&lt;/div&gt;&lt;/div&gt;` : &#x27;&lt;div class=&quot;grow&quot;&gt;&lt;div class=&quot;muted&quot;&gt;No squad&lt;/div&gt;&lt;/div&gt;&#x27;;
+      const left = r ? `&lt;div class=&quot;grow&quot;&gt;${pair(i, r.L, r.A)}&lt;div class=&quot;ginfo&quot;&gt;&lt;span class=&quot;k&quot;&gt;Squad ${i + 1} ${ltag(r.L)}&lt;/span&gt;&lt;div class=&quot;duo&quot;&gt;${hl(r.L, nm(r.L))} &lt;span class=&quot;muted&quot;&gt;+&lt;/span&gt; ${hl(r.A, nm(r.A))}&lt;/div&gt;${card(r, v &amp;&amp; met(v))}${bars(P, i)}&lt;/div&gt;&lt;/div&gt;` : &#x27;&lt;div class=&quot;grow&quot;&gt;&lt;div class=&quot;muted&quot;&gt;No squad&lt;/div&gt;&lt;/div&gt;&#x27;;
       const right = `&lt;div class=&quot;grow vs&quot;&gt;${pair(i, L, A)}&lt;div class=&quot;ginfo&quot;&gt;&lt;span class=&quot;k&quot;&gt;Your squad ${i + 1} ${ltag(L)}&lt;/span&gt;
         &lt;div class=&quot;vsel&quot;&gt;&lt;label&gt;Leader ${pick(i + &#x27;-0&#x27;, L)}&lt;/label&gt;&lt;label&gt;Deputy ${pick(i + &#x27;-1&#x27;, A)}&lt;/label&gt;&lt;/div&gt;${v ? card(v, r &amp;&amp; met(r)) : `&lt;span class=&quot;muted&quot; style=&quot;font-size:.8rem&quot;&gt;Pick a leader and a deputy to compare with squad ${i + 1}.&lt;/span&gt;`}${L ? bars(PV, i) : &#x27;&#x27;}&lt;/div&gt;&lt;/div&gt;`;
       return `&lt;div class=&quot;gcmp&quot;&gt;${left}${right}&lt;/div&gt;`; }).join(&#x27;&#x27;);
@@ -10422,7 +10426,7 @@ Skip: Planned Retreat (travel speed), Speed Limit (slows enemies&#x27; travel)`
     const dep = pool.map(f =&gt; ({ f, ...depV(f) })).filter(x =&gt; x.v &gt; 0).sort((a, b) =&gt; b.v - a.v).slice(0, 8);
     // [SKILLS · MT] the counted skills as icons with tooltips
     const li = (i, f, v, tree, uses, asDep) =&gt; { r_L = asDep ? &#x27;&#x27; : f; r_A = asDep ? f : &#x27;&#x27;;
-      return `&lt;li&gt;&lt;b class=&quot;n&quot;&gt;${i + 1}&lt;/b&gt;${img(f, &#x27;ic&#x27;)}&lt;span&gt;${esc(nm(f))}${tree ? `&lt;small&gt;${tree}&lt;/small&gt;` : &#x27;&#x27;}&lt;span class=&quot;rsk&quot;&gt;${uses.map(chip).join(&#x27;&#x27;) || &#x27;&lt;small&gt;–&lt;/small&gt;&#x27;}&lt;/span&gt;&lt;/span&gt;&lt;span class=&quot;v&quot;&gt;${Math.round(v)}&lt;/span&gt;&lt;/li&gt;`; };
+      return `&lt;li&gt;&lt;b class=&quot;n&quot;&gt;${i + 1}&lt;/b&gt;${img(f, &#x27;ic&#x27;)}&lt;span&gt;${hl(f, nm(f))}${tree ? `&lt;small&gt;${tree}&lt;/small&gt;` : &#x27;&#x27;}&lt;span class=&quot;rsk&quot;&gt;${uses.map(chip).join(&#x27;&#x27;) || &#x27;&lt;small&gt;–&lt;/small&gt;&#x27;}&lt;/span&gt;&lt;/span&gt;&lt;span class=&quot;v&quot;&gt;${Math.round(v)}&lt;/span&gt;&lt;/li&gt;`; };
     document.getElementById(&#x27;mt-lead&#x27;).innerHTML = lead.map((x, i) =&gt; li(i, x.f, x.r.score, x.r.zh ? (x.r.sup ? &#x27;Zombie Hunter 47 + Support 27 pts&#x27; : &#x27;Zombie Hunter tree&#x27;) : x.r.sup ? &#x27;Support tree&#x27; : &#x27;&#x27;, x.r.used, false)).join(&#x27;&#x27;);
     document.getElementById(&#x27;mt-dep&#x27;).innerHTML = dep.map((x, i) =&gt; li(i, x.f, x.v, &#x27;&#x27;, x.why, true)).join(&#x27;&#x27;);
   }
@@ -10489,12 +10493,12 @@ Skip: Planned Retreat (travel speed), Speed Limit (slows enemies&#x27; travel)`
       if (!best) break; team.push(best); }
     const T = zTotal(team);
     const card = s =&gt; { const h = ZBY[s], used = new Set(zEff(h).map(e =&gt; e.sk));
-      return `&lt;div class=&quot;zvc&quot;&gt;&lt;div class=&quot;zvp ${h.q &gt;= 4 ? &#x27;rq-l&#x27; : h.q === 3 ? &#x27;rq-e&#x27; : &#x27;rq-o&#x27;}&quot;&gt;${zArt(s, &#x27;zvimg&#x27;)}&lt;/div&gt;&lt;div&gt;&lt;b&gt;${esc(h.name)}&lt;/b&gt;&lt;small&gt;${h.line === &#x27;front&#x27; ? &#x27;🛡 Frontline&#x27; : &#x27;🎯 Back line&#x27;} · adds ${Math.round(T.per[s])}&lt;/small&gt;&lt;div class=&quot;srcs&quot;&gt;${zSk(h, used)}&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;`; };
+      return `&lt;div class=&quot;zvc&quot;&gt;&lt;div class=&quot;zvp ${h.q &gt;= 4 ? &#x27;rq-l&#x27; : h.q === 3 ? &#x27;rq-e&#x27; : &#x27;rq-o&#x27;}&quot;&gt;${zArt(s, &#x27;zvimg&#x27;)}&lt;/div&gt;&lt;div&gt;&lt;b&gt;${hl(s, h.name)}&lt;/b&gt;&lt;small&gt;${h.line === &#x27;front&#x27; ? &#x27;🛡 Frontline&#x27; : &#x27;🎯 Back line&#x27;} · adds ${Math.round(T.per[s])}&lt;/small&gt;&lt;div class=&quot;srcs&quot;&gt;${zSk(h, used)}&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;`; };
     document.getElementById(&#x27;zv-front&#x27;).innerHTML = `&lt;span class=&quot;zvlab&quot;&gt;🛡 Frontline&lt;/span&gt;${team.filter(s =&gt; ZBY[s].line === &#x27;front&#x27;).map(card).join(&#x27;&#x27;) || &#x27;&lt;span class=&quot;muted&quot;&gt;none available&lt;/span&gt;&#x27;}`;
     document.getElementById(&#x27;zv-back&#x27;).innerHTML = `&lt;span class=&quot;zvlab&quot;&gt;🎯 Back line&lt;/span&gt;${team.filter(s =&gt; ZBY[s].line === &#x27;back&#x27;).map(card).join(&#x27;&#x27;) || &#x27;&lt;span class=&quot;muted&quot;&gt;none available&lt;/span&gt;&#x27;}`;
     document.getElementById(&#x27;zv-tot&#x27;).textContent = `· team score ${Math.round(T.tot)}`;
     const solo = line =&gt; pool.filter(s =&gt; ZBY[s].line === line).map(s =&gt; ({ s, v: zTotal([s]).per[s] })).sort((a, b) =&gt; b.v - a.v).slice(0, 10);
-    const li = (x, i) =&gt; { const h = ZBY[x.s]; return `&lt;li&gt;&lt;b class=&quot;n&quot;&gt;${i + 1}&lt;/b&gt;${img(x.s, &#x27;ic&#x27;)}&lt;span&gt;${esc(h.name)}&lt;span class=&quot;rsk&quot;&gt;${zSk(h, new Set(zEff(h).map(e =&gt; e.sk)))}&lt;/span&gt;&lt;/span&gt;&lt;span class=&quot;v&quot;&gt;${Math.round(x.v)}&lt;/span&gt;&lt;/li&gt;`; };
+    const li = (x, i) =&gt; { const h = ZBY[x.s]; return `&lt;li&gt;&lt;b class=&quot;n&quot;&gt;${i + 1}&lt;/b&gt;${img(x.s, &#x27;ic&#x27;)}&lt;span&gt;${hl(x.s, h.name)}&lt;span class=&quot;rsk&quot;&gt;${zSk(h, new Set(zEff(h).map(e =&gt; e.sk)))}&lt;/span&gt;&lt;/span&gt;&lt;span class=&quot;v&quot;&gt;${Math.round(x.v)}&lt;/span&gt;&lt;/li&gt;`; };
     document.getElementById(&#x27;zv-lf&#x27;).innerHTML = solo(&#x27;front&#x27;).map(li).join(&#x27;&#x27;); document.getElementById(&#x27;zv-lb&#x27;).innerHTML = solo(&#x27;back&#x27;).map(li).join(&#x27;&#x27;);
   }
   document.addEventListener(&#x27;click&#x27;, e =&gt; { const b = e.target.closest(&#x27;[data-zv]&#x27;); if (!b) return; const [k, n] = b.dataset.zv.split(&#x27;:&#x27;); if (k === &#x27;f&#x27;) ZF = +n; else ZB = +n; zSave(); zvRender(); });
