@@ -528,12 +528,10 @@
       [1711, 57.5, 4890000], [1823, 60, 5560000], [1935, 62.5, 6340000]] };
   let WS_LVS = {}; try { WS_LVS = JSON.parse(localStorage.getItem(`dls-ws-lv`) || `{}`) || {}; } catch (e) {}
   function lvShow(sl, k, r) {
-    const sel = sl.querySelector(`.lv-sel`), st = sl.querySelector(`.lv-st`); if (!sel) return;
-    if (!r) { sel.hidden = st.hidden = true; return; }
+    const sel = sl.querySelector(`.lv-sel`); if (!sel) return;
+    if (!r) { sel.hidden = true; return; }
     const rows = WS_LV[r], n = rows.length; let lv = Math.min(+((WS_LVS[k] || {})[r]) || 1, n);
     sel.innerHTML = rows.map((_, i) => `<option value="${i + 1}">${i === n - 1 ? `Max Lv` : `Lv ${i + 1}`}</option>`).join(``); sel.value = lv; sel.hidden = false;
-    const [pp, pct, mt] = rows[lv - 1], role = (sl.querySelector(`.role`) || {}).textContent || ``, def = /DEF/.test(role);
-    st.innerHTML = `<b>+${pct}%</b> ${role.replace(/\s*(ATK|DEF)$/, ``)} ${def ? `DEF` : `ATK`} · ${pp.toLocaleString()} ${def ? `Protection` : `Firepower`} · ${mt.toLocaleString()} Might`; st.hidden = false;
     sel.onchange = () => { (WS_LVS[k] = WS_LVS[k] || {})[r] = +sel.value; try { localStorage.setItem(`dls-ws-lv`, JSON.stringify(WS_LVS)); } catch (e) {} lvShow(sl, k, r); };
   }
   [[`#gv-gear`, `dls-gear-items`], [`#gv-ws`, `dls-ws-items`]].forEach(([box, key]) => {
@@ -545,7 +543,7 @@
       sl.insertAdjacentHTML(`beforeend`, ws ? `<select class="arar" aria-label="Device tier"><option value="">— none</option><option value="blue">I · Blue</option><option value="purple">II · Purple</option><option value="gold">III · Gold</option></select>`
         : `<select class="arar" aria-label="Item rarity"><option value="">— none</option><option value="green">Green</option><option value="blue">Blue</option><option value="purple">Purple</option><option value="red">Red</option></select>`);
       if (ws) { sl.querySelector(`.ring`).insertAdjacentHTML(`beforeend`, `<img class="tier-ic" alt="" hidden><select class="lv-sel" aria-label="Device level" hidden></select>`);
-        sl.insertAdjacentHTML(`beforeend`, `<span class="lv-st" hidden></span>`); }
+      }
       const sel = sl.querySelector(`.arar`), k = sl.dataset.slot, show = () => { let r = ITEMS[k] || ``; if (ws && r && !T[r]) r = ``; sel.value = r; if (r) sl.dataset.r = r; else delete sl.dataset.r;
         const ti = sl.querySelector(`.tier-ic`); if (ti) { ti.hidden = !r; if (r) { ti.src = `icons/tier/t${T[r][1]}.png`; ti.title = `Tier ${T[r][0]}`; } }
         if (ws) lvShow(sl, k, r); };
