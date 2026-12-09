@@ -747,7 +747,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   })();
   /* [GEAR CHANGE 8/10] item rarity per slot, Green to Red: Main gear (dls-gear-items) and Workshop (dls-ws-items), each saved separately */
   // [GEAR CHANGE 12] Workshop device level per tier, read from the game&#x27;s Device tables (same numbers for every device; Sid&#x27;s screenshots 2026-12-10).
-  // [protection or firepower, troop ATK/DEF %, might]; the last row is &quot;Max Lv&quot;.
+  // [protection or firepower, troop ATK/DEF %, might]; the last row is &quot;Max Lv&quot;. Identical for every device and troop type.
   const WS_LV = {
     blue: [[10, 1.0, 800], [40, 1.5, 4500], [70, 2.0, 14800], [95, 3.0, 38800]],
     purple: [[105, 3.0, 44800], [135, 3.5, 66900], [165, 4.5, 95100], [195, 5.5, 131900], [231, 7.0, 179700], [266, 8.5, 232600]],
@@ -757,10 +757,13 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
       [1711, 57.5, 4890000], [1823, 60, 5560000], [1935, 62.5, 6340000]] };
   let WS_LVS = {}; try { WS_LVS = JSON.parse(localStorage.getItem(`dls-ws-lv`) || `{}`) || {}; } catch (e) {}
   function lvShow(sl, k, r) {
-    const sel = sl.querySelector(`.lv-sel`); if (!sel) return;
-    if (!r) { sel.hidden = true; return; }
+    const sel = sl.querySelector(`.lv-sel`), st = sl.querySelector(`.lv-st`); if (!sel) return;
+    if (!r) { sel.hidden = st.hidden = true; return; }
     const rows = WS_LV[r], n = rows.length; let lv = Math.min(+((WS_LVS[k] || {})[r]) || 1, n);
     sel.innerHTML = rows.map((_, i) =&gt; `&lt;option value=&quot;${i + 1}&quot;&gt;${i === n - 1 ? `Max Lv` : `Lv ${i + 1}`}&lt;/option&gt;`).join(``); sel.value = lv; sel.hidden = false;
+    // same table for all 6 devices: confirmed in game for Infantry DEF/ATK and Rider ATK/DEF (2026-12-10), Ranged per the Workshop sheet
+    const [pp, pct, mt] = rows[lv - 1], role = (sl.querySelector(`.role`) || {}).textContent || ``, def = /DEF/.test(role);
+    st.innerHTML = `&lt;b&gt;+${pct}%&lt;/b&gt; ${role} · ${pp.toLocaleString()} ${def ? `Protection` : `Firepower`} · ${mt.toLocaleString()} Might`; st.hidden = false;
     sel.onchange = () =&gt; { (WS_LVS[k] = WS_LVS[k] || {})[r] = +sel.value; try { localStorage.setItem(`dls-ws-lv`, JSON.stringify(WS_LVS)); } catch (e) {} lvShow(sl, k, r); };
   }
   [[`#gv-gear`, `dls-gear-items`], [`#gv-ws`, `dls-ws-items`]].forEach(([box, key]) =&gt; {
@@ -772,7 +775,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
       sl.insertAdjacentHTML(`beforeend`, ws ? `&lt;select class=&quot;arar&quot; aria-label=&quot;Device tier&quot;&gt;&lt;option value=&quot;&quot;&gt;— none&lt;/option&gt;&lt;option value=&quot;blue&quot;&gt;I · Blue&lt;/option&gt;&lt;option value=&quot;purple&quot;&gt;II · Purple&lt;/option&gt;&lt;option value=&quot;gold&quot;&gt;III · Gold&lt;/option&gt;&lt;/select&gt;`
         : `&lt;select class=&quot;arar&quot; aria-label=&quot;Item rarity&quot;&gt;&lt;option value=&quot;&quot;&gt;— none&lt;/option&gt;&lt;option value=&quot;green&quot;&gt;Green&lt;/option&gt;&lt;option value=&quot;blue&quot;&gt;Blue&lt;/option&gt;&lt;option value=&quot;purple&quot;&gt;Purple&lt;/option&gt;&lt;option value=&quot;red&quot;&gt;Red&lt;/option&gt;&lt;/select&gt;`);
       if (ws) { sl.querySelector(`.ring`).insertAdjacentHTML(`beforeend`, `&lt;img class=&quot;tier-ic&quot; alt=&quot;&quot; hidden&gt;&lt;select class=&quot;lv-sel&quot; aria-label=&quot;Device level&quot; hidden&gt;&lt;/select&gt;`);
-      }
+        sl.insertAdjacentHTML(`beforeend`, `&lt;span class=&quot;lv-st&quot; hidden&gt;&lt;/span&gt;`); }
       const sel = sl.querySelector(`.arar`), k = sl.dataset.slot, show = () =&gt; { let r = ITEMS[k] || ``; if (ws &amp;&amp; r &amp;&amp; !T[r]) r = ``; sel.value = r; if (r) sl.dataset.r = r; else delete sl.dataset.r;
         const ti = sl.querySelector(`.tier-ic`); if (ti) { ti.hidden = !r; if (r) { ti.src = `icons/tier/t${T[r][1]}.png`; ti.title = `Tier ${T[r][0]}`; } }
         if (ws) lvShow(sl, k, r); };
