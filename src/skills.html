@@ -217,7 +217,7 @@
     </div>
     <details><summary>How the Memory Trip score works</summary>
       <ul>
-        <li><b>Lead talent tree:</b> <b>Zombie Hunter</b> adds <span id="f-zh"></span>. <b>Support</b> adds <span id="f-sup"></span>. A hero runs one tree at a time, so the better of the two (if the leader has them) is used and shown on the card. Only the leader's tree counts.</li>
+        <li><b>Lead talent tree:</b> <b>Zombie Hunter</b> adds <span id="f-zh"></span>. <b>Support</b> adds <span id="f-sup"></span>. A hero has 74 talent points over its trees: a leader with both (Russell, Lee Seung-won, Martin, Peggy) fills Zombie Hunter (47) and puts the other 27 into Support, so both count. Only the leader's trees count.</li>
         <li><b>Skills:</b> the leader's skills count in full, the deputy's passives in full and the deputy's active (Rage) skill at half. Skills that only work in garrison, sieges, rallies or when beating enemy squads are left out.</li>
         <li><b>Kill, up to 50:</b> zombie DMG % × 0.5 + the strongest Rage-skill Damage Factor ÷ 1000.</li>
         <li><b>Heal, up to 50:</b> (Heal Factor ÷ 250 + heal-from-damage % × 0.4) × (1 + healing boost %).</li>
@@ -281,7 +281,9 @@
   // a hero runs one talent tree at a time: score with Zombie Hunter, with Support and with neither, keep the best
   function mt(L, A) {
     const l = BY[L]; if (!l) return null;
-    const opts = [[false, false]]; if (l.trees.includes('Zombie Hunter')) opts.push([true, false]); if (l.trees.includes('Support')) opts.push([false, true]);
+    // a hero has 74 talent points over its trees: a leader with both trees fills Zombie Hunter (47) and puts the other 27 into Support
+    const hz = l.trees.includes('Zombie Hunter'), hs = l.trees.includes('Support');
+    const opts = [[false, false]]; if (hz) opts.push([true, false]); if (hs) opts.push([false, true]); if (hz && hs) opts.push([true, true]);
     return opts.map(([zh, sup]) => mt1(L, A, zh, sup)).sort((x, y) => y.score - x.score)[0];
   }
   function mt1(L, A, zh, sup) {
@@ -354,19 +356,21 @@ Skip: Planned Retreat (travel speed), Speed Limit (slows enemies' travel)`
   /*__MTTREES__*/
   const MT_PLAN = {   // [node id, points] in order; null points = only what's needed to pass through
     'Zombie Hunter': [[1, 2], [2, 2], [5, 4], [4, 4], [8, 2], [9, 3], [12, 5], [3, 2], [6, 4], [7, 4], [10, 2], [11, 2], [13, 5], [14, 6]],   // Post-War Aid opens only with every other node full
-    'Support': [[1, 2], [3, 2], [7, 4], [2, 3], [6, 4], [5, 2], [4, 4], [10, 2], [12, 5], [11, 2], [13, 5]] };
+    'Support': [[1, 2], [3, 2], [7, 4], [2, 3], [6, 4], [5, 2], [4, 4], [10, 2], [12, 5], [11, 2], [13, 5]],
+    'Support27': [[1, 2], [3, 2], [7, 4], [2, 3], [6, 4], [5, 2], [4, 4], [10, 2], [12, 4]] };   // the 27 points left after a full Zombie Hunter tree (74 - 47)
   const MT_SKIP = { 'Zombie Hunter': 'Post-War Aid (the heal) only opens once every other node is full, so the whole tree is 47 points. Steps #1–#6 are the zombie DMG that counts first; Total Destruction (rallies), Practical Experience (no hero EXP in Memory Trip), Perfect Policy (stamina) and Spoils of Battle (loot) do nothing here and are only filled to unlock Post-War Aid.',
-    'Support': 'Skip Planned Retreat and Speed Limit (travel speed only).' };
+    'Support': 'Skip Planned Retreat and Speed Limit (travel speed only).',
+    'Support27': 'For a leader that also has Zombie Hunter: a hero has 74 talent points, the full Zombie Hunter tree takes 47, these are the other 27. Recovery Pill (+10% healing) also boosts the deputy\'s heals and Post-War Aid.' };
   const _mtPop = {};
   function mtTreePop(name) {
     if (_mtPop[name] != null) return _mtPop[name];
-    const t = Object.values(typeof MT_TT !== 'undefined' ? MT_TT : {}).find(x => x.name === name); if (!t || !window.dlsTalentTree) return (_mtPop[name] = `<span class="tpop"><b>${name}</b><br>${esc(MT_TREE[name === 'Support' ? 'sup' : 'zh'])}</span>`);
+    const tn = name === 'Support27' ? 'Support' : name, t = Object.values(typeof MT_TT !== 'undefined' ? MT_TT : {}).find(x => x.name === tn); if (!t || !window.dlsTalentTree) return (_mtPop[name] = `<span class="tpop"><b>${name}</b><br>${esc(MT_TREE[name === 'Support' ? 'sup' : 'zh'])}</span>`);
     const P = {}; MT_PLAN[name].forEach(([id, p], i) => P[id] = [i + 1, p]);
-    const pool = name === 'Support' ? 'blue' : 'yellow';
+    const pool = tn === 'Support' ? 'blue' : 'yellow';
     let svg = dlsTalentTree({ trees: [[t, pool]], dimOff: true, info: (tr, n) => { const x = P[n.id]; return x ? { on: true, badge: `#${x[0]} · ${x[1] == null ? 'pass' : x[1] + '/' + n.max_level}` } : { on: false }; } });
     svg = svg.replace(/viewBox="[^"]*"/, `viewBox="${pool === 'yellow' ? '70 370 560 420' : '550 370 560 420'}"`);
     const steps = MT_PLAN[name].map(([id, p], i) => { const n = t.nodes.find(x => x.id === id) || {}; return `<li><b>#${i + 1}</b> ${esc(n.name || '')} ${p == null ? '<i>(pass)</i>' : `${p}/${n.max_level}`}<small> · ${esc(n.max_effect || '')}</small></li>`; }).join('');
-    return (_mtPop[name] = `<span class="tpop"><b>${name} for Memory Trip</b> <small>(leader only)</small>${svg}<ol>${steps}</ol><small class="skip">${MT_SKIP[name]}</small></span>`);
+    return (_mtPop[name] = `<span class="tpop"><b>${tn} for Memory Trip</b> <small>(leader only${name === 'Support27' ? ' · 27 pts next to a full Zombie Hunter' : ''})</small>${svg}<ol>${steps}</ol><small class="skip">${MT_SKIP[name]}</small></span>`);
   }
   function mtRender() {
     let pool = HS.map(h => h.sl).filter(f => owned.has(f)), note = '';
@@ -395,7 +399,7 @@ Skip: Planned Retreat (travel speed), Speed Limit (slows enemies' travel)`
     const met = r => ({ kill: r.kill, hl: r.hl, sv: r.sv, tb: r.tb, score: r.score });
     const up = (a, o, k) => o && a[k] > o[k] + 1e-9 ? ' <b class="gup">▲</b>' : '';
     const card = (r, o) => { const M = met(r); r_L = r.L; r_A = r.A;
-      const tree = `${[r.L, r.A].includes('park-dong-wook') ? `<span class="tg c kchip" title="+35% Travel Speed for 10s after leaving a battle (+50% awakened): hit, pull out, heal, go back in"><span class="mi">${window.dlsImg ? dlsImg('park-dong-wook', '') : ''}</span>Kiting</span>` : ''}${r.zh ? `<span class="tg z tpw" tabindex="0">Tree · Zombie Hunter ⓘ${mtTreePop('Zombie Hunter')}</span>` : r.sup ? `<span class="tg h tpw" tabindex="0">Tree · Support ⓘ${mtTreePop('Support')}</span>` : '<span class="tg x">No ZH / Support tree</span>'}`;
+      const tree = `${[r.L, r.A].includes('park-dong-wook') ? `<span class="tg c kchip" title="+35% Travel Speed for 10s after leaving a battle (+50% awakened): hit, pull out, heal, go back in"><span class="mi">${window.dlsImg ? dlsImg('park-dong-wook', '') : ''}</span>Kiting</span>` : ''}${r.zh ? `<span class="tg z tpw" tabindex="0">Tree · Zombie Hunter${r.sup ? ' 47' : ''} ⓘ${mtTreePop('Zombie Hunter')}</span>` : ''}${r.sup ? `<span class="tg h tpw" tabindex="0">Tree · Support${r.zh ? ' 27' : ''} ⓘ${mtTreePop(r.zh ? 'Support27' : 'Support')}</span>` : ''}${!r.zh && !r.sup ? '<span class="tg x">No ZH / Support tree</span>' : ''}`;
       return `<div class="srcs">${tree}</div>${skRows(r)}
         <div class="gsc"><div class="gtot">${r.score}${up(M, o, 'score')}<small>score</small></div><table>
           <tr><td>Kill</td><td>${n0(r.t.zd)}% zombies · DMG ${n0(r.t.dmg)}</td><td>${n0(r.kill)}${up(M, o, 'kill')}</td></tr>
@@ -432,7 +436,7 @@ Skip: Planned Retreat (travel speed), Speed Limit (slows enemies' travel)`
     // [SKILLS · MT] the counted skills as icons with tooltips
     const li = (i, f, v, tree, uses, asDep) => { r_L = asDep ? '' : f; r_A = asDep ? f : '';
       return `<li><b class="n">${i + 1}</b>${img(f, 'ic')}<span>${esc(nm(f))}${tree ? `<small>${tree}</small>` : ''}<span class="rsk">${uses.map(chip).join('') || '<small>–</small>'}</span></span><span class="v">${Math.round(v)}</span></li>`; };
-    document.getElementById('mt-lead').innerHTML = lead.map((x, i) => li(i, x.f, x.r.score, x.r.zh ? 'Zombie Hunter tree' : x.r.sup ? 'Support tree' : '', x.r.used, false)).join('');
+    document.getElementById('mt-lead').innerHTML = lead.map((x, i) => li(i, x.f, x.r.score, x.r.zh ? (x.r.sup ? 'Zombie Hunter 47 + Support 27 pts' : 'Zombie Hunter tree') : x.r.sup ? 'Support tree' : '', x.r.used, false)).join('');
     document.getElementById('mt-dep').innerHTML = dep.map((x, i) => li(i, x.f, x.v, '', x.why, true)).join('');
   }
   // [SKILLS · MT VS] hero picker popover (search, owned first), saved in dls-mt-vs
