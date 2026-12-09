@@ -188,6 +188,7 @@
   .wss .bar { width: 24px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; font: 700 .62rem/1 ui-monospace, monospace; color: var(--muted, #a098b0); height: 100%; }
   .wss .bar i { display: block; width: 100%; border-radius: 3px 3px 0 0; background: #5a5068; }
   .wss .bar.main i { background: #00ffcc; } .wss .bar.up i { box-shadow: 0 0 10px #ffd23f; outline: 2px solid #ffd23f; } .wss .bar.up { color: #ffd23f; }
+  .wsmain { display: flex; gap: 12px; align-items: center; background: #0f2a26; border: 1px solid #00ffcc; border-radius: 8px; padding: 10px 14px; font-size: .9rem; } .wsmain .mt { font-size: 1.8rem; }
   .wss .bar .tic { font-size: .9rem; } .wss .lab { font-size: .72rem; line-height: 1.2; color: var(--text, #e8e0f0); }
 </style>
 </head>
@@ -280,7 +281,8 @@
     <!-- [GEAR CHANGE 9b] Workshop upgrade order as a ladder with level bars (Z - Syndicate [SYND] tips) -->
     <div class="panel wsorder">
       <h2 class="hh">🪜 Upgrade order, step by step</h2>
-      <p class="kid">Early levels are cheap, so <b>take turns</b>: push your main troop a bit, then bring the other two up, then the main again. Tick a step when you've done it. The <b>glowing</b> bar is what that step upgrades.</p>
+      <div class="wsmain" id="wsmain"></div>
+      <p class="kid">Early levels are cheap, so <b>take turns</b>: push your main troop type a bit, then bring the other two up, then the main again. Tick a step when you've done it. The <b>glowing</b> bar is what that step upgrades.</p>
       <div class="wsl" id="wsl"></div>
       <p class="kid" style="margin-top:10px">📊 Want exact costs? Roxaurell's <a href="https://docs.google.com/spreadsheets/d/1RwdcPqraqtFPtlFNac4-7-cnEv4GjTLychsJ_iH0tYE/edit?usp=drivesdk" target="_blank" rel="noopener">Workshop sheet</a>: <b>File → Make a copy</b>, type each device's level as <b>level-step</b> (e.g. <b>12-3</b>) and the level you want. It shows the materials needed and the stats you gain.</p>
       <p class="cr">Tip from <b>Z – Syndicate [SYND]</b> (Jan 2026), sheet by <b>Roxaurell</b>, reworded. Thanks!</p>
@@ -474,12 +476,15 @@
     seq(); set();
     // workshop ladder
     const TR = [[`infantry`, `🛡️`], [`rider`, `🏍️`], [`ranged`, `🎯`]];
-    const STEPS = [[`T3`, `T3`, `Every device to Tier 3`], [12, `T3`, `Main to 12`], [12, 6, `Others to 6`], [16, 6, `Main to 16`], [16, 12, `Others to 12`], [22, 12, `Main to 22`], [22, 16, `Others to 16`], [`MAX`, 16, `Main to max`]];
+    const STEPS = [[`T3`, `T3`, `all`], [12, `T3`, `m`], [12, 6, `o`], [16, 6, `m`], [16, 12, `o`], [22, 12, `m`], [22, 16, `o`], [`MAX`, 16, `m`]];
     let done = []; try { done = JSON.parse(localStorage.getItem(`dls-ws-steps`) || `[]`); } catch (e) {}
     const H = v => v === `T3` ? 10 : v === `MAX` ? 100 : Math.round(v / 26 * 100);
     function lad() { let main = `infantry`; try { main = localStorage.getItem(`dls-gear-focus`) || `infantry`; } catch (e) {}
-      const now = STEPS.findIndex((_, i) => !done.includes(i));
-      document.getElementById(`wsl`).innerHTML = STEPS.map(([m, o, lab], i) => { const pm = i ? STEPS[i - 1][0] : null, po = i ? STEPS[i - 1][1] : null;
+      const now = STEPS.findIndex((_, i) => !done.includes(i)), cap = k => k[0].toUpperCase() + k.slice(1), icon = k => TR.find(t => t[0] === k)[1];
+      const others = TR.filter(t => t[0] !== main).map(t => t[1] + ` ` + cap(t[0])).join(` + `);
+      document.getElementById(`wsmain`).innerHTML = `<span class="mt">${icon(main)}</span><div><b>Main = the troop type you mainly play: yours is ${cap(main)}.</b><br>Change it on the <b>🎒 Main gear</b> tab or the main troop button in the top bar. "Others" = ${others}.</div>`;
+      const say = (w, v) => w === `all` ? `Every device, all 3 types, to <b>Tier 3</b>` : w === `m` ? `${icon(main)} <b>${cap(main)}</b> (main) to <b>${v}</b>` : `${others} to <b>${v}</b>`;
+      document.getElementById(`wsl`).innerHTML = STEPS.map(([m, o, w], i) => { const lab = say(w, w === `m` ? (m === `MAX` ? `max` : m) : o); const pm = i ? STEPS[i - 1][0] : null, po = i ? STEPS[i - 1][1] : null;
         const bars = TR.map(([k, ic]) => { const isM = k === main, v = isM ? m : o, up = i === 0 || (isM ? pm !== m : po !== o);
           return `<div class="bar${isM ? ` main` : ``}${up ? ` up` : ``}">${v}<i style="height:${Math.round(H(v) * .55)}px"></i><span class="tic" data-troopic="${k[0].toUpperCase() + k.slice(1)}">${ic}</span></div>`; }).join(``);
         return `<div class="wss${done.includes(i) ? ` done` : ``}${i === now ? ` now` : ``}" data-ws="${i}"><div class="top"><span>${i + 1}</span><i>${done.includes(i) ? `✅` : i === now ? `👉` : `⬜`}</i></div><div class="bars">${bars}</div><div class="lab">${lab}</div></div>`; }).join(``);
@@ -487,6 +492,7 @@
     document.getElementById(`wsl`).addEventListener(`click`, e => { const c = e.target.closest(`[data-ws]`); if (!c) return; const i = +c.dataset.ws;
       done = done.includes(i) ? done.filter(x => x !== i) : done.concat(i); try { localStorage.setItem(`dls-ws-steps`, JSON.stringify(done)); } catch (e) {} lad(); });
     window.addEventListener(`storage`, e => { if (e.key === `dls-gear-focus`) lad(); });
+    document.querySelectorAll(`.pick`).forEach(b => b.addEventListener(`click`, () => setTimeout(lad)));
     lad();
   })();
   /* [GEAR CHANGE 8/10] item rarity per slot, Green to Red: Main gear (dls-gear-items) and Workshop (dls-ws-items), each saved separately */
