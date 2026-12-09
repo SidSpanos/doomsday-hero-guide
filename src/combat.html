@@ -118,11 +118,26 @@
   td.l { text-align: left; }
   /* [/COMBAT CHANGE 2] */
   @media (max-width: 860px) { .chart-wrap, .radar-wrap { grid-template-columns: 1fr; } }
-  /* [COMBAT CHANGE 2] */
-  .sp-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; } .sp-cols ol { margin: 6px 0 0; padding-left: 20px; } .sp-cols small { color: var(--muted); }
+  /* [COMBAT CHANGE 2b] */
+  .cr { margin: 10px 0 0; font-size: .75rem; color: var(--muted); }
+  .sp-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; } .ladder h3 { margin: 0 0 8px; font-size: 1rem; }
+  .rung { display: flex; align-items: center; gap: 10px; padding: 7px 10px; margin-bottom: 4px; border-radius: 6px; background: #1e1e30; font-weight: 700; border-left: 6px solid #3ddc84; }
+  .rung span { width: 24px; height: 24px; border-radius: 50%; background: #ffd23f; color: #111; display: grid; place-items: center; font: 900 .8rem system-ui; flex: 0 0 auto; }
+  .rung small { color: var(--muted); font-weight: 500; margin-left: auto; font-size: .72rem; }
+  .rung.r1 { border-color: #ff4d6d; } .rung.r2 { border-color: #ff7a45; } .rung.r3 { border-color: #ffb020; } .rung.r4 { border-color: #ffe04a; } .rung.r5 { border-color: #9be15d; } .rung.r6, .rung.r7 { border-color: #3ddc84; opacity: .8; }
+  .mix { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 14px; } .mix small { color: var(--muted); }
+  .mixbar { display: flex; height: 24px; border-radius: 6px; overflow: hidden; margin: 4px 0; } .mixbar i { display: grid; place-items: center; font: 800 .72rem system-ui; color: #111; font-style: normal; }
+  .pcs { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+  .pc { background: #1e1e30; border-radius: 8px; padding: 10px; } .pc p { margin: 6px 0 0; font-size: .82rem; color: var(--muted); }
+  .pp { display: flex; align-items: center; gap: 8px; } .pp span { display: grid; justify-items: center; font-size: .72rem; } .pp img { width: 56px; height: 56px; border-radius: 50%; background: #111; } .pp b { font-size: 1.3rem; color: #ffd23f; }
+  .pile { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; } .pile small { color: var(--muted); }
+  .pbar { display: flex; height: 18px; background: #1e1e30; border-radius: 4px; overflow: hidden; margin: 4px 0; } .pbar i { background: #5a5068; } .pbar em { background: #3ddc84; min-width: 4px; }
   .dr-in { display: flex; flex-wrap: wrap; gap: 10px; } .dr-in label { display: grid; gap: 2px; font-size: .75rem; color: var(--muted); }
   .dr-in input { width: 100px; background: #1e1e30; border: 1px solid #5a5068; color: inherit; border-radius: 4px; padding: 5px 7px; font: inherit; }
-  .dr-out { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-top: 12px; } .dr-out div { background: #1e1e30; border-radius: 6px; padding: 10px; } .dr-out .win { outline: 2px solid #3ddc84; }
+  .dr-out { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-top: 12px; } .dr-out > div { background: #1e1e30; border-radius: 6px; padding: 10px; } .dr-out .win { outline: 2px solid #3ddc84; }
+  .dr-out .pbar { height: 14px; background: #111118; }
+  .slow { display: grid; gap: 10px; } .sbar { display: flex; height: 26px; background: #1e1e30; border-radius: 6px; overflow: hidden; margin-top: 4px; } .sbar i { background: #4dc3ff; }
+  .sbar em { background: #ff6b4a; display: grid; place-items: center; font: 800 .75rem system-ui; color: #fff; font-style: normal; }
 </style>
 </head>
 <body>
@@ -297,52 +312,51 @@
     </div>
   </section>
 
-  <!-- [COMBAT CHANGE 2] Stat priority, Rider pairs, diminishing returns, move-speed cuts: Z - Syndicate [SYND] tips, reworded -->
+  <!-- [COMBAT CHANGE 2b] Rider stat priority, pairs, diminishing returns, speed cuts as pictures (Z - Syndicate [SYND] tips) -->
   <section>
-    <header><h2><span class="num">06</span>Rider stat priority · by role</h2>
-      <p class="muted" style="margin:0">Riders' base <b>DEF is ~5.5% higher than their ATK</b>, and ATK is their weakest stat. Garrison Riders get a lot from DEF.</p></header>
+    <header><h2><span class="num">06</span>🏍️ Rider players · what to build</h2>
+      <p class="muted" style="margin:0">Riders are naturally a bit <b>tougher than they are strong</b> (their DEF is ~5.5% higher than their ATK). Pick your job, then build stats from the top down.</p></header>
     <div class="panel">
       <div class="sp-cols">
-        <div><b>🛡 Garrison</b><ol><li>Squad DMG Reduction</li><li>Squad DMG</li><li>Block, then Lethality <small>(honing gives what it gives, but Block counts more in garrison)</small></li><li>Basic Attack DMG <small>(Refinery only)</small></li><li>DEF / ATK <small>(lean DEF in Refinery if your Garage/Armaments are ATK-heavy, and the reverse)</small></li></ol></div>
-        <div><b>⚔ Rally / Field</b><ol><li>Squad DMG</li><li>Basic Attack DMG</li><li>Lethality</li><li>ATK</li><li>Squad DMG Reduction</li><li>Block</li><li>DEF</li></ol></div>
+        <div class="ladder"><h3>🛡 I defend (garrison)</h3>
+          <div class="rung r1"><span>1</span>Squad DMG Reduction</div><div class="rung r2"><span>2</span>Squad DMG</div><div class="rung r3"><span>3</span>Block <small>then Lethality</small></div>
+          <div class="rung r4"><span>4</span>Basic Attack DMG <small>Refinery only</small></div><div class="rung r5"><span>5</span>DEF or ATK <small>whichever you have less of</small></div></div>
+        <div class="ladder"><h3>⚔ I attack (rally / field)</h3>
+          <div class="rung r1"><span>1</span>Squad DMG</div><div class="rung r2"><span>2</span>Basic Attack DMG</div><div class="rung r3"><span>3</span>Lethality</div><div class="rung r4"><span>4</span>ATK</div>
+          <div class="rung r5"><span>5</span>Squad DMG Reduction</div><div class="rung r6"><span>6</span>Block</div><div class="rung r7"><span>7</span>DEF</div></div>
       </div>
-      <ul class="tips" style="margin-top:10px">
-        <li><strong>Skill DMG</strong> fits anywhere, but it's hard to target: it mostly comes from Equipment Parts and Refinery base attributes.</li>
-        <li><strong>Field / counter / flank rally:</strong> go roughly <b>75% offense, 25% defense</b>. Killing faster is your sustain.</li>
-        <li><strong>Garrison / tank rally:</strong> keep a <b>2 : 1</b> ratio. Every 2 upgrades into your focus (damage or tank), put 1 into the other. A pure tank that never hits back still loses by attrition. Ranged can lean harder into damage.</li>
-        <li><strong>Why Chasey works:</strong> most heroes and talents cut <i>skill</i> damage, far fewer cut <i>basic attack</i> damage, so a basic-attack hero slips through.</li>
-      </ul>
-      <h3 style="margin:14px 0 6px;font-size:1rem">Rider pairs that work</h3>
-      <table><tr><th>Pair</th><th>Why</th></tr>
-        <tr><td><b>Chasey + Felix</b></td><td>The proven pair: single-target damage with sustain. With Rick alone it shreds Ranged marches.</td></tr>
-        <tr><td><b>Rick + Isabella</b></td><td>Isabella's Rage regen keeps Rick's basic-attack triggers running nearly nonstop, and her +25% skill DMG hits 3 of Rick's 5 skills.</td></tr>
-        <tr><td><b>Janet + Eren</b></td><td>Eren's AOE and Janet's Graffiti procs on every basic attack during 4 s of high mobility. More targets burn the 5 stacks faster, usually inside 3 s.</td></tr>
-        <tr><td><b>Daryl + Claude</b></td><td>A tanky support march that still threatens AOE. Daryl is one of 3 Riders with DEF on his skills, so he lives long enough to keep Claude's debuff up.</td></tr></table>
-      <p class="cr" style="margin:10px 0 0;font-size:.78rem;color:var(--muted)">Source: <b>Z – Syndicate [SYND]</b> community tips (Jan 2026), reworded for this guide. Thanks!</p>
+      <div class="mix">
+        <div><b>⚔ Attacker</b><div class="mixbar"><i style="width:75%;background:#ff4d6d">75% attack</i><i style="width:25%;background:#4dc3ff">25%</i></div><small>Killing them fast keeps you alive.</small></div>
+        <div><b>🛡 Defender</b><div class="mixbar"><i style="width:66%;background:#4dc3ff">2 tough</i><i style="width:34%;background:#ff4d6d">1 hit</i></div><small>For every 2 tough upgrades, add 1 hitting one. Never only block.</small></div>
+      </div>
+      <h3 style="margin:16px 0 8px;font-size:1rem">🤝 Rider pairs that work</h3>
+      <div class="pcs"><div class="pc"><div class="pp"><span><img src="heroes/1099/round.png" alt="" onerror="this.remove()"><small>Chasey</small></span><b>+</b><span><img src="heroes/1098/round.png" alt="" onerror="this.remove()"><small>Felix</small></span></div><p>The classic. Hits one target hard and keeps healing. Melts Ranged.</p></div><div class="pc"><div class="pp"><span><img src="heroes/1112/round.png" alt="" onerror="this.remove()"><small>Rick</small></span><b>+</b><span><img src="heroes/1114/round.png" alt="" onerror="this.remove()"><small>Isabella</small></span></div><p>She fills his rage fast, so his special attacks almost never stop.</p></div><div class="pc"><div class="pp"><span><img src="heroes/1113/round.png" alt="" onerror="this.remove()"><small>Janet</small></span><b>+</b><span><img src="heroes/1204/round.png" alt="" onerror="this.remove()"><small>Eren</small></span></div><p>Area damage. Every hit leaves Graffiti, more enemies = faster.</p></div><div class="pc"><div class="pp"><span><img src="heroes/1105/round.png" alt="" onerror="this.remove()"><small>Daryl</small></span><b>+</b><span><img src="heroes/1106/round.png" alt="" onerror="this.remove()"><small>Claude</small></span></div><p>Tough pair: Daryl stays alive so Claude’s weaken stays on the enemy.</p></div></div>
+      <p class="cr">Tip from <b>Z – Syndicate [SYND]</b> (Jan 2026), reworded. Thanks!</p>
     </div>
   </section>
   <section>
-    <header><h2><span class="num">07</span>Diminishing returns · ATK or DEF?</h2>
-      <p class="muted" style="margin:0">The same % boost is worth less on a stat that's already high. Enter your numbers (base = white, bonus = green in the game) and see which gives the bigger real gain.</p></header>
+    <header><h2><span class="num">07</span>➕ ATK or DEF? · the "bigger pile" rule</h2></header>
     <div class="panel">
+      <div class="pile"><div><b>Small pile</b><div class="pbar"><i style="width:10%"></i><em style="width:10%"></em></div><small>100 + 10 = <b>+10%</b> 🎉</small></div>
+        <div><b>Big pile</b><div class="pbar"><i style="width:100%"></i><em style="width:1%"></em></div><small>1000 + 10 = <b>+1%</b> 😐</small></div></div>
+      <p class="muted" style="margin:8px 0 12px">The same boost does less on a stat you already have a lot of. Type your numbers from the hero's stat screen: <b>white = base</b>, <b>green = bonus</b>.</p>
       <div class="dr-in">
-        <label>Base ATK <input type="number" id="dr-ba" value="219"></label><label>Bonus ATK <input type="number" id="dr-xa" value="500"></label>
-        <label>Base DEF <input type="number" id="dr-bd" value="231"></label><label>Bonus DEF <input type="number" id="dr-xd" value="600"></label>
+        <label>ATK white <input type="number" id="dr-ba" value="219"></label><label>ATK green <input type="number" id="dr-xa" value="500"></label>
+        <label>DEF white <input type="number" id="dr-bd" value="231"></label><label>DEF green <input type="number" id="dr-xd" value="600"></label>
         <label>Boost % <input type="number" id="dr-p" value="15"></label></div>
       <div id="dr-out" class="dr-out"></div>
-      <p class="note" style="margin:8px 0 0">Defaults are the example from the tip (Rider base stats, 500 bonus ATK, 600 bonus DEF): DEF adds more raw points, but ATK gives the bigger % jump.</p>
-      <p class="cr" style="margin:10px 0 0;font-size:.78rem;color:var(--muted)">Source: <b>Z – Syndicate [SYND]</b> community tips (Jan 2026), reworded for this guide. Thanks!</p>
+      <p class="cr">Tip from <b>Z – Syndicate [SYND]</b> (Jan 2026), reworded. Thanks!</p>
     </div>
   </section>
   <section>
-    <header><h2><span class="num">08</span>Move-speed cuts · worth more than they look</h2></header>
+    <header><h2><span class="num">08</span>🐌 Slowing enemies · works better on fast ones</h2></header>
     <div class="panel">
-      <p>A speed cut works like Squad DMG Reduction: it removes more the faster the enemy already is. Example: base 150 speed, +7.5% hone → 161.25. Your 15% cut takes <b>22.5</b> off the base but <b>24.2</b> off the honed speed, and stacking more cuts compounds it.</p>
-      <ul class="tips" style="margin-top:8px">
-        <li><strong>Your own move speed still wins on its own</strong>: talents and hones give it 100% uptime, while most cuts need a rage skill or a proc.</li>
-        <li><strong>Run both.</strong> A speed-cut talent or transcend skill beats a small flat stat bump, because when it fires it decides the chase.</li>
-      </ul>
-      <p class="cr" style="margin:10px 0 0;font-size:.78rem;color:var(--muted)">Source: <b>Z – Syndicate [SYND]</b> community tips (May 2026), reworded for this guide. Thanks!</p>
+      <div class="slow">
+        <div><b>Normal enemy · 150 speed</b><div class="sbar"><i style="width:79%"></i><em style="width:14%">−22.5</em></div></div>
+        <div><b>Fast enemy · 161 speed</b><div class="sbar"><i style="width:85%"></i><em style="width:15%">−24.2</em></div></div>
+      </div>
+      <p class="muted" style="margin:8px 0 0">The same <b>15% slow</b> takes more speed off a faster enemy. Your own speed is still the better stat (it's always on), but a slow talent beats a tiny stat bump: when it hits, you win the chase. <b>Best: have both.</b></p>
+      <p class="cr">Tip from <b>Z – Syndicate [SYND]</b> (May 2026), reworded. Thanks!</p>
     </div>
   </section>
 </div>
@@ -508,11 +522,11 @@
   select(`infantry`);
   pickEnemy(`ranged`);
 
-  // [COMBAT CHANGE 2] diminishing returns: +p% of BASE added to (base + bonus)
+  // [COMBAT CHANGE 2b] ATK vs DEF: +p% of the white (base) number, measured against white + green
   function drCalc() { const v = id => +document.getElementById(id).value || 0, p = v(`dr-p`) / 100;
     const row = (n, b, x) => { const add = b * p, tot = b + x; return { n, add, tot, pct: tot ? add / tot * 100 : 0 }; };
     const r = [row(`ATK`, v(`dr-ba`), v(`dr-xa`)), row(`DEF`, v(`dr-bd`), v(`dr-xd`))], best = r[0].pct >= r[1].pct ? 0 : 1;
-    document.getElementById(`dr-out`).innerHTML = r.map((x, i) => `<div class="${i === best ? `win` : ``}"><b>+${v(`dr-p`)}% ${x.n}</b><br>+${x.add.toFixed(1)} points on ${x.tot.toLocaleString()} = <b>+${x.pct.toFixed(1)}%</b> real gain${i === best ? ` ✓ bigger` : ``}</div>`).join(``); }
+    document.getElementById(`dr-out`).innerHTML = r.map((x, i) => `<div class="${i === best ? `win` : ``}"><b>+${v(`dr-p`)}% ${x.n}</b> ${i === best ? `✅ better pick` : ``}<div class="pbar"><i style="width:${Math.min(100, x.tot / Math.max(r[0].tot + r[0].add, r[1].tot + r[1].add) * 100)}%"></i><em style="width:${x.add / Math.max(r[0].tot + r[0].add, r[1].tot + r[1].add) * 100}%"></em></div>+${x.add.toFixed(1)} on a pile of ${x.tot.toLocaleString()} = <b>+${x.pct.toFixed(1)}%</b> stronger</div>`).join(``); }
   [`dr-ba`, `dr-xa`, `dr-bd`, `dr-xd`, `dr-p`].forEach(id => document.getElementById(id).addEventListener(`input`, drCalc)); drCalc();
 </script>
 </body>

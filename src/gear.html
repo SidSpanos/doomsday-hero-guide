@@ -158,14 +158,37 @@
   .tic .troop-ic { width: 1.25em; height: 1.25em; object-fit: contain; margin: 0; }
   .pick .pl { display: inline-flex; align-items: center; justify-content: center; }
   .pick .tic { width: 22px; } .pick .tic .troop-ic { width: 22px; height: 22px; }
-  /* [GEAR CHANGE 8/9] rare hone + workshop order */
-  .htab { width: 100%; border-collapse: collapse; font-size: .85rem; } .htab td, .htab th { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line, #302840); }
-  .htab th { font: 700 .66rem/1.2 ui-monospace, monospace; text-transform: uppercase; color: var(--muted, #a098b0); }
-  .hdev { display: flex; flex-wrap: wrap; gap: 6px; font-size: .85rem; } .hdev span { background: #1e1e30; border-radius: 4px; padding: 4px 8px; } .hdev small { color: var(--muted, #a098b0); }
-  .hcols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; font-size: .85rem; } .hcols ol { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
-  .hcols .tt { display: block; } .tg { font: 800 .66rem/1 ui-monospace, monospace; padding: 2px 5px; border-radius: 3px; color: #111; }
-  .tg.s2 { background: #ff4d6d; } .tg.s1 { background: #ffb020; } .tg.a { background: #3ddc84; }
-  .wsteps { margin: 0; padding-left: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 4px 16px; font-size: .88rem; }
+  /* [GEAR CHANGE 8b/9b] picture sequences */
+  .hone, .wsorder { display: grid; gap: 10px; } .hh { margin: 10px 0 0; font-size: 1.15rem; } .hh:first-child { margin-top: 0; }
+  .kid { margin: 0; color: var(--muted, #a098b0); max-width: 80ch; } .kid b { color: var(--text, #e8e0f0); } .kid a { color: #8ab4f8; }
+  .cr { margin: 6px 0 0; font-size: .75rem; color: var(--muted, #a098b0); }
+  .hrole { display: flex; gap: 6px; flex-wrap: wrap; } .hrole button { padding: 8px 12px; border-radius: 6px; border: 1px solid var(--line-2, #5a5068); background: #1e1e30; color: var(--muted, #a098b0); font: 700 .85rem system-ui; cursor: pointer; }
+  .hrole button[aria-pressed="true"] { background: #ffd23f; color: #111; border-color: #ffd23f; }
+  .hseq { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .hst { width: 112px; text-align: center; display: grid; justify-items: center; gap: 4px; font-size: .78rem; line-height: 1.25; }
+  .hst .ic { position: relative; width: 72px; height: 72px; border-radius: 50%; border: 3px solid #ffd23f; background: #1e1e30; display: grid; place-items: center; }
+  .hst .ic svg { width: 44px; height: 44px; fill: none; stroke: #e8e0f0; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+  .hst .n { position: absolute; top: -6px; left: -6px; width: 26px; height: 26px; border-radius: 50%; background: #ffd23f; color: #111; font: 900 .9rem/26px system-ui; }
+  .hst b { font-size: .9rem; } .hst small { color: var(--muted, #a098b0); }
+  .hst.skip { opacity: .4; } .hst.skip .ic { border-color: #ff6b4a; border-style: dashed; } .hst.skip .n { background: #ff6b4a; color: #fff; }
+  .harr { font-size: 1.6rem; color: #ffd23f; padding-bottom: 34px; }
+  .tiers .hst .n { width: auto; padding: 0 6px; border-radius: 10px; font-size: .75rem; } .tiers .t-sp .ic { border-color: #ff4d6d; } .tiers .t-sp .n { background: #ff4d6d; color: #fff; }
+  .tiers .t-a .ic { border-color: #3ddc84; } .tiers .t-a .n { background: #3ddc84; }
+  .hshort { display: flex; gap: 12px; align-items: center; background: #13261b; border: 1px solid #3ddc84; border-radius: 8px; padding: 10px 14px; font-size: .88rem; } .hshort .big { font-size: 1.8rem; }
+  .hdevs { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+  .hdev { border-radius: 8px; padding: 10px; text-align: center; display: grid; justify-items: center; gap: 4px; background: #13261b; border: 2px solid #3ddc84; font-size: .8rem; }
+  .hdev.no { background: #2a1414; border-color: #ff6b4a; } .hdev svg { width: 40px; height: 40px; fill: none; stroke: #e8e0f0; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .hdev .yn { font: 900 1rem system-ui; color: #3ddc84; } .hdev.no .yn { color: #ff6b4a; } .hdev small { color: var(--muted, #a098b0); }
+  .aslot .ord { position: absolute; top: -4px; left: -4px; z-index: 2; width: 22px; height: 22px; border-radius: 50%; background: #ffd23f; color: #111; font: 900 .78rem/22px system-ui; text-align: center; } .aslot .ord.x { background: #ff6b4a; color: #fff; } .aslot .ring { position: relative; }
+  .wsl { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+  .wss { border: 1px solid var(--line-2, #5a5068); border-radius: 8px; padding: 8px; background: #161624; display: grid; gap: 6px; cursor: pointer; text-align: center; }
+  .wss.done { opacity: .45; } .wss.now { border: 2px solid #ffd23f; box-shadow: 0 0 0 3px #ffd23f33; }
+  .wss .top { display: flex; justify-content: space-between; font: 800 .8rem system-ui; } .wss .top i { font-style: normal; }
+  .wss .bars { display: flex; justify-content: center; align-items: stretch; gap: 8px; height: 96px; }
+  .wss .bar { width: 24px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; font: 700 .62rem/1 ui-monospace, monospace; color: var(--muted, #a098b0); height: 100%; }
+  .wss .bar i { display: block; width: 100%; border-radius: 3px 3px 0 0; background: #5a5068; }
+  .wss .bar.main i { background: #00ffcc; } .wss .bar.up i { box-shadow: 0 0 10px #ffd23f; outline: 2px solid #ffd23f; } .wss .bar.up { color: #ffd23f; }
+  .wss .bar .tic { font-size: .9rem; } .wss .lab { font-size: .72rem; line-height: 1.2; color: var(--text, #e8e0f0); }
 </style>
 </head>
 <body data-troop="infantry">
@@ -207,35 +230,21 @@
       <div class="aslot" data-arm="pants" style="left:78%;top:76%"><div class="ring"><svg viewBox="0 0 48 48"><path d="M14 6h20l2 36h-8l-4-22-4 22h-8z"/><path d="M14 12h20"/></svg></div><span class="lbl">Pants</span><select class="arar" aria-label="Item rarity"><option value="">— none</option><option value="green">Green</option><option value="blue">Blue</option><option value="purple">Purple</option><option value="red">Red</option><option value="gold">Gold</option></select></div>
     </div></div>
 
-    <!-- [GEAR CHANGE 8] Rare hone order, from Z - Syndicate [SYND] community tips (Sid OK'd republishing, 2026-12-09) -->
+    <!-- [GEAR CHANGE 8b] Rare hone order as pictures (Z - Syndicate [SYND] tips). Slot icons reuse the armament map's SVGs. -->
     <div class="panel hone">
-      <h2 style="margin:0 0 6px">Rare hone order</h2>
-      <h3 class="ws-h" style="margin-top:8px">Superb armaments · 5th slot</h3>
-      <table class="htab"><tr><th>Role</th><th>Order</th></tr>
-        <tr><td>Standard / Garrison / Tank Rally</td><td>Weapon → Chest → Pants → Helmet or Backpack → <s>Boots</s> (skip)</td></tr>
-        <tr><td>Counter / Flank Rally</td><td>Weapon → Chest → Pants → skip Boots, Helmet and Backpack</td></tr></table>
-      <p class="note" style="margin:8px 0 0">Rolled a <b>5% Squad DMG</b> or <b>5% Squad DMG Reduction</b> in the 5th slot? Then you can skip rare-honing the devices entirely.</p>
-      <h3 class="ws-h">Armament devices · rare hone?</h3>
-      <div class="hdev"><span>✅ EM Turret</span><span>✅ IE Augmenter</span><span>✅ War Drone</span><span>✅ Comms Radar</span><span title="Worth it only on a hero that heals every 6 s (e.g. Ethan): the Rage regen lines up">⛔ Optic Camo Net <small>(only for a 6-second healer like Ethan)</small></span></div>
-      <h3 class="ws-h">New superb sets · which slot first</h3>
-      <div class="hcols">
-        <div><b class="tt">🛡️ Infantry · Odysseus Returns</b>
-          <ol><li><span class="tg s2">S+</span> <b>Boots</b>: the War Drone debuff on 3 targets, 3 s on a 6 s timer (50% uptime)</li>
-          <li><span class="tg s1">S</span> <b>Weapon</b>: +9% Infantry Squad DMG. Lower than Ranged's 12%, but it boosts basic, skill and counter damage</li>
-          <li><span class="tg s1">S</span> <b>Vest</b>: +20% ATK and 15 Rage/s for 3 s every 6 s. <b>S+ with Cassius in garrison</b>: it lines up with his 3 s of continuous damage</li>
-          <li><span class="tg s1">S</span> <b>Pants</b> (rally / garrison; A for field): −8% skill DMG taken below 50% squad size</li>
-          <li><span class="tg a">A</span> <b>Helmet</b>: −8% Squad DMG taken, but only after you're hit</li>
-          <li><span class="tg a">A</span> <b>Backpack</b>: +20% ATK while Rage is over 50%</li></ol></div>
-        <div><b class="tt">🎯 Ranged · Section 9</b>
-          <ol><li><span class="tg s2">S+</span> <b>Boots</b>: the War Drone debuff on 3 targets, 50% uptime</li>
-          <li><span class="tg s1">S</span> <b>Weapon</b>: +12% AOE DMG (most Ranged rage skills are AOE in the field)</li>
-          <li><span class="tg s1">S</span> <b>Vest</b>: +20% ATK and 15 Rage/s, 50% uptime. Pairs with low-Rage procs (Sophie) and Rage regen (Louis)</li>
-          <li><span class="tg s1">S</span> <b>Pants</b>: +8% skill DMG when the target is below 50% squad size, an "execute" that also splashes nearby marches</li>
-          <li><span class="tg a">A</span> <b>Helmet</b>: −8% Squad DMG taken, but only after you're hit</li>
-          <li><span class="tg a">A</span> <b>Backpack</b>: +20% DEF while Rage is over 50%</li></ol></div>
-        <div><b class="tt">🏍️ Rider</b><p class="note" style="margin:6px 0 0">No new set covered yet.</p></div>
-      </div>
-      <p class="cr" style="margin:10px 0 0;font-size:.78rem;color:var(--muted)">Source: <b>Z – Syndicate [SYND]</b> community tips (Jan–Aug 2026); <a href="https://youtu.be/RUiwxI1oOeQ" target="_blank" rel="noopener" style="color:#8ab4f8">armament tier video</a>, reworded for this guide. Thanks!</p>
+      <h2 class="hh">🔨 Which piece to rare-hone first</h2>
+      <p class="kid">Every <b>Superb</b> armament has a <b>5th honing line</b>. Giving it a <b>rare hone</b> costs a lot, so do the pieces in this order. The numbers also show on the armament circle above.</p>
+      <div class="hrole" role="group" aria-label="Your role"><button type="button" data-hr="std" aria-pressed="true">🛡 Garrison / Tank rally</button><button type="button" data-hr="cfr" aria-pressed="false">⚡ Counter / Flank rally</button></div>
+      <div class="hseq" id="hseq"></div>
+      <div class="hshort"><span class="big">🎉</span><div><b>Lucky shortcut</b><br>Your 5th line rolled <b>5% Squad DMG</b> or <b>5% Squad DMG Reduction</b>? Then you can skip rare-honing the devices below.</div></div>
+
+      <h2 class="hh">📡 Devices: rare-hone or skip?</h2>
+      <div class="hdevs" id="hdevs"></div>
+
+      <h2 class="hh">✨ New Superb set: best special hone first</h2>
+      <p class="kid">The newest sets have a special hone on each piece. Get them in this order. This follows the troop you picked at the top (<b id="hset-t"></b>).</p>
+      <div class="hseq tiers" id="hset"></div>
+      <p class="cr">Tip from <b>Z – Syndicate [SYND]</b> (Jan–Aug 2026), reworded. Thanks!</p>
     </div>
   </div>
   <div id="gv-ws" hidden>
@@ -267,18 +276,13 @@
     <div class="ws-parts" id="ws-parts"></div>
     <p class="note" style="margin:10px 0 0">Parts listed are the Bourbon 1500's. Other parts show the same troop lines once you have them: check the green (helps) and red (cuts) lines in the game.</p>
 
-    <!-- [GEAR CHANGE 9] Workshop upgrade order + Roxaurell's cost worksheet, from Z - Syndicate [SYND] tips -->
+    <!-- [GEAR CHANGE 9b] Workshop upgrade order as a ladder with level bars (Z - Syndicate [SYND] tips) -->
     <div class="panel wsorder">
-      <h2 style="margin:0 0 6px">Upgrade order</h2>
-      <p class="note" style="margin:0 0 8px">The point is cost vs stats. Early levels are cheap, so leapfrog: push your main type, bring the others up, then go again.</p>
-      <ol class="wsteps">
-        <li>Every slot to <b>Tier 3</b></li><li><b>Main</b> troop type to <b>12</b></li><li>Other types to <b>6</b></li>
-        <li><b>Main</b> to <b>16</b></li><li>Others to <b>12</b></li><li><b>Main</b> to <b>22</b></li><li>Others to <b>16</b></li><li><b>Main</b> to max</li></ol>
-      <h3 class="ws-h">Cost planner</h3>
-      <p class="note" style="margin:0">Roxaurell's <a href="https://docs.google.com/spreadsheets/d/1RwdcPqraqtFPtlFNac4-7-cnEv4GjTLychsJ_iH0tYE/edit?usp=drivesdk" target="_blank" rel="noopener" style="color:#8ab4f8">Workshop data sheet</a>:
-        <b>File → Make a copy</b>, enter each device's current level as <b>X-Y</b> (level, then 1–5 sub-upgrades), then the level you're aiming for.
-        It shows the Blueprints, Premium Metal and High-Carbon Steel needed, plus the Firepower/Protection, ATK/DEF and Might gained (handy for hitting TC point caps).</p>
-      <p class="cr" style="margin:10px 0 0;font-size:.78rem;color:var(--muted)">Source: <b>Z – Syndicate [SYND]</b> community tips (Jan 2026); worksheet by <b>Roxaurell</b>, reworded for this guide. Thanks!</p>
+      <h2 class="hh">🪜 Upgrade order, step by step</h2>
+      <p class="kid">Early levels are cheap, so <b>take turns</b>: push your main troop a bit, then bring the other two up, then the main again. Tick a step when you've done it. The <b>glowing</b> bar is what that step upgrades.</p>
+      <div class="wsl" id="wsl"></div>
+      <p class="kid" style="margin-top:10px">📊 Want exact costs? Roxaurell's <a href="https://docs.google.com/spreadsheets/d/1RwdcPqraqtFPtlFNac4-7-cnEv4GjTLychsJ_iH0tYE/edit?usp=drivesdk" target="_blank" rel="noopener">Workshop sheet</a>: <b>File → Make a copy</b>, type each device's level as <b>level-step</b> (e.g. <b>12-3</b>) and the level you want. It shows the materials needed and the stats you gain.</p>
+      <p class="cr">Tip from <b>Z – Syndicate [SYND]</b> (Jan 2026), sheet by <b>Roxaurell</b>, reworded. Thanks!</p>
     </div>
   </div>
 
@@ -433,6 +437,57 @@
     (ARMI[t] = ARMI[t] || {})[k] = sel.value; if (!sel.value) delete ARMI[t][k]; try { localStorage.setItem(`dls-arm-items`, JSON.stringify(ARMI)); } catch (e) {} armItems(); }));
   document.querySelectorAll(`.apick`).forEach(b => b.addEventListener(`click`, () => { armPick(b.dataset.at); armItems(); }));
   { let a0 = `infantry`; try { a0 = localStorage.getItem(`dls-arm-focus`) || `infantry`; } catch (e) {} armPick(a0); armItems(); }
+
+  // [GEAR CHANGE 8b/9b] rare hone sequences + workshop ladder
+  (() => {
+    const svg = k => { const s = document.querySelector(`.aslot[data-arm="${k}"] svg`); return s ? s.outerHTML : ``; };
+    const NM = { pistol: `Weapon`, vest: `Chest`, pants: `Pants`, helmet: `Helmet`, backpack: `Backpack`, boots: `Boots` };
+    const st = (k, n, cls, sub) => `<div class="hst ${cls || ``}"><div class="ic">${svg(k)}<span class="n">${n}</span></div><b>${NM[k]}</b>${sub ? `<small>${sub}</small>` : ``}</div>`;
+    const ARR = `<span class="harr">➜</span>`;
+    const ORDER = { std: [[`pistol`, 1], [`vest`, 2], [`pants`, 3], [`helmet`, 4, `or Backpack`], [`backpack`, 4, `or Helmet`], [`boots`, `✕`, `skip`]],
+                    cfr: [[`pistol`, 1], [`vest`, 2], [`pants`, 3], [`helmet`, `✕`, `skip`], [`backpack`, `✕`, `skip`], [`boots`, `✕`, `skip`]] };
+    let role = `std`; try { role = localStorage.getItem(`dls-hone-role`) || `std`; } catch (e) {}
+    function seq() {
+      document.querySelectorAll(`[data-hr]`).forEach(b => b.setAttribute(`aria-pressed`, b.dataset.hr === role));
+      document.getElementById(`hseq`).innerHTML = ORDER[role].map(([k, n, sub]) => st(k, n, n === `✕` ? `skip` : ``, sub)).join(ARR);
+      document.querySelectorAll(`.aslot .ord`).forEach(e => e.remove());
+      ORDER[role].forEach(([k, n]) => { const r = document.querySelector(`.aslot[data-arm="${k}"] .ring`); if (r) r.insertAdjacentHTML(`beforeend`, `<span class="ord${n === `✕` ? ` x` : ``}">${n}</span>`); });
+    }
+    document.querySelectorAll(`[data-hr]`).forEach(b => b.addEventListener(`click`, () => { role = b.dataset.hr; try { localStorage.setItem(`dls-hone-role`, role); } catch (e) {} seq(); }));
+    const D = (p) => `<svg viewBox="0 0 48 48">${p}</svg>`;
+    const DEV = [[`EM Turret`, D(`<path d="M10 38h28M16 38v-8h16v8"/><path d="M18 30l2-10h8l2 10"/><path d="M28 22l12-6"/>`), 1],
+      [`IE Augmenter`, D(`<rect x="12" y="12" width="24" height="24" rx="3"/><path d="M18 6v6M24 6v6M30 6v6M18 36v6M24 36v6M30 36v6M6 18h6M6 30h6M36 18h6M36 30h6"/><path d="M20 26l4-6 4 6"/>`), 1],
+      [`War Drone`, D(`<path d="M16 24h16M24 18v12"/><circle cx="12" cy="14" r="5"/><circle cx="36" cy="14" r="5"/><circle cx="12" cy="34" r="5"/><circle cx="36" cy="34" r="5"/><path d="M15 17l6 5M33 17l-6 5M15 31l6-5M33 31l-6-5"/>`), 1],
+      [`Comms Radar`, D(`<path d="M10 34a18 18 0 0 1 28-22"/><path d="M16 30a10 10 0 0 1 14-12"/><circle cx="24" cy="26" r="3"/><path d="M24 29v12M18 41h12"/>`), 1],
+      [`Optic Camo Net`, D(`<path d="M8 12h32v24H8z"/><path d="M8 20h32M8 28h32M16 12v24M24 12v24M32 12v24"/>`), 0, `only on a hero who heals every 6 s, like Ethan`]];
+    document.getElementById(`hdevs`).innerHTML = DEV.map(([n, i, ok, why]) => `<div class="hdev${ok ? `` : ` no`}">${i}<b>${n}</b><span class="yn">${ok ? `✅ Hone it` : `⛔ Skip`}</span>${why ? `<small>${why}</small>` : ``}</div>`).join(``);
+    const SET = {
+      infantry: [[`boots`, `S+`, `Slows 3 enemies, half the time`], [`pistol`, `S`, `+9% damage for all your Infantry`], [`vest`, `S`, `+20% attack and faster rage, half the time (S+ with Cassius in garrison)`], [`pants`, `S`, `8% less skill damage when your squad is under half (rally / garrison)`], [`helmet`, `A`, `8% less damage, only after you get hit`], [`backpack`, `A`, `+20% attack while rage is over half`]],
+      ranged: [[`boots`, `S+`, `Slows 3 enemies, half the time`], [`pistol`, `S`, `+12% area damage`], [`vest`, `S`, `+20% attack and faster rage, half the time`], [`pants`, `S`, `+8% skill damage on enemies under half`], [`helmet`, `A`, `8% less damage, only after you get hit`], [`backpack`, `A`, `+20% defense while rage is over half`]],
+      rider: null };
+    const TN = { infantry: `🛡️ Infantry · Odysseus Returns`, ranged: `🎯 Ranged · Section 9`, rider: `🏍️ Rider` };
+    function set() { const t = (document.querySelector(`.apick[aria-pressed="true"]`) || {}).dataset?.at || `infantry`, s = SET[t];
+      document.getElementById(`hset-t`).textContent = TN[t];
+      document.getElementById(`hset`).innerHTML = s ? s.map(([k, tier, sub], i) => st(k, tier, tier === `S+` ? `t-sp` : tier === `A` ? `t-a` : ``, sub)).join(ARR) : `<p class="kid">No new Rider set in the tips yet.</p>`; }
+    document.querySelectorAll(`.apick`).forEach(b => b.addEventListener(`click`, () => setTimeout(set)));
+    seq(); set();
+    // workshop ladder
+    const TR = [[`infantry`, `🛡️`], [`rider`, `🏍️`], [`ranged`, `🎯`]];
+    const STEPS = [[`T3`, `T3`, `Every device to Tier 3`], [12, `T3`, `Main to 12`], [12, 6, `Others to 6`], [16, 6, `Main to 16`], [16, 12, `Others to 12`], [22, 12, `Main to 22`], [22, 16, `Others to 16`], [`MAX`, 16, `Main to max`]];
+    let done = []; try { done = JSON.parse(localStorage.getItem(`dls-ws-steps`) || `[]`); } catch (e) {}
+    const H = v => v === `T3` ? 10 : v === `MAX` ? 100 : Math.round(v / 26 * 100);
+    function lad() { let main = `infantry`; try { main = localStorage.getItem(`dls-gear-focus`) || `infantry`; } catch (e) {}
+      const now = STEPS.findIndex((_, i) => !done.includes(i));
+      document.getElementById(`wsl`).innerHTML = STEPS.map(([m, o, lab], i) => { const pm = i ? STEPS[i - 1][0] : null, po = i ? STEPS[i - 1][1] : null;
+        const bars = TR.map(([k, ic]) => { const isM = k === main, v = isM ? m : o, up = i === 0 || (isM ? pm !== m : po !== o);
+          return `<div class="bar${isM ? ` main` : ``}${up ? ` up` : ``}">${v}<i style="height:${Math.round(H(v) * .55)}px"></i><span class="tic" data-troopic="${k[0].toUpperCase() + k.slice(1)}">${ic}</span></div>`; }).join(``);
+        return `<div class="wss${done.includes(i) ? ` done` : ``}${i === now ? ` now` : ``}" data-ws="${i}"><div class="top"><span>${i + 1}</span><i>${done.includes(i) ? `✅` : i === now ? `👉` : `⬜`}</i></div><div class="bars">${bars}</div><div class="lab">${lab}</div></div>`; }).join(``);
+      if (window.dlsTroopIcons) try { dlsTroopIcons(); } catch (e) {} }
+    document.getElementById(`wsl`).addEventListener(`click`, e => { const c = e.target.closest(`[data-ws]`); if (!c) return; const i = +c.dataset.ws;
+      done = done.includes(i) ? done.filter(x => x !== i) : done.concat(i); try { localStorage.setItem(`dls-ws-steps`, JSON.stringify(done)); } catch (e) {} lad(); });
+    window.addEventListener(`storage`, e => { if (e.key === `dls-gear-focus`) lad(); });
+    lad();
+  })();
   /* [GEAR CHANGE 8/10] item rarity per slot, Green to Red: Main gear (dls-gear-items) and Workshop (dls-ws-items), each saved separately */
   [[`#gv-gear`, `dls-gear-items`], [`#gv-ws`, `dls-ws-items`]].forEach(([box, key]) => {
     let ITEMS = {}; try { ITEMS = JSON.parse(localStorage.getItem(key) || `{}`) || {}; } catch (e) {}
