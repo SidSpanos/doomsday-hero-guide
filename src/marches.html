@@ -63,6 +63,11 @@
   .tl { font: 700 .6rem/1 var(--mono); padding: 2px 4px; border-radius: 3px; border: 1px solid var(--line-2); color: var(--muted); } .tl.bad { border-color: var(--warn); color: var(--warn); }
   .effs { display: flex; flex-wrap: wrap; gap: 5px; } .eff { background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 7px; } .eff small { display: block; color: var(--muted); font-size: .7rem; }
   .tipline { color: var(--muted); } .tipline b { color: var(--text); }
+  /* [MARCHES CHANGE 6] */
+  div.seat { cursor: default; border: 1px solid var(--line-2); border-radius: 8px; } .seat .who { display: flex; gap: 10px; align-items: center; } .pickpic { position: relative; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; }
+  .pickpic i { position: absolute; right: -4px; bottom: -4px; width: 18px; height: 18px; border-radius: 50%; background: #ffd23f; color: #111; font: 900 .7rem/18px system-ui; font-style: normal; text-align: center; }
+  .pickpic:hover { outline: 2px solid #ffd23f; outline-offset: 2px; }
+  .hlink { cursor: pointer; text-decoration: underline dotted #ffffff66; text-underline-offset: 3px; } .hlink:hover { color: #ffd23f; text-decoration-color: currentColor; }
 </style>
 </head>
 <body>
@@ -251,9 +256,10 @@ function render() {
   $('checks').innerHTML = `<b>${w.length ? `⚠ ${w.length} lineup check${w.length > 1 ? 's' : ''} to review` : '✔ Lineup checks clear'}</b><span class="muted small">Checks all five marches for the same hero used twice, mixed troop types, gathering heroes in a battle march and T3 next to T5/T6.</span>${w.map(x => `<div class="warn-box">${esc(x)}</div>`).join('')}`;
   $('marches').innerHTML = M.map(m => {
     const p = m.primaryHeroId && BY.get(m.primaryHeroId), d = m.deputyHeroId && BY.get(m.deputyHeroId);
-    const seatBtn = (key, lab, col, h) => `<button type="button" class="seat" onclick="openPick(${m.march}, '${key}')"><span class="lab" style="color:${col}">${lab}</span>${h
-      ? `<span class="who">${pic(h)}<span><b>${esc(h.name)}</b>${window.dlsUse ? dlsUse(h.name) : ''}<br><span class="muted small">${esc(h.squadType)} · Lv ${h.level} · ${h.stars}★</span></span></span>`
-      : `<b>Select hero</b><span class="muted small">From your roster</span>`}</button>`;
+    /* [MARCHES CHANGE 6] portrait = change hero (opens the list); name = that hero's Roster page (site hero link) */
+    const seatBtn = (key, lab, col, h) => h
+      ? `<div class="seat"><span class="lab" style="color:${col}">${lab}</span><span class="who"><button type="button" class="pickpic" title="Change hero" onclick="openPick(${m.march}, '${key}')">${pic(h)}<i>⇄</i></button><span><b class="hlink" data-hero="${esc(h.gslug)}" title="Open ${esc(h.name)}'s page">${esc(h.name)}</b>${window.dlsUse ? dlsUse(h.name) : ''}<br><span class="muted small">${esc(h.squadType)} · Lv ${h.level} · ${h.stars}★</span></span></span></div>`
+      : `<button type="button" class="seat" onclick="openPick(${m.march}, '${key}')"><span class="lab" style="color:${col}">${lab}</span><b>Select hero</b><span class="muted small">From your roster</span></button>`;
     const pairLine = p && d ? (() => { const kp = DATA.pairs.find(x => (x.primaryHero === p.id && x.deputyHero === d.id) || (x.primaryHero === d.id && x.deputyHero === p.id));
       return `<div class="small">${kp ? `Known pair: <b>${esc(BY.get(kp.primaryHero).name)}</b> leads (${esc(kp.mode || '')}${kp.confidence === 'estimated' ? ', estimate' : kp.rating ? ', ' + esc(kp.rating) : ''}). ` : ''}${window.dlsPairBadges ? dlsPairBadges(p.name, d.name) : ''}</div>`; })() : '';
     return `<div class="card"><div class="row"><span class="num">0${m.march}</span><span><span class="caps">March ${m.march}</span><br><span class="muted small">${p ? esc(p.name) + (d ? ' + ' + esc(d.name) : '') : 'Choose a primary and deputy'}</span></span></div>

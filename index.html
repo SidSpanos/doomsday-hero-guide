@@ -16086,6 +16086,11 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   .tl { font: 700 .6rem/1 var(--mono); padding: 2px 4px; border-radius: 3px; border: 1px solid var(--line-2); color: var(--muted); } .tl.bad { border-color: var(--warn); color: var(--warn); }
   .effs { display: flex; flex-wrap: wrap; gap: 5px; } .eff { background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 7px; } .eff small { display: block; color: var(--muted); font-size: .7rem; }
   .tipline { color: var(--muted); } .tipline b { color: var(--text); }
+  /* [MARCHES CHANGE 6] */
+  div.seat { cursor: default; border: 1px solid var(--line-2); border-radius: 8px; } .seat .who { display: flex; gap: 10px; align-items: center; } .pickpic { position: relative; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; }
+  .pickpic i { position: absolute; right: -4px; bottom: -4px; width: 18px; height: 18px; border-radius: 50%; background: #ffd23f; color: #111; font: 900 .7rem/18px system-ui; font-style: normal; text-align: center; }
+  .pickpic:hover { outline: 2px solid #ffd23f; outline-offset: 2px; }
+  .hlink { cursor: pointer; text-decoration: underline dotted #ffffff66; text-underline-offset: 3px; } .hlink:hover { color: #ffd23f; text-decoration-color: currentColor; }
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
@@ -16564,9 +16569,10 @@ function render() {
   $(&#x27;checks&#x27;).innerHTML = `&lt;b&gt;${w.length ? `⚠ ${w.length} lineup check${w.length &gt; 1 ? &#x27;s&#x27; : &#x27;&#x27;} to review` : &#x27;✔ Lineup checks clear&#x27;}&lt;/b&gt;&lt;span class=&quot;muted small&quot;&gt;Checks all five marches for the same hero used twice, mixed troop types, gathering heroes in a battle march and T3 next to T5/T6.&lt;/span&gt;${w.map(x =&gt; `&lt;div class=&quot;warn-box&quot;&gt;${esc(x)}&lt;/div&gt;`).join(&#x27;&#x27;)}`;
   $(&#x27;marches&#x27;).innerHTML = M.map(m =&gt; {
     const p = m.primaryHeroId &amp;&amp; BY.get(m.primaryHeroId), d = m.deputyHeroId &amp;&amp; BY.get(m.deputyHeroId);
-    const seatBtn = (key, lab, col, h) =&gt; `&lt;button type=&quot;button&quot; class=&quot;seat&quot; onclick=&quot;openPick(${m.march}, &#x27;${key}&#x27;)&quot;&gt;&lt;span class=&quot;lab&quot; style=&quot;color:${col}&quot;&gt;${lab}&lt;/span&gt;${h
-      ? `&lt;span class=&quot;who&quot;&gt;${pic(h)}&lt;span&gt;&lt;b&gt;${esc(h.name)}&lt;/b&gt;${window.dlsUse ? dlsUse(h.name) : &#x27;&#x27;}&lt;br&gt;&lt;span class=&quot;muted small&quot;&gt;${esc(h.squadType)} · Lv ${h.level} · ${h.stars}★&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;`
-      : `&lt;b&gt;Select hero&lt;/b&gt;&lt;span class=&quot;muted small&quot;&gt;From your roster&lt;/span&gt;`}&lt;/button&gt;`;
+    /* [MARCHES CHANGE 6] portrait = change hero (opens the list); name = that hero&#x27;s Roster page (site hero link) */
+    const seatBtn = (key, lab, col, h) =&gt; h
+      ? `&lt;div class=&quot;seat&quot;&gt;&lt;span class=&quot;lab&quot; style=&quot;color:${col}&quot;&gt;${lab}&lt;/span&gt;&lt;span class=&quot;who&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;pickpic&quot; title=&quot;Change hero&quot; onclick=&quot;openPick(${m.march}, &#x27;${key}&#x27;)&quot;&gt;${pic(h)}&lt;i&gt;⇄&lt;/i&gt;&lt;/button&gt;&lt;span&gt;&lt;b class=&quot;hlink&quot; data-hero=&quot;${esc(h.gslug)}&quot; title=&quot;Open ${esc(h.name)}&#x27;s page&quot;&gt;${esc(h.name)}&lt;/b&gt;${window.dlsUse ? dlsUse(h.name) : &#x27;&#x27;}&lt;br&gt;&lt;span class=&quot;muted small&quot;&gt;${esc(h.squadType)} · Lv ${h.level} · ${h.stars}★&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/div&gt;`
+      : `&lt;button type=&quot;button&quot; class=&quot;seat&quot; onclick=&quot;openPick(${m.march}, &#x27;${key}&#x27;)&quot;&gt;&lt;span class=&quot;lab&quot; style=&quot;color:${col}&quot;&gt;${lab}&lt;/span&gt;&lt;b&gt;Select hero&lt;/b&gt;&lt;span class=&quot;muted small&quot;&gt;From your roster&lt;/span&gt;&lt;/button&gt;`;
     const pairLine = p &amp;&amp; d ? (() =&gt; { const kp = DATA.pairs.find(x =&gt; (x.primaryHero === p.id &amp;&amp; x.deputyHero === d.id) || (x.primaryHero === d.id &amp;&amp; x.deputyHero === p.id));
       return `&lt;div class=&quot;small&quot;&gt;${kp ? `Known pair: &lt;b&gt;${esc(BY.get(kp.primaryHero).name)}&lt;/b&gt; leads (${esc(kp.mode || &#x27;&#x27;)}${kp.confidence === &#x27;estimated&#x27; ? &#x27;, estimate&#x27; : kp.rating ? &#x27;, &#x27; + esc(kp.rating) : &#x27;&#x27;}). ` : &#x27;&#x27;}${window.dlsPairBadges ? dlsPairBadges(p.name, d.name) : &#x27;&#x27;}&lt;/div&gt;`; })() : &#x27;&#x27;;
     return `&lt;div class=&quot;card&quot;&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;num&quot;&gt;0${m.march}&lt;/span&gt;&lt;span&gt;&lt;span class=&quot;caps&quot;&gt;March ${m.march}&lt;/span&gt;&lt;br&gt;&lt;span class=&quot;muted small&quot;&gt;${p ? esc(p.name) + (d ? &#x27; + &#x27; + esc(d.name) : &#x27;&#x27;) : &#x27;Choose a primary and deputy&#x27;}&lt;/span&gt;&lt;/span&gt;&lt;/div&gt;
