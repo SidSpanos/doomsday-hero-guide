@@ -148,7 +148,21 @@ let M = read('dls-marches', null); if (!Array.isArray(M) || M.length !== 5) M = 
 const save = () => { try { localStorage.setItem('dls-marches', JSON.stringify(M)); } catch (e) {} };
 
 const economyHero = h => h.squadType === 'Gathering' || ECONOMY_NAMES.has(h.name.trim().toLowerCase()) || /gather|economy|resource/i.test(h.role);
-const strength = h => (TIER_STRENGTH[h.tier] ?? 1.5) + Math.min(h.level, 60) / 120 + h.stars / 24;
+/* [MARCHES CHANGE 8] tier = the Deep Dive tier score (window.DLS_THEORY, same 0-100 score Roster suggestions use; Arena top-10 use is already
+   inside it), scaled to 0-5. The compare data's old letter tier is only the fallback for a hero the tier list doesn't have. */
+let _TSC = null;
+function tierSc(sl) {
+  if (!_TSC) { _TSC = {}; const T = window.DLS_THEORY || {};
+    const RAW = Object.entries(T).map(([k, t]) => ({ k, t10: t.t10, U: t.U, A: t.A, Praw: 0.5 * t.P + 5 * (t.tw || 0) }));
+    if (RAW.length) { const span = q => { const v = RAW.map(h => h[q]); return [Math.min(...v), Math.max(...v)]; }, [pa, pb] = span('Praw'), [ua, ub] = span('U');
+      const fit = (x, a, b) => 1 + 9 * (x - a) / ((b - a) || 1);
+      RAW.forEach(h => h.raw = fit(h.Praw, pa, pb) * 5 + fit(h.U, ua, ub) * 3 + h.A * 2);
+      const TOP = Math.max(...RAW.map(h => h.raw)) || 1;
+      RAW.forEach(h => { let t = Math.round(h.raw / TOP * 100); if (h.t10 && t < 70) t = 70; _TSC[h.k] = t; }); } }
+  return _TSC[sl] != null ? _TSC[sl] : null;
+}
+const tierPart = h => { const t = tierSc(h.gslug); return t != null ? 5 * t / 100 : (TIER_STRENGTH[h.tier] ?? 1.5); };
+const strength = h => tierPart(h) + Math.min(h.level, 60) / 120 + h.stars / 24;
 const troopsMatch = (a, b) => a.squadType === b.squadType || !COMBAT.has(a.squadType) || !COMBAT.has(b.squadType);
 const pairTrust = p => (p.confidence === 'verified' || p.source === 'reviewed') ? TRUST.verified : (p.confidence === 'guide' || p.source === 'published') ? TRUST.guide : TRUST[p.source] ?? 1;
 const pairsForHero = id => DATA.pairs.filter(p => p.primaryHero === id || p.deputyHero === id).map(p => ({ p, partner: p.primaryHero === id ? p.deputyHero : p.primaryHero }));
@@ -192,7 +206,7 @@ function warnings() {
 const arenaUse = h => { const A = window.DLS_ARENA; return A && A.N ? (A.use[h.gslug] || 0) / A.N : 0; };
 const arenaPair = (l, d) => { const A = window.DLS_ARENA; return A && A.pairs ? (A.pairs[l.gslug + '|' + d.gslug] || 0) : 0; };
 const gamePair = (l, d) => Boolean(window.DLS_GAMEPAIRS && DLS_GAMEPAIRS[l.gslug + '|' + d.gslug]);
-const power = h => strength(h) + 2 * arenaUse(h);
+const power = h => strength(h) + (tierSc(h.gslug) != null ? 0 : 2 * arenaUse(h));   /* Arena use only when the tier score (which has it) is missing */
 function pairStrength(lead, deputy, p) {
   const proof = Math.min(arenaPair(lead, deputy) + 0.5 * arenaPair(deputy, lead), 5) * 0.4  /* [MARCHES CHANGE 5] reversed order counts half */ + (window.dlsPartner && dlsPartner(lead.gslug, deputy.gslug) ? 1.5 * dlsPartner(lead.gslug, deputy.gslug).w : 0)  /* [MARCHES CHANGE 7] partners on the heroes' pages: game lineup 1.5, exploration 1.05 */
     + (p ? (pairTrust(p) >= TRUST.verified ? 1.5 : pairTrust(p) >= TRUST.guide ? 1 : 0.3) : 0);
