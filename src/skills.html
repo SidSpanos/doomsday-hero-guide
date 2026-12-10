@@ -125,6 +125,7 @@
   .skrow { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; } .skwho { width: 74px; flex: none; font: 700 .58rem/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
   .skwho b { display: block; font: 600 .7rem/1.2 system-ui; letter-spacing: 0; text-transform: none; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .mski:not(.off).k-h { box-shadow: 0 0 8px #3ddc8488; } .mski:not(.off).k-z { box-shadow: 0 0 8px #ff6b4a88; } .mski:not(.off).k-d { box-shadow: 0 0 8px #5aa9ff88; }
+  .mski:not(.off).k-u { box-shadow: 0 0 8px #ffe04a88; }
   .mski.off { border-color: var(--line) !important; } .mski.off img { opacity: .35; filter: grayscale(.8); }
   .mtkey { display: flex; flex-wrap: wrap; gap: 10px; font-size: .74rem; color: var(--muted); } .mtkey i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
   .gcmp > * { min-width: 0; }
@@ -209,7 +210,7 @@
       </div>
       <p class="muted" id="mtt-note" style="font-size:.84rem"></p>
     </div>
-    <div class="mtkey"><span><i style="background:#3ddc84"></i>Healing / support skill that counts</span><span><i style="background:#ff6b4a"></i>Zombie-killing skill that counts</span><span><i style="background:#5aa9ff"></i>Survival skill that counts</span><span><i style="background:#555"></i>Dimmed = doesn't help in Memory Trip</span><span>½ = deputy's Rage skill at half strength</span></div>
+    <div class="mtkey"><span><i style="background:#3ddc84"></i>Healing / support skill that counts</span><span><i style="background:#ff6b4a"></i>Zombie-killing skill that counts</span><span><i style="background:#5aa9ff"></i>Survival skill that counts</span><span><i style="background:#ffe04a"></i>Counts, not in the score yet (speed, rage, troops…)</span><span><i style="background:#555"></i>Dimmed = only works in rallies, garrison, sieges or gathering</span><span>½ = deputy's Rage skill at half strength</span></div>
     <!-- [SKILLS] kiting tip -->
     <div class="disc kite"><span class="ic q4 kite-ic" data-icon="park-dong-wook"></span><div><b style="color:var(--text)">Kiting tip: Park Dong-wook.</b> His Crippling Blow gives <b>+35% Travel Speed for 10s after leaving a battle</b> (+50% once awakened), on top of +30% DMG to zombies and the Zombie Hunter tree. Hit a group, pull out before it surrounds you, let the heal tick, then go back in. The speed burst gets you out and back before the zombies catch up, so you lose fewer troops per stage. The score doesn't count this, so he can be worth more than his number here.</div></div>
     <div class="gline" id="mt-out"></div>
@@ -345,7 +346,7 @@
 2. All Squad HP (2)
 3. Fatal Attack: skill DMG to zombies +18% (4/4)
 4. Weakness Detection: basic-attack DMG to zombies +10% (4/4)
-5. Fill the rest of the tree (Total Destruction, Practical Experience, Perfect Policy, Spoils of Battle and the stars): they do nothing in Memory Trip, but Post-War Aid only opens once every other node is full
+5. Fill the rest of the tree (Total Destruction, Practical Experience, Perfect Policy, Spoils of Battle and the stars). Total Destruction is rally-only; the others don't add damage or healing, and Post-War Aid only opens once every other node is full
 6. Post-War Aid last: heals after each zombie kill, Heal Factor up to 1800 (6/6). Whole tree: 47 points`,
     sup: `Support tree for Memory Trip (leader only)
 1. Root: All Squad DEF (2), then All Squad ATK (2)
@@ -362,7 +363,7 @@ Skip: Planned Retreat (travel speed), Speed Limit (slows enemies' travel)`
     'Zombie Hunter': [[1, 2], [2, 2], [5, 4], [4, 4], [8, 2], [9, 3], [12, 5], [3, 2], [6, 4], [7, 4], [10, 2], [11, 2], [13, 5], [14, 6]],   // Post-War Aid opens only with every other node full
     'Support': [[1, 2], [3, 2], [7, 4], [2, 3], [6, 4], [5, 2], [4, 4], [10, 2], [12, 5], [11, 2], [13, 5]],
     'Support27': [[1, 2], [3, 2], [7, 4], [2, 3], [6, 4], [5, 2], [4, 4], [10, 2], [12, 4]] };   // the 27 points left after a full Zombie Hunter tree (74 - 47)
-  const MT_SKIP = { 'Zombie Hunter': 'Post-War Aid (the heal) only opens once every other node is full, so the whole tree is 47 points. Steps #1–#6 are the zombie DMG that counts first; Total Destruction (rallies), Practical Experience (no hero EXP in Memory Trip), Perfect Policy (stamina) and Spoils of Battle (loot) do nothing here and are only filled to unlock Post-War Aid.',
+  const MT_SKIP = { 'Zombie Hunter': 'Post-War Aid (the heal) only opens once every other node is full, so the whole tree is 47 points. Steps #1–#6 are the zombie DMG that counts first; Total Destruction is rally-only; Practical Experience (hero EXP), Perfect Policy (stamina) and Spoils of Battle (loot) don't add damage or healing. They're filled because Post-War Aid only opens once the rest of the tree is full.',
     'Support': 'Skip Planned Retreat and Speed Limit (travel speed only).',
     'Support27': 'For a leader that also has Zombie Hunter: a hero has 74 talent points, the full Zombie Hunter tree takes 47, these are the other 27. Recovery Pill (+10% healing) also boosts the deputy\'s heals and Post-War Aid.' };
   const _mtPop = {};
@@ -389,14 +390,22 @@ Skip: Planned Retreat (travel speed), Speed Limit (slows enemies' travel)`
       if (!nx.length) break; nx.sort((a, b) => b.v - a.v); beam = nx.slice(0, 150); }
     const best = (beam[0] || { sq: [] }).sq.sort((a, b) => b.score - a.score);
     // [SKILLS] skill icons with a hover / tap tooltip (L = leader's skill, D = deputy's; ½ = deputy's Rage skill at half)
-    const chip = u => { const k = u.s.hf || u.s.hpct || u.s.heff ? 'h' : u.s.zd || u.s.dmg ? 'z' : 'd', who = u.dep ? 'Deputy' : 'Leader', h = BY[u.dep ? r_A : r_L];
-      const tag = u.off ? 'Not used in Memory Trip' : k === 'h' ? 'Counts: healing / support' : k === 'z' ? 'Counts: zombie killing' : 'Counts: survival';
+    // [SKILLS · MT VERDICT] lit / dimmed comes from the build's Memory Trip verdict (s.mt): everything counts except rally-, garrison-,
+    // siege-, gathering-only or troop-type-target parts. A skill that counts but has no number the score reads yet is lit with a note.
+    const CATN = { zombie: 'zombie DMG', heal: 'healing', survive: 'survival', damage: 'damage', rage: 'rage', troops: 'more troops', utility: 'speed / EXP / control' };
+    const DROPN = { garrison: 'garrison', siege: 'sieges', rally: 'rallies', noncombat: 'gathering / non-combat', 'vs players': 'attacking player troop types' };
+    const chip = u => { const V = u.s.mt || { in: !u.off, cat: [], drop: [] }, cat = V.cat || [], who = u.dep ? 'Deputy' : 'Leader', h = BY[u.dep ? r_A : r_L];
+      const k = u.unscored ? (cat.includes('heal') ? 'h' : cat.includes('zombie') || cat.includes('damage') ? 'z' : cat.includes('survive') ? 'd' : 'u')
+        : u.s.hf || u.s.hpct || u.s.heff ? 'h' : u.s.zd || u.s.dmg ? 'z' : 'd';
+      const dropT = (V.drop || []).map(x => DROPN[x] || x).join(', ');
+      const tag = u.off ? `Not in Memory Trip: only works in ${dropT || 'nothing that applies here'}`
+        : `Counts in Memory Trip: ${cat.map(x => CATN[x] || x).join(', ') || 'yes'}${dropT ? ` (the ${dropT} part doesn't)` : ''}${u.unscored ? '\nNot in the score yet' : ''}`;
       return `<span class="mski k-${k}${u.off ? ' off' : ''}" tabindex="0" data-tip="${esc(`${u.s.name} · ${who}${h ? ` (${h.name})` : ''} · ${u.s.kind}${u.f < 1 && !u.off ? ' · half strength as deputy' : ''}\n${tag}\n⚔ Battle: ${u.s.text}${u.s.adv ? `\n🧭 Adventure: ${u.s.adv}` : ''}`)}"><img loading="lazy" src="${u.s.icon}" alt="${esc(u.s.name)}" onerror="this.style.visibility='hidden'">${u.off ? '' : `<b>${u.f < 1 ? '½' : '✓'}</b>`}</span>`; };
     // [SKILLS · MT] two rows: every skill of the leader, then every skill of the deputy; the ones that count are lit, the rest dimmed
     const skRows = r => [[r.L, false], [r.A, true]].map(([sl, dep]) => { const h = BY[sl]; if (!h) return '';
       const used = new Map(r.used.filter(u => u.dep === dep).map(u => [u.s, u]));
       r_L = r.L; r_A = r.A;
-      return `<div class="skrow"><span class="skwho">${dep ? 'Deputy' : 'Leader'}<b>${hl(sl, h.name)}</b></span>${h.skills.map(sk => chip(used.get(sk) || { s: sk, dep, f: 1, off: true })).join('')}</div>`; }).join('');
+      return `<div class="skrow"><span class="skwho">${dep ? 'Deputy' : 'Leader'}<b>${hl(sl, h.name)}</b></span>${h.skills.map(sk => chip(used.get(sk) || { s: sk, dep, f: 1, off: !(sk.mt && sk.mt.in), unscored: !!(sk.mt && sk.mt.in) })).join('')}</div>`; }).join('');
     let r_L = '', r_A = '';
     // [SKILLS · MT VS] compact cards like the Roster: suggestion on the left, your own lineup on the right (pickers + green ▲ on the better number)
     let VS = []; try { VS = JSON.parse(localStorage.getItem('dls-mt-vs') || '[]') || []; } catch (e) {}

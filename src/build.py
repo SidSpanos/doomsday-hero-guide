@@ -262,6 +262,50 @@ def _farm_marches():
     boost = [ids.get(str(c[cid]['icons']['iconId'])) for cid, _ in FARM_BOOST]
     SUP = {'name': 'Recovery Pill', 'icon': 'talents/icon_talent_cure_2.png', 'text': 'Healing +10% (Support tree)'}
     return {'SUP': SUP, 'H': H, 'BS': boost, 'B': [one(cid, keys) for cid, keys in FARM_BOOST], 'L': out, 'T': [{'name': n, 'icon': f'talents/icon_talent_{i}_2.png', 'text': t} for n, i, t in FARM_TALENTS]}
+# [BUILD CHANGE 42] Memory Trip verdict per skill (Sid, 2026-12-10): everything applies EXCEPT what a skill limits to rallies, garrison,
+# sieges, non-combat (gathering, load, construction, stamina) or troop-type targets (zombies have no troop type). Clause level:
+# a leading 'During Rallies, / When garrisoning,' covers the sentence, a trailing condition covers its own clause, 'not in a rally' is no condition.
+_MT_NEG=r"\bnot (in a rally|rallying|garrison(ed|ing)?|in a garrison|during (a )?siege)|(aren't|isn't|are not|is not) (rallying|garrison(ed|ing)?|in a rally)|\bexcept\b|outside (of )?(a )?(rall|garrison)"
+def _mt_cond(t):
+    s=t.lower()
+    if re.search(_MT_NEG,s): return ''
+    if re.search(r'garrison',s): return 'garrison'
+    if re.search(r'\bsiege|lookout tower',s): return 'siege'
+    if re.search(r'rally capacity',s): return 'rally'
+    if re.search(r'\brall(y|ies|ying)\b',s): return 'rally'
+    if re.search(r'\b(to|from|against) (infantry|rider|ranged|engine) squads|vs (infantry|rider|ranged)',s): return 'vs players'
+    if re.search(r'\bgather|resource node|resources? (raided|when)|shelter construction|stamina',s): return 'noncombat'
+    return ''
+def _mt_noncombat(cl):
+    s=cl.lower()
+    return bool(re.search(r'gathering speed|squad load|\bload\b|more resources|resource pack|construction speed|stamina',s)) and not re.search(r'\bhp\b|\bdef\b|\batk\b|dmg|damage|heal|squad capacity|travel speed',s)
+def _mt_cats(sen):
+    s=sen.lower(); out=set()
+    if 'zombie' in s or 'hivemind' in s: out.add('zombie')
+    if re.search(r'\bheal|recover|lightly wounded|healing',s): out.add('heal')
+    if re.search(r'(dmg|damage) (taken|received)|shield|\bdef\b|\bhp\b|block|immun|removes? debuff|dodge|heavily wounded',s): out.add('survive')
+    if re.search(r'\bdmg\b|damage|\batk\b|lethality|crit|damage factor|basic attack|body weapon',s): out.add('damage')
+    if re.search(r'\brage\b',s): out.add('rage')
+    if re.search(r'squad capacity',s): out.add('troops')
+    if re.search(r'travel speed|\bslow|stun|silence|taunt|\bexp\b|cooldown|speed',s): out.add('utility')
+    return out
+def _mt_parts(effect):
+    out=[]
+    for sen in [x.strip() for x in re.split(r'(?<=\.)\s+',effect) if x.strip()]:
+        lead=re.match(r'^((during|when|while|if|after|before)[^,]{0,80}),\s*(.*)$',sen,re.I)
+        lc=_mt_cond(lead.group(1)) if lead else ''
+        body=lead.group(3) if lead else sen
+        # clauses: ", and " / " and increases|reduces|deals" / ";"
+        cls=[x for x in re.split(r',\s*and\s+|;\s*|\s+and\s+(?=(increases|reduces|deals|grants|gives|heals|recovers)\b)',body) if x and x not in ('increases','reduces','deals','grants','gives','heals','recovers')]
+        for i,cl in enumerate(cls):
+            w=lc or _mt_cond(cl)
+            if not w and _mt_noncombat(cl): w='noncombat'
+            out.append((w,cl))
+    return out
+def _mt_verdict(effect):
+    P = _mt_parts(effect.split(' Unlocks at')[0]); live = [cl for w, cl in P if not w]; drop = sorted({w for w, cl in P if w})
+    cs = set().union(*[_mt_cats(cl) for cl in live]) if live else set()
+    return {'in': bool(cs), 'cat': sorted(cs), 'drop': drop}
 def _skills():  # [BUILD CHANGE 31] every Elite/Legendary skill with parsed numbers (max level) for the Skill list + Memory Trip builder
     c = json.load(open(srcf('data/compare-data.json'), encoding='utf-8'))['heroes']
     T = json.load(open(srcf('data/talents.json'), encoding='utf-8')); tal, trees = T['heroTrees'], T['trees']
@@ -290,7 +334,7 @@ def _skills():  # [BUILD CHANGE 31] every Elite/Legendary skill with parsed numb
             ctx = ws[0] if ws and all(w and w == ws[0] for w in ws) else 'siege' if lo.startswith('during siege') else 'pvp' if re.search(r'defeats? (enemy )?squads', lo) else 'zombie' if 'zombie' in lo else 'any'
             hs = (HJ.get(gid) or {}).get('skills') or []; grp = hs[POS[k]].get('group') if k in POS and POS[k] < len(hs) else None; av = A.get(str(grp)) or {}
             d = {'k': k, 'adv': av.get('adv') or '', 'adv_lv': av.get('adv_lv') or [], 'kind': x.get('type', ''), 'name': x['name'], 'icon': f'heroes/{gid}/{files.get(k, "skill_1_active")}.png', 'text': txt, 'ctx': ctx,
-                 'hf': 0, 'hpct': 0, 'heff': 0, 'zd': 0, 'dr': 0, 'sh': 0, 'rage': 0, 'dmg': 0, 'cl': 1 if 'removes debuff' in lo else 0}
+                 'hf': 0, 'hpct': 0, 'heff': 0, 'zd': 0, 'dr': 0, 'sh': 0, 'rage': 0, 'dmg': 0, 'cl': 1 if 'removes debuff' in lo else 0, 'mt': _mt_verdict(x['effect'])}
             nb = sum(1 for cp in comps if cp['kind'] == 'DMG bonus')
             for cp, w in zip(comps, ws):
                 if w and ctx not in ('garrison', 'siege', 'rally'): d['part'] = w; continue   # that number only works in garrison / siege / rally
@@ -570,7 +614,7 @@ def _mt_plans(st):
         tid = byname[tn]; plan = [(tid, i, p) for i, p in MT_PLANS[tn]] + ([(byname['Support'], i, p) for i, p in MT_PLANS['Support27']] if both else [])
         tids = [tid] + ([byname['Support']] if both else [])
         out['mt-' + slug] = {'id': 'mt-' + slug, 'guide': True, 'name': 'Memory Trip',
-            'text': f"Built by this guide for Memory Trip (zombie killing with healing, leader only): {tn} tree. " + (("Uses all 74 talent points: Zombie Hunter full (47), then 27 into Support for Recovery Pill (+10% healing, which also boosts the deputy's heals), Blazing Rage, Special Defense and Surging Rage. " if both else "") + "Zombie DMG first (Fatal Attack, Weakness Detection). Post-War Aid, which heals after every zombie kill, only opens once every other node in the tree is full, so the rest of the tree is filled on the way (47 points): Total Destruction, Practical Experience, Perfect Policy and Spoils of Battle do nothing in Memory Trip and are only there to unlock it." if tn == 'Zombie Hunter' else "Healing received +10% first, then skill-DMG cuts and Rage for more skill casts. Skip the travel-speed talents."),
+            'text': f"Built by this guide for Memory Trip (zombie killing with healing, leader only): {tn} tree. " + (("Uses all 74 talent points: Zombie Hunter full (47), then 27 into Support for Recovery Pill (+10% healing, which also boosts the deputy's heals), Blazing Rage, Special Defense and Surging Rage. " if both else "") + "Zombie DMG first (Fatal Attack, Weakness Detection). Post-War Aid, which heals after every zombie kill, only opens once every other node in the tree is full, so the rest of the tree is filled on the way (47 points): Total Destruction is rally-only; Practical Experience (hero EXP), Perfect Policy (stamina) and Spoils of Battle (loot) don't add damage or healing and are there to unlock it." if tn == 'Zombie Hunter' else "Healing received +10% first, then skill-DMG cuts and Rage for more skill casts. Skip the travel-speed talents."),
             'trees': tids, 'targets': [{'tree': t, 'talent': i, 'points': p} for t, i, p in plan],
             'path': {str(t): [i for t2, i, _ in plan if t2 == t] for t in tids}, 'order': [[t, i, p] for t, i, p in plan], 'points': sum(p for _, _, p in plan)}
     return out
