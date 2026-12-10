@@ -459,6 +459,7 @@ Skip: Planned Retreat (travel speed), Speed Limit (slows enemies' travel)`
     q.addEventListener('keydown', e => { if (e.key === 'Escape') mpClose(); if (e.key === 'Enter') { const b = [...mpPop.querySelectorAll('.hp-it')].find(x => !x.hidden && x.dataset.mp); if (b) { const k = mpKey; mpClose(); mpSet(k, b.dataset.mp); } } }); }
   document.addEventListener('click', e => { const it = e.target.closest('.hp-it'); if (it && mpPop) { const k = mpKey; mpClose(); mpSet(k, it.dataset.mp); return; }
     const b = e.target.closest('[data-mtpick]'); if (b) { if (mpKey === b.dataset.mtpick) mpClose(); else mpOpen(b); return; } if (mpPop && !e.target.closest('.hp-pop')) mpClose(); });
+  window.addEventListener('storage', e => { if (e.key === 'dls-mt-vs' || (e.key === 'dls-skills-view' && e.newValue === 'mt')) { try { const x = JSON.parse(localStorage.getItem('dls-mt-troops') || 'null'); if (x && [3, 4, 5].includes(x.n)) MTN = x.n; } catch (er) {} document.querySelectorAll('[data-mtn]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.mtn === MTN ? 'true' : 'false')); view('mt'); } });   // [SKILLS · MT] lineup sent from Lineup Builder
   window.addEventListener('storage', e => { if (e.key === 'dls-owned') { try { owned = new Set(JSON.parse(e.newValue || '[]')); } catch (er) {} listRender(); if (!document.getElementById('v-mt').hidden) mtRender(); } });
   document.querySelectorAll('[data-icon]').forEach(el => { if (window.dlsImg) el.innerHTML = dlsImg(el.dataset.icon, ''); });
 

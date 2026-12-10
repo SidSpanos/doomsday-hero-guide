@@ -84,7 +84,7 @@
     <b>Fill empty marches for me</b>
     <span class="muted small">Fills the empty marches with the strongest same-troop pairs you own, strongest first (March 1 gets the best). Each pair is scored on tier, level, stars, how often top Arena players use the heroes and the pair, and whether it's a game or guide lineup. The lead counts more than the deputy. Gathering heroes are left out. Marches you already set stay as they are.</span>
     <span class="small" style="border:1px dashed #ffe04a;border-radius:6px;padding:6px 9px;color:#ffe04a">* The score is an estimate. It can't see gear, talents you've spent or base stats, and the Arena data is a snapshot of top players. Use it as a starting point, not a rule. Pending testing, research &amp; player input.</span>
-    <div class="row"><button type="button" class="pri" onclick="doFill()">✨ Auto-fill from my roster</button><button type="button" onclick="clearAll()">🗑 Clear all</button></div>
+    <div class="row"><button type="button" class="pri" onclick="doFill()">✨ Auto-fill from my roster</button><button type="button" onclick="clearAll()">🗑 Clear all</button><button type="button" onclick="sendMT()" title="Puts these marches into Deep Dive → Skills & Memory Trip as your lineup">🧟 Send to Memory Trip</button><span id="mtmsg" class="small amber"></span></div>
     <span class="amber small" id="emptyNote" hidden>No heroes yet: tick the ones you own in Roster (or set levels in Compare) first.</span>
   </div>
   <div class="card">
@@ -343,6 +343,16 @@ const update = (n, patch) => { M = M.map(m => m.march === n ? { ...m, ...patch }
 const setTier = (n, t) => update(n, { troopTier: t });
 function allTier(t) { M = M.map(m => ({ ...m, troopTier: t })); save(); render(); }
 function doFill() { if (!MINE.length) { render(); return; } M = autoFill(M, MINE); save(); render(); }
+/* [MARCHES CHANGE 9] send this lineup to Deep Dive -> Memory Trip ("your lineup" side, dls-mt-vs = [[leader slug, deputy slug], ...]) */
+function sendMT() {
+  const V = M.map(m => [(BY.get(m.primaryHeroId) || {}).gslug || '', (BY.get(m.deputyHeroId) || {}).gslug || '']).filter(q => q[0] || q[1]);
+  if (!V.length) { $('mtmsg').textContent = 'Pick at least one hero first.'; return; }
+  try { const T = JSON.parse(localStorage.getItem('dls-mt-troops') || 'null') || {}; if (V.length >= 3) { T.n = Math.min(5, V.length); localStorage.setItem('dls-mt-troops', JSON.stringify(T)); }
+    localStorage.setItem('dls-mt-vs', JSON.stringify(V.slice(0, 5)));   // after the march count: Memory Trip re-renders on this one
+    localStorage.setItem('dls-skills-view', 'mt'); } catch (e) {}
+  $('mtmsg').textContent = `Sent ${Math.min(5, V.length)} march${V.length > 1 ? 'es' : ''} to Memory Trip.`;
+  if (window.parent !== window) window.parent.postMessage({ dlsGoto: 'skills' }, '*');
+}
 function clearAll() { M = emptyMarches(); save(); render(); }
 
 let PK = null;

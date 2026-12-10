@@ -804,6 +804,8 @@ page = f'''<!DOCTYPE html>
     if ('dlsRouteSub' in d && k === CUR) {{ SUB = d.dlsRouteSub || ''; setHash(false); }}
     if (d.dlsShare) {{ if (k === CUR) {{ SUB = String(d.dlsShare); setHash(false); }} copyLink(linkFor(k, d.dlsShare)); }}
   }});
+  // [BUILD CHANGE 41] a page asks to open another tab (e.g. Lineup Builder -> Memory Trip)
+  window.addEventListener('message', e => {{ const g = e.data && e.data.dlsGoto; if (g && {json.dumps([t[0] for t in TABS])}.includes(g)) show(g); }});
   // Hero name clicked on any tab -> Roster tab, open that hero's sheet
   window.addEventListener('message', e => {{
     const f = e.data && e.data.dlsOpenSheet; if (!f) return;

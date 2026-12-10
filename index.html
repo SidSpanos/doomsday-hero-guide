@@ -10997,6 +10997,7 @@ Skip: Planned Retreat (travel speed), Speed Limit (slows enemies&#x27; travel)`
     q.addEventListener(&#x27;keydown&#x27;, e =&gt; { if (e.key === &#x27;Escape&#x27;) mpClose(); if (e.key === &#x27;Enter&#x27;) { const b = [...mpPop.querySelectorAll(&#x27;.hp-it&#x27;)].find(x =&gt; !x.hidden &amp;&amp; x.dataset.mp); if (b) { const k = mpKey; mpClose(); mpSet(k, b.dataset.mp); } } }); }
   document.addEventListener(&#x27;click&#x27;, e =&gt; { const it = e.target.closest(&#x27;.hp-it&#x27;); if (it &amp;&amp; mpPop) { const k = mpKey; mpClose(); mpSet(k, it.dataset.mp); return; }
     const b = e.target.closest(&#x27;[data-mtpick]&#x27;); if (b) { if (mpKey === b.dataset.mtpick) mpClose(); else mpOpen(b); return; } if (mpPop &amp;&amp; !e.target.closest(&#x27;.hp-pop&#x27;)) mpClose(); });
+  window.addEventListener(&#x27;storage&#x27;, e =&gt; { if (e.key === &#x27;dls-mt-vs&#x27; || (e.key === &#x27;dls-skills-view&#x27; &amp;&amp; e.newValue === &#x27;mt&#x27;)) { try { const x = JSON.parse(localStorage.getItem(&#x27;dls-mt-troops&#x27;) || &#x27;null&#x27;); if (x &amp;&amp; [3, 4, 5].includes(x.n)) MTN = x.n; } catch (er) {} document.querySelectorAll(&#x27;[data-mtn]&#x27;).forEach(b =&gt; b.setAttribute(&#x27;aria-pressed&#x27;, +b.dataset.mtn === MTN ? &#x27;true&#x27; : &#x27;false&#x27;)); view(&#x27;mt&#x27;); } });   // [SKILLS · MT] lineup sent from Lineup Builder
   window.addEventListener(&#x27;storage&#x27;, e =&gt; { if (e.key === &#x27;dls-owned&#x27;) { try { owned = new Set(JSON.parse(e.newValue || &#x27;[]&#x27;)); } catch (er) {} listRender(); if (!document.getElementById(&#x27;v-mt&#x27;).hidden) mtRender(); } });
   document.querySelectorAll(&#x27;[data-icon]&#x27;).forEach(el =&gt; { if (window.dlsImg) el.innerHTML = dlsImg(el.dataset.icon, &#x27;&#x27;); });
 
@@ -16155,7 +16156,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     &lt;b&gt;Fill empty marches for me&lt;/b&gt;
     &lt;span class=&quot;muted small&quot;&gt;Fills the empty marches with the strongest same-troop pairs you own, strongest first (March 1 gets the best). Each pair is scored on tier, level, stars, how often top Arena players use the heroes and the pair, and whether it&#x27;s a game or guide lineup. The lead counts more than the deputy. Gathering heroes are left out. Marches you already set stay as they are.&lt;/span&gt;
     &lt;span class=&quot;small&quot; style=&quot;border:1px dashed #ffe04a;border-radius:6px;padding:6px 9px;color:#ffe04a&quot;&gt;* The score is an estimate. It can&#x27;t see gear, talents you&#x27;ve spent or base stats, and the Arena data is a snapshot of top players. Use it as a starting point, not a rule. Pending testing, research &amp;amp; player input.&lt;/span&gt;
-    &lt;div class=&quot;row&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;pri&quot; onclick=&quot;doFill()&quot;&gt;✨ Auto-fill from my roster&lt;/button&gt;&lt;button type=&quot;button&quot; onclick=&quot;clearAll()&quot;&gt;🗑 Clear all&lt;/button&gt;&lt;/div&gt;
+    &lt;div class=&quot;row&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;pri&quot; onclick=&quot;doFill()&quot;&gt;✨ Auto-fill from my roster&lt;/button&gt;&lt;button type=&quot;button&quot; onclick=&quot;clearAll()&quot;&gt;🗑 Clear all&lt;/button&gt;&lt;button type=&quot;button&quot; onclick=&quot;sendMT()&quot; title=&quot;Puts these marches into Deep Dive → Skills &amp; Memory Trip as your lineup&quot;&gt;🧟 Send to Memory Trip&lt;/button&gt;&lt;span id=&quot;mtmsg&quot; class=&quot;small amber&quot;&gt;&lt;/span&gt;&lt;/div&gt;
     &lt;span class=&quot;amber small&quot; id=&quot;emptyNote&quot; hidden&gt;No heroes yet: tick the ones you own in Roster (or set levels in Compare) first.&lt;/span&gt;
   &lt;/div&gt;
   &lt;div class=&quot;card&quot;&gt;
@@ -16704,6 +16705,16 @@ const update = (n, patch) =&gt; { M = M.map(m =&gt; m.march === n ? { ...m, ...p
 const setTier = (n, t) =&gt; update(n, { troopTier: t });
 function allTier(t) { M = M.map(m =&gt; ({ ...m, troopTier: t })); save(); render(); }
 function doFill() { if (!MINE.length) { render(); return; } M = autoFill(M, MINE); save(); render(); }
+/* [MARCHES CHANGE 9] send this lineup to Deep Dive -&gt; Memory Trip (&quot;your lineup&quot; side, dls-mt-vs = [[leader slug, deputy slug], ...]) */
+function sendMT() {
+  const V = M.map(m =&gt; [(BY.get(m.primaryHeroId) || {}).gslug || &#x27;&#x27;, (BY.get(m.deputyHeroId) || {}).gslug || &#x27;&#x27;]).filter(q =&gt; q[0] || q[1]);
+  if (!V.length) { $(&#x27;mtmsg&#x27;).textContent = &#x27;Pick at least one hero first.&#x27;; return; }
+  try { const T = JSON.parse(localStorage.getItem(&#x27;dls-mt-troops&#x27;) || &#x27;null&#x27;) || {}; if (V.length &gt;= 3) { T.n = Math.min(5, V.length); localStorage.setItem(&#x27;dls-mt-troops&#x27;, JSON.stringify(T)); }
+    localStorage.setItem(&#x27;dls-mt-vs&#x27;, JSON.stringify(V.slice(0, 5)));   // after the march count: Memory Trip re-renders on this one
+    localStorage.setItem(&#x27;dls-skills-view&#x27;, &#x27;mt&#x27;); } catch (e) {}
+  $(&#x27;mtmsg&#x27;).textContent = `Sent ${Math.min(5, V.length)} march${V.length &gt; 1 ? &#x27;es&#x27; : &#x27;&#x27;} to Memory Trip.`;
+  if (window.parent !== window) window.parent.postMessage({ dlsGoto: &#x27;skills&#x27; }, &#x27;*&#x27;);
+}
 function clearAll() { M = emptyMarches(); save(); render(); }
 
 let PK = null;
@@ -19873,6 +19884,8 @@ window.dlsTalentTree = function (cfg) {
     if ('dlsRouteSub' in d && k === CUR) { SUB = d.dlsRouteSub || ''; setHash(false); }
     if (d.dlsShare) { if (k === CUR) { SUB = String(d.dlsShare); setHash(false); } copyLink(linkFor(k, d.dlsShare)); }
   });
+  // [BUILD CHANGE 41] a page asks to open another tab (e.g. Lineup Builder -> Memory Trip)
+  window.addEventListener('message', e => { const g = e.data && e.data.dlsGoto; if (g && ["gear", "f2p", "p2plin", "roles", "rules", "combat", "field", "zombies", "farming", "pverally", "waterwar", "bounty", "leaders", "costs", "raids", "skills", "tiers", "mbeasts", "rank", "p2w", "legends", "meta", "compare", "marches", "roster"].includes(g)) show(g); });
   // Hero name clicked on any tab -> Roster tab, open that hero's sheet
   window.addEventListener('message', e => {
     const f = e.data && e.data.dlsOpenSheet; if (!f) return;
