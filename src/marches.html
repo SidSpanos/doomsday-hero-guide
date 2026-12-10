@@ -194,7 +194,7 @@ const arenaPair = (l, d) => { const A = window.DLS_ARENA; return A && A.pairs ? 
 const gamePair = (l, d) => Boolean(window.DLS_GAMEPAIRS && DLS_GAMEPAIRS[l.gslug + '|' + d.gslug]);
 const power = h => strength(h) + 2 * arenaUse(h);
 function pairStrength(lead, deputy, p) {
-  const proof = Math.min(arenaPair(lead, deputy) + 0.5 * arenaPair(deputy, lead), 5) * 0.4  /* [MARCHES CHANGE 5] reversed order counts half */ + (gamePair(lead, deputy) ? 1 : 0)
+  const proof = Math.min(arenaPair(lead, deputy) + 0.5 * arenaPair(deputy, lead), 5) * 0.4  /* [MARCHES CHANGE 5] reversed order counts half */ + (window.dlsPartner && dlsPartner(lead.gslug, deputy.gslug) ? 1.5 * dlsPartner(lead.gslug, deputy.gslug).w : 0)  /* [MARCHES CHANGE 7] partners on the heroes' pages: game lineup 1.5, exploration 1.05 */
     + (p ? (pairTrust(p) >= TRUST.verified ? 1.5 : pairTrust(p) >= TRUST.guide ? 1 : 0.3) : 0);
   return 1.25 * power(lead) + power(deputy) + proof;
 }

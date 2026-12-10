@@ -106,6 +106,18 @@ def _gamepairs():
         a, b = ids.get(str(l['leader'])), ids.get(str(l['assistant']))
         if a and b: out.setdefault(a + '|' + b, []).append(l['name'])
     return out
+def _partners():  # [BUILD CHANGE 40] partners shown on each hero's page: the game's lineups (either seat) and exploration partners
+    ids = _ids(); names = {h['id']: h['name'] for h in _heroes()}; out = {}
+    def put(a, b, kind, label):
+        sa, sb = ids.get(str(a)), ids.get(str(b))
+        if not sa or not sb or sa == sb: return
+        for x, y in ((sa, sb), (sb, sa)):
+            cur = out.setdefault(x, {}).get(y)
+            if not cur or (cur[0] != 'game' and kind == 'game'): out[x][y] = [kind, label]
+    for l in _strategy()['lineups']: put(l['leader'], l['assistant'], 'game', l['name'])
+    for h in _heroes():
+        for p in ((h.get('strategy') or {}).get('exploration') or {}).get('partners') or []: put(h['id'], p, 'explore', h['name'])
+    return out
 def _pools():
     out = {}
     for g in GAME: out[g['slug']] = g['tags']
@@ -129,6 +141,8 @@ def head_js():
                    'window.DLS_HERO = ' + json.dumps({g['slug']: [g['name'], g['q']] for g in GAME}, ensure_ascii=False) + ';\n'  # [BUILD CHANGE 11] slug -> [name, quality]
                    'window.DLS_ARENA = ' + json.dumps(_arena()) + ';\n'
                    'window.DLS_GAMEPAIRS = ' + json.dumps(_gamepairs(), ensure_ascii=False) + ';\n'
+                   'window.DLS_PARTNERS = ' + json.dumps(_partners(), ensure_ascii=False, separators=(',', ':')) + ';\n'
+                   'window.dlsPartner = (a, b) => { const x = ((window.DLS_PARTNERS || {})[a] || {})[b]; return x ? { w: x[0] === "game" ? 1 : 0.7, kind: x[0], why: x[0] === "game" ? "game lineup: " + x[1] : "exploration partner on " + x[1] + "’s page" } : null; };\n'
                    'window.dlsReport = (job, label, slugs, n, extra) => { try { const o = JSON.parse(localStorage.getItem("dls-mvp") || "{}") || {}; const v = Object.assign({ label, top: [...new Set(slugs.filter(Boolean))].slice(0, n || 3) }, extra || {}); if (JSON.stringify(o[job]) === JSON.stringify(v)) return; o[job] = v; localStorage.setItem("dls-mvp", JSON.stringify(o)); } catch (e) {} };\n'  # [BUILD CHANGE 27] pages report their top picks for Roster > Focus
                    'window.dlsUse = (name) => { const A = window.DLS_ARENA; if (!A || !A.N) return ""; const sl = dlsSlug(String(name).trim()), n = A.use[sl] || 0, v = n / A.N, t = v >= .4 ? 4 : v >= .2 ? 3 : v >= .1 ? 2 : 1; return `<span class="dls-use u${t}" title="Seen in ${n} of ${A.N} captured top Arena lineups (${Math.round(v * 100)}%)">⚔ ${Math.round(v * 100)}%</span>`; };\n'  # [BUILD CHANGE 12] arena use pill
                    'document.head.insertAdjacentHTML("beforeend", "<style>.dls-use{display:inline-flex;align-items:center;gap:3px;margin-left:6px;vertical-align:middle;font:700 .64rem/1 ui-monospace,monospace;letter-spacing:.03em;padding:3px 6px;border-radius:4px;white-space:nowrap;border:1px dashed #3d5c45;color:#9fc7a6;background:transparent}.dls-use.u4{border:1px solid #39ff6a;background:#39ff6a33;color:#39ff6a}.dls-use.u3{border:1px solid #1f9e45;background:#1f9e4526;color:#4fd17a}.dls-use.u2{border:1px solid #9fc7a6;color:#9fc7a6}</style>");\n'
