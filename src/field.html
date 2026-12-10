@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Open Field — pairs for the open map</title>
+<!-- [FIELD 2026-12-10] Open Field: pairs for open-map fighting (hitting marches, rallies, chases). Started with the Rider field pairs
+     (community tip, reworded). Arena counts come from the captured Arena days (META_BUILTIN) so readers see field picks aren't Arena picks. -->
+<style>
+  :root { color-scheme: dark; --bg: #0a0a12; --surface: #111118; --surface-2: #161624; --surface-3: #1e1e30; --text: #e8e0f0; --muted: #a098b0;
+    --line: #302840; --line-2: #5a5068; --rider: #ff2d78; --accent: #ff9f43; --mono: ui-monospace, "Space Mono", Consolas, monospace; }
+  * { box-sizing: border-box; } [hidden] { display: none !important; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 system-ui, "Inter", sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 24px; display: grid; gap: 28px; }
+  h1 { margin: 0; font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem); letter-spacing: -0.02em; line-height: 1.1; }
+  h2 { margin: 0; font-size: 1.25rem; display: flex; align-items: center; gap: 10px; }
+  p { margin: 0; max-width: 80ch; } .muted { color: var(--muted); }
+  section { display: grid; gap: 12px; } section > header { border-bottom: 1px solid var(--line); padding-bottom: 8px; display: grid; gap: 4px; }
+  .vs { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+  .vs div { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; font-size: .88rem; } .vs b { display: block; margin-bottom: 4px; }
+  .pcs { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .pc { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--rider); border-radius: 8px; padding: 12px; display: grid; gap: 8px; }
+  .pp { display: flex; align-items: center; gap: 10px; } .pp span { display: grid; justify-items: center; font-size: .75rem; font-weight: 700; }
+  .pp img { width: 64px; height: 64px; border-radius: 50%; background: #111; } .pp b { font-size: 1.4rem; color: #ffd23f; }
+  .pc p { font-size: .85rem; color: var(--muted); } .pc .role { font: 800 .62rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--rider); }
+  .ar { font: 700 .7rem/1.3 var(--mono); padding: 4px 8px; border-radius: 4px; background: var(--surface-3); color: var(--muted); justify-self: start; }
+  .ar.hit { background: #13261b; color: #3ddc84; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header style="display:grid;gap:8px">
+    <h1>Open Field</h1>
+    <p class="muted">Pairs for the open map: hitting marches, rallies, chasing and holding ground. These are field picks, not Arena picks.</p>
+  </header>
+  <section>
+    <header><h2>Field or Arena?</h2></header>
+    <div class="vs">
+      <div><b>🗺 Open field</b>Long running fights: marches hit, pull back and get reinforced. <b style="display:inline;color:#3ddc84">Sustain, healing, speed</b> and debuffs that stay up win here.</div>
+      <div><b>🏟 Arena</b>One short 5-squad auto battle. <b style="display:inline;color:#ff9f43">Burst and the full 5-squad combo</b> win here, so field pairs rarely show up.</div>
+    </div>
+  </section>
+  <section>
+    <header><h2><span style="color:var(--rider)">🏍️</span> Rider pairs</h2>
+      <p class="muted">The chip under each pair counts how often the Arena top players ran it across every captured day.</p></header>
+    <div class="pcs" id="pcs"></div>
+  </section>
+</div>
+<script>
+  /*__FIELDARENA__*/
+  const PAIRS = [
+    [1099, `Chasey`, 1098, `Felix`, `Single-target damage`, `The classic. Hits one target hard and keeps healing, so it keeps going. Melts Ranged marches.`],
+    [1112, `Rick`, 1114, `Isabella`, `Nonstop attacks`, `Isabella fills Rick's rage fast, so his special attacks almost never stop. Her skill-damage boost hits most of his skills.`],
+    [1113, `Janet`, 1204, `Eren`, `Area damage`, `Eren hits groups, and every hit leaves Janet's Graffiti. The more enemies around, the faster it burns.`],
+    [1105, `Daryl`, 1106, `Claude`, `Tank + debuff`, `Tough support march. Daryl stays alive so Claude's weaken stays on the enemy, and it still threatens area damage.`]];
+  // ARENA_PAIRS (build.py): {"a-b": [times seen, in top 10, days seen]} for every pair, either order; ARENA_DAYS = captured days
+  const days = { length: typeof ARENA_DAYS === `number` ? ARENA_DAYS : 0 };
+  const seen = (a, b) => { const r = (typeof ARENA_PAIRS === `object` && ARENA_PAIRS[Math.min(a, b) + `-` + Math.max(a, b)]) || [0, 0, 0]; return { n: r[0], t: r[1], d: r[2] }; };
+  document.getElementById(`pcs`).innerHTML = PAIRS.map(([a, an, b, bn, role, why]) => { const s = seen(a, b);
+    return `<div class="pc"><span class="role">${role}</span><div class="pp"><span><img src="heroes/${a}/round.png" alt="" onerror="this.remove()">${an}</span><b>+</b><span><img src="heroes/${b}/round.png" alt="" onerror="this.remove()">${bn}</span></div><p>${why}</p>
+      <span class="ar${s.n ? ` hit` : ``}">🏟 Arena: ${s.n ? `seen ${s.n}× · top 10: ${s.t} · on ${s.d} of ${days.length} days` : `not seen in ${days.length} captured days`}</span></div>`; }).join(``);
+</script>
+</body>
+</html>
