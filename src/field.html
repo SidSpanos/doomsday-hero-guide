@@ -25,6 +25,15 @@
   .pc p { font-size: .85rem; color: var(--muted); } .pc .role { font: 800 .62rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--rider); }
   .ar { font: 700 .7rem/1.3 var(--mono); padding: 4px 8px; border-radius: 4px; background: var(--surface-3); color: var(--muted); justify-self: start; }
   .ar.hit { background: #13261b; color: #3ddc84; }
+  /* [FIELD 2] skill strips (window.DLS_SKICONS) + main's talent tree preview (dlsTalentTree) */
+  .sk { display: grid; grid-template-columns: 58px 1fr; align-items: center; gap: 6px; } .sk small { font: 700 .6rem/1.2 var(--mono); color: var(--muted); text-transform: uppercase; }
+  .sk div { display: flex; gap: 3px; flex-wrap: nowrap; } .sk img { width: 30px; height: 30px; border-radius: 6px; background: #111; border: 1px solid var(--line-2); cursor: help; }
+  .sk img.act { border-color: #ffd23f; }
+  #tip { position: fixed; z-index: 50; max-width: 340px; background: #111118; border: 1px solid #5a5068; border-radius: 8px; padding: 10px 12px; font-size: .8rem; line-height: 1.45; white-space: pre-line; box-shadow: 0 10px 30px #000c; pointer-events: none; }
+  .tp { border: 1px solid var(--line); border-radius: 8px; background: #0d0d16; cursor: zoom-in; overflow: hidden; } .tp .h { display: flex; justify-content: space-between; padding: 6px 8px; font: 700 .7rem/1.2 var(--mono); color: var(--muted); }
+  .tp .h b { color: var(--text); font-family: system-ui; } .tp svg { display: block; width: 100%; height: 170px; }
+  #tbig { position: fixed; inset: 0; z-index: 60; background: #000c; display: grid; place-items: center; } #tbig > div { width: min(1000px, 96vw); max-height: 94vh; overflow: auto; background: #111118; border: 1px solid #5a5068; border-radius: 10px; padding: 14px; display: grid; gap: 8px; }
+  #tbig svg { width: 100%; height: auto; } #tbig ol { margin: 0; padding-left: 22px; columns: 2; font-size: .82rem; } #tbig ol small { color: var(--muted); } #tbig button { justify-self: end; background: #1e1e30; color: inherit; border: 1px solid #5a5068; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -56,9 +65,33 @@
   // ARENA_PAIRS (build.py): {"a-b": [times seen, in top 10, days seen]} for every pair, either order; ARENA_DAYS = captured days
   const days = { length: typeof ARENA_DAYS === `number` ? ARENA_DAYS : 0 };
   const seen = (a, b) => { const r = (typeof ARENA_PAIRS === `object` && ARENA_PAIRS[Math.min(a, b) + `-` + Math.max(a, b)]) || [0, 0, 0]; return { n: r[0], t: r[1], d: r[2] }; };
+  /*__FIELDTAL__*/
+  // skills: window.DLS_SKICONS[slug] = [[icon, name, kind, battle text, adventure text], ...]
+  const SL = { 1099: `chasey`, 1098: `felix`, 1112: `rick-light`, 1114: `isabella-vincens`, 1113: `janet-light`, 1204: `eren-yeager`, 1105: `daryl`, 1106: `claude-le-blanc` };
+  const esc = t => String(t ?? ``).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const skills = (id, lab) => { const L = (window.DLS_SKICONS || {})[SL[id]] || []; if (!L.length) return ``;
+    return `<div class="sk"><small>${lab}</small><div>${L.map(([ic, n, k, d]) => `<img src="${ic}" alt="${esc(n)}" class="${/active|rage/i.test(k) ? `act` : ``}" data-tip="${esc(`${n} · ${k}\n${d}`)}" tabindex="0" onerror="this.remove()">`).join(``)}</div></div>`; };
+  const TT = {};
+  function treeSvg(id) { if (TT[id]) return TT[id]; const F = (typeof FIELD_TAL === `object` && FIELD_TAL[id]) || null; if (!F || !F.plan || !window.dlsTalentTree) return ``;
+    const P = F.plan, tg = {}; (P.targets || []).forEach(x => tg[x.tree + `:` + x.talent] = x.points);
+    const info = (t, n) => { const path = (P.path || {})[t.tag] || [], i = path.indexOf(n.id); return { on: i >= 0, badge: i >= 0 ? `#${i + 1}${tg[t.tag + `:` + n.id] != null ? ` · ${tg[t.tag + `:` + n.id]}pt` : ``}` : `max ${n.max_level}` }; };
+    return (TT[id] = dlsTalentTree({ trees: F.trees.map(t => [t, t.pool]), info, dimOff: true, hero: { img: `heroes/${id}/round.png` } })); }
+  const tree = (id, nm) => { const F = (typeof FIELD_TAL === `object` && FIELD_TAL[id]) || {}, svg = treeSvg(id); if (!svg) return ``;
+    return `<div class="tp" data-tree="${id}" title="Click for the full tree"><div class="h"><span>🌳 ${esc(nm)}'s talents (main)</span><b>${esc(F.plan.name)}</b></div>${svg}</div>`; };
+  document.addEventListener(`click`, e => { const t = e.target.closest(`[data-tree]`), x = document.getElementById(`tbig`);
+    if (x && (e.target === x || e.target.closest(`#tbig button`))) { x.remove(); return; } if (!t) return;
+    const id = +t.dataset.tree, F = FIELD_TAL[id], P = F.plan, steps = []; F.trees.forEach(tr => ((P.path || {})[tr.tag] || []).forEach((nid, i) => { const n = tr.nodes.find(z => z.id === nid) || {}; steps.push(`<li><b>${esc(n.name || ``)}</b> <small>${esc(tr.name)} · max ${n.max_level ?? ``} · ${esc(n.max_effect || ``)}</small></li>`); }));
+    document.body.insertAdjacentHTML(`beforeend`, `<div id="tbig"><div><button type="button">✕ Close</button><b>${esc(P.name)}</b><span class="muted" style="font-size:.85rem">${esc(P.text || ``)} The game's own plan for this hero; numbers show the order.</span>${treeSvg(id)}<ol>${steps.join(``)}</ol></div></div>`); });
+  document.addEventListener(`keydown`, e => { if (e.key === `Escape`) { const x = document.getElementById(`tbig`); if (x) x.remove(); } });
+  // hover / tap tooltip for the skill icons
+  const tip = document.createElement(`div`); tip.id = `tip`; tip.hidden = true; document.body.appendChild(tip);
+  const showTip = el => { const r = el.getBoundingClientRect(); tip.textContent = el.dataset.tip; tip.hidden = false;
+    tip.style.left = Math.min(innerWidth - 350, Math.max(8, r.left)) + `px`; tip.style.top = (r.bottom + 6 + tip.offsetHeight > innerHeight ? r.top - tip.offsetHeight - 6 : r.bottom + 6) + `px`; };
+  document.addEventListener(`mouseover`, e => { const el = e.target.closest(`[data-tip]`); if (el) showTip(el); else tip.hidden = true; });
+  document.addEventListener(`focusin`, e => { const el = e.target.closest(`[data-tip]`); if (el) showTip(el); });
   document.getElementById(`pcs`).innerHTML = PAIRS.map(([a, an, b, bn, role, why]) => { const s = seen(a, b);
     return `<div class="pc"><span class="role">${role}</span><div class="pp"><span><img src="heroes/${a}/round.png" alt="" onerror="this.remove()">${an}</span><b>+</b><span><img src="heroes/${b}/round.png" alt="" onerror="this.remove()">${bn}</span></div><p>${why}</p>
-      <span class="ar${s.n ? ` hit` : ``}">🏟 Arena: ${s.n ? `seen ${s.n}× · top 10: ${s.t} · on ${s.d} of ${days.length} days` : `not seen in ${days.length} captured days`}</span></div>`; }).join(``);
+      ${skills(a, an)}${skills(b, bn)}${tree(a, an)}<span class="ar${s.n ? ` hit` : ``}">🏟 Arena: ${s.n ? `seen ${s.n}× · top 10: ${s.t} · on ${s.d} of ${days.length} days` : `not seen in ${days.length} captured days`}</span></div>`; }).join(``);
 </script>
 </body>
 </html>

@@ -628,6 +628,17 @@ def page_src(fn):
         src = src.replace('/*__ROLES__*/', 'const TREES = ' + json.dumps(tal, ensure_ascii=False, separators=(',', ':')) + ';\nconst WEAPONS = ' + json.dumps(wep, ensure_ascii=False, separators=(',', ':')) + ';')
     if '/*__FARMMARCH__*/' in src:  # [BUILD CHANGE 32]
         src = src.replace('/*__FARMMARCH__*/', 'const FARM = ' + json.dumps(_farm_marches(), ensure_ascii=False, separators=(',', ':')) + ';')
+    if '/*__FIELDTAL__*/' in src:  # [BUILD CHANGE 39] Open Field: each main's game talent plan + the trees it uses, for the tree preview
+        tal = json.load(open(srcf('data/talents.json'), encoding='utf-8'))['heroTrees']; byname = {t['name']: int(k) for k, t in _strat['talent_trees'].items()}
+        POOLS = {'red': ['Infantry Squad', 'Rider Squad', 'Ranged Squad', 'Leader', 'Overall'], 'yellow': ['Zombie Hunter', 'Gather', 'Garrison', 'Siege', 'General', 'Cooperation'], 'blue': ['Attack', 'Defense', 'Field Battle', 'Skills', 'Support']}
+        pool = lambda n: next((c for c, l in POOLS.items() if n in l), 'blue'); ids = _ids(); FT = {}
+        for h in _heroes():
+            if h['id'] not in (1099, 1112, 1113, 1105): continue
+            pl = (h.get('strategy') or {}).get('talent_plans') or []; plan = _strat['talent_plans'].get(str(pl[0])) if pl else None
+            names = (tal.get(ids.get(str(h['id']), '')) or {}).get('trees') or []
+            trees = [dict(_strat['talent_trees'][str(byname[n])], tag=byname[n], pool=pool(n)) for n in names if n in byname]
+            FT[h['id']] = {'plan': plan, 'trees': trees}
+        src = src.replace('/*__FIELDTAL__*/', 'const FIELD_TAL = ' + json.dumps(FT, ensure_ascii=False, separators=(',', ':')) + ';')
     if '/*__FIELDARENA__*/' in src:  # [BUILD CHANGE 38] Open Field: Arena counts per pair from every captured day (small, not the whole history)
         days = _meta_days(); cnt = {}
         for m in days.values():
