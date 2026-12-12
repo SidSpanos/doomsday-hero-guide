@@ -11964,6 +11964,9 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   .why-g &gt; div { background: var(--surface-2); border-radius: 8px; padding: 10px 12px; }
   .why-g p, .why-x { font-size: .86rem; color: var(--muted); margin-top: 4px; }
   .why-x b, .why-g b { color: var(--text); }
+  .share { display: flex; gap: 8px; } .share input { flex: 1; min-width: 0; background: var(--surface-2); color: var(--text); border: 1px solid var(--line-2); border-radius: 8px; padding: 8px 10px; font: .8rem/1.2 var(--mono); }
+  .incoming { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; background: #0c2a1a; border: 1px solid var(--pve); border-radius: 10px; padding: 10px 14px; font-weight: 600; }
+  .incoming span { flex: 1; }
   .empty { color: var(--muted); font-size: .9rem; padding: 10px; }
 &lt;/style&gt;
 &lt;/head&gt;
@@ -11987,6 +11990,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     &lt;b&gt;Limits:&lt;/b&gt; the score is read from the skill text. It doesn&#x27;t see how big an effect is, how many squads a hit reaches, or that a buff only works for a few seconds or below 50% HP. Close scores are a judgement call: open the hero&#x27;s sheet. Change any value below to fit how you play.&lt;/p&gt;
   &lt;/details&gt;
 
+  &lt;div class=&quot;incoming&quot; id=&quot;sc-in&quot; hidden&gt;&lt;span id=&quot;sc-in-t&quot;&gt;&lt;/span&gt;&lt;button class=&quot;pill pve on&quot; id=&quot;sc-in-load&quot;&gt;Load it&lt;/button&gt;&lt;button class=&quot;pill&quot; id=&quot;sc-in-skip&quot;&gt;Keep mine&lt;/button&gt;&lt;/div&gt;
   &lt;div class=&quot;cards&quot;&gt;
     &lt;div class=&quot;card pve&quot; id=&quot;card-pve&quot;&gt;&lt;header&gt;&lt;h2&gt;🧟 PvE marches&lt;/h2&gt;&lt;button class=&quot;reset&quot; data-reset=&quot;pve&quot;&gt;Reset&lt;/button&gt;&lt;/header&gt;&lt;div class=&quot;rows&quot;&gt;&lt;/div&gt;&lt;/div&gt;
     &lt;div class=&quot;card pvp&quot; id=&quot;card-pvp&quot;&gt;&lt;header&gt;&lt;h2&gt;⚔ PvP marches&lt;/h2&gt;&lt;button class=&quot;reset&quot; data-reset=&quot;pvp&quot;&gt;Reset&lt;/button&gt;&lt;/header&gt;&lt;div class=&quot;rows&quot;&gt;&lt;/div&gt;&lt;/div&gt;
@@ -11994,9 +11998,11 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   &lt;div class=&quot;bar io&quot;&gt;
     &lt;button class=&quot;pill&quot; id=&quot;sc-exp&quot;&gt;⬇ Export scorecard&lt;/button&gt;
     &lt;button class=&quot;pill&quot; id=&quot;sc-imp&quot;&gt;⬆ Import scorecard&lt;/button&gt;
+    &lt;button class=&quot;pill&quot; id=&quot;sc-share&quot;&gt;🔗 Share link&lt;/button&gt;
     &lt;input type=&quot;file&quot; id=&quot;sc-file&quot; accept=&quot;.json,application/json&quot; hidden&gt;
     &lt;span class=&quot;muted&quot; id=&quot;sc-msg&quot; style=&quot;font-size:.85rem&quot;&gt;&lt;/span&gt;
   &lt;/div&gt;
+  &lt;div class=&quot;share&quot; id=&quot;sc-sharebox&quot; hidden&gt;&lt;input id=&quot;sc-url&quot; readonly aria-label=&quot;Share link&quot;&gt;&lt;button class=&quot;pill&quot; id=&quot;sc-copy&quot;&gt;Copy&lt;/button&gt;&lt;/div&gt;
   &lt;p class=&quot;foot&quot;&gt;Never counts: rally · garrison · siege · gathering. Chance effects count × their chance. A deputy&#x27;s Rage skill counts half in lineups.&lt;/p&gt;
 
   &lt;section style=&quot;display:grid;gap:12px&quot;&gt;
@@ -12078,6 +12084,26 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
       save(Object.assign(load(), o)); all(); msg(&#x27;Scorecard imported.&#x27;);
     }).catch(() =&gt; msg(&#x27;That file is not a scorecard export.&#x27;));
   });
+  // [SCORECARD SHARE] link = site address + ?sc=&lt;values that differ from the defaults&gt; + #scorecard
+  const TOP = (() =&gt; { try { return window.top.location; } catch (e) { return location; } })();
+  const enc = o =&gt; btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, &#x27;-&#x27;).replace(/\//g, &#x27;_&#x27;).replace(/=+$/, &#x27;&#x27;);
+  const dec = t =&gt; JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g, &#x27;+&#x27;).replace(/_/g, &#x27;/&#x27;)))));
+  document.getElementById(&#x27;sc-share&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; {
+    const d = {}; [&#x27;pve&#x27;, &#x27;pvp&#x27;].forEach(m =&gt; { const c = dlsCard(m), x = {}; Object.keys(DLS_SCDEF[m]).forEach(k =&gt; { if (c[k] !== DLS_SCDEF[m][k]) x[k] = c[k]; }); if (Object.keys(x).length) d[m] = x; });
+    const url = TOP.origin + TOP.pathname + &#x27;?sc=&#x27; + enc(d) + &#x27;#scorecard&#x27;, box = document.getElementById(&#x27;sc-sharebox&#x27;), inp = document.getElementById(&#x27;sc-url&#x27;);
+    box.hidden = false; inp.value = url; inp.select();
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() =&gt; msg(&#x27;Link copied. Anyone who opens it can load your Scorecard.&#x27;), () =&gt; msg(&#x27;Copy the link from the box.&#x27;));
+  });
+  document.getElementById(&#x27;sc-copy&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; { const inp = document.getElementById(&#x27;sc-url&#x27;); inp.select(); try { document.execCommand(&#x27;copy&#x27;); msg(&#x27;Link copied.&#x27;); } catch (e) {} });
+  const clearParam = () =&gt; { try { const u = new URL(TOP.href); u.searchParams.delete(&#x27;sc&#x27;); window.top.history.replaceState(null, &#x27;&#x27;, u.pathname + u.search + u.hash); } catch (e) {} };
+  (() =&gt; { let raw = null; try { raw = new URL(TOP.href).searchParams.get(&#x27;sc&#x27;); } catch (e) {} if (!raw) return;
+    let d; try { d = dec(raw); } catch (e) { clearParam(); return; }
+    const o = {}; let n = 0; [&#x27;pve&#x27;, &#x27;pvp&#x27;].forEach(m =&gt; { o[m] = {}; Object.entries((d &amp;&amp; d[m]) || {}).forEach(([k, v]) =&gt; { if (k in DLS_SCDEF[m] &amp;&amp; Number.isFinite(+v)) { o[m][k] = Math.max(0, Math.min(10, Math.round(+v))); n++; } }); });
+    const box = document.getElementById(&#x27;sc-in&#x27;); box.hidden = false;
+    document.getElementById(&#x27;sc-in-t&#x27;).textContent = n ? `Someone shared their Scorecard: ${n} value${n &gt; 1 ? &#x27;s&#x27; : &#x27;&#x27;} differ from the defaults.` : &#x27;Someone shared their Scorecard: it uses the default values.&#x27;;
+    document.getElementById(&#x27;sc-in-load&#x27;).onclick = () =&gt; { save(o); box.hidden = true; clearParam(); all(); msg(&#x27;Shared Scorecard loaded. Export yours first next time if you want a backup.&#x27;); };
+    document.getElementById(&#x27;sc-in-skip&#x27;).onclick = () =&gt; { box.hidden = true; clearParam(); };
+  })();
   window.addEventListener(&#x27;storage&#x27;, e =&gt; { if (e.key === KEY) all(); if (e.key === &#x27;dls-owned&#x27;) { try { owned = new Set(JSON.parse(e.newValue || &#x27;[]&#x27;)); } catch (x) {} drawRank(); } });
   all();
 })();

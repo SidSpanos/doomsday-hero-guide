@@ -59,6 +59,9 @@
   .why-g > div { background: var(--surface-2); border-radius: 8px; padding: 10px 12px; }
   .why-g p, .why-x { font-size: .86rem; color: var(--muted); margin-top: 4px; }
   .why-x b, .why-g b { color: var(--text); }
+  .share { display: flex; gap: 8px; } .share input { flex: 1; min-width: 0; background: var(--surface-2); color: var(--text); border: 1px solid var(--line-2); border-radius: 8px; padding: 8px 10px; font: .8rem/1.2 var(--mono); }
+  .incoming { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; background: #0c2a1a; border: 1px solid var(--pve); border-radius: 10px; padding: 10px 14px; font-weight: 600; }
+  .incoming span { flex: 1; }
   .empty { color: var(--muted); font-size: .9rem; padding: 10px; }
 </style>
 </head>
@@ -82,6 +85,7 @@
     <b>Limits:</b> the score is read from the skill text. It doesn't see how big an effect is, how many squads a hit reaches, or that a buff only works for a few seconds or below 50% HP. Close scores are a judgement call: open the hero's sheet. Change any value below to fit how you play.</p>
   </details>
 
+  <div class="incoming" id="sc-in" hidden><span id="sc-in-t"></span><button class="pill pve on" id="sc-in-load">Load it</button><button class="pill" id="sc-in-skip">Keep mine</button></div>
   <div class="cards">
     <div class="card pve" id="card-pve"><header><h2>🧟 PvE marches</h2><button class="reset" data-reset="pve">Reset</button></header><div class="rows"></div></div>
     <div class="card pvp" id="card-pvp"><header><h2>⚔ PvP marches</h2><button class="reset" data-reset="pvp">Reset</button></header><div class="rows"></div></div>
@@ -89,9 +93,11 @@
   <div class="bar io">
     <button class="pill" id="sc-exp">⬇ Export scorecard</button>
     <button class="pill" id="sc-imp">⬆ Import scorecard</button>
+    <button class="pill" id="sc-share">🔗 Share link</button>
     <input type="file" id="sc-file" accept=".json,application/json" hidden>
     <span class="muted" id="sc-msg" style="font-size:.85rem"></span>
   </div>
+  <div class="share" id="sc-sharebox" hidden><input id="sc-url" readonly aria-label="Share link"><button class="pill" id="sc-copy">Copy</button></div>
   <p class="foot">Never counts: rally · garrison · siege · gathering. Chance effects count × their chance. A deputy's Rage skill counts half in lineups.</p>
 
   <section style="display:grid;gap:12px">
@@ -173,6 +179,26 @@
       save(Object.assign(load(), o)); all(); msg('Scorecard imported.');
     }).catch(() => msg('That file is not a scorecard export.'));
   });
+  // [SCORECARD SHARE] link = site address + ?sc=<values that differ from the defaults> + #scorecard
+  const TOP = (() => { try { return window.top.location; } catch (e) { return location; } })();
+  const enc = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const dec = t => JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g, '+').replace(/_/g, '/')))));
+  document.getElementById('sc-share').addEventListener('click', () => {
+    const d = {}; ['pve', 'pvp'].forEach(m => { const c = dlsCard(m), x = {}; Object.keys(DLS_SCDEF[m]).forEach(k => { if (c[k] !== DLS_SCDEF[m][k]) x[k] = c[k]; }); if (Object.keys(x).length) d[m] = x; });
+    const url = TOP.origin + TOP.pathname + '?sc=' + enc(d) + '#scorecard', box = document.getElementById('sc-sharebox'), inp = document.getElementById('sc-url');
+    box.hidden = false; inp.value = url; inp.select();
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => msg('Link copied. Anyone who opens it can load your Scorecard.'), () => msg('Copy the link from the box.'));
+  });
+  document.getElementById('sc-copy').addEventListener('click', () => { const inp = document.getElementById('sc-url'); inp.select(); try { document.execCommand('copy'); msg('Link copied.'); } catch (e) {} });
+  const clearParam = () => { try { const u = new URL(TOP.href); u.searchParams.delete('sc'); window.top.history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) {} };
+  (() => { let raw = null; try { raw = new URL(TOP.href).searchParams.get('sc'); } catch (e) {} if (!raw) return;
+    let d; try { d = dec(raw); } catch (e) { clearParam(); return; }
+    const o = {}; let n = 0; ['pve', 'pvp'].forEach(m => { o[m] = {}; Object.entries((d && d[m]) || {}).forEach(([k, v]) => { if (k in DLS_SCDEF[m] && Number.isFinite(+v)) { o[m][k] = Math.max(0, Math.min(10, Math.round(+v))); n++; } }); });
+    const box = document.getElementById('sc-in'); box.hidden = false;
+    document.getElementById('sc-in-t').textContent = n ? `Someone shared their Scorecard: ${n} value${n > 1 ? 's' : ''} differ from the defaults.` : 'Someone shared their Scorecard: it uses the default values.';
+    document.getElementById('sc-in-load').onclick = () => { save(o); box.hidden = true; clearParam(); all(); msg('Shared Scorecard loaded. Export yours first next time if you want a backup.'); };
+    document.getElementById('sc-in-skip').onclick = () => { box.hidden = true; clearParam(); };
+  })();
   window.addEventListener('storage', e => { if (e.key === KEY) all(); if (e.key === 'dls-owned') { try { owned = new Set(JSON.parse(e.newValue || '[]')); } catch (x) {} drawRank(); } });
   all();
 })();
