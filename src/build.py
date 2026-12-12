@@ -225,7 +225,8 @@ def _scorecard():
         for v in sk['skills'].values():
             if v['type'] == 'Awakened' and v['effect'].lower().startswith('enhances'): continue
             got = {}
-            for cl in re.split(r'(?<=\.)\s', v['effect'].lower()):
+            # [BUILD CHANGE 46] split "A, and B when garrisoning" so only the rally/garrison/siege/gathering half drops
+            for cl in [c for s_ in re.split(r'(?<=\.)\s', v['effect'].lower()) for c in (re.split(r',? and (?=[^.]*\b(?:garrison|rall|siege|gather))', s_) if re.search(_SC_OUT, s_) else [s_])]:
                 if re.search(_SC_OUT, cl) and not re.search(_SC_KEEP, cl): continue
                 m = re.search(r'(\d+)% chance', cl); ch = max(int(m.group(1)) / 100, 0.2) if m else 1
                 if 'zombie' in cl:
