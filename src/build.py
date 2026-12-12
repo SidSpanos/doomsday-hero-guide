@@ -173,11 +173,11 @@ def head_js():
                    '  const scan = n => { if (n.tagName === "IMG") chk(n); else if (n.querySelectorAll) n.querySelectorAll("img").forEach(chk); };\n'
                    '  const start = () => { css(); scan(document.body); new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(scan))).observe(document.body, { childList: true, subtree: true }); };\n'
                    '  if (document.body) start(); else document.addEventListener("DOMContentLoaded", start); })();\n'
-                   'window.DLS_SCDEF = {pve:{nuke:3,atk:3,def:2,debuff:2,cut:2,hp:1,heal:1,rage:1,speed:1,dmg:1,zatk:3,zcut:2,zheal:1,tc:3,tz:3,weapon:1,skin:1,a3:0,a2:0,a1:0},pvp:{nuke:3,atk:3,def:2,debuff:2,cut:2,hp:1,heal:1,rage:1,speed:1,dmg:1,zatk:0,zcut:0,zheal:0,tc:3,tz:0,weapon:1,skin:1,a3:3,a2:2,a1:1}};\n'
+                   'window.DLS_SCDEF = {pve:{nuke:3,atk:3,def:2,debuff:2,cut:2,hp:1,heal:1,rage:1,speed:1,dmg:1,zatk:3,zcut:2,zheal:1,tc:3,tz:3,weapon:3,skin:1,cap:1,exp:1,a3:0,a2:0,a1:0},pvp:{nuke:3,atk:3,def:2,debuff:2,cut:2,hp:1,heal:1,rage:1,speed:1,dmg:1,zatk:0,zcut:0,zheal:0,tc:3,tz:0,weapon:3,skin:1,cap:1,exp:1,a3:3,a2:2,a1:1}};\n'
                    'window.dlsCard = mode => { let o = {}; try { o = (JSON.parse(localStorage.getItem("dls-scorecard") || "{}") || {})[mode] || {}; } catch (e) {} return Object.assign({}, DLS_SCDEF[mode], o); };\n'
                    'window.dlsScore = (slug, mode, opt) => { const h = (window.DLS_SCOREF || {})[slug]; if (!h) return null; const c = dlsCard(mode || "pve"), f = h.f, dep = opt && opt.deputy; let s = 0, parts = {};\n'
                    '  const add = (k, v) => { if (v) { parts[k] = (parts[k] || 0) + v; s += v; } };\n'
-                   '  ["atk","def","debuff","cut","hp","heal","rage","speed","dmg","zatk","zcut","zheal"].forEach(k => add(k, (f[k] || 0) * c[k]));\n'
+                   '  ["atk","def","debuff","cut","hp","heal","rage","speed","dmg","zatk","zcut","zheal","cap","exp"].forEach(k => add(k, (f[k] || 0) * c[k]));\n'
                    '  add("nuke", ((f.nukeA || 0) * (dep ? .5 : 1) + (f.nuke || 0)) * c.nuke);\n'
                    '  add("tree", h.t === "z" ? c.tz : h.t === "c" ? c.tc : 0); add("weapon", h.w * c.weapon); add("skin", h.s * c.skin); add("arena", h.a ? c["a" + h.a] : 0);\n'
                    '  return { score: Math.round(s * 10) / 10, parts }; };\n'
@@ -204,8 +204,9 @@ _SC_R = [('nuke', r'damage factor'), ('atk', r'\batk\b'), ('def', r'\bdef (by|\+
   ('cut', r'shield|dmg reduction|reduce[sd]? (all )?dmg (taken|received)|cuts? .*dmg taken|dmg taken (drops|−|is reduced)|less dmg|counter dmg (received|taken)|damage taken from basic|reduce the dmg received'),
   ('heal', r'heal'), ('hp', r'\bhp (by|\+)'), ('speed', r'travel speed'),
   ('rage', r'rage (per|after|recover)|recover(s)? x rage|restores x rage|gain 50 rage|extra rage|grants? (x|\d+) rage'),
-  ('dmg', r'skill dmg (by|\+|dealt)|basic attack dmg|more dmg|squad dmg|dmg increases by|all dmg|increases dmg for|counter dmg (dealt )?(by|increases|\+)|counter dmg increases|increases counter dmg|burn dmg|additional basic attack|deal the dmg again|increases dmg dealt to (?!(infantry|rider|ranged|engine))')]  # [BUILD CHANGE 48] more ways the game words the same effects
-_SC_OUT = r'gather|siege|garrison|rall(y|ies)|research|construction|exp gained|without entering battle|resource|lookout'
+  ('dmg', r'skill dmg (by|\+|dealt)|basic attack dmg|more dmg|squad dmg|dmg increases by|all dmg|increases dmg for|counter dmg (dealt )?(by|increases|\+)|counter dmg increases|increases counter dmg|burn dmg|additional basic attack|deal the dmg again|increases dmg dealt to (?!(infantry|rider|ranged|engine))'),
+  ('cap', r'squad capacity'), ('exp', r'exp gained')]   # [BUILD CHANGE 49] Squad capacity + Hero EXP rows  # [BUILD CHANGE 48] more ways the game words the same effects
+_SC_OUT = r'gather|siege|garrison|rall(y|ies)|research|construction|without entering battle|resource|lookout'
 _SC_KEEP = r'not (in a )?rall|not garrison|isn.t rallying|when not'
 _SC_Z = [(r'dmg (dealt )?to zombies|extra dmg if the target is a zombie|dmg to zombies', 'zatk'), (r'heal', 'zheal'), (r'dmg taken from zombies', 'zcut')]
 _SC_TREE = {'General', 'Attack', 'Skills', 'Field Battle', 'Defense', 'Leader', 'Cooperation', 'Support'}
@@ -226,7 +227,7 @@ def _scorecard():
             if v['type'] == 'Awakened' and v['effect'].lower().startswith('enhances'): ks[v['name'].lower()] = ['enhances']; continue   # counted through the skill it upgrades
             got = {}
             # [BUILD CHANGE 46] split "A, and B when garrisoning" so only the rally/garrison/siege/gathering half drops
-            for cl in [c for s_ in re.split(r'(?<=\.)\s', v['effect'].lower()) for c in (re.split(r',? and (?=[^.]*\b(?:garrison|rall|siege|gather|exp gained))|(?<=%) and (?=their )', s_) if re.search(_SC_OUT, s_) else [s_])]:
+            for cl in [c for s_ in re.split(r'(?<=\.)\s', v['effect'].lower()) for c in (re.split(r',? and (?=[^.]*\b(?:garrison|rall|siege|gather))', s_) if re.search(_SC_OUT, s_) else [s_])]:
                 if re.search(_SC_OUT, cl) and not re.search(_SC_KEEP, cl): continue
                 m = re.search(r'(\d+)% chance', cl); ch = max(int(m.group(1)) / 100, 0.2) if m else 1
                 if 'zombie' in cl:
