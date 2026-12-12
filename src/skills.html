@@ -254,7 +254,9 @@
   const tabs = document.querySelectorAll('[data-tab]');
   function view(t) { tabs.forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t ? 'true' : 'false'));
     document.getElementById('v-list').hidden = t !== 'list'; document.getElementById('v-mt').hidden = t !== 'mt'; document.getElementById('v-zv').hidden = t !== 'zv'; if (t === 'zv') zvRender();
-    try { localStorage.setItem('dls-skills-view', t); } catch (e) {} if (t === 'mt') mtRender(); }
+    try { localStorage.setItem('dls-skills-view', t); } catch (e) {} if (t === 'mt') mtRender();
+    try { if (window.parent !== window) window.parent.postMessage({ dlsSubView: t }, '*'); } catch (e) {} }   // [SKILLS · MENU] menu highlight follows the view
+  window.addEventListener('message', e => { const r = e.data && e.data.dlsRoute; if (['list', 'mt', 'zv'].includes(r)) view(r); });   // [SKILLS · MENU] #skills/mt opens Memory Trip
   tabs.forEach(b => b.onclick = () => view(b.dataset.tab));
 
   // ---- skill list

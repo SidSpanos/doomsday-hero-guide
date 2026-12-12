@@ -838,19 +838,29 @@ PROFILE_HTML = '\n<!-- [COMBINED CHANGE 13] Profiles: several accounts in one br
 SETTINGS_HTML = '\n<!-- [COMBINED CHANGE 11] Settings: export / import / reset everything the guide saves in this browser (localStorage dls-*) -->\n<style>\n  .bar .gear { flex: 0 0 auto; width: 48px; font-size: 1.15rem; text-transform: none; }\n  #settings { position: fixed; inset: 0; background: #000a; display: none; place-items: center; z-index: 50; }\n  #settings.open { display: grid; }\n  #settings .box { width: min(640px, 94vw); max-height: 88vh; overflow: auto; background: #111118; color: #e8e0f0; border: 1px solid #5a5068; border-radius: 10px; padding: 20px 22px; display: grid; gap: 14px; font: 14px/1.5 system-ui, sans-serif; }\n  #settings h2 { margin: 0; font-size: 1.2rem; display: flex; align-items: center; } #settings h2 button { margin-left: auto; }\n  #settings .row { display: flex; flex-wrap: wrap; gap: 8px; }\n  #settings button { font: 700 .75rem/1 ui-monospace, Consolas, monospace; letter-spacing: .04em; text-transform: uppercase; padding: 10px 12px; border-radius: 5px; border: 1px solid #5a5068; background: #1e1e30; color: #e8e0f0; cursor: pointer; }\n  #settings button.pri { background: #00ffcc; color: #0a0a12; border-color: transparent; } #settings button.bad { border-color: #ff6b4a; color: #ff6b4a; }\n  #settings table { width: 100%; border-collapse: collapse; font-size: .82rem; } #settings td { padding: 5px 4px; border-bottom: 1px solid #302840; } #settings td:last-child { text-align: right; color: #a098b0; font-family: ui-monospace, monospace; }\n  #settings .msg { min-height: 1.2em; font-weight: 700; color: #3ddc84; } #settings .msg.err { color: #ff6b4a; }\n  #settings .muted { color: #a098b0; font-size: .85rem; margin: 0; } #settings label.m { display: flex; gap: 8px; align-items: center; font-size: .85rem; color: #a098b0; }\n</style>\n<div id="settings" role="dialog" aria-modal="true" aria-labelledby="set-h">\n  <div class="box">\n    <h2 id="set-h">Settings · your saved data<button type="button" onclick="setOpen(false)" aria-label="Close">✕</button></h2>\n    <p class="muted">Everything you set in the guide (owned heroes, sheet edits, talent builds, main class, checklists…) lives in this browser, per address. Export it to move it between <b>localhost</b> and the file opened from disk, another browser or another PC, or to keep a backup.</p>\n    <div class="row">\n      <button type="button" class="pri" onclick="setExport(\'csv\')">⬇ Export CSV</button>\n      <button type="button" class="pri" onclick="setExport(\'json\')">⬇ Export JSON</button>\n      <button type="button" onclick="setCopy()">Copy to clipboard</button>\n      <button type="button" onclick="document.getElementById(\'set-file\').click()">⬆ Import file (CSV or JSON)</button>\n      <button type="button" onclick="setPaste()">Paste from clipboard</button>\n      <input type="file" id="set-file" accept=".json,.csv,application/json,text/csv" hidden onchange="setImportFile(this)">\n    </div>\n    <div class="row" style="align-items:center;border:1px solid #302840;border-radius:8px;padding:10px 12px"><span style="flex:1"><b>🎯 Scorecard</b><br><span class="muted">How heroes are scored for PvE and PvP. Change the values, export or import them.</span></span><button type="button" class="pri" onclick="setOpen(false); show(\'scorecard\')">Open Scorecard</button></div>  <!-- [COMBINED CHANGE 14] -->\n    <label class="m"><input type="checkbox" id="set-merge" checked> Merge on import (keep data the file doesn\'t contain). Untick to replace everything.</label>\n    <div class="msg" id="set-msg" role="status"></div>\n    <table id="set-list"></table>\n    <div class="row"><button type="button" class="bad" onclick="setReset()">Reset all saved data</button></div>\n  </div>\n</div>\n<script>\n  const SET_LABEL = { \'dls-owned\': \'Owned heroes\', \'dls-sheet-edits\': \'Character sheet edits (skills, order, pools, troop)\', \'dls-talents\': \'My talent builds\', \'dls-mytree\': \'Old screenshot-tree builds\',\n    \'dls-skins\': \'Chosen skins\', \'dls-anim\': \'Animation choices\', \'dls-anim-still\': \'Still image instead of animation\', \'dls-anim-fit\': \'Animation framing cache\', \'dls-gear-focus\': \'Main troop class\',\n    \'dls-unlocks\': \'Unlocked (Bard / Chasey / Calamity skins)\', \'dls-march\': \'P2W planner march\', \'dls-farm-checks\': \'Farming checklist\', \'dls-farm-boosts\': \'Farming boosts\',\n    \'dls-zombie-lvl\': \'Zombie calculator level\', \'dls-rank-mode\': \'Rankings mode\', \'dls-guide-tab\': \'Last open tab\', \'dls-mylineup\': \'My arena lineup (builder)\', \'dls-roster-view\': \'Roster view (roster / builder)\', \'dls-focus\': \'Focus tracking (Arena …)\', \'dls-profiles\': \'Profiles list\', \'dls-hero-levels\': \'Hero levels, stars, skills (Compare)\', \'dls-compare-pair\': \'Last compared pair\', \'dls-marches\': \'Five-march lineup\', \'dls-roles-view\': \'Best by Role view\', \'dls-scorecard\': \'Scorecard values (PvE / PvP)\' };\n  const setKeys = () => { const k = []; for (let i = 0; i < localStorage.length; i++) { const x = localStorage.key(i); if (x && x.startsWith(\'dls-\')) k.push(x); } return k.sort(); };\n  const setMsg = (t, err) => { const m = document.getElementById(\'set-msg\'); m.textContent = t; m.className = \'msg\' + (err ? \' err\' : \'\'); };\n  function setList() { const k = setKeys(); document.getElementById(\'set-list\').innerHTML = k.length ? k.map(x => `<tr><td>${SET_LABEL[x] || (x.startsWith(\'dls-prof:\') ? \'Parked profile: \' + ((profGet().list.find(p => \'dls-prof:\' + p.id === x) || {}).name || x) : x)}</td><td>${(localStorage.getItem(x) || \'\').length.toLocaleString()} chars</td></tr>`).join(\'\') : \'<tr><td>Nothing saved yet.</td><td></td></tr>\'; }\n  function setOpen(on) { document.getElementById(\'settings\').classList.toggle(\'open\', on); if (on) { setList(); setMsg(\'\'); } }\n  function setDump() { const data = {}; setKeys().forEach(k => data[k] = localStorage.getItem(k)); return JSON.stringify({ app: \'doomsday-hero-guide\', version: 1, exported: new Date().toISOString(), from: location.href.split(\'#\')[0], data }, null, 1); }\n  const csvQ = v => /[",\\r\\n]/.test(v) ? \'"\' + String(v).replace(/"/g, \'""\') + \'"\' : String(v);\n  function setCsv() { return \'\\ufeff\' + [\'key,value\', \'#app,doomsday-hero-guide\', \'#exported,\' + new Date().toISOString()].concat(setKeys().map(k => csvQ(k) + \',\' + csvQ(localStorage.getItem(k) || \'\'))).join(\'\\r\\n\'); }\n  function csvParse(t) { const rows = []; let row = [], f = \'\', q = false; t = t.replace(/^\\ufeff/, \'\');\n    for (let i = 0; i < t.length; i++) { const c = t[i];\n      if (q) { if (c === \'"\') { if (t[i + 1] === \'"\') { f += \'"\'; i++; } else q = false; } else f += c; }\n      else if (c === \'"\') q = true; else if (c === \',\') { row.push(f); f = \'\'; } else if (c === \'\\n\' || c === \'\\r\') { if (c === \'\\r\' && t[i + 1] === \'\\n\') i++; row.push(f); rows.push(row); row = []; f = \'\'; } else f += c; }\n    if (f || row.length) { row.push(f); rows.push(row); } return rows; }\n  function setExport(fmt) { const csv = fmt === \'csv\'; const b = new Blob([csv ? setCsv() : setDump()], { type: csv ? \'text/csv\' : \'application/json\' }), a = document.createElement(\'a\'); a.href = URL.createObjectURL(b); a.download = \'doomsday-guide-settings-\' + new Date().toISOString().slice(0, 10) + (csv ? \'.csv\' : \'.json\'); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); setMsg(\'Exported \' + setKeys().length + \' items.\'); }\n  function setCopy() { navigator.clipboard.writeText(setDump()).then(() => setMsg(\'Copied to clipboard.\'), () => setMsg(\'Clipboard blocked here: use Export to file.\', true)); }\n  function setApply(text) {\n    let j; try { j = JSON.parse(text); } catch (e) {\n      const rows = csvParse(text); if (rows.length && rows[0][0] === \'key\' && rows.some(r => r[0] === \'#app\' && r[1] === \'doomsday-hero-guide\')) {\n        j = { app: \'doomsday-hero-guide\', exported: (rows.find(r => r[0] === \'#exported\') || [])[1], data: {} }; rows.forEach(r => { if (r[0] && r[0].startsWith(\'dls-\')) j.data[r[0]] = r[1] || \'\'; });\n      } else { setMsg(\'That is not a settings export from this guide (CSV or JSON).\', true); return; } }\n    if (!j || j.app !== \'doomsday-hero-guide\' || typeof j.data !== \'object\') { setMsg(\'That JSON is not an export from this guide.\', true); return; }\n    const keys = Object.keys(j.data).filter(k => k.startsWith(\'dls-\'));\n    if (!confirm((document.getElementById(\'set-merge\').checked ? \'Merge \' : \'Replace everything with \') + keys.length + \' saved items from \' + (j.exported || \'the file\').slice(0, 10) + \'? The page reloads after.\')) return;\n    if (!document.getElementById(\'set-merge\').checked) setKeys().forEach(k => localStorage.removeItem(k));\n    keys.forEach(k => localStorage.setItem(k, j.data[k]));\n    setMsg(\'Imported \' + keys.length + \' items. Reloading…\'); setTimeout(() => location.reload(), 600);\n  }\n  function setImportFile(inp) { const f = inp.files && inp.files[0]; if (!f) return; f.text().then(setApply); inp.value = \'\'; }\n  function setPaste() { navigator.clipboard.readText().then(setApply, () => setMsg(\'Clipboard blocked here: use Import file.\', true)); }\n  function setReset() { if (!confirm(\'Delete ALL saved guide data in this browser for this address? Export first if you want a backup.\')) return; setKeys().forEach(k => localStorage.removeItem(k)); setMsg(\'All saved data removed. Reloading…\'); setTimeout(() => location.reload(), 600); }\n  document.addEventListener(\'keydown\', e => { if (e.key === \'Escape\') setOpen(false); });\n  document.getElementById(\'settings\').addEventListener(\'click\', e => { if (e.target.id === \'settings\') setOpen(false); });\n</script>\n'
 buttons, frames, colors = [], [], []
 # [COMBINED CHANGE 12] Deep Dive: Squad Rules, Combat, Zombies, Farming grouped under one tab with a sub-bar
-DEEP = ['tiers', 'scorecard', 'mbeasts', 'roles', 'rules', 'combat', 'field', 'zombies', 'farming', 'skills', 'pverally', 'waterwar', 'bounty', 'leaders', 'costs', 'raids']
-subbtns = []
+# [BUILD CHANGE 51] Menu: five groups (what you came to do). Each group opens a row of its pages; Memory Trip has its own
+# entry (the Skills page on its Memory Trip view). Every page sits in exactly one group; old #tab links keep working.
+GROUPS = [('heroes', '🦸 Heroes', [('roster', ''), ('compare', ''), ('tiers', ''), ('scorecard', ''), ('skills', 'list'), ('roles', ''), ('rank', ''), ('legends', '')]),
+          ('lineups', '⚔ Lineups', [('marches', ''), ('f2p', ''), ('p2plin', ''), ('p2w', ''), ('leaders', ''), ('field', ''), ('rules', '')]),
+          ('arena', '🏆 Arena', [('meta', ''), ('mbeasts', ''), ('combat', '')]),
+          ('modes', '🧟 Modes & Events', [('skills', 'mt'), ('zombies', ''), ('farming', ''), ('pverally', ''), ('waterwar', ''), ('bounty', ''), ('raids', '')]),
+          ('gear', '🔧 Gear & Costs', [('gear', ''), ('costs', '')])]
+_TL = {k: label for k, fn, label, title, col in TABS}
+assert {k for _, _, it in GROUPS for k, _ in it} == set(_TL), 'every page must sit in a menu group'
+SUBLABEL = {('skills', 'list'): 'Skills', ('skills', 'mt'): 'Memory Trip'}
+BTN_GRP = {}; subbars = []
+for g, glabel, items in GROUPS:
+    bs = []
+    for k, sub in items:
+        bid = 'tab-' + k + ('-mt' if sub == 'mt' else ''); BTN_GRP[bid] = g
+        bs.append(f'<button type="button" role="tab" id="{bid}" aria-selected="false" aria-controls="frame-{k}" onclick="go(\'{k}\', \'{sub}\')">{SUBLABEL.get((k, sub), _TL[k])}</button>')
+    buttons.append(f'<button type="button" class="grp" data-g="{g}" aria-haspopup="true" onclick="openGroup(\'{g}\')">{html.escape(glabel)} ▾</button>')
+    subbars.append(f'<div class="subbar" data-g="{g}" role="tablist" aria-label="{html.escape(glabel)}" hidden>' + ''.join(bs) + '</div>')
 for i,(k,fn,label,title,col) in enumerate(TABS):
     first = i == 0
-    b = f'<button type="button" role="tab" id="tab-{k}" aria-selected="{"true" if first else "false"}" aria-controls="frame-{k}" onclick="show(\'{k}\')">{label}</button>'
-    if k in DEEP:
-        subbtns.append(b)
-        if k == DEEP[0]: buttons.append('<button type="button" role="tab" id="tab-deep" aria-selected="false" onclick="showDeep()">Deep Dive ▾</button>')
-    else:
-        buttons.append(b)
     doc = html.escape(with_linker(page_src(fn)), quote=True)
     frames.append(f'<iframe id="frame-{k}" title="{title}" srcdoc="{doc}"{"" if first else " hidden"}></iframe>')
-    colors.append(f'  .bar button#tab-{k}[aria-selected="true"], .subbar button#tab-{k}[aria-selected="true"] {{ border-bottom-color: {col}; }}')
+    colors.append(f'  .subbar button#tab-{k}[aria-selected="true"]{", .subbar button#tab-skills-mt[aria-selected=true]" if k == "skills" else ""} {{ border-bottom-color: {col}; }}')
 keys = [t[0] for t in TABS]
 page = f'''<!DOCTYPE html>
 <html lang="en">
@@ -881,7 +891,7 @@ page = f'''<!DOCTYPE html>
   .subbar[hidden] {{ display: none; }}
   .subbar button {{ flex: 0 0 auto; padding: 0 10px; min-height: 36px; border: 0; background: transparent; color: #a098b0; cursor: pointer; font: 600 .72rem/1 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .03em; border-bottom: 3px solid transparent; }}
   .subbar button:hover {{ color: #e8e0f0; }} .subbar button[aria-selected="true"] {{ color: #fff; background: #1e1e30; }}
-  .bar button#tab-deep[aria-selected="true"] {{ border-bottom-color: #3ddc84; }}
+  .bar button.grp[aria-selected="true"] {{ border-bottom-color: #3ddc84; }}
   iframe[hidden] {{ display: none; }}
   .bar .sharebtn {{ flex: 0 0 auto; padding: 0 12px; font-size: 1rem; }}
   #dlsToast {{ position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #1e1e30; color: #e8e0f0; border: 1px solid #00ffcc; border-radius: 8px; padding: 10px 14px; font: 600 .85rem/1.3 system-ui, sans-serif; z-index: 99; max-width: 92vw; word-break: break-all; opacity: 0; pointer-events: none; transition: opacity .2s; }}
@@ -896,9 +906,7 @@ page = f'''<!DOCTYPE html>
     <button type="button" class="prof" id="profbtn" onclick="profMenu()" aria-haspopup="menu">👤 Profile</button>
     <button type="button" class="gear" id="gearbtn" title="Settings: export / import your saved data" aria-label="Settings" onclick="setOpen(true)">⚙</button>
   </div>
-  <div class="subbar" id="subbar" role="tablist" aria-label="Deep Dive" hidden>
-    {chr(10).join("    "+b for b in subbtns).strip()}
-  </div>{SETTINGS_HTML}{PROFILE_HTML}
+  {chr(10).join("  "+s for s in subbars).strip()}{SETTINGS_HTML}{PROFILE_HTML}
   {chr(10).join("  "+f for f in frames).strip()}
 <script>
   const TABS = {keys!r};
@@ -906,21 +914,23 @@ page = f'''<!DOCTYPE html>
   function setHash(push) {{ const h = '#' + CUR + (SUB ? '/' + SUB : ''); if (location.hash === h) return; try {{ history[push ? 'pushState' : 'replaceState'](null, '', location.pathname + location.search + h); }} catch (e) {{}} }}
   function show(which, opt) {{
     opt = opt || {{}};
-    if (which !== CUR) SUB = opt.sub || ''; CUR = which;
+    if (opt.sub !== undefined) SUB = opt.sub; else if (which !== CUR) SUB = ''; CUR = which;
     if (!opt.route) setHash(true);
-    TABS.forEach(k => {{
-      document.getElementById('tab-' + k).setAttribute('aria-selected', k === which ? 'true' : 'false');
-      document.getElementById('frame-' + k).hidden = k !== which;
-    }});
+    TABS.forEach(k => {{ document.getElementById('frame-' + k).hidden = k !== which; }});
+    const bid = which === 'skills' && SUB === 'mt' ? 'tab-skills-mt' : 'tab-' + which, g = BTN_GRP[bid];
+    document.querySelectorAll('.subbar button[role=tab]').forEach(b => b.setAttribute('aria-selected', b.id === bid ? 'true' : 'false'));
+    document.querySelectorAll('.bar .grp').forEach(b => b.setAttribute('aria-selected', b.dataset.g === g ? 'true' : 'false'));
+    document.querySelectorAll('.subbar').forEach(s => s.hidden = s.dataset.g !== g); document.body.classList.toggle('deep', !!g);
+    if (g) try {{ localStorage.setItem('dls-grp-' + g, bid); }} catch (e) {{}}
     try {{ localStorage.setItem('dls-guide-tab', which); }} catch (e) {{}}
-    const deep = DEEP.includes(which);
-    document.getElementById('tab-deep').setAttribute('aria-selected', deep ? 'true' : 'false');
-    document.getElementById('subbar').hidden = !deep; document.body.classList.toggle('deep', deep);
-    if (deep) try {{ localStorage.setItem('dls-deep-tab', which); }} catch (e) {{}}
   }}
-  const DEEP = {DEEP!r};
-  function showDeep() {{ let t = DEEP[0]; try {{ const x = localStorage.getItem('dls-deep-tab'); if (DEEP.includes(x)) t = x; }} catch (e) {{}} show(t); }}
-  CUR = TABS[0];
+  const BTN_GRP = {json.dumps(BTN_GRP)};
+  function go(k, sub) {{ show(k, {{ route: true, sub: sub || '' }}); setHash(true); if (sub) sendRoute(k, sub); }}
+  function openGroup(g) {{ let id = ''; try {{ id = localStorage.getItem('dls-grp-' + g) || ''; }} catch (e) {{}}
+    const b = (id && BTN_GRP[id] === g && document.getElementById(id)) || document.querySelector('.subbar[data-g="' + g + '"] button'); if (b) b.click(); }}
+  // the Skills page reports its own view switches (Skills list / Memory Trip / Adventure) so the menu highlight follows
+  window.addEventListener('message', e => {{ const v = e.data && e.data.dlsSubView; if (v && CUR === 'skills' && v !== SUB) {{ show('skills', {{ route: true, sub: v }}); setHash(false); }} }});
+  CUR = TABS[0]; show(TABS[0], {{ route: true }});
   try {{ const t = localStorage.getItem('dls-guide-tab'); if (TABS.includes(t)) show(t, {{ route: true }}); }} catch (e) {{}}
   if (/^#sheet=/.test(location.hash)) show('roster', {{ route: true }});  // [BUILD CHANGE 14] a sheet link (#sheet=<hero>) opens on the Roster tab
   // [BUILD CHANGE 26] #tab or #tab/sub opens that tab and hands the rest to the page (a section number or a sub-tab)
@@ -934,7 +944,7 @@ page = f'''<!DOCTYPE html>
     const sub = m[2] ? decodeURIComponent(m[2]) : '';
     show(m[1], {{ route: true, sub }}); SUB = sub; sendRoute(m[1], sub); return true;
   }}
-  routeFromHash() || (CUR ? setHash(false) : null);
+  routeFromHash() || (CUR && !/^#sheet=/.test(location.hash) ? setHash(false) : null);   // [BUILD CHANGE 52] keep #sheet=<hero> so the Roster can open that sheet
   window.addEventListener('popstate', routeFromHash); window.addEventListener('hashchange', routeFromHash);
   const frameKey = src => TABS.find(k => {{ const f = document.getElementById('frame-' + k); return f && f.contentWindow === src; }});
   function linkFor(k, sub) {{ return location.origin + location.pathname + '#' + k + (sub ? '/' + sub : ''); }}
