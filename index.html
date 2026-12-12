@@ -11728,6 +11728,12 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     &lt;div class=&quot;card pve&quot; id=&quot;card-pve&quot;&gt;&lt;header&gt;&lt;h2&gt;🧟 PvE marches&lt;/h2&gt;&lt;button class=&quot;reset&quot; data-reset=&quot;pve&quot;&gt;Reset&lt;/button&gt;&lt;/header&gt;&lt;div class=&quot;rows&quot;&gt;&lt;/div&gt;&lt;/div&gt;
     &lt;div class=&quot;card pvp&quot; id=&quot;card-pvp&quot;&gt;&lt;header&gt;&lt;h2&gt;⚔ PvP marches&lt;/h2&gt;&lt;button class=&quot;reset&quot; data-reset=&quot;pvp&quot;&gt;Reset&lt;/button&gt;&lt;/header&gt;&lt;div class=&quot;rows&quot;&gt;&lt;/div&gt;&lt;/div&gt;
   &lt;/div&gt;
+  &lt;div class=&quot;bar io&quot;&gt;
+    &lt;button class=&quot;pill&quot; id=&quot;sc-exp&quot;&gt;⬇ Export scorecard&lt;/button&gt;
+    &lt;button class=&quot;pill&quot; id=&quot;sc-imp&quot;&gt;⬆ Import scorecard&lt;/button&gt;
+    &lt;input type=&quot;file&quot; id=&quot;sc-file&quot; accept=&quot;.json,application/json&quot; hidden&gt;
+    &lt;span class=&quot;muted&quot; id=&quot;sc-msg&quot; style=&quot;font-size:.85rem&quot;&gt;&lt;/span&gt;
+  &lt;/div&gt;
   &lt;p class=&quot;foot&quot;&gt;Never counts: rally · garrison · siege · gathering. Chance effects count × their chance. A deputy&#x27;s Rage skill counts half in lineups.&lt;/p&gt;
 
   &lt;section style=&quot;display:grid;gap:12px&quot;&gt;
@@ -11788,6 +11794,26 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     const p = e.target.closest(&#x27;[data-mode]&#x27;);
     if (p) { mode = p.dataset.mode; document.querySelectorAll(&#x27;[data-mode]&#x27;).forEach(x =&gt; x.classList.toggle(&#x27;on&#x27;, x === p)); drawRank(); return; }
     if (e.target.id === &#x27;mine&#x27;) { mine = !mine; e.target.classList.toggle(&#x27;on&#x27;, mine); drawRank(); }
+  });
+  // [SCORECARD IO] export both cards (full values) / import a saved card, every value clamped 0-10
+  const msg = t =&gt; { const m = document.getElementById(&#x27;sc-msg&#x27;); m.textContent = t; clearTimeout(msg.t); msg.t = setTimeout(() =&gt; m.textContent = &#x27;&#x27;, 4000); };
+  document.getElementById(&#x27;sc-exp&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; {
+    const data = { type: &#x27;dls-scorecard&#x27;, version: 1, saved: new Date().toISOString(), pve: dlsCard(&#x27;pve&#x27;), pvp: dlsCard(&#x27;pvp&#x27;) };
+    const a = document.createElement(&#x27;a&#x27;); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: &#x27;application/json&#x27; }));
+    a.download = `doomsday-scorecard-${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(a); a.click(); a.remove();
+    msg(&#x27;Scorecard exported.&#x27;);
+  });
+  document.getElementById(&#x27;sc-imp&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; document.getElementById(&#x27;sc-file&#x27;).click());
+  document.getElementById(&#x27;sc-file&#x27;).addEventListener(&#x27;change&#x27;, e =&gt; {
+    const f = e.target.files[0]; e.target.value = &#x27;&#x27;; if (!f) return;
+    f.text().then(t =&gt; {
+      const d = JSON.parse(t), o = {};
+      if (!d || d.type !== &#x27;dls-scorecard&#x27;) throw 0;
+      [&#x27;pve&#x27;, &#x27;pvp&#x27;].forEach(m =&gt; { if (!d[m]) return; o[m] = {};
+        Object.keys(DLS_SCDEF[m]).forEach(k =&gt; { const v = Number(d[m][k]); if (Number.isFinite(v)) o[m][k] = Math.max(0, Math.min(10, Math.round(v))); }); });
+      if (!o.pve &amp;&amp; !o.pvp) throw 0;
+      save(Object.assign(load(), o)); all(); msg(&#x27;Scorecard imported.&#x27;);
+    }).catch(() =&gt; msg(&#x27;That file is not a scorecard export.&#x27;));
   });
   window.addEventListener(&#x27;storage&#x27;, e =&gt; { if (e.key === KEY) all(); if (e.key === &#x27;dls-owned&#x27;) { try { owned = new Set(JSON.parse(e.newValue || &#x27;[]&#x27;)); } catch (x) {} drawRank(); } });
   all();
