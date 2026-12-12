@@ -196,7 +196,7 @@
 
   <section id="v-mt" hidden>
     <h2>Memory Trip lineup builder</h2>
-    <p class="muted">Memory Trip is heavy zombie killing with healing to stay alive. Each squad is scored on the <b>leader's talent tree</b> (Zombie Hunter and Support) and the <b>zombie-damage, healing and survival skills</b> of the leader and the deputy. Built from the heroes you marked as owned in the Hero Roster.</p>
+    <p class="muted">Memory Trip is heavy zombie killing with healing to stay alive. Each squad's score is the leader's plus the deputy's <b>🧟 PvE score from the Scorecard</b> in Deep Dive (change the values there and this updates). The Kill / Heal / Survive lines show what the skills add. Built from the heroes you marked as owned in the Hero Roster.</p>
     <p class="disc" id="mt-note"></p>
     <!-- [SKILLS · MT TROOPS] troop split per march, like the Farming calculator -->
     <div class="mtt">
@@ -230,6 +230,7 @@
     </details>
   </section>
 </main>
+<script>/*__SCOREF__*/</script>
 <script>
 (function () {
   const S = window.DLS_SKILLS || /* DLS_ADV dlsTalentTree */ { H: [], TREE: {} }, HS = S.H, TREE = S.TREE;
@@ -289,7 +290,12 @@
     // a hero has 74 talent points over its trees: a leader with both trees fills Zombie Hunter (47) and puts the other 27 into Support
     const hz = l.trees.includes('Zombie Hunter'), hs = l.trees.includes('Support');
     const opts = [[false, false]]; if (hz) opts.push([true, false]); if (hs) opts.push([false, true]); if (hz && hs) opts.push([true, true]);
-    return opts.map(([zh, sup]) => mt1(L, A, zh, sup)).sort((x, y) => y.score - x.score)[0];
+    const r = opts.map(([zh, sup]) => mt1(L, A, zh, sup)).sort((x, y) => y.score - x.score)[0];
+    // [SKILLS · SCORECARD] squad score = leader's PvE Scorecard score + deputy's (deputy Rage skill ½) + troop-type leader bonus (+3).
+    // The old skill-number score only picks the tree option and fills the chips. No Scorecard score (Rare & Uncommon) = left out.
+    if (window.dlsScore) { const sl = dlsScore(L, 'pve'), sa = A ? dlsScore(A, 'pve', { deputy: true }) : { score: 0 };
+      if (!sl || !sa) return null; r.old = r.score; r.score = Math.round((sl.score + sa.score + (r.tb ? 3 : 0)) * 10) / 10; }
+    return r;
   }
   function mt1(L, A, zh, sup) {
     const l = BY[L], a = A ? BY[A] : null;
@@ -380,7 +386,7 @@ Skip: Planned Retreat (travel speed), Speed Limit (slows enemies' travel)`
   function mtRender() {
     let pool = HS.map(h => h.sl).filter(f => owned.has(f)), note = '';
     if (pool.length < 2) { pool = HS.map(h => h.sl); note = 'No owned heroes marked in the Hero Roster, so this uses every hero. Mark yours there for a personal lineup. '; }
-    document.getElementById('mt-note').textContent = note + `Scored from ${pool.length} heroes. Estimate from skill text at max level.`;
+    document.getElementById('mt-note').textContent = note + `Scored from ${pool.length} heroes. Scored with your Scorecard (🧟 PvE) in Deep Dive.`;
     const C = []; pool.forEach(L => pool.forEach(A => { if (L !== A) { const r = mt(L, A); if (r) C.push(r); } }));
     C.sort((a, b) => b.score - a.score);
     let beam = [{ sq: [], u: new Set(), v: 0, last: -1 }];
@@ -469,6 +475,7 @@ Skip: Planned Retreat (travel speed), Speed Limit (slows enemies' travel)`
   document.addEventListener('click', e => { const it = e.target.closest('.hp-it'); if (it && mpPop) { const k = mpKey; mpClose(); mpSet(k, it.dataset.mp); return; }
     const b = e.target.closest('[data-mtpick]'); if (b) { if (mpKey === b.dataset.mtpick) mpClose(); else mpOpen(b); return; } if (mpPop && !e.target.closest('.hp-pop')) mpClose(); });
   window.addEventListener('storage', e => { if (e.key === 'dls-mt-vs' || (e.key === 'dls-skills-view' && e.newValue === 'mt')) { try { const x = JSON.parse(localStorage.getItem('dls-mt-troops') || 'null'); if (x && [3, 4, 5].includes(x.n)) MTN = x.n; } catch (er) {} document.querySelectorAll('[data-mtn]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.mtn === MTN ? 'true' : 'false')); view('mt'); } });   // [SKILLS · MT] lineup sent from Lineup Builder
+  window.addEventListener('storage', e => { if (e.key === 'dls-scorecard' && !document.getElementById('v-mt').hidden) mtRender(); });   // [SKILLS · SCORECARD]
   window.addEventListener('storage', e => { if (e.key === 'dls-owned') { try { owned = new Set(JSON.parse(e.newValue || '[]')); } catch (er) {} listRender(); if (!document.getElementById('v-mt').hidden) mtRender(); } });
   document.querySelectorAll('[data-icon]').forEach(el => { if (window.dlsImg) el.innerHTML = dlsImg(el.dataset.icon, ''); });
 

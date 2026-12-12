@@ -111,6 +111,7 @@
   <div class="plist" id="plist"></div>
 </dialog>
 
+<script>/*__SCOREF__*/</script>
 <script>
 /*__COMPARE__*/
 /*__ROLES__*/
@@ -161,7 +162,16 @@ function tierSc(sl) {
       RAW.forEach(h => { let t = Math.round(h.raw / TOP * 100); if (h.t10 && t < 70) t = 70; _TSC[h.k] = t; }); } }
   return _TSC[sl] != null ? _TSC[sl] : null;
 }
-const tierPart = h => { const t = tierSc(h.gslug); return t != null ? 5 * t / 100 : (TIER_STRENGTH[h.tier] ?? 1.5); };
+/* [MARCHES CHANGE 10] hero strength = the Deep Dive Scorecard (⚔ PvP card, the values you set there), scaled 0-5 against the
+   best-scoring hero. The tier score and letter tier are only the fallback for a hero the Scorecard has no score for. */
+let _SCK = null, _SCM = 1;
+function scPart(sl) {
+  if (!window.dlsScore || !window.DLS_SCOREF) return null;
+  const k = localStorage.getItem('dls-scorecard') || '';
+  if (k !== _SCK) { _SCK = k; _SCM = Math.max(1, ...Object.keys(DLS_SCOREF).map(s => dlsScore(s, 'pvp').score)); }
+  const r = dlsScore(sl, 'pvp'); return r ? 5 * r.score / _SCM : null;
+}
+const tierPart = h => { const c = scPart(h.gslug); if (c != null) return c; const t = tierSc(h.gslug); return t != null ? 5 * t / 100 : (TIER_STRENGTH[h.tier] ?? 1.5); };
 const strength = h => tierPart(h) + Math.min(h.level, 60) / 120 + h.stars / 24;
 const troopsMatch = (a, b) => a.squadType === b.squadType || !COMBAT.has(a.squadType) || !COMBAT.has(b.squadType);
 const pairTrust = p => (p.confidence === 'verified' || p.source === 'reviewed') ? TRUST.verified : (p.confidence === 'guide' || p.source === 'published') ? TRUST.guide : TRUST[p.source] ?? 1;
@@ -206,7 +216,7 @@ function warnings() {
 const arenaUse = h => { const A = window.DLS_ARENA; return A && A.N ? (A.use[h.gslug] || 0) / A.N : 0; };
 const arenaPair = (l, d) => { const A = window.DLS_ARENA; return A && A.pairs ? (A.pairs[l.gslug + '|' + d.gslug] || 0) : 0; };
 const gamePair = (l, d) => Boolean(window.DLS_GAMEPAIRS && DLS_GAMEPAIRS[l.gslug + '|' + d.gslug]);
-const power = h => strength(h) + (tierSc(h.gslug) != null ? 0 : 2 * arenaUse(h));   /* Arena use only when the tier score (which has it) is missing */
+const power = h => strength(h) + (scPart(h.gslug) != null || tierSc(h.gslug) != null ? 0 : 2 * arenaUse(h));   /* [MARCHES CHANGE 10] Scorecard already has Arena use */   /* Arena use only when the tier score (which has it) is missing */
 function pairStrength(lead, deputy, p) {
   const proof = Math.min(arenaPair(lead, deputy) + 0.5 * arenaPair(deputy, lead), 5) * 0.4  /* [MARCHES CHANGE 5] reversed order counts half */ + (window.dlsPartner && dlsPartner(lead.gslug, deputy.gslug) ? 1.5 * dlsPartner(lead.gslug, deputy.gslug).w : 0)  /* [MARCHES CHANGE 7] partners on the heroes' pages: game lineup 1.5, exploration 1.05 */
     + (p ? (pairTrust(p) >= TRUST.verified ? 1.5 : pairTrust(p) >= TRUST.guide ? 1 : 0.3) : 0);
@@ -368,7 +378,7 @@ function renderPick() {
 }
 function seat(id) { update(PK.n, { [PK.key]: id }); $('picker').close(); }
 
-window.addEventListener('storage', e => { if (['dls-owned', 'dls-hero-levels', 'dls-marches', null].includes(e.key)) { M = read('dls-marches', M); loadHeroes(); render(); } });
+window.addEventListener('storage', e => { if (['dls-owned', 'dls-hero-levels', 'dls-marches', 'dls-scorecard', null].includes(e.key)) { M = read('dls-marches', M); loadHeroes(); render(); } });
 loadHeroes(); render();
 /* [MVP REPORT] top picks for Roster > Focus (only from heroes you own) */
 function mvpReport() {
