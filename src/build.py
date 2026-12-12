@@ -23,6 +23,7 @@ TABS = [
     ('raids',   'raids.html',   'Raids',               'Raid cost vs loot', '#ff6b4a'),
     ('skills',  'skills.html',  'Skills & Memory Trip', 'Every hero skill + Memory Trip lineup builder', '#3ddc84'),  # [BUILD CHANGE 31]
     ('tiers',   'tiers.html',   'Tier List',           'Overall hero tiers: power, utility, availability', '#ff4d6d'),  # [BUILD CHANGE 30]  # [BUILD CHANGE 29] Raids: troop losses vs loot (troops.json from the game data)
+    ('scorecard', 'scorecard.html', 'Scorecard',       'Adjustable hero score card', '#3ddc84'),  # [BUILD CHANGE 44] Scorecard
     ('mbeasts', 'mbeasts.html', 'Meta Beasts',          'Beasts the Arena top players run', '#ff9f43'),  # [BUILD CHANGE 37] Meta Beasts (arena_auto --beasts)
     ('rank',    'rankings.html','Hero Rankings',            'Lineup rankings',  '#f2b705'),
     ('p2w',     'p2w.html',     'P2W Planner', 'P2W guide',     '#ff2d78'),
@@ -159,6 +160,14 @@ def head_js():
                    'window.DLS_HERO = ' + json.dumps({g['slug']: [g['name'], g['q']] for g in GAME}, ensure_ascii=False) + ';\n'  # [BUILD CHANGE 11] slug -> [name, quality]
                    'window.DLS_ARENA = ' + json.dumps(_arena()) + ';\n'
                    'window.DLS_GAMEPAIRS = ' + json.dumps(_gamepairs(), ensure_ascii=False) + ';\n'
+                   'window.DLS_SCDEF = {pve:{nuke:3,atk:3,def:2,debuff:2,cut:2,hp:1,heal:1,rage:1,speed:1,dmg:1,zatk:3,zcut:2,zheal:1,tc:3,tz:3,weapon:1,skin:1,a3:0,a2:0,a1:0},pvp:{nuke:3,atk:3,def:2,debuff:2,cut:2,hp:1,heal:1,rage:1,speed:1,dmg:1,zatk:0,zcut:0,zheal:0,tc:3,tz:0,weapon:1,skin:1,a3:3,a2:2,a1:1}};\n'
+                   'window.dlsCard = mode => { let o = {}; try { o = (JSON.parse(localStorage.getItem("dls-scorecard") || "{}") || {})[mode] || {}; } catch (e) {} return Object.assign({}, DLS_SCDEF[mode], o); };\n'
+                   'window.dlsScore = (slug, mode, opt) => { const h = (window.DLS_SCOREF || {})[slug]; if (!h) return null; const c = dlsCard(mode || "pve"), f = h.f, dep = opt && opt.deputy; let s = 0, parts = {};\n'
+                   '  const add = (k, v) => { if (v) { parts[k] = (parts[k] || 0) + v; s += v; } };\n'
+                   '  ["atk","def","debuff","cut","hp","heal","rage","speed","dmg","zatk","zcut","zheal"].forEach(k => add(k, (f[k] || 0) * c[k]));\n'
+                   '  add("nuke", ((f.nukeA || 0) * (dep ? .5 : 1) + (f.nuke || 0)) * c.nuke);\n'
+                   '  add("tree", h.t === "z" ? c.tz : h.t === "c" ? c.tc : 0); add("weapon", h.w * c.weapon); add("skin", h.s * c.skin); add("arena", h.a ? c["a" + h.a] : 0);\n'
+                   '  return { score: Math.round(s * 10) / 10, parts }; };\n'
                    'window.DLS_PARTNERS = ' + json.dumps(_partners(), ensure_ascii=False, separators=(',', ':')) + ';\n'
                    'window.dlsPartner = (a, b) => { const x = ((window.DLS_PARTNERS || {})[a] || {})[b]; return x ? { w: x[0] === "game" ? 1 : 0.7, kind: x[0], why: x[0] === "game" ? "game lineup: " + x[1] : "exploration partner on " + x[1] + "’s page" } : null; };\n'
                    'window.dlsReport = (job, label, slugs, n, extra) => { try { const o = JSON.parse(localStorage.getItem("dls-mvp") || "{}") || {}; const v = Object.assign({ label, top: [...new Set(slugs.filter(Boolean))].slice(0, n || 3) }, extra || {}); if (JSON.stringify(o[job]) === JSON.stringify(v)) return; o[job] = v; localStorage.setItem("dls-mvp", JSON.stringify(o)); } catch (e) {} };\n'  # [BUILD CHANGE 27] pages report their top picks for Roster > Focus
@@ -174,6 +183,56 @@ def head_js():
                    'window.dlsImg = (slug, alt) => { const t = dlsArt(slug); return `<img src="${t[0]}" alt="${alt || ""}" data-alt="${t.slice(1).join("|")}" onerror="const a=(this.dataset.alt||\'\').split(\'|\').filter(Boolean);if(a.length){this.dataset.alt=a.slice(1).join(\'|\');this.src=a[0]}else{this.remove()}">`; };\n'
                    '</script>')
     return HEAD_JS
+# [BUILD CHANGE 44] Scorecard features: per hero, which card markers its skills hit (chance-weighted, one count per
+# effect per skill, awakened "Enhances" text skipped, rally/garrison/siege/gathering clauses dropped, zombie clauses
+# counted as their own markers). The page multiplies these by the adjustable card values (window.dlsScore).
+_SC_R = [('nuke', r'damage factor'), ('atk', r'\batk\b'), ('def', r'\bdef (by|\+|increases)|and def by'),
+  ('debuff', r'cuts? (its|the) |reduce enemy|slows|silence|skill dmg received'),
+  ('cut', r'shield|dmg reduction|reduce[sd]? (all )?dmg (taken|received)|cuts? .*dmg taken|dmg taken (drops|−)|less dmg|counter dmg received'),
+  ('heal', r'heal'), ('hp', r'\bhp (by|\+)'), ('speed', r'travel speed'),
+  ('rage', r'rage (per|after|recover)|recover(s)? x rage|restores x rage|gain 50 rage|extra rage'),
+  ('dmg', r'skill dmg (by|\+|dealt)|basic attack dmg|more dmg|squad dmg')]
+_SC_OUT = r'gather|siege|garrison|rall(y|ies)|research|construction|exp gained|without entering battle|resource|lookout'
+_SC_KEEP = r'not (in a )?rall|not garrison|isn.t rallying|when not'
+_SC_Z = [(r'dmg (dealt )?to zombies|extra dmg if the target is a zombie|dmg to zombies', 'zatk'), (r'heal', 'zheal'), (r'dmg taken from zombies', 'zcut')]
+_SC_TREE = {'General', 'Attack', 'Skills', 'Field Battle', 'Defense', 'Leader', 'Cooperation', 'Support'}
+def _scorecard():
+    L = lambda f: json.load(open(srcf('data/' + f), encoding='utf-8'))
+    S, T, H, W, IC = L('skills.json'), L('talents.json')['heroTrees'], {h['id']: h for h in L('heroes.json')}, L('weapons.json'), L('heroIcons.json')
+    skins = set()
+    if os.path.isdir('skins_all'):
+        for f in os.listdir('skins_all'):
+            m = re.match(r'heroskin_(\d{4})', f)
+            if m: skins.add(int(m.group(1)))
+    A = _arena(); use, N = A['use'], max(A['N'], 1); out = {}
+    for k, sk in S.items():
+        h = H.get(k)
+        if not h or h.get('rarity') not in ('Legendary', 'Elite'): continue
+        f = {}
+        for v in sk['skills'].values():
+            if v['type'] == 'Awakened' and v['effect'].lower().startswith('enhances'): continue
+            got = {}
+            for cl in re.split(r'(?<=\.)\s', v['effect'].lower()):
+                if re.search(_SC_OUT, cl) and not re.search(_SC_KEEP, cl): continue
+                m = re.search(r'(\d+)% chance', cl); ch = max(int(m.group(1)) / 100, 0.2) if m else 1
+                if 'zombie' in cl:
+                    for r, n in _SC_Z:
+                        if re.search(r, cl): got[n] = max(got.get(n, 0), ch)
+                    cl = ' '.join(x for x in re.split(r',| plus | and |\. ', cl) if 'zombie' not in x)
+                hit = [n for n, r in _SC_R if re.search(r, cl)]
+                if 'debuff' in hit: hit = [n for n in hit if n not in ('atk', 'def', 'hp', 'cut')]
+                for n in hit:
+                    n2 = 'nukeA' if n == 'nuke' and v['type'] == 'Active' else n
+                    got[n2] = max(got.get(n2, 0), ch)
+            for n, x in got.items(): f[n] = round(f.get(n, 0) + x, 2)
+        tr = (T.get(k, {}).get('trees') or ['', '', ''])[1]
+        slug = NAME_MAP.get(h['name'].lower()) or re.sub(r'^-+|-+$', '', re.sub(r'[^a-z0-9]+', '-', h['name'].lower()))
+        u = use.get(slug, 0)
+        out[slug] = {'n': h['name'], 'r': h['rarity'], 'q': h.get('squadType'), 'tr': tr, 'f': f,
+                     't': 'z' if tr == 'Zombie Hunter' else 'c' if tr in _SC_TREE else '',
+                     'w': 1 if k in W else 0, 's': 1 if IC.get(k, {}).get('iconId') in skins else 0,
+                     'u': round(u / N * 100), 'a': 3 if u / N >= 1 / 3 else 2 if u / N >= .1 else 1 if u else 0}
+    return out
 TREE_JS = open(srcf('talent_tree.js'), encoding='utf-8').read()  # [BUILD CHANGE 19] game-style talent tree drawing
 def _hmeta():  # [BUILD CHANGE 28] slim hero facts for the shared hero editor: slug -> [name, tier, role, rarity, squadType, example]
     cd = json.load(open(srcf('data/compare-data.json'), encoding='utf-8')); ids = _ids(); out = {}
@@ -715,6 +774,8 @@ def page_src(fn):
             trees = [dict(_strat['talent_trees'][str(byname[n])], tag=byname[n], pool=pool(n)) for n in names if n in byname]
             FT[h['id']] = {'plan': plan, 'trees': trees}
         src = src.replace('/*__FIELDTAL__*/', 'const FIELD_TAL = ' + json.dumps(FT, ensure_ascii=False, separators=(',', ':')) + ';')
+    if '/*__SCOREF__*/' in src:  # [BUILD CHANGE 44] hero score markers, only on pages that use the score
+        src = src.replace('/*__SCOREF__*/', 'window.DLS_SCOREF = ' + json.dumps(_scorecard(), ensure_ascii=False, separators=(',', ':')) + ';')
     if '/*__FIELDARENA__*/' in src:  # [BUILD CHANGE 38] Open Field: Arena counts per pair from every captured day (small, not the whole history)
         days = _meta_days(); cnt = {}
         for m in days.values():
@@ -754,7 +815,7 @@ PROFILE_HTML = '\n<!-- [COMBINED CHANGE 13] Profiles: several accounts in one br
 SETTINGS_HTML = '\n<!-- [COMBINED CHANGE 11] Settings: export / import / reset everything the guide saves in this browser (localStorage dls-*) -->\n<style>\n  .bar .gear { flex: 0 0 auto; width: 48px; font-size: 1.15rem; text-transform: none; }\n  #settings { position: fixed; inset: 0; background: #000a; display: none; place-items: center; z-index: 50; }\n  #settings.open { display: grid; }\n  #settings .box { width: min(640px, 94vw); max-height: 88vh; overflow: auto; background: #111118; color: #e8e0f0; border: 1px solid #5a5068; border-radius: 10px; padding: 20px 22px; display: grid; gap: 14px; font: 14px/1.5 system-ui, sans-serif; }\n  #settings h2 { margin: 0; font-size: 1.2rem; display: flex; align-items: center; } #settings h2 button { margin-left: auto; }\n  #settings .row { display: flex; flex-wrap: wrap; gap: 8px; }\n  #settings button { font: 700 .75rem/1 ui-monospace, Consolas, monospace; letter-spacing: .04em; text-transform: uppercase; padding: 10px 12px; border-radius: 5px; border: 1px solid #5a5068; background: #1e1e30; color: #e8e0f0; cursor: pointer; }\n  #settings button.pri { background: #00ffcc; color: #0a0a12; border-color: transparent; } #settings button.bad { border-color: #ff6b4a; color: #ff6b4a; }\n  #settings table { width: 100%; border-collapse: collapse; font-size: .82rem; } #settings td { padding: 5px 4px; border-bottom: 1px solid #302840; } #settings td:last-child { text-align: right; color: #a098b0; font-family: ui-monospace, monospace; }\n  #settings .msg { min-height: 1.2em; font-weight: 700; color: #3ddc84; } #settings .msg.err { color: #ff6b4a; }\n  #settings .muted { color: #a098b0; font-size: .85rem; margin: 0; } #settings label.m { display: flex; gap: 8px; align-items: center; font-size: .85rem; color: #a098b0; }\n</style>\n<div id="settings" role="dialog" aria-modal="true" aria-labelledby="set-h">\n  <div class="box">\n    <h2 id="set-h">Settings · your saved data<button type="button" onclick="setOpen(false)" aria-label="Close">✕</button></h2>\n    <p class="muted">Everything you set in the guide (owned heroes, sheet edits, talent builds, main class, checklists…) lives in this browser, per address. Export it to move it between <b>localhost</b> and the file opened from disk, another browser or another PC, or to keep a backup.</p>\n    <div class="row">\n      <button type="button" class="pri" onclick="setExport(\'csv\')">⬇ Export CSV</button>\n      <button type="button" class="pri" onclick="setExport(\'json\')">⬇ Export JSON</button>\n      <button type="button" onclick="setCopy()">Copy to clipboard</button>\n      <button type="button" onclick="document.getElementById(\'set-file\').click()">⬆ Import file (CSV or JSON)</button>\n      <button type="button" onclick="setPaste()">Paste from clipboard</button>\n      <input type="file" id="set-file" accept=".json,.csv,application/json,text/csv" hidden onchange="setImportFile(this)">\n    </div>\n    <label class="m"><input type="checkbox" id="set-merge" checked> Merge on import (keep data the file doesn\'t contain). Untick to replace everything.</label>\n    <div class="msg" id="set-msg" role="status"></div>\n    <table id="set-list"></table>\n    <div class="row"><button type="button" class="bad" onclick="setReset()">Reset all saved data</button></div>\n  </div>\n</div>\n<script>\n  const SET_LABEL = { \'dls-owned\': \'Owned heroes\', \'dls-sheet-edits\': \'Character sheet edits (skills, order, pools, troop)\', \'dls-talents\': \'My talent builds\', \'dls-mytree\': \'Old screenshot-tree builds\',\n    \'dls-skins\': \'Chosen skins\', \'dls-anim\': \'Animation choices\', \'dls-anim-still\': \'Still image instead of animation\', \'dls-anim-fit\': \'Animation framing cache\', \'dls-gear-focus\': \'Main troop class\',\n    \'dls-unlocks\': \'Unlocked (Bard / Chasey / Calamity skins)\', \'dls-march\': \'P2W planner march\', \'dls-farm-checks\': \'Farming checklist\', \'dls-farm-boosts\': \'Farming boosts\',\n    \'dls-zombie-lvl\': \'Zombie calculator level\', \'dls-rank-mode\': \'Rankings mode\', \'dls-guide-tab\': \'Last open tab\', \'dls-mylineup\': \'My arena lineup (builder)\', \'dls-roster-view\': \'Roster view (roster / builder)\', \'dls-focus\': \'Focus tracking (Arena …)\', \'dls-profiles\': \'Profiles list\', \'dls-hero-levels\': \'Hero levels, stars, skills (Compare)\', \'dls-compare-pair\': \'Last compared pair\', \'dls-marches\': \'Five-march lineup\', \'dls-roles-view\': \'Best by Role view\' };\n  const setKeys = () => { const k = []; for (let i = 0; i < localStorage.length; i++) { const x = localStorage.key(i); if (x && x.startsWith(\'dls-\')) k.push(x); } return k.sort(); };\n  const setMsg = (t, err) => { const m = document.getElementById(\'set-msg\'); m.textContent = t; m.className = \'msg\' + (err ? \' err\' : \'\'); };\n  function setList() { const k = setKeys(); document.getElementById(\'set-list\').innerHTML = k.length ? k.map(x => `<tr><td>${SET_LABEL[x] || (x.startsWith(\'dls-prof:\') ? \'Parked profile: \' + ((profGet().list.find(p => \'dls-prof:\' + p.id === x) || {}).name || x) : x)}</td><td>${(localStorage.getItem(x) || \'\').length.toLocaleString()} chars</td></tr>`).join(\'\') : \'<tr><td>Nothing saved yet.</td><td></td></tr>\'; }\n  function setOpen(on) { document.getElementById(\'settings\').classList.toggle(\'open\', on); if (on) { setList(); setMsg(\'\'); } }\n  function setDump() { const data = {}; setKeys().forEach(k => data[k] = localStorage.getItem(k)); return JSON.stringify({ app: \'doomsday-hero-guide\', version: 1, exported: new Date().toISOString(), from: location.href.split(\'#\')[0], data }, null, 1); }\n  const csvQ = v => /[",\\r\\n]/.test(v) ? \'"\' + String(v).replace(/"/g, \'""\') + \'"\' : String(v);\n  function setCsv() { return \'\\ufeff\' + [\'key,value\', \'#app,doomsday-hero-guide\', \'#exported,\' + new Date().toISOString()].concat(setKeys().map(k => csvQ(k) + \',\' + csvQ(localStorage.getItem(k) || \'\'))).join(\'\\r\\n\'); }\n  function csvParse(t) { const rows = []; let row = [], f = \'\', q = false; t = t.replace(/^\\ufeff/, \'\');\n    for (let i = 0; i < t.length; i++) { const c = t[i];\n      if (q) { if (c === \'"\') { if (t[i + 1] === \'"\') { f += \'"\'; i++; } else q = false; } else f += c; }\n      else if (c === \'"\') q = true; else if (c === \',\') { row.push(f); f = \'\'; } else if (c === \'\\n\' || c === \'\\r\') { if (c === \'\\r\' && t[i + 1] === \'\\n\') i++; row.push(f); rows.push(row); row = []; f = \'\'; } else f += c; }\n    if (f || row.length) { row.push(f); rows.push(row); } return rows; }\n  function setExport(fmt) { const csv = fmt === \'csv\'; const b = new Blob([csv ? setCsv() : setDump()], { type: csv ? \'text/csv\' : \'application/json\' }), a = document.createElement(\'a\'); a.href = URL.createObjectURL(b); a.download = \'doomsday-guide-settings-\' + new Date().toISOString().slice(0, 10) + (csv ? \'.csv\' : \'.json\'); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); setMsg(\'Exported \' + setKeys().length + \' items.\'); }\n  function setCopy() { navigator.clipboard.writeText(setDump()).then(() => setMsg(\'Copied to clipboard.\'), () => setMsg(\'Clipboard blocked here: use Export to file.\', true)); }\n  function setApply(text) {\n    let j; try { j = JSON.parse(text); } catch (e) {\n      const rows = csvParse(text); if (rows.length && rows[0][0] === \'key\' && rows.some(r => r[0] === \'#app\' && r[1] === \'doomsday-hero-guide\')) {\n        j = { app: \'doomsday-hero-guide\', exported: (rows.find(r => r[0] === \'#exported\') || [])[1], data: {} }; rows.forEach(r => { if (r[0] && r[0].startsWith(\'dls-\')) j.data[r[0]] = r[1] || \'\'; });\n      } else { setMsg(\'That is not a settings export from this guide (CSV or JSON).\', true); return; } }\n    if (!j || j.app !== \'doomsday-hero-guide\' || typeof j.data !== \'object\') { setMsg(\'That JSON is not an export from this guide.\', true); return; }\n    const keys = Object.keys(j.data).filter(k => k.startsWith(\'dls-\'));\n    if (!confirm((document.getElementById(\'set-merge\').checked ? \'Merge \' : \'Replace everything with \') + keys.length + \' saved items from \' + (j.exported || \'the file\').slice(0, 10) + \'? The page reloads after.\')) return;\n    if (!document.getElementById(\'set-merge\').checked) setKeys().forEach(k => localStorage.removeItem(k));\n    keys.forEach(k => localStorage.setItem(k, j.data[k]));\n    setMsg(\'Imported \' + keys.length + \' items. Reloading…\'); setTimeout(() => location.reload(), 600);\n  }\n  function setImportFile(inp) { const f = inp.files && inp.files[0]; if (!f) return; f.text().then(setApply); inp.value = \'\'; }\n  function setPaste() { navigator.clipboard.readText().then(setApply, () => setMsg(\'Clipboard blocked here: use Import file.\', true)); }\n  function setReset() { if (!confirm(\'Delete ALL saved guide data in this browser for this address? Export first if you want a backup.\')) return; setKeys().forEach(k => localStorage.removeItem(k)); setMsg(\'All saved data removed. Reloading…\'); setTimeout(() => location.reload(), 600); }\n  document.addEventListener(\'keydown\', e => { if (e.key === \'Escape\') setOpen(false); });\n  document.getElementById(\'settings\').addEventListener(\'click\', e => { if (e.target.id === \'settings\') setOpen(false); });\n</script>\n'
 buttons, frames, colors = [], [], []
 # [COMBINED CHANGE 12] Deep Dive: Squad Rules, Combat, Zombies, Farming grouped under one tab with a sub-bar
-DEEP = ['tiers', 'mbeasts', 'roles', 'rules', 'combat', 'field', 'zombies', 'farming', 'skills', 'pverally', 'waterwar', 'bounty', 'leaders', 'costs', 'raids']
+DEEP = ['tiers', 'scorecard', 'mbeasts', 'roles', 'rules', 'combat', 'field', 'zombies', 'farming', 'skills', 'pverally', 'waterwar', 'bounty', 'leaders', 'costs', 'raids']
 subbtns = []
 for i,(k,fn,label,title,col) in enumerate(TABS):
     first = i == 0

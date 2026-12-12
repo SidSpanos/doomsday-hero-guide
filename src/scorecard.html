@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scorecard — how we score heroes</title>
+<!-- [SCORECARD 2026-12-12] Adjustable PvE / PvP score card. Card values 0-10 are saved in localStorage
+     dls-scorecard and read by window.dlsScore (head script), so every page can use the same adjusted score.
+     Hero markers (DLS_SCOREF) are built from src/data by build.py (BUILD CHANGE 44). -->
+<style>
+  :root { color-scheme: dark; --bg: #0a0a12; --surface: #111118; --surface-2: #161624; --surface-3: #1e1e30;
+    --text: #e8e0f0; --muted: #a098b0; --line: #302840; --line-2: #5a5068; --pve: #3ddc84; --pvp: #4dc3ff; --gold: #ffb020;
+    --mono: ui-monospace, "Space Mono", Consolas, monospace; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 system-ui, "Inter", sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 24px; display: grid; gap: 26px; }
+  h1 { margin: 0; font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem); letter-spacing: -0.02em; line-height: 1.1; }
+  h2 { margin: 0; font-size: 1.2rem; }
+  p { margin: 0; max-width: 80ch; } .muted { color: var(--muted); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 2px; }
+  .card > header { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; border-radius: 8px; margin-bottom: 6px; }
+  .card.pve > header { background: #0c2a1a; color: var(--pve); } .card.pvp > header { background: #062a3a; color: var(--pvp); }
+  .card h2 { font-size: 1.05rem; }
+  .sec { font: 700 .66rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 10px 0 4px; }
+  .rw { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 5px 0; border-top: 1px solid var(--line); }
+  .rw .lb { font-size: .88rem; line-height: 1.25; }
+  .ctl { display: flex; align-items: center; gap: 6px; }
+  .ctl button { width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--surface-3); color: var(--text); font: 700 .95rem/1 var(--mono); cursor: pointer; }
+  .ctl button:hover { border-color: var(--text); }
+  .seg { display: flex; gap: 2px; }
+  .seg i { width: 9px; height: 16px; border-radius: 2px; background: var(--surface-3); }
+  .pve .seg i.on { background: var(--pve); } .pvp .seg i.on { background: var(--pvp); }
+  .val { width: 22px; text-align: right; font: 700 .85rem/1 var(--mono); }
+  .rw.zero .lb { color: var(--muted); }
+  .reset { font: 700 .7rem/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; background: transparent; color: inherit; border: 1px solid currentColor; border-radius: 6px; padding: 5px 8px; cursor: pointer; }
+  .foot { font-size: .78rem; color: var(--muted); margin-top: 8px; }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .pill { font: 700 .74rem/1 var(--mono); padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--surface); color: var(--muted); cursor: pointer; }
+  .pill.on { color: var(--bg); background: var(--text); border-color: var(--text); }
+  .pill.on.pve { background: var(--pve); border-color: var(--pve); } .pill.on.pvp { background: var(--pvp); border-color: var(--pvp); }
+  .rank { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
+  .list { display: grid; gap: 6px; align-content: start; }
+  .list h3 { margin: 0 0 4px; font-size: 1rem; }
+  .hr { display: grid; grid-template-columns: 24px 44px 1fr auto; gap: 10px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+  .hr .n { font: 700 .75rem/1 var(--mono); color: var(--muted); text-align: right; }
+  .ic { width: 44px; height: 44px; border-radius: 8px; overflow: hidden; background: var(--surface-3); border: 2px solid var(--line-2); }
+  .ic img { width: 100%; height: 100%; object-fit: cover; }
+  .hr.leg .ic { border-color: var(--gold); } .hr.eli .ic { border-color: #b388ff; }
+  .nm { font-weight: 700; line-height: 1.2; cursor: pointer; } .nm small { display: block; font: 600 .7rem/1.4 var(--mono); color: var(--muted); }
+  .sbar { height: 5px; background: var(--surface-3); border-radius: 3px; overflow: hidden; margin-top: 4px; } .sbar i { display: block; height: 100%; }
+  .m-pve .sbar i { background: var(--pve); } .m-pvp .sbar i { background: var(--pvp); }
+  .sc { font: 700 1rem/1 var(--mono); text-align: right; }
+  .empty { color: var(--muted); font-size: .9rem; padding: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header style="display:grid;gap:6px">
+    <h1>Scorecard</h1>
+    <p class="muted">Each marker is worth 0–10 points. Tap − / + to change it. The hero ranking below, and every page that uses the score, follow your card.</p>
+  </header>
+
+  <div class="cards">
+    <div class="card pve" id="card-pve"><header><h2>🧟 PvE marches</h2><button class="reset" data-reset="pve">Reset</button></header><div class="rows"></div></div>
+    <div class="card pvp" id="card-pvp"><header><h2>⚔ PvP marches</h2><button class="reset" data-reset="pvp">Reset</button></header><div class="rows"></div></div>
+  </div>
+  <p class="foot">Never counts: rally · garrison · siege · gathering. Chance effects count × their chance. A deputy's Rage skill counts half in lineups.</p>
+
+  <section style="display:grid;gap:12px">
+    <div class="bar">
+      <button class="pill pve on" data-mode="pve">🧟 PvE</button>
+      <button class="pill pvp" data-mode="pvp">⚔ PvP</button>
+      <span style="width:12px"></span>
+      <button class="pill" id="mine">My heroes only</button>
+    </div>
+    <div class="rank" id="rank"></div>
+  </section>
+</div>
+<script>/*__SCOREF__*/</script>
+<script>
+(function () {
+  const ROWS = [
+    ['Skills'], ['nuke', 'Rage skill hit'], ['atk', 'ATK / DMG up'], ['def', 'DEF up'], ['debuff', 'Enemy debuff'], ['cut', 'DMG taken cut / shield'],
+    ['hp', 'HP up'], ['heal', 'Heal'], ['rage', 'Rage gain'], ['speed', 'Travel speed'], ['dmg', 'Skill / basic DMG up'],
+    ['Zombie skills'], ['zatk', 'Zombie DMG up'], ['zcut', 'Zombie DMG taken cut'], ['zheal', 'Heal on zombie kill / hit'],
+    ['Tree'], ['tc', 'Combat tree (General, Attack, Skills…)'], ['tz', 'Zombie Hunter tree'],
+    ['Extras'], ['weapon', 'Weapon'], ['skin', 'Skin'],
+    ['Arena use'], ['a3', 'Used by a third+ of top players'], ['a2', 'Used by 10–33%'], ['a1', 'Used by under 10%']];
+  const KEY = 'dls-scorecard', F = window.DLS_SCOREF || {};
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } };
+  const save = o => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} };
+  let mode = 'pve', mine = false, owned = new Set();
+  try { owned = new Set(JSON.parse(localStorage.getItem('dls-owned') || '[]')); } catch (e) {}
+
+  function drawCard(m) {
+    const c = dlsCard(m), box = document.querySelector('#card-' + m + ' .rows');
+    box.innerHTML = ROWS.map(r => r.length === 1 ? `<div class="sec">${r[0]}</div>` :
+      `<div class="rw${c[r[0]] ? '' : ' zero'}"><span class="lb">${r[1]}</span><span class="ctl">
+        <button data-m="${m}" data-k="${r[0]}" data-d="-1" aria-label="Lower ${r[1]}">−</button>
+        <span class="seg" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<i class="${i < c[r[0]] ? 'on' : ''}"></i>`).join('')}</span>
+        <button data-m="${m}" data-k="${r[0]}" data-d="1" aria-label="Raise ${r[1]}">+</button>
+        <span class="val">${c[r[0]]}</span></span></div>`).join('');
+  }
+  function drawRank() {
+    const rk = document.getElementById('rank'), all = Object.entries(F).map(([s, h]) => ({ s, h, ...dlsScore(s, mode) }));
+    const max = Math.max(1, ...all.map(x => x.score));
+    rk.innerHTML = [['Legendary', 'leg'], ['Elite', 'eli']].map(([g, cls]) => {
+      const v = all.filter(x => x.h.r === g && (!mine || owned.has(x.s))).sort((a, b) => b.score - a.score);
+      return `<div class="list m-${mode}"><h3>${g}</h3>` + (v.length ? v.map((x, i) => {
+        const tip = Object.entries(x.parts).map(([k, n]) => k + ' ' + Math.round(n * 10) / 10).join(' · ');
+        return `<div class="hr ${cls}" title="${tip}"><span class="n">${i + 1}</span><span class="ic">${dlsImg(x.s, '')}</span>
+          <div><div class="nm" data-hero="${x.s}">${x.h.n}${x.h.t === 'z' ? ' 🧟' : ''}${x.h.w ? ' ⚔' : ''}${x.h.s ? ' 👕' : ''}<small>${x.h.q || ''} · ${x.h.tr || '—'} tree${x.h.u ? ' · arena ' + x.h.u + '%' : ''}</small></div>
+          <div class="sbar"><i style="width:${Math.max(2, x.score / max * 100)}%"></i></div></div><span class="sc">${x.score}</span></div>`;
+      }).join('') : `<div class="empty">${mine ? 'None of your heroes here. Mark owned heroes on the Roster.' : 'No heroes.'}</div>`) + '</div>';
+    }).join('');
+  }
+  const all = () => { drawCard('pve'); drawCard('pvp'); drawRank(); };
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-k]');
+    if (b) { const o = load(), m = b.dataset.m, k = b.dataset.k, cur = dlsCard(m)[k];
+      o[m] = Object.assign({}, o[m] || {}, { [k]: Math.max(0, Math.min(10, cur + +b.dataset.d)) }); save(o); drawCard(m); drawRank(); return; }
+    const r = e.target.closest('[data-reset]');
+    if (r) { const o = load(); delete o[r.dataset.reset]; save(o); all(); return; }
+    const p = e.target.closest('[data-mode]');
+    if (p) { mode = p.dataset.mode; document.querySelectorAll('[data-mode]').forEach(x => x.classList.toggle('on', x === p)); drawRank(); return; }
+    if (e.target.id === 'mine') { mine = !mine; e.target.classList.toggle('on', mine); drawRank(); }
+  });
+  window.addEventListener('storage', e => { if (e.key === KEY) all(); if (e.key === 'dls-owned') { try { owned = new Set(JSON.parse(e.newValue || '[]')); } catch (x) {} drawRank(); } });
+  all();
+})();
+</script>
+</body>
+</html>
