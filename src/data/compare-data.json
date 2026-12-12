@@ -1631,7 +1631,7 @@
    }
   },
   {
-   "id": "adut",
+   "id": "ammara",
    "name": "Ammara",
    "title": "Gold Queen",
    "tier": "S+",
@@ -7251,7 +7251,7 @@
    }
   },
   {
-   "id": "edward",
+   "id": "gwon-hana",
    "name": "Gwon Hana",
    "title": "Sweetheart Officer",
    "tier": "Unverified",
@@ -15227,7 +15227,7 @@
    "confidence": "estimated"
   },
   {
-   "primaryHero": "edward",
+   "primaryHero": "gwon-hana",
    "deputyHero": "raigoro",
    "mode": "Garrison",
    "rating": "A",
@@ -15972,7 +15972,7 @@
    "sourceLabel": "Published pairings guide, Apr 2026 (older picks; the rally meta may have moved on)"
   },
   {
-   "primaryHero": "adut",
+   "primaryHero": "ammara",
    "deputyHero": "miyamoto-daichi",
    "mode": "Rally",
    "rating": "S",
@@ -15982,7 +15982,7 @@
    "sourceLabel": "Published pairings guide, Apr 2026 (older picks; the rally meta may have moved on)"
   },
   {
-   "primaryHero": "adut",
+   "primaryHero": "ammara",
    "deputyHero": "eddie",
    "mode": "Rally",
    "rating": "S",

@@ -38,6 +38,24 @@ import re, json, os
 HIDDEN_HEROES = {1123: 'Amir Suleiman'}
 def _heroes():
     return [h for h in json.load(open('heroes.json', encoding='utf-8')) if h.get('id') not in HIDDEN_HEROES]
+# [BUILD CHANGE 43] Hero-id guard: every id must come from the hero's name or an alias (no "adut" for
+# Ammara, no "edward" for Gwon Hana), and every data file may only use ids that exist. Build stops otherwise.
+def _id_guard():
+    d = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data')
+    L = lambda f: json.load(open(os.path.join(d, f), encoding='utf-8'))
+    slug = lambda s: re.sub(r'[^a-z0-9]+', '-', s.lower()).strip('-')
+    H = L('heroes.json'); al = L('aliases.json'); ids = {h['id'] for h in H}; bad = []
+    for h in H:
+        words = set(slug(h['name']).split('-'))
+        for a in al.get(h['id'], []): words |= set(slug(a).split('-'))
+        if not set(h['id'].split('-')) <= words: bad.append(f"id '{h['id']}' does not match name '{h['name']}'")
+    files = {'skills.json': L('skills.json'), 'heroIcons.json': L('heroIcons.json'), 'aliases.json': al,
+             'talents.json': L('talents.json')['heroTrees'],
+             'compare-data.json': {h['id']: 1 for h in L('compare-data.json')['heroes']}}
+    for f, o in files.items():
+        for k in sorted(set(o) - ids): bad.append(f"{f}: unknown hero id '{k}'")
+    if bad: raise SystemExit('HERO ID GUARD FAILED:\n  ' + '\n  '.join(bad))
+_id_guard()
 def _strategy():
     st = json.load(open('strategy.json', encoding='utf-8'))
     st['lineups'] = [l for l in st.get('lineups', []) if l.get('leader') not in HIDDEN_HEROES and l.get('assistant') not in HIDDEN_HEROES]
