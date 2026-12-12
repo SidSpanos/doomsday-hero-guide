@@ -2379,14 +2379,16 @@
     const add = (f, p, chip) => { if (!owned.has(f)) return; const o = S[f] = S[f] || { f, p: 0, chips: [] }; o.p += p; if (chip) o.chips.push(chip); };
     for (const [job, r] of Object.entries(R)) {
       if (job.startsWith(`_`) || !r || !r.top) continue;
+      if (job === `lead-garrison` || job === `lead-rally`) continue;   // [ROSTER CHANGE 55] garrison / rally votes don't count in Focus
       if (job === `march-lead` || job === `march-dep`) { r.top.forEach((f, i) => add(f, job === `march-lead` ? 3 : 2, [`m`, `March ${i + 1} ${job === `march-lead` ? `lead` : `deputy`}`])); continue; }
       r.top.forEach((f, i) => add(f, 3 - i, [`j`, `#${i + 1} ${r.label}`]));
     }
     owned.forEach(f => { if (!S[f] && !info[f]) return; const I = info[f] || [];
       const u = A.N ? (A.use[f] || 0) / A.N : 0; if (u) add(f, Math.min(4, u * 10), [``, `⚔ Arena ${Math.round(u * 100)}%`]);
       const tr = (I[4] || ``).toLowerCase(); if (main && tr === main) add(f, 2, [``, `Main troop (${I[4]})`]);
-      // [ROSTER CHANGE 54] Scorecard replaces the old letter tier: up to 4 points from the hero's best Scorecard score (PvE or PvP)
-      const sc = foSc(f); if (sc) add(f, 4 * sc.v / sc.top, [``, `🎯 ${sc.v} ${sc.m}`]); });
+      // [ROSTER CHANGE 54] Scorecard replaces the old letter tier: up to 10 points (CHANGE 55) from the hero's best Scorecard score (PvE or PvP)
+      const sc = foSc(f); if (sc) add(f, 10 * sc.v / sc.top,   // [ROSTER CHANGE 55] up to 10 points
+        [``, `🎯 ${sc.v} ${sc.m}`]); });
     const list = Object.values(S);
     list.forEach(o => { const b = FO_BRIDGE[o.f]; if (b && owned.has(b[0])) { o.p *= .4; o.bridge = b[1]; } });
     return { list: list.sort((a, b) => b.p - a.p), info, jobs: Object.keys(R).filter(k => !k.startsWith(`_`)).length };
