@@ -785,6 +785,7 @@
 <div class="toast" id="toast" role="status"></div>
 <div id="sheet" role="dialog" aria-modal="true" aria-label="Hero sheet"></div>
 
+<script>/*__SCOREF__*/</script>
 <script>
   // Hero data — add a row to track any extra hero. file = icons/<file>.png
   // troop: Rider | Infantry | Ranged | Avoid | Unknown   rarity: Elite | Legendary | Transcend   guides: F2P / P2W / Notes
@@ -2363,6 +2364,15 @@
   const FO_EXP = [100, 400, 1000, 1900, 3100, 4700, 6800, 9800, 14800, 20000, 25000, 30000, 35000, 40000, 46000, 53000, 61000, 70000, 80000, 90000, 100000, 110000, 120000, 130000, 140000, 150000, 160000, 170000, 180000, 194000, 212000, 234000, 260000, 290000, 324000, 362000, 404000, 450000, 500000, 580000, 700000, 860000, 1060000, 1300000, 1580000, 1900000, 2260000, 2660000, 3100000, 3100000, 3100000, 3100000, 3100000, 3100000, 3100000, 3100000, 3100000, 3100000, 3100000];   // EXP to reach level 2…60 (Costs)
   const foExp = (a, b) => FO_EXP.slice(a - 1, b - 1).reduce((x, y) => x + y, 0);
   const foShort = v => v >= 1e6 ? (v / 1e6).toFixed(1).replace(/\.0$/, ``) + `M` : v >= 1e3 ? Math.round(v / 1e3) + `k` : String(v);
+  let _foK = null, _foTop = 1;
+  function foSc(f) {
+    if (!window.dlsScore || !window.DLS_SCOREF) return null;
+    const k = localStorage.getItem(`dls-scorecard`) || ``;
+    if (k !== _foK) { _foK = k; _foTop = Math.max(1, ...Object.keys(DLS_SCOREF).map(s => Math.max(dlsScore(s, `pve`).score, dlsScore(s, `pvp`).score))); }
+    const a = dlsScore(f, `pve`), b = dlsScore(f, `pvp`); if (!a || !b) return null;
+    return a.score >= b.score ? { v: a.score, m: `PvE`, top: _foTop } : { v: b.score, m: `PvP`, top: _foTop };
+  }
+  window.addEventListener(`storage`, e => { if (e.key === `dls-scorecard` && document.getElementById(`fo-top`)) foRender(); });
   function foScore() {
     let R = {}, main = ``; try { R = JSON.parse(localStorage.getItem(`dls-mvp`) || `{}`) || {}; main = localStorage.getItem(`dls-gear-focus`) || ``; } catch (e) {}
     const info = (R._info && R._info.heroes) || {}, A = window.DLS_ARENA || { N: 0, use: {} }, S = {};
@@ -2375,7 +2385,8 @@
     owned.forEach(f => { if (!S[f] && !info[f]) return; const I = info[f] || [];
       const u = A.N ? (A.use[f] || 0) / A.N : 0; if (u) add(f, Math.min(4, u * 10), [``, `⚔ Arena ${Math.round(u * 100)}%`]);
       const tr = (I[4] || ``).toLowerCase(); if (main && tr === main) add(f, 2, [``, `Main troop (${I[4]})`]);
-      const t = { 'S+': 3, S: 2, A: 1 }[I[0]]; if (t) add(f, t, [``, `Tier ${I[0]}`]); });
+      // [ROSTER CHANGE 54] Scorecard replaces the old letter tier: up to 4 points from the hero's best Scorecard score (PvE or PvP)
+      const sc = foSc(f); if (sc) add(f, 4 * sc.v / sc.top, [``, `🎯 ${sc.v} ${sc.m}`]); });
     const list = Object.values(S);
     list.forEach(o => { const b = FO_BRIDGE[o.f]; if (b && owned.has(b[0])) { o.p *= .4; o.bridge = b[1]; } });
     return { list: list.sort((a, b) => b.p - a.p), info, jobs: Object.keys(R).filter(k => !k.startsWith(`_`)).length };

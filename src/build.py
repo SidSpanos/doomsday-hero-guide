@@ -776,7 +776,9 @@ def _compare_data():
     data['corrections'] = {'count': fixed, 'note': 'Enemy debuffs and zombie-only damage re-typed by the hero guide build (BUILD CHANGE 20).'}
     return data
 def page_src(fn):
-    if fn == 'roster.html': return roster_src()
+    if fn == 'roster.html':  # [BUILD CHANGE 53] the Roster gets the Scorecard markers too (Focus view)
+        src = roster_src()
+        return src.replace('/*__SCOREF__*/', 'window.DLS_SCOREF = ' + json.dumps(_scorecard(), ensure_ascii=False, separators=(',', ':')) + ';') if '/*__SCOREF__*/' in src else src
     src = open(srcf(fn), encoding='utf-8').read()
     if '/*META_DATA*/' in src: src = src.replace('/*META_DATA*/', META_JS)  # meta.html + rankings.html (RANK CHANGE 4)
     if '/*OBTAIN_DATA*/' in src: src = src.replace('/*OBTAIN_DATA*/', 'const OBTAIN = ' + json.dumps({'names': _obt.get('names', {}), 'heroes': _obt.get('heroes', {})}, ensure_ascii=False) + ';')  # rankings.html (RANK CHANGE 8)
