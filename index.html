@@ -18477,6 +18477,13 @@ window.dlsTalentTree = function (cfg) {
   .fo-chip.j { border-color: #ffe04a66; } .fo-chip.m { border-color: #00ffcc66; } .fo-chip.c { border-color: #3ddc8466; color: #9fe8b8; } .fo-chip.w { border-color: #ff9f4366; color: #ffc48a; }
   .fo-row { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid #302840; }
   .fo-row .fo-chips { grid-column: 2 / -1; }
+  .fo-how { border: 1px solid #302840; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; background: #111118; } .fo-how summary { cursor: pointer; font-weight: 700; }
+  .fo-flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; margin: 12px 0 8px; }
+  .fo-st { flex: 1 1 150px; background: #161624; border: 1px solid #302840; border-radius: 8px; padding: 8px 10px; display: grid; gap: 3px; font-size: .8rem; color: #a098b0; position: relative; }
+  .fo-st b { color: #e8e0f0; font-size: .88rem; } .fo-st span b { font-size: inherit; color: #ffd23f; }
+  .fo-st.main { border-color: #3ddc84; background: #0c2a1a; } .fo-st .n { position: absolute; top: 6px; right: 8px; font: 800 .7rem/1 ui-monospace, monospace; color: #5a5068; }
+  .fo-ar { align-self: center; font: 800 1.1rem/1 ui-monospace, monospace; color: #5a5068; }
+  .fo-ex { font-size: .86rem; } .fo-eq i { font-style: normal; background: #1e1e30; border-radius: 5px; padding: 2px 6px; } .fo-eq i.m { background: #0c2a1a; color: #3ddc84; }
   .fo-x { background: transparent; border: 1px solid #5a5068; color: #a098b0; border-radius: 6px; padding: 3px 8px; font: 700 .7rem/1 ui-monospace, monospace; cursor: pointer; margin: 6px 0 2px; } .fo-x:hover { color: #ff6b4a; border-color: #ff6b4a; }
   .fo-pts .fo-x { margin: 0 0 0 8px; padding: 2px 6px; }
   .fo-hid { margin-top: 10px; border: 1px dashed #5a5068; border-radius: 8px; padding: 8px 12px; font-size: .86rem; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -18606,12 +18613,23 @@ window.dlsTalentTree = function (cfg) {
   &lt;section id=&quot;fo&quot; hidden aria-label=&quot;Focus&quot;&gt;
     &lt;div class=&quot;lb-where&quot; role=&quot;note&quot;&gt;&lt;span&gt;⭐ You&#x27;re in &lt;b&gt;Focus&lt;/b&gt;: who to level first, from the heroes you own. Hero cards and &lt;b&gt;Owned&lt;/b&gt; marks are on the &lt;b&gt;Roster&lt;/b&gt; view.&lt;/span&gt;
       &lt;button type=&quot;button&quot; data-rview=&quot;roster&quot;&gt;← Back to the Roster view&lt;/button&gt;&lt;/div&gt;
+    &lt;details class=&quot;fo-how&quot; open&gt;&lt;summary&gt;ℹ️ How this list is built&lt;/summary&gt;  &lt;!-- [ROSTER CHANGE 60] --&gt;
+      &lt;div class=&quot;fo-flow&quot;&gt;
+        &lt;div class=&quot;fo-st&quot;&gt;&lt;span class=&quot;n&quot;&gt;1&lt;/span&gt;&lt;b&gt;👥 Your heroes&lt;/b&gt;&lt;span&gt;only the ones marked &lt;b&gt;Owned&lt;/b&gt; on the Roster&lt;/span&gt;&lt;/div&gt;&lt;span class=&quot;fo-ar&quot;&gt;→&lt;/span&gt;
+        &lt;div class=&quot;fo-st main&quot;&gt;&lt;span class=&quot;n&quot;&gt;2&lt;/span&gt;&lt;b&gt;🎯 Scorecard&lt;/b&gt;&lt;span&gt;up to &lt;b&gt;20&lt;/b&gt;: what the hero can do (the better of PvE and PvP). The best hero in the game scores 20&lt;/span&gt;&lt;/div&gt;&lt;span class=&quot;fo-ar&quot;&gt;+&lt;/span&gt;
+        &lt;div class=&quot;fo-st&quot;&gt;&lt;span class=&quot;n&quot;&gt;3&lt;/span&gt;&lt;b&gt;➕ Small extras&lt;/b&gt;&lt;span&gt;picked by other pages: up to &lt;b&gt;2&lt;/b&gt;&lt;br&gt;Arena use: up to &lt;b&gt;2&lt;/b&gt;&lt;br&gt;your main troop type: &lt;b&gt;2&lt;/b&gt;&lt;/span&gt;&lt;/div&gt;&lt;span class=&quot;fo-ar&quot;&gt;−&lt;/span&gt;
+        &lt;div class=&quot;fo-st&quot;&gt;&lt;span class=&quot;n&quot;&gt;4&lt;/span&gt;&lt;b&gt;🚫 Unfocused&lt;/b&gt;&lt;span&gt;heroes you took out with ✕&lt;/span&gt;&lt;/div&gt;&lt;span class=&quot;fo-ar&quot;&gt;→&lt;/span&gt;
+        &lt;div class=&quot;fo-st&quot;&gt;&lt;span class=&quot;n&quot;&gt;5&lt;/span&gt;&lt;b&gt;⭐ Your top 10&lt;/b&gt;&lt;span&gt;highest points first. Farming uses these as its automatic picks&lt;/span&gt;&lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;fo-ex&quot; id=&quot;fo-ex&quot;&gt;&lt;/div&gt;
+      &lt;p class=&quot;fo-note&quot; style=&quot;margin:6px 0 0&quot;&gt;Change what the Scorecard values on &lt;b&gt;Heroes → Scorecard&lt;/b&gt;, and this list follows. &quot;Picked by other pages&quot; means a top-3 spot on Farming, PvE Rally, Water War, Bounty Ground, Team fight or your 5 strongest marches. Garrison and PvP Rally picks don&#x27;t count.&lt;/p&gt;
+    &lt;/details&gt;
     &lt;div id=&quot;fo-top&quot; class=&quot;fo-top&quot;&gt;&lt;/div&gt;
     &lt;div id=&quot;fo-bridge&quot;&gt;&lt;/div&gt;
     &lt;div id=&quot;fo-hidden&quot;&gt;&lt;/div&gt;  &lt;!-- [ROSTER CHANGE 59] unfocused heroes --&gt;
     &lt;h3 class=&quot;fo-h&quot;&gt;The rest of your top 10&lt;/h3&gt;
     &lt;div id=&quot;fo-rest&quot;&gt;&lt;/div&gt;
-    &lt;p class=&quot;fo-note&quot;&gt;Points: a hero&#x27;s own value comes first, up to &lt;b&gt;20&lt;/b&gt; from its 🎯 Scorecard score (the better of PvE and PvP). Small extras on top: up to &lt;b&gt;2&lt;/b&gt; for being picked by other pages (PvE Rally, Water War, Bounty Ground, Team fight, Farming and your 5 strongest marches; Garrison and PvP Rally picks don&#x27;t count), up to &lt;b&gt;2&lt;/b&gt; for Arena use and &lt;b&gt;2&lt;/b&gt; for your main troop type.&lt;/p&gt;
+    &lt;p class=&quot;fo-note&quot;&gt;How the points add up: see &lt;b&gt;ℹ️ How this list is built&lt;/b&gt; at the top of Focus.&lt;/p&gt;
     &lt;p class=&quot;fo-note&quot;&gt;* An estimate, not a rule: it can&#x27;t see gear, spent talents or base stats, and each job&#x27;s ranking is itself an estimate. Levels and stars come from Hero Compare. Pending testing, research &amp;amp; player input.&lt;/p&gt;
   &lt;/section&gt;
   &lt;section id=&quot;lb&quot; hidden aria-label=&quot;Lineup builder&quot;&gt;
@@ -20405,11 +20423,11 @@ window.dlsTalentTree = function (cfg) {
       if (job === `march-lead` || job === `march-dep`) { r.top.forEach((f, i) =&gt; vote(f, job === `march-lead` ? 3 : 2, [`m`, `March ${i + 1} ${job === `march-lead` ? `lead` : `deputy`}`])); continue; }
       r.top.forEach((f, i) =&gt; vote(f, 3 - i, [`j`, `#${i + 1} ${r.label}`]));
     }
-    owned.forEach(f =&gt; { const o = get(f), I = info[f] || [];
-      if (V[f]) o.p += Math.min(2, V[f] / 3);
-      const u = A.N ? (A.use[f] || 0) / A.N : 0; if (u) { o.p += Math.min(2, u * 5); o.chips.push([``, `⚔ Arena ${Math.round(u * 100)}%`]); }
-      const tr = (I[4] || ``).toLowerCase(); if (main &amp;&amp; tr === main) { o.p += 2; o.chips.push([``, `Main troop (${I[4]})`]); }
-      const sc = foSc(f); if (sc) { o.p += 20 * sc.v / sc.top; o.chips.push([``, `🎯 ${sc.v} ${sc.m}`]); } });
+    owned.forEach(f =&gt; { const o = get(f), I = info[f] || []; o.parts = { sc: 0, votes: 0, arena: 0, main: 0 };   // [ROSTER CHANGE 60] parts for the explanation
+      if (V[f]) { o.parts.votes = Math.min(2, V[f] / 3); o.p += o.parts.votes; }
+      const u = A.N ? (A.use[f] || 0) / A.N : 0; if (u) { o.parts.arena = Math.min(2, u * 5); o.p += o.parts.arena; o.chips.push([``, `⚔ Arena ${Math.round(u * 100)}%`]); }
+      const tr = (I[4] || ``).toLowerCase(); if (main &amp;&amp; tr === main) { o.parts.main = 2; o.p += 2; o.chips.push([``, `Main troop (${I[4]})`]); }
+      const sc = foSc(f); if (sc) { o.parts.sc = 20 * sc.v / sc.top; o.p += o.parts.sc; o.chips.push([``, `🎯 ${sc.v} ${sc.m}`]); } });
     const list = Object.values(S).filter(o =&gt; o.p &gt; 0 &amp;&amp; !foHide.has(o.f));
     return { list: list.sort((a, b) =&gt; b.p - a.p), info, jobs: Object.keys(R).filter(k =&gt; !k.startsWith(`_`)).length };
   }
@@ -20430,6 +20448,8 @@ window.dlsTalentTree = function (cfg) {
     const main = list.filter(o =&gt; !o.bridge), card = (o, i) =&gt; `&lt;div class=&quot;fo-card&quot;&gt;&lt;div class=&quot;fo-who&quot; onclick=&quot;openSheet(&#x27;${o.f}&#x27;)&quot;&gt;&lt;span class=&quot;pic&quot;&gt;${foName(o.f).slice(0, 1)}${window.dlsImg ? dlsImg(o.f, ``) : ``}&lt;/span&gt;&lt;span&gt;&lt;b&gt;${foName(o.f)}&lt;/b&gt;${window.dlsUse ? dlsUse(foName(o.f)) : ``}&lt;br&gt;&lt;span class=&quot;fo-pts&quot;&gt;${o.p.toFixed(1)} pts&lt;/span&gt;&lt;/span&gt;&lt;span class=&quot;fo-rank&quot;&gt;${i + 1}&lt;/span&gt;&lt;/div&gt;
         &lt;button type=&quot;button&quot; class=&quot;fo-x&quot; data-unfocus=&quot;${o.f}&quot; title=&quot;Take ${foName(o.f)} out of Focus&quot;&gt;✕ Unfocus&lt;/button&gt;${foChips(o.chips)}${foChips(foCost(o.f, info[o.f]))}&lt;/div&gt;`;
     box.innerHTML = main.slice(0, 3).map(card).join(``);
+    { const o = main[0], P = o &amp;&amp; o.parts, r1 = v =&gt; Math.round(v * 10) / 10;
+      document.getElementById(`fo-ex`).innerHTML = P ? `&lt;b&gt;Example, your #1 · ${foName(o.f)}:&lt;/b&gt; &lt;span class=&quot;fo-eq&quot;&gt;&lt;i class=&quot;m&quot;&gt;🎯 ${r1(P.sc)}&lt;/i&gt; + &lt;i&gt;picks ${r1(P.votes)}&lt;/i&gt; + &lt;i&gt;Arena ${r1(P.arena)}&lt;/i&gt; + &lt;i&gt;main troop ${P.main}&lt;/i&gt; = &lt;b&gt;${o.p.toFixed(1)} pts&lt;/b&gt;&lt;/span&gt;` : ``; }
     document.getElementById(`fo-rest`).innerHTML = main.slice(3, 10).map((o, i) =&gt; `&lt;div class=&quot;fo-row&quot;&gt;&lt;span class=&quot;fo-pts&quot;&gt;${i + 4}&lt;/span&gt;&lt;b class=&quot;fo-rn&quot; style=&quot;cursor:pointer&quot; onclick=&quot;openSheet(&#x27;${o.f}&#x27;)&quot;&gt;&lt;span class=&quot;fo-rpic&quot;&gt;${foName(o.f).slice(0, 1)}${window.dlsImg ? dlsImg(o.f, ``) : ``}&lt;/span&gt;${foName(o.f)}&lt;/b&gt;&lt;span class=&quot;fo-pts&quot;&gt;${o.p.toFixed(1)} pts &lt;button type=&quot;button&quot; class=&quot;fo-x&quot; data-unfocus=&quot;${o.f}&quot; title=&quot;Take ${foName(o.f)} out of Focus&quot;&gt;✕&lt;/button&gt;&lt;/span&gt;${foChips(o.chips.concat(foCost(o.f, info[o.f])))}&lt;/div&gt;`).join(``) || `&lt;div class=&quot;fo-note&quot;&gt;Own more heroes to fill this list.&lt;/div&gt;`;
     const hid = [...foHide].filter(f =&gt; owned.has(f));
     document.getElementById(`fo-hidden`).innerHTML = hid.length ? `&lt;div class=&quot;fo-hid&quot;&gt;🚫 &lt;b&gt;Unfocused:&lt;/b&gt; ${hid.map(f =&gt; `&lt;button type=&quot;button&quot; class=&quot;fo-re&quot; data-refocus=&quot;${f}&quot; title=&quot;Put ${foName(f)} back in Focus&quot;&gt;${foName(f)} ↺&lt;/button&gt;`).join(` `)} &lt;button type=&quot;button&quot; class=&quot;fo-re&quot; data-refocus=&quot;*&quot;&gt;Bring all back&lt;/button&gt;&lt;/div&gt;` : ``;

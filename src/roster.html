@@ -476,6 +476,13 @@
   .fo-chip.j { border-color: #ffe04a66; } .fo-chip.m { border-color: #00ffcc66; } .fo-chip.c { border-color: #3ddc8466; color: #9fe8b8; } .fo-chip.w { border-color: #ff9f4366; color: #ffc48a; }
   .fo-row { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid #302840; }
   .fo-row .fo-chips { grid-column: 2 / -1; }
+  .fo-how { border: 1px solid #302840; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; background: #111118; } .fo-how summary { cursor: pointer; font-weight: 700; }
+  .fo-flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; margin: 12px 0 8px; }
+  .fo-st { flex: 1 1 150px; background: #161624; border: 1px solid #302840; border-radius: 8px; padding: 8px 10px; display: grid; gap: 3px; font-size: .8rem; color: #a098b0; position: relative; }
+  .fo-st b { color: #e8e0f0; font-size: .88rem; } .fo-st span b { font-size: inherit; color: #ffd23f; }
+  .fo-st.main { border-color: #3ddc84; background: #0c2a1a; } .fo-st .n { position: absolute; top: 6px; right: 8px; font: 800 .7rem/1 ui-monospace, monospace; color: #5a5068; }
+  .fo-ar { align-self: center; font: 800 1.1rem/1 ui-monospace, monospace; color: #5a5068; }
+  .fo-ex { font-size: .86rem; } .fo-eq i { font-style: normal; background: #1e1e30; border-radius: 5px; padding: 2px 6px; } .fo-eq i.m { background: #0c2a1a; color: #3ddc84; }
   .fo-x { background: transparent; border: 1px solid #5a5068; color: #a098b0; border-radius: 6px; padding: 3px 8px; font: 700 .7rem/1 ui-monospace, monospace; cursor: pointer; margin: 6px 0 2px; } .fo-x:hover { color: #ff6b4a; border-color: #ff6b4a; }
   .fo-pts .fo-x { margin: 0 0 0 8px; padding: 2px 6px; }
   .fo-hid { margin-top: 10px; border: 1px dashed #5a5068; border-radius: 8px; padding: 8px 12px; font-size: .86rem; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -605,12 +612,23 @@
   <section id="fo" hidden aria-label="Focus">
     <div class="lb-where" role="note"><span>⭐ You're in <b>Focus</b>: who to level first, from the heroes you own. Hero cards and <b>Owned</b> marks are on the <b>Roster</b> view.</span>
       <button type="button" data-rview="roster">← Back to the Roster view</button></div>
+    <details class="fo-how" open><summary>ℹ️ How this list is built</summary>  <!-- [ROSTER CHANGE 60] -->
+      <div class="fo-flow">
+        <div class="fo-st"><span class="n">1</span><b>👥 Your heroes</b><span>only the ones marked <b>Owned</b> on the Roster</span></div><span class="fo-ar">→</span>
+        <div class="fo-st main"><span class="n">2</span><b>🎯 Scorecard</b><span>up to <b>20</b>: what the hero can do (the better of PvE and PvP). The best hero in the game scores 20</span></div><span class="fo-ar">+</span>
+        <div class="fo-st"><span class="n">3</span><b>➕ Small extras</b><span>picked by other pages: up to <b>2</b><br>Arena use: up to <b>2</b><br>your main troop type: <b>2</b></span></div><span class="fo-ar">−</span>
+        <div class="fo-st"><span class="n">4</span><b>🚫 Unfocused</b><span>heroes you took out with ✕</span></div><span class="fo-ar">→</span>
+        <div class="fo-st"><span class="n">5</span><b>⭐ Your top 10</b><span>highest points first. Farming uses these as its automatic picks</span></div>
+      </div>
+      <div class="fo-ex" id="fo-ex"></div>
+      <p class="fo-note" style="margin:6px 0 0">Change what the Scorecard values on <b>Heroes → Scorecard</b>, and this list follows. "Picked by other pages" means a top-3 spot on Farming, PvE Rally, Water War, Bounty Ground, Team fight or your 5 strongest marches. Garrison and PvP Rally picks don't count.</p>
+    </details>
     <div id="fo-top" class="fo-top"></div>
     <div id="fo-bridge"></div>
     <div id="fo-hidden"></div>  <!-- [ROSTER CHANGE 59] unfocused heroes -->
     <h3 class="fo-h">The rest of your top 10</h3>
     <div id="fo-rest"></div>
-    <p class="fo-note">Points: a hero's own value comes first, up to <b>20</b> from its 🎯 Scorecard score (the better of PvE and PvP). Small extras on top: up to <b>2</b> for being picked by other pages (PvE Rally, Water War, Bounty Ground, Team fight, Farming and your 5 strongest marches; Garrison and PvP Rally picks don't count), up to <b>2</b> for Arena use and <b>2</b> for your main troop type.</p>
+    <p class="fo-note">How the points add up: see <b>ℹ️ How this list is built</b> at the top of Focus.</p>
     <p class="fo-note">* An estimate, not a rule: it can't see gear, spent talents or base stats, and each job's ranking is itself an estimate. Levels and stars come from Hero Compare. Pending testing, research &amp; player input.</p>
   </section>
   <section id="lb" hidden aria-label="Lineup builder">
@@ -2399,11 +2417,11 @@
       if (job === `march-lead` || job === `march-dep`) { r.top.forEach((f, i) => vote(f, job === `march-lead` ? 3 : 2, [`m`, `March ${i + 1} ${job === `march-lead` ? `lead` : `deputy`}`])); continue; }
       r.top.forEach((f, i) => vote(f, 3 - i, [`j`, `#${i + 1} ${r.label}`]));
     }
-    owned.forEach(f => { const o = get(f), I = info[f] || [];
-      if (V[f]) o.p += Math.min(2, V[f] / 3);
-      const u = A.N ? (A.use[f] || 0) / A.N : 0; if (u) { o.p += Math.min(2, u * 5); o.chips.push([``, `⚔ Arena ${Math.round(u * 100)}%`]); }
-      const tr = (I[4] || ``).toLowerCase(); if (main && tr === main) { o.p += 2; o.chips.push([``, `Main troop (${I[4]})`]); }
-      const sc = foSc(f); if (sc) { o.p += 20 * sc.v / sc.top; o.chips.push([``, `🎯 ${sc.v} ${sc.m}`]); } });
+    owned.forEach(f => { const o = get(f), I = info[f] || []; o.parts = { sc: 0, votes: 0, arena: 0, main: 0 };   // [ROSTER CHANGE 60] parts for the explanation
+      if (V[f]) { o.parts.votes = Math.min(2, V[f] / 3); o.p += o.parts.votes; }
+      const u = A.N ? (A.use[f] || 0) / A.N : 0; if (u) { o.parts.arena = Math.min(2, u * 5); o.p += o.parts.arena; o.chips.push([``, `⚔ Arena ${Math.round(u * 100)}%`]); }
+      const tr = (I[4] || ``).toLowerCase(); if (main && tr === main) { o.parts.main = 2; o.p += 2; o.chips.push([``, `Main troop (${I[4]})`]); }
+      const sc = foSc(f); if (sc) { o.parts.sc = 20 * sc.v / sc.top; o.p += o.parts.sc; o.chips.push([``, `🎯 ${sc.v} ${sc.m}`]); } });
     const list = Object.values(S).filter(o => o.p > 0 && !foHide.has(o.f));
     return { list: list.sort((a, b) => b.p - a.p), info, jobs: Object.keys(R).filter(k => !k.startsWith(`_`)).length };
   }
@@ -2424,6 +2442,8 @@
     const main = list.filter(o => !o.bridge), card = (o, i) => `<div class="fo-card"><div class="fo-who" onclick="openSheet('${o.f}')"><span class="pic">${foName(o.f).slice(0, 1)}${window.dlsImg ? dlsImg(o.f, ``) : ``}</span><span><b>${foName(o.f)}</b>${window.dlsUse ? dlsUse(foName(o.f)) : ``}<br><span class="fo-pts">${o.p.toFixed(1)} pts</span></span><span class="fo-rank">${i + 1}</span></div>
         <button type="button" class="fo-x" data-unfocus="${o.f}" title="Take ${foName(o.f)} out of Focus">✕ Unfocus</button>${foChips(o.chips)}${foChips(foCost(o.f, info[o.f]))}</div>`;
     box.innerHTML = main.slice(0, 3).map(card).join(``);
+    { const o = main[0], P = o && o.parts, r1 = v => Math.round(v * 10) / 10;
+      document.getElementById(`fo-ex`).innerHTML = P ? `<b>Example, your #1 · ${foName(o.f)}:</b> <span class="fo-eq"><i class="m">🎯 ${r1(P.sc)}</i> + <i>picks ${r1(P.votes)}</i> + <i>Arena ${r1(P.arena)}</i> + <i>main troop ${P.main}</i> = <b>${o.p.toFixed(1)} pts</b></span>` : ``; }
     document.getElementById(`fo-rest`).innerHTML = main.slice(3, 10).map((o, i) => `<div class="fo-row"><span class="fo-pts">${i + 4}</span><b class="fo-rn" style="cursor:pointer" onclick="openSheet('${o.f}')"><span class="fo-rpic">${foName(o.f).slice(0, 1)}${window.dlsImg ? dlsImg(o.f, ``) : ``}</span>${foName(o.f)}</b><span class="fo-pts">${o.p.toFixed(1)} pts <button type="button" class="fo-x" data-unfocus="${o.f}" title="Take ${foName(o.f)} out of Focus">✕</button></span>${foChips(o.chips.concat(foCost(o.f, info[o.f])))}</div>`).join(``) || `<div class="fo-note">Own more heroes to fill this list.</div>`;
     const hid = [...foHide].filter(f => owned.has(f));
     document.getElementById(`fo-hidden`).innerHTML = hid.length ? `<div class="fo-hid">🚫 <b>Unfocused:</b> ${hid.map(f => `<button type="button" class="fo-re" data-refocus="${f}" title="Put ${foName(f)} back in Focus">${foName(f)} ↺</button>`).join(` `)} <button type="button" class="fo-re" data-refocus="*">Bring all back</button></div>` : ``;
