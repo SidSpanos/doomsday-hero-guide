@@ -605,7 +605,7 @@
     <div id="fo-bridge"></div>
     <h3 class="fo-h">The rest of your top 10</h3>
     <div id="fo-rest"></div>
-    <p class="fo-note">Points: a hero earns <b>3 / 2 / 1</b> for being 1st / 2nd / 3rd among your heroes in each job (PvE Rally, Water War runner and hunter, Bounty Ground, Team fight, Farming), <b>3</b> for leading and <b>2</b> for deputy in your 5 strongest marches, up to about <b>4</b> for Arena use, <b>2</b> for your main troop type and up to <b>10</b> for its 🎯 Scorecard score (the better of PvE and PvP). Garrison and PvP Rally picks don't count. Bridge heroes the guide plans to replace count less once you own the replacement.</p>
+    <p class="fo-note">Points: a hero's own value comes first, up to <b>20</b> from its 🎯 Scorecard score (the better of PvE and PvP). Small extras on top: up to <b>2</b> for being picked by other pages (PvE Rally, Water War, Bounty Ground, Team fight, Farming and your 5 strongest marches; Garrison and PvP Rally picks don't count), up to <b>2</b> for Arena use and <b>2</b> for your main troop type.</p>
     <p class="fo-note">* An estimate, not a rule: it can't see gear, spent talents or base stats, and each job's ranking is itself an estimate. Levels and stars come from Hero Compare. Pending testing, research &amp; player input.</p>
   </section>
   <section id="lb" hidden aria-label="Lineup builder">
@@ -2376,24 +2376,25 @@
     return a.score >= b.score ? { v: a.score, m: `PvE`, top: _foTop } : { v: b.score, m: `PvP`, top: _foTop };
   }
   window.addEventListener(`storage`, e => { if (e.key === `dls-scorecard` && document.getElementById(`fo-top`)) foRender(); });
+  // [ROSTER CHANGE 58] Scorecard-first: a hero's value is what it can do (🎯 up to 20). Page votes (max 2 in total), Arena use
+  // (max 2) and main troop (2) are small extras. Garrison / PvP Rally votes don't count. Bridge rule switched off for now.
   function foScore() {
     let R = {}, main = ``; try { R = JSON.parse(localStorage.getItem(`dls-mvp`) || `{}`) || {}; main = localStorage.getItem(`dls-gear-focus`) || ``; } catch (e) {}
-    const info = (R._info && R._info.heroes) || {}, A = window.DLS_ARENA || { N: 0, use: {} }, S = {};
-    const add = (f, p, chip) => { if (!owned.has(f)) return; const o = S[f] = S[f] || { f, p: 0, chips: [] }; o.p += p; if (chip) o.chips.push(chip); };
+    const info = (R._info && R._info.heroes) || {}, A = window.DLS_ARENA || { N: 0, use: {} }, S = {}, V = {};
+    const get = f => S[f] = S[f] || { f, p: 0, chips: [] };
+    const vote = (f, p, chip) => { if (!owned.has(f)) return; V[f] = (V[f] || 0) + p; get(f).chips.push(chip); };
     for (const [job, r] of Object.entries(R)) {
       if (job.startsWith(`_`) || !r || !r.top) continue;
-      if (job === `lead-garrison` || job === `lead-rally`) continue;   // [ROSTER CHANGE 55] garrison / rally votes don't count in Focus
-      if (job === `march-lead` || job === `march-dep`) { r.top.forEach((f, i) => add(f, job === `march-lead` ? 3 : 2, [`m`, `March ${i + 1} ${job === `march-lead` ? `lead` : `deputy`}`])); continue; }
-      r.top.forEach((f, i) => add(f, 3 - i, [`j`, `#${i + 1} ${r.label}`]));
+      if (job === `lead-garrison` || job === `lead-rally`) continue;
+      if (job === `march-lead` || job === `march-dep`) { r.top.forEach((f, i) => vote(f, job === `march-lead` ? 3 : 2, [`m`, `March ${i + 1} ${job === `march-lead` ? `lead` : `deputy`}`])); continue; }
+      r.top.forEach((f, i) => vote(f, 3 - i, [`j`, `#${i + 1} ${r.label}`]));
     }
-    owned.forEach(f => { const I = info[f] || [];   // [ROSTER CHANGE 56] every owned hero gets Arena / main troop / Scorecard points, votes or not
-      const u = A.N ? (A.use[f] || 0) / A.N : 0; if (u) add(f, Math.min(4, u * 10), [``, `⚔ Arena ${Math.round(u * 100)}%`]);
-      const tr = (I[4] || ``).toLowerCase(); if (main && tr === main) add(f, 2, [``, `Main troop (${I[4]})`]);
-      // [ROSTER CHANGE 54] Scorecard replaces the old letter tier: up to 10 points (CHANGE 55) from the hero's best Scorecard score (PvE or PvP)
-      const sc = foSc(f); if (sc) add(f, 10 * sc.v / sc.top,   // [ROSTER CHANGE 55] up to 10 points
-        [``, `🎯 ${sc.v} ${sc.m}`]); });
-    const list = Object.values(S);
-    list.forEach(o => { const b = FO_BRIDGE[o.f]; if (b && owned.has(b[0])) { o.p *= .4; o.bridge = b[1]; } });
+    owned.forEach(f => { const o = get(f), I = info[f] || [];
+      if (V[f]) o.p += Math.min(2, V[f] / 3);
+      const u = A.N ? (A.use[f] || 0) / A.N : 0; if (u) { o.p += Math.min(2, u * 5); o.chips.push([``, `⚔ Arena ${Math.round(u * 100)}%`]); }
+      const tr = (I[4] || ``).toLowerCase(); if (main && tr === main) { o.p += 2; o.chips.push([``, `Main troop (${I[4]})`]); }
+      const sc = foSc(f); if (sc) { o.p += 20 * sc.v / sc.top; o.chips.push([``, `🎯 ${sc.v} ${sc.m}`]); } });
+    const list = Object.values(S).filter(o => o.p > 0);
     return { list: list.sort((a, b) => b.p - a.p), info, jobs: Object.keys(R).filter(k => !k.startsWith(`_`)).length };
   }
   function foCost(f, I) {
