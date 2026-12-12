@@ -45,6 +45,10 @@
   .verdict { border: 1px solid var(--line-2); border-radius: 14px; padding: 18px; display: grid; gap: 14px; background: var(--surface); }
   .verdict.stop { border-color: color-mix(in srgb, var(--bad) 70%, var(--line)); }
   .verdict.keep { border-color: color-mix(in srgb, var(--good) 70%, var(--line)); }
+  .scs { border: 1px solid var(--line-2); border-radius: 14px; padding: 14px 18px; display: grid; gap: 8px; background: var(--surface); }
+  .scr { display: grid; grid-template-columns: 70px 1fr 36px 1fr 36px minmax(110px, auto); gap: 8px; align-items: center; font-size: .9rem; }
+  .scb { height: 10px; border-radius: 5px; background: var(--surface-3, #1e1e30); overflow: hidden; } .scb i { display: block; height: 100%; border-radius: 5px; }
+  .scn { font: 700 .85rem/1 var(--mono); text-align: right; } .scw { text-align: right; }
   .kicker { font: 800 .74rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
   .big { font-size: 1.3rem; font-weight: 700; }
   .stopw { color: var(--bad); } .keepw { color: var(--good); }
@@ -97,6 +101,7 @@
     <button type="button" class="swap" title="Swap" onclick="swap()">⇄</button>
     <div id="cardB"></div>
   </div>
+  <div id="scstrip"></div>  <!-- [COMPARE CHANGE 1] Scorecard strip -->
   <div id="pair"></div>
   <div id="verdict"></div>
   <section class="verdict" style="border-color: var(--line)">
@@ -121,6 +126,7 @@
   <div class="btns"><button type="button" onclick="saveEdit()" style="background:var(--good);color:#0a0a12;border:0">Save</button><button type="button" onclick="clearEdit()">Use example levels</button><button type="button" onclick="editor.close()">Cancel</button></div>
 </dialog>
 
+<script>/*__SCOREF__*/</script>
 <script>
 /*__COMPARE__*/
 
@@ -182,6 +188,14 @@ function render() {
   const an = hname(r.a.hero), bn = hname(r.b.hero);
   $('cardA').innerHTML = card(r.a, 'a');
   $('cardB').innerHTML = card(r.b, 'b');
+  // [COMPARE CHANGE 1] Scorecard strip: both heroes' PvE and PvP scores (the values set on Heroes → Scorecard)
+  const scSl = h => (window.DLS_ID || {})[String(h.icons && h.icons.iconId)];
+  const scRow = (mode, label) => { const x = window.dlsScore ? dlsScore(scSl(r.a.hero), mode) : null, y = window.dlsScore ? dlsScore(scSl(r.b.hero), mode) : null;
+    const xs = x ? x.score : null, ys = y ? y.score : null, mx = Math.max(xs || 0, ys || 0, 1);
+    const win = xs == null || ys == null ? '' : xs > ys ? `<b class="a">${esc(an)} +${Math.round((xs - ys) * 10) / 10}</b>` : ys > xs ? `<b class="b">${esc(bn)} +${Math.round((ys - xs) * 10) / 10}</b>` : '<b>Even</b>';
+    const bar = (v, c) => `<span class="scb"><i style="width:${v == null ? 0 : Math.max(3, v / mx * 100)}%;background:var(--${c})"></i></span><span class="scn">${v == null ? '—' : v}</span>`;
+    return `<div class="scr"><span class="scl">${label}</span>${bar(xs, 'a')}${bar(ys, 'b')}<span class="scw">${win}</span></div>`; };
+  $('scstrip').innerHTML = `<section class="scs"><div class="kicker">🎯 Scorecard · <span class="a">${esc(an)}</span> vs <span class="b">${esc(bn)}</span></div>${scRow('pve', '🧟 PvE')}${scRow('pvp', '⚔ PvP')}<p class="note">Which hero is better overall, by the effects they have. The switch point below says when ${esc(bn)} overtakes ${esc(an)} at your levels.</p></section>`;
   const p = r.pair;
   if (p) {
     const lead = cmp.byId.get(p.primaryHero), dep = cmp.byId.get(p.deputyHero);
@@ -276,6 +290,7 @@ function importFile(inp) {
 }
 
 window.addEventListener('storage', e => {
+  if (e.key === 'dls-scorecard') render();   // [COMPARE CHANGE 1]
   if (e.key === 'dls-hero-levels' || e.key === 'dls-owned' || e.key === null) { LV = read('dls-hero-levels', {}); OWN = new Set(read('dls-owned', [])); render(); }
 });
 render();
