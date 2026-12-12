@@ -6109,7 +6109,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   &lt;!-- [FARMING CHANGE 4] Suggested farming lineup from owned heroes --&gt;
   &lt;section class=&quot;myfarm&quot; aria-label=&quot;Your farming lineup&quot;&gt;
     &lt;header&gt;&lt;span class=&quot;mf-pill&quot;&gt;★ Built from your heroes&lt;/span&gt;&lt;h2&gt;Your farming lineup&lt;/h2&gt;
-      &lt;p class=&quot;sub&quot; style=&quot;margin:0;&quot;&gt;Leaders are ranked by the EXP they add: the &lt;b&gt;Zombie Hunter tree&lt;/b&gt; (+18% squad EXP, only when leading) plus any &lt;b&gt;EXP skill&lt;/b&gt; (boosts both heroes, from either seat). The assistant is the hero you&#x27;re &lt;b&gt;tracking&lt;/b&gt; to level: heroes you mark &lt;b&gt;📈 Leveling&lt;/b&gt; on the Roster first, then the Roster &lt;b&gt;FOCUS&lt;/b&gt; view&#x27;s top picks. Uses your &lt;b&gt;Owned&lt;/b&gt; heroes.&lt;/p&gt;&lt;/header&gt;
+      &lt;p class=&quot;sub&quot; style=&quot;margin:0;&quot;&gt;Leaders are ranked by the EXP they add: the &lt;b&gt;Zombie Hunter tree&lt;/b&gt; (+18% squad EXP, only when leading) plus any &lt;b&gt;EXP skill&lt;/b&gt; (boosts both heroes, from either seat). The assistant is the hero you&#x27;re &lt;b&gt;tracking&lt;/b&gt; to level: heroes you mark &lt;b&gt;📈 Track for Focus&lt;/b&gt; on the Roster first, then the Roster &lt;b&gt;FOCUS&lt;/b&gt; view&#x27;s top picks. Uses your &lt;b&gt;Owned&lt;/b&gt; heroes.&lt;/p&gt;&lt;/header&gt;
     &lt;div class=&quot;squads&quot; id=&quot;my-farm&quot;&gt;&lt;/div&gt;
     &lt;p class=&quot;sub&quot; id=&quot;my-farm-note&quot; style=&quot;margin:10px 0 0;&quot;&gt;&lt;/p&gt;
   &lt;/section&gt;
@@ -6307,10 +6307,10 @@ const FARM = {&quot;SUP&quot;:{&quot;name&quot;:&quot;Recovery Pill&quot;,&quot;
   const extrasOn = () =&gt; MODE === &#x27;boost&#x27; || N === 3;
   const extras = () =&gt; extrasOn() ? BST.x.map((x, k) =&gt; x.on ? [fromSlug(x.l, &#x27;xl:&#x27; + k, 1), fromSlug(x.a, &#x27;xa:&#x27; + k)] : null).filter(Boolean) : [];
   // [FARMING CHANGE 11] 3/5 marches: the assistant keeps its seat only if its EXP skill boosts the march (Martin, Russell...);
-  // otherwise the seat goes to a hero you&#x27;re levelling: 📈 Leveling track (Roster) first, then the FOCUS view&#x27;s picks; else you pick one.
+  // otherwise the seat goes to a hero you&#x27;re levelling: 📈 Focus track (Roster) first, then the FOCUS view&#x27;s picks; else you pick one.
   const slugOfH = h =&gt; h.slug || (window.DLS_ID || {})[h.id];
   const trackList = () =&gt; { let t = [], a = [], own = []; try { t = (JSON.parse(localStorage.getItem(&#x27;dls-focus&#x27;) || &#x27;{}&#x27;) || {}).track || []; a = JSON.parse(localStorage.getItem(&#x27;dls-track-auto&#x27;) || &#x27;[]&#x27;) || []; own = JSON.parse(localStorage.getItem(&#x27;dls-owned&#x27;) || &#x27;[]&#x27;) || []; } catch (e) {}
-    const ok = f =&gt; !own.length || own.includes(f); return [...t.filter(ok).map(f =&gt; [f, &#x27;📈 Tracked for leveling&#x27;]), ...a.filter(f =&gt; !t.includes(f) &amp;&amp; ok(f)).map((f, i) =&gt; [f, `📈 Focus pick #${a.indexOf(f) + 1}`])]; };
+    const ok = f =&gt; !own.length || own.includes(f); return [...t.filter(ok).map(f =&gt; [f, &#x27;📈 Tracked for focus&#x27;]), ...a.filter(f =&gt; !t.includes(f) &amp;&amp; ok(f)).map((f, i) =&gt; [f, `📈 Focus pick #${a.indexOf(f) + 1}`])]; };
   const withTrack = list =&gt; { const used = new Set(list.flat().map(slugOfH)), tl = trackList().filter(([f]) =&gt; !used.has(f));
     return list.map((m, i) =&gt; { const a = m[1], ax = (HH(slugOfH(a)) || {}).exp || 0;
       if (ax &gt; 0) return [{ ...m[0], exp: (HH(slugOfH(m[0])) || {}).exp || 0 }, { ...a, exp: ax, keep: `Kept: its EXP skill boosts this march (+${ax}%)` }];
@@ -6513,7 +6513,7 @@ const FARM = {&quot;SUP&quot;:{&quot;name&quot;:&quot;Recovery Pill&quot;,&quot;
   function myFarm() {
     const box = document.getElementById(`my-farm`); if (!box) return;
     let own = [], fa = []; try { own = JSON.parse(localStorage.getItem(`dls-owned`) || `[]`); } catch (e) {}
-    // [FARMING CHANGE 10] assistants come from the Roster&#x27;s 📈 Leveling track (yours) plus the FOCUS view&#x27;s top picks (auto), not Arena focus
+    // [FARMING CHANGE 10] assistants come from the Roster&#x27;s 📈 Focus track (yours) plus the FOCUS view&#x27;s top picks (auto), not Arena focus
     let fauto = []; try { fa = (JSON.parse(localStorage.getItem(`dls-focus`) || `{}`) || {}).track || []; fauto = JSON.parse(localStorage.getItem(`dls-track-auto`) || `[]`) || []; } catch (e) {}
     const P = window.DLS_POOLS || {}, H = window.DLS_HERO || {}, A = window.DLS_ARENA || { N: 0, use: {} };
     const name = f =&gt; (H[f] || [f])[0], q = f =&gt; (H[f] || [0, 0])[1];
@@ -6536,7 +6536,7 @@ const FARM = {&quot;SUP&quot;:{&quot;name&quot;:&quot;Recovery Pill&quot;,&quot;
     const useL = leaders.slice(0, 3), used = new Set(useL.map(l =&gt; l.f));
     if (window.dlsReport) dlsReport(&#x27;farming&#x27;, &#x27;Farming lead&#x27;, useL.map(l =&gt; l.f));   // [MVP REPORT]
     const asst = own.filter(f =&gt; !used.has(f)).map(f =&gt; ({ f, s: fa.includes(f) ? 300 : fauto.includes(f) ? 200 - fauto.indexOf(f) * 5 : (A.N ? (A.use[f] || 0) / A.N * 40 : 0) + q(f) * 3,   // tracked by you &gt; FOCUS order &gt; arena use
-      why: fa.includes(f) ? `📈 Tracked for leveling` : fauto.includes(f) ? `📈 Focus pick #${fauto.indexOf(f) + 1} (auto)` : A.N &amp;&amp; A.use[f] ? `used by ${Math.round(A.use[f] / A.N * 100)}% of top arena players` : `best remaining owned hero` }))
+      why: fa.includes(f) ? `📈 Tracked for focus` : fauto.includes(f) ? `📈 Focus pick #${fauto.indexOf(f) + 1} (auto)` : A.N &amp;&amp; A.use[f] ? `used by ${Math.round(A.use[f] / A.N * 100)}% of top arena players` : `best remaining owned hero` }))
       .sort((a, b) =&gt; b.s - a.s);
     // pair: try every assignment of the top assistants to the leaders and keep the best total.
     // Arena focus (100) &gt;&gt; leader troop matches assistant or leader has no troop (+15) &gt; one troop type per squad (+5 each)
@@ -6557,7 +6557,7 @@ const FARM = {&quot;SUP&quot;:{&quot;name&quot;:&quot;Recovery Pill&quot;,&quot;
         &lt;span class=&quot;k&quot;&gt;${tagIc(s.t)}Squad ${i + 1} · ${s.t}&lt;/span&gt;
         &lt;span class=&quot;troops&quot;&gt;${each.toLocaleString()} &lt;span style=&quot;font:400 .8rem system-ui; color:var(--muted)&quot;&gt;100% ${s.t}&lt;/span&gt;&lt;/span&gt;
         &lt;span class=&quot;lab&quot;&gt;Leader · ${[s.L.tree ? `${tagIc(s.L.tree)}${s.L.tree}` : ``, xskill(s.L.f) ? `EXP skill` : ``].filter(Boolean).join(` + `)}&lt;/span&gt;&lt;span class=&quot;xp&quot;&gt;+${s.L.e}% EXP for this squad&lt;/span&gt;&lt;div class=&quot;row&quot;&gt;${slot(s.L.f, `leads`, s.L.why)}&lt;/div&gt;
-        &lt;span class=&quot;lab&quot;&gt;Assistant · &lt;span class=&quot;trk&quot;&gt;Track leveling&lt;/span&gt;&lt;/span&gt;&lt;div class=&quot;row&quot;&gt;${s.A ? slot(s.A.f, `levels up · +${s.L.e + xs(s.A.f)}% EXP`, s.A.why + (xs(s.A.f) ? ` · own EXP skill +${xs(s.A.f)}%` : ``)) : `&lt;span class=&quot;sub&quot;&gt;No owned hero left&lt;/span&gt;`}&lt;/div&gt;${s.mis ? `&lt;p&gt;${name(s.L.f)} is ${troop(s.L.f)}: the leader&#x27;s own troop bonus is lost with ${s.t} troops. Fine for farming EXP.&lt;/p&gt;` : ``}
+        &lt;span class=&quot;lab&quot;&gt;Assistant · &lt;span class=&quot;trk&quot;&gt;📈 Focus track&lt;/span&gt;&lt;/span&gt;&lt;div class=&quot;row&quot;&gt;${s.A ? slot(s.A.f, `levels up · +${s.L.e + xs(s.A.f)}% EXP`, s.A.why + (xs(s.A.f) ? ` · own EXP skill +${xs(s.A.f)}%` : ``)) : `&lt;span class=&quot;sub&quot;&gt;No owned hero left&lt;/span&gt;`}&lt;/div&gt;${s.mis ? `&lt;p&gt;${name(s.L.f)} is ${troop(s.L.f)}: the leader&#x27;s own troop bonus is lost with ${s.t} troops. Fine for farming EXP.&lt;/p&gt;` : ``}
       &lt;/article&gt;`).join(``)
       : `&lt;div class=&quot;sub&quot; style=&quot;color:var(--bad)&quot;&gt;You own no Zombie Hunter leader yet. Best cheap options: Jaden, Martin, Lee Seung-won (Police Station shards), or Capt. Russell.&lt;/div&gt;`;
     const miss = [`martin`, `jaden`, `capt-russell`, `lee-seung-won`].filter(f =&gt; !own.includes(f));
@@ -18906,7 +18906,7 @@ window.dlsTalentTree = function (cfg) {
   const FOCUS_LISTS = [
     { id: `arena`, label: `Arena`, icon: `🎯`, color: `#ffd23f`, note: `Arena of Glory squads` },
     // [ROSTER CHANGE 38] Leveling track: heroes you&#x27;re levelling (Farming puts them in the assistant seat). The FOCUS view&#x27;s top picks join it automatically.
-    { id: `track`, label: `Leveling`, icon: `📈`, color: `#3ddc84`, note: `levelling (Farming&#x27;s assistant seat)` },
+    { id: `track`, label: `Focus`, icon: `📈`, color: `#3ddc84`, note: `levelling (Farming&#x27;s assistant seat)` },
     // [ROSTER CHANGE 39] future hero investments, listed on the Investment view
     { id: `roulette`, label: `Roulette Wheel`, icon: `🎡`, color: `#ff6bd6`, note: `a future Roulette Wheel investment`, invest: true },
     { id: `allstar`, label: `All-Star Night`, icon: `🌟`, color: `#5ab0ff`, note: `a future All-Star Night investment`, invest: true }
@@ -18917,7 +18917,7 @@ window.dlsTalentTree = function (cfg) {
   FOCUS_LISTS.forEach(l =&gt; { if (!Array.isArray(focus[l.id])) focus[l.id] = []; });
   const saveFocus = () =&gt; { try { localStorage.setItem(`dls-focus`, JSON.stringify(focus)); } catch (e) {} };
   let trackAuto = []; try { trackAuto = JSON.parse(localStorage.getItem(`dls-track-auto`) || `[]`) || []; } catch (e) {}
-  const focusOf = f =&gt; FOCUS_LISTS.map(l =&gt; focus[l.id].includes(f) ? l : l.id === `track` &amp;&amp; trackAuto.includes(f) ? { ...l, label: `Leveling (auto)` } : null).filter(Boolean);
+  const focusOf = f =&gt; FOCUS_LISTS.map(l =&gt; focus[l.id].includes(f) ? l : l.id === `track` &amp;&amp; trackAuto.includes(f) ? { ...l, label: `Focus (auto)` } : null).filter(Boolean);
   const filters = { owned: `all`, status: `all`, troop: `all`, rarity: `all`, guide: `all`, sort: `name`, q: ``, focus: `all` };
   // [ROSTER CHANGE 21] arena usage (all capture days merged) from the build-time DLS_ARENA
   const arenaUse = f =&gt; { const A = window.DLS_ARENA; return A &amp;&amp; A.N ? (A.use[f] || 0) / A.N : 0; };
@@ -18998,7 +18998,7 @@ window.dlsTalentTree = function (cfg) {
           &lt;button type=&quot;button&quot; class=&quot;sheet-btn&quot; data-sheet=&quot;${h.file}&quot;&gt;📄 ${SHEETS[h.file] ? `Character sheet` : `Sheet (blank)`}&lt;/button&gt;
           ${window.DLS_HMETA &amp;&amp; DLS_HMETA[h.file] ? `&lt;button type=&quot;button&quot; class=&quot;sheet-btn&quot; data-edit=&quot;${h.file}&quot;&gt;✏ ${dlsHeroYours(h.file) ? `Edit my level, stars &amp; skills` : `Set my level, stars &amp; skills`}&lt;/button&gt;` : ``}  &lt;!-- [ROSTER CHANGE 37] hero editor --&gt;
           &lt;button type=&quot;button&quot; class=&quot;own-btn&quot; data-own=&quot;${h.file}&quot; aria-pressed=&quot;${isOwn}&quot;&gt;${isOwn ? `✓ Owned` : `+ Mark as owned`}&lt;/button&gt;
-          ${FOCUS_LISTS.map(l =&gt; { const on = focus[l.id].includes(h.file); return `&lt;button type=&quot;button&quot; class=&quot;focus-btn${on ? ` on` : ``}&quot; data-focus=&quot;${l.id}&quot; data-ff=&quot;${h.file}&quot; aria-pressed=&quot;${on}&quot; style=&quot;--fc:${l.color}&quot;&gt;${l.icon} ${on ? `${l.label} focus` : `Track for ${l.label}`}&lt;/button&gt;`; }).join(``)}
+          ${FOCUS_LISTS.map(l =&gt; { const on = focus[l.id].includes(h.file); return `&lt;button type=&quot;button&quot; class=&quot;focus-btn${on ? ` on` : ``}&quot; data-focus=&quot;${l.id}&quot; data-ff=&quot;${h.file}&quot; aria-pressed=&quot;${on}&quot; style=&quot;--fc:${l.color}&quot;&gt;${l.icon} ${on ? (l.id === `track` ? `Focus` : `${l.label} focus`) : `Track for ${l.label}`}&lt;/button&gt;`; }).join(``)}
           &lt;button type=&quot;button&quot; class=&quot;file&quot; data-copy=&quot;${h.file}.png&quot; title=&quot;Copy filename&quot;&gt;icons/${h.file}.png&lt;/button&gt;
         &lt;/article&gt;`;
     }).join(``);

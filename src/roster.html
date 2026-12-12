@@ -900,7 +900,7 @@
   const FOCUS_LISTS = [
     { id: `arena`, label: `Arena`, icon: `🎯`, color: `#ffd23f`, note: `Arena of Glory squads` },
     // [ROSTER CHANGE 38] Leveling track: heroes you're levelling (Farming puts them in the assistant seat). The FOCUS view's top picks join it automatically.
-    { id: `track`, label: `Leveling`, icon: `📈`, color: `#3ddc84`, note: `levelling (Farming's assistant seat)` },
+    { id: `track`, label: `Focus`, icon: `📈`, color: `#3ddc84`, note: `levelling (Farming's assistant seat)` },
     // [ROSTER CHANGE 39] future hero investments, listed on the Investment view
     { id: `roulette`, label: `Roulette Wheel`, icon: `🎡`, color: `#ff6bd6`, note: `a future Roulette Wheel investment`, invest: true },
     { id: `allstar`, label: `All-Star Night`, icon: `🌟`, color: `#5ab0ff`, note: `a future All-Star Night investment`, invest: true }
@@ -911,7 +911,7 @@
   FOCUS_LISTS.forEach(l => { if (!Array.isArray(focus[l.id])) focus[l.id] = []; });
   const saveFocus = () => { try { localStorage.setItem(`dls-focus`, JSON.stringify(focus)); } catch (e) {} };
   let trackAuto = []; try { trackAuto = JSON.parse(localStorage.getItem(`dls-track-auto`) || `[]`) || []; } catch (e) {}
-  const focusOf = f => FOCUS_LISTS.map(l => focus[l.id].includes(f) ? l : l.id === `track` && trackAuto.includes(f) ? { ...l, label: `Leveling (auto)` } : null).filter(Boolean);
+  const focusOf = f => FOCUS_LISTS.map(l => focus[l.id].includes(f) ? l : l.id === `track` && trackAuto.includes(f) ? { ...l, label: `Focus (auto)` } : null).filter(Boolean);
   const filters = { owned: `all`, status: `all`, troop: `all`, rarity: `all`, guide: `all`, sort: `name`, q: ``, focus: `all` };
   // [ROSTER CHANGE 21] arena usage (all capture days merged) from the build-time DLS_ARENA
   const arenaUse = f => { const A = window.DLS_ARENA; return A && A.N ? (A.use[f] || 0) / A.N : 0; };
@@ -992,7 +992,7 @@
           <button type="button" class="sheet-btn" data-sheet="${h.file}">📄 ${SHEETS[h.file] ? `Character sheet` : `Sheet (blank)`}</button>
           ${window.DLS_HMETA && DLS_HMETA[h.file] ? `<button type="button" class="sheet-btn" data-edit="${h.file}">✏ ${dlsHeroYours(h.file) ? `Edit my level, stars & skills` : `Set my level, stars & skills`}</button>` : ``}  <!-- [ROSTER CHANGE 37] hero editor -->
           <button type="button" class="own-btn" data-own="${h.file}" aria-pressed="${isOwn}">${isOwn ? `✓ Owned` : `+ Mark as owned`}</button>
-          ${FOCUS_LISTS.map(l => { const on = focus[l.id].includes(h.file); return `<button type="button" class="focus-btn${on ? ` on` : ``}" data-focus="${l.id}" data-ff="${h.file}" aria-pressed="${on}" style="--fc:${l.color}">${l.icon} ${on ? `${l.label} focus` : `Track for ${l.label}`}</button>`; }).join(``)}
+          ${FOCUS_LISTS.map(l => { const on = focus[l.id].includes(h.file); return `<button type="button" class="focus-btn${on ? ` on` : ``}" data-focus="${l.id}" data-ff="${h.file}" aria-pressed="${on}" style="--fc:${l.color}">${l.icon} ${on ? (l.id === `track` ? `Focus` : `${l.label} focus`) : `Track for ${l.label}`}</button>`; }).join(``)}
           <button type="button" class="file" data-copy="${h.file}.png" title="Copy filename">icons/${h.file}.png</button>
         </article>`;
     }).join(``);

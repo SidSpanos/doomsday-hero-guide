@@ -193,7 +193,7 @@
   <!-- [FARMING CHANGE 4] Suggested farming lineup from owned heroes -->
   <section class="myfarm" aria-label="Your farming lineup">
     <header><span class="mf-pill">★ Built from your heroes</span><h2>Your farming lineup</h2>
-      <p class="sub" style="margin:0;">Leaders are ranked by the EXP they add: the <b>Zombie Hunter tree</b> (+18% squad EXP, only when leading) plus any <b>EXP skill</b> (boosts both heroes, from either seat). The assistant is the hero you're <b>tracking</b> to level: heroes you mark <b>📈 Leveling</b> on the Roster first, then the Roster <b>FOCUS</b> view's top picks. Uses your <b>Owned</b> heroes.</p></header>
+      <p class="sub" style="margin:0;">Leaders are ranked by the EXP they add: the <b>Zombie Hunter tree</b> (+18% squad EXP, only when leading) plus any <b>EXP skill</b> (boosts both heroes, from either seat). The assistant is the hero you're <b>tracking</b> to level: heroes you mark <b>📈 Track for Focus</b> on the Roster first, then the Roster <b>FOCUS</b> view's top picks. Uses your <b>Owned</b> heroes.</p></header>
     <div class="squads" id="my-farm"></div>
     <p class="sub" id="my-farm-note" style="margin:10px 0 0;"></p>
   </section>
@@ -391,10 +391,10 @@
   const extrasOn = () => MODE === 'boost' || N === 3;
   const extras = () => extrasOn() ? BST.x.map((x, k) => x.on ? [fromSlug(x.l, 'xl:' + k, 1), fromSlug(x.a, 'xa:' + k)] : null).filter(Boolean) : [];
   // [FARMING CHANGE 11] 3/5 marches: the assistant keeps its seat only if its EXP skill boosts the march (Martin, Russell...);
-  // otherwise the seat goes to a hero you're levelling: 📈 Leveling track (Roster) first, then the FOCUS view's picks; else you pick one.
+  // otherwise the seat goes to a hero you're levelling: 📈 Focus track (Roster) first, then the FOCUS view's picks; else you pick one.
   const slugOfH = h => h.slug || (window.DLS_ID || {})[h.id];
   const trackList = () => { let t = [], a = [], own = []; try { t = (JSON.parse(localStorage.getItem('dls-focus') || '{}') || {}).track || []; a = JSON.parse(localStorage.getItem('dls-track-auto') || '[]') || []; own = JSON.parse(localStorage.getItem('dls-owned') || '[]') || []; } catch (e) {}
-    const ok = f => !own.length || own.includes(f); return [...t.filter(ok).map(f => [f, '📈 Tracked for leveling']), ...a.filter(f => !t.includes(f) && ok(f)).map((f, i) => [f, `📈 Focus pick #${a.indexOf(f) + 1}`])]; };
+    const ok = f => !own.length || own.includes(f); return [...t.filter(ok).map(f => [f, '📈 Tracked for focus']), ...a.filter(f => !t.includes(f) && ok(f)).map((f, i) => [f, `📈 Focus pick #${a.indexOf(f) + 1}`])]; };
   const withTrack = list => { const used = new Set(list.flat().map(slugOfH)), tl = trackList().filter(([f]) => !used.has(f));
     return list.map((m, i) => { const a = m[1], ax = (HH(slugOfH(a)) || {}).exp || 0;
       if (ax > 0) return [{ ...m[0], exp: (HH(slugOfH(m[0])) || {}).exp || 0 }, { ...a, exp: ax, keep: `Kept: its EXP skill boosts this march (+${ax}%)` }];
@@ -597,7 +597,7 @@
   function myFarm() {
     const box = document.getElementById(`my-farm`); if (!box) return;
     let own = [], fa = []; try { own = JSON.parse(localStorage.getItem(`dls-owned`) || `[]`); } catch (e) {}
-    // [FARMING CHANGE 10] assistants come from the Roster's 📈 Leveling track (yours) plus the FOCUS view's top picks (auto), not Arena focus
+    // [FARMING CHANGE 10] assistants come from the Roster's 📈 Focus track (yours) plus the FOCUS view's top picks (auto), not Arena focus
     let fauto = []; try { fa = (JSON.parse(localStorage.getItem(`dls-focus`) || `{}`) || {}).track || []; fauto = JSON.parse(localStorage.getItem(`dls-track-auto`) || `[]`) || []; } catch (e) {}
     const P = window.DLS_POOLS || {}, H = window.DLS_HERO || {}, A = window.DLS_ARENA || { N: 0, use: {} };
     const name = f => (H[f] || [f])[0], q = f => (H[f] || [0, 0])[1];
@@ -620,7 +620,7 @@
     const useL = leaders.slice(0, 3), used = new Set(useL.map(l => l.f));
     if (window.dlsReport) dlsReport('farming', 'Farming lead', useL.map(l => l.f));   // [MVP REPORT]
     const asst = own.filter(f => !used.has(f)).map(f => ({ f, s: fa.includes(f) ? 300 : fauto.includes(f) ? 200 - fauto.indexOf(f) * 5 : (A.N ? (A.use[f] || 0) / A.N * 40 : 0) + q(f) * 3,   // tracked by you > FOCUS order > arena use
-      why: fa.includes(f) ? `📈 Tracked for leveling` : fauto.includes(f) ? `📈 Focus pick #${fauto.indexOf(f) + 1} (auto)` : A.N && A.use[f] ? `used by ${Math.round(A.use[f] / A.N * 100)}% of top arena players` : `best remaining owned hero` }))
+      why: fa.includes(f) ? `📈 Tracked for focus` : fauto.includes(f) ? `📈 Focus pick #${fauto.indexOf(f) + 1} (auto)` : A.N && A.use[f] ? `used by ${Math.round(A.use[f] / A.N * 100)}% of top arena players` : `best remaining owned hero` }))
       .sort((a, b) => b.s - a.s);
     // pair: try every assignment of the top assistants to the leaders and keep the best total.
     // Arena focus (100) >> leader troop matches assistant or leader has no troop (+15) > one troop type per squad (+5 each)
@@ -641,7 +641,7 @@
         <span class="k">${tagIc(s.t)}Squad ${i + 1} · ${s.t}</span>
         <span class="troops">${each.toLocaleString()} <span style="font:400 .8rem system-ui; color:var(--muted)">100% ${s.t}</span></span>
         <span class="lab">Leader · ${[s.L.tree ? `${tagIc(s.L.tree)}${s.L.tree}` : ``, xskill(s.L.f) ? `EXP skill` : ``].filter(Boolean).join(` + `)}</span><span class="xp">+${s.L.e}% EXP for this squad</span><div class="row">${slot(s.L.f, `leads`, s.L.why)}</div>
-        <span class="lab">Assistant · <span class="trk">Track leveling</span></span><div class="row">${s.A ? slot(s.A.f, `levels up · +${s.L.e + xs(s.A.f)}% EXP`, s.A.why + (xs(s.A.f) ? ` · own EXP skill +${xs(s.A.f)}%` : ``)) : `<span class="sub">No owned hero left</span>`}</div>${s.mis ? `<p>${name(s.L.f)} is ${troop(s.L.f)}: the leader's own troop bonus is lost with ${s.t} troops. Fine for farming EXP.</p>` : ``}
+        <span class="lab">Assistant · <span class="trk">📈 Focus track</span></span><div class="row">${s.A ? slot(s.A.f, `levels up · +${s.L.e + xs(s.A.f)}% EXP`, s.A.why + (xs(s.A.f) ? ` · own EXP skill +${xs(s.A.f)}%` : ``)) : `<span class="sub">No owned hero left</span>`}</div>${s.mis ? `<p>${name(s.L.f)} is ${troop(s.L.f)}: the leader's own troop bonus is lost with ${s.t} troops. Fine for farming EXP.</p>` : ``}
       </article>`).join(``)
       : `<div class="sub" style="color:var(--bad)">You own no Zombie Hunter leader yet. Best cheap options: Jaden, Martin, Lee Seung-won (Police Station shards), or Capt. Russell.</div>`;
     const miss = [`martin`, `jaden`, `capt-russell`, `lee-seung-won`].filter(f => !own.includes(f));
