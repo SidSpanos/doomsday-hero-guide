@@ -476,6 +476,10 @@
   .fo-chip.j { border-color: #ffe04a66; } .fo-chip.m { border-color: #00ffcc66; } .fo-chip.c { border-color: #3ddc8466; color: #9fe8b8; } .fo-chip.w { border-color: #ff9f4366; color: #ffc48a; }
   .fo-row { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid #302840; }
   .fo-row .fo-chips { grid-column: 2 / -1; }
+  .fo-x { background: transparent; border: 1px solid #5a5068; color: #a098b0; border-radius: 6px; padding: 3px 8px; font: 700 .7rem/1 ui-monospace, monospace; cursor: pointer; margin: 6px 0 2px; } .fo-x:hover { color: #ff6b4a; border-color: #ff6b4a; }
+  .fo-pts .fo-x { margin: 0 0 0 8px; padding: 2px 6px; }
+  .fo-hid { margin-top: 10px; border: 1px dashed #5a5068; border-radius: 8px; padding: 8px 12px; font-size: .86rem; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .fo-re { background: #1e1e30; border: 1px solid #5a5068; color: #e8e0f0; border-radius: 6px; padding: 4px 8px; font: 600 .8rem/1 system-ui, sans-serif; cursor: pointer; } .fo-re:hover { border-color: #3ddc84; }
   /* [ROSTER CHANGE 57] portraits in the rest of the top 10 */
   .fo-rn { display: flex; align-items: center; gap: 10px; } .fo-rpic { position: relative; width: 40px; height: 40px; border-radius: 9px; overflow: hidden; background: #1e1e30; flex: none; display: grid; place-items: center; font: 800 .9rem/1 ui-monospace, monospace; color: #5a5068; }
   .fo-rpic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -603,6 +607,7 @@
       <button type="button" data-rview="roster">← Back to the Roster view</button></div>
     <div id="fo-top" class="fo-top"></div>
     <div id="fo-bridge"></div>
+    <div id="fo-hidden"></div>  <!-- [ROSTER CHANGE 59] unfocused heroes -->
     <h3 class="fo-h">The rest of your top 10</h3>
     <div id="fo-rest"></div>
     <p class="fo-note">Points: a hero's own value comes first, up to <b>20</b> from its 🎯 Scorecard score (the better of PvE and PvP). Small extras on top: up to <b>2</b> for being picked by other pages (PvE Rally, Water War, Bounty Ground, Team fight, Farming and your 5 strongest marches; Garrison and PvP Rally picks don't count), up to <b>2</b> for Arena use and <b>2</b> for your main troop type.</p>
@@ -2376,6 +2381,11 @@
     return a.score >= b.score ? { v: a.score, m: `PvE`, top: _foTop } : { v: b.score, m: `PvP`, top: _foTop };
   }
   window.addEventListener(`storage`, e => { if (e.key === `dls-scorecard` && document.getElementById(`fo-top`)) foRender(); });
+  // [ROSTER CHANGE 59] Unfocus: heroes you take out of Focus (and out of Farming's automatic picks); saved per profile
+  let foHide = new Set(); try { foHide = new Set(JSON.parse(localStorage.getItem(`dls-focus-hide`) || `[]`)); } catch (e) {}
+  const foHideSave = () => { try { localStorage.setItem(`dls-focus-hide`, JSON.stringify([...foHide])); } catch (e) {} foRender(); trackAutoUpdate(); };
+  document.addEventListener(`click`, e => { const u = e.target.closest(`[data-unfocus]`), r = e.target.closest(`[data-refocus]`);
+    if (u) { e.stopPropagation(); foHide.add(u.dataset.unfocus); foHideSave(); } else if (r) { r.dataset.refocus === `*` ? foHide.clear() : foHide.delete(r.dataset.refocus); foHideSave(); } });
   // [ROSTER CHANGE 58] Scorecard-first: a hero's value is what it can do (🎯 up to 20). Page votes (max 2 in total), Arena use
   // (max 2) and main troop (2) are small extras. Garrison / PvP Rally votes don't count. Bridge rule switched off for now.
   function foScore() {
@@ -2394,7 +2404,7 @@
       const u = A.N ? (A.use[f] || 0) / A.N : 0; if (u) { o.p += Math.min(2, u * 5); o.chips.push([``, `⚔ Arena ${Math.round(u * 100)}%`]); }
       const tr = (I[4] || ``).toLowerCase(); if (main && tr === main) { o.p += 2; o.chips.push([``, `Main troop (${I[4]})`]); }
       const sc = foSc(f); if (sc) { o.p += 20 * sc.v / sc.top; o.chips.push([``, `🎯 ${sc.v} ${sc.m}`]); } });
-    const list = Object.values(S).filter(o => o.p > 0);
+    const list = Object.values(S).filter(o => o.p > 0 && !foHide.has(o.f));
     return { list: list.sort((a, b) => b.p - a.p), info, jobs: Object.keys(R).filter(k => !k.startsWith(`_`)).length };
   }
   function foCost(f, I) {
@@ -2412,9 +2422,11 @@
     if (!owned.size) { box.innerHTML = `<div class="fo-note">Mark the heroes you own on the <b>Roster</b> view first.</div>`; document.getElementById(`fo-rest`).innerHTML = ``; document.getElementById(`fo-bridge`).innerHTML = ``; return; }
     if (!jobs) { box.innerHTML = `<div class="fo-note">The other pages haven't reported yet: give the site a second to load, then reopen this view.</div>`; return; }
     const main = list.filter(o => !o.bridge), card = (o, i) => `<div class="fo-card"><div class="fo-who" onclick="openSheet('${o.f}')"><span class="pic">${foName(o.f).slice(0, 1)}${window.dlsImg ? dlsImg(o.f, ``) : ``}</span><span><b>${foName(o.f)}</b>${window.dlsUse ? dlsUse(foName(o.f)) : ``}<br><span class="fo-pts">${o.p.toFixed(1)} pts</span></span><span class="fo-rank">${i + 1}</span></div>
-        ${foChips(o.chips)}${foChips(foCost(o.f, info[o.f]))}</div>`;
+        <button type="button" class="fo-x" data-unfocus="${o.f}" title="Take ${foName(o.f)} out of Focus">✕ Unfocus</button>${foChips(o.chips)}${foChips(foCost(o.f, info[o.f]))}</div>`;
     box.innerHTML = main.slice(0, 3).map(card).join(``);
-    document.getElementById(`fo-rest`).innerHTML = main.slice(3, 10).map((o, i) => `<div class="fo-row"><span class="fo-pts">${i + 4}</span><b class="fo-rn" style="cursor:pointer" onclick="openSheet('${o.f}')"><span class="fo-rpic">${foName(o.f).slice(0, 1)}${window.dlsImg ? dlsImg(o.f, ``) : ``}</span>${foName(o.f)}</b><span class="fo-pts">${o.p.toFixed(1)} pts</span>${foChips(o.chips.concat(foCost(o.f, info[o.f])))}</div>`).join(``) || `<div class="fo-note">Own more heroes to fill this list.</div>`;
+    document.getElementById(`fo-rest`).innerHTML = main.slice(3, 10).map((o, i) => `<div class="fo-row"><span class="fo-pts">${i + 4}</span><b class="fo-rn" style="cursor:pointer" onclick="openSheet('${o.f}')"><span class="fo-rpic">${foName(o.f).slice(0, 1)}${window.dlsImg ? dlsImg(o.f, ``) : ``}</span>${foName(o.f)}</b><span class="fo-pts">${o.p.toFixed(1)} pts <button type="button" class="fo-x" data-unfocus="${o.f}" title="Take ${foName(o.f)} out of Focus">✕</button></span>${foChips(o.chips.concat(foCost(o.f, info[o.f])))}</div>`).join(``) || `<div class="fo-note">Own more heroes to fill this list.</div>`;
+    const hid = [...foHide].filter(f => owned.has(f));
+    document.getElementById(`fo-hidden`).innerHTML = hid.length ? `<div class="fo-hid">🚫 <b>Unfocused:</b> ${hid.map(f => `<button type="button" class="fo-re" data-refocus="${f}" title="Put ${foName(f)} back in Focus">${foName(f)} ↺</button>`).join(` `)} <button type="button" class="fo-re" data-refocus="*">Bring all back</button></div>` : ``;
     const br = list.filter(o => o.bridge);
     document.getElementById(`fo-bridge`).innerHTML = br.length ? `<div class="fo-bridge">🌉 <b>Bridge heroes:</b> ${br.map(o => `<b>${foName(o.f)}</b> → ${o.bridge}`).join(`, `)}. You own the replacement, so level these only as far as you need them now.</div>` : ``;
   }
