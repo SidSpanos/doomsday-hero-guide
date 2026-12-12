@@ -242,7 +242,7 @@ def _scorecard():
             for n, x in got.items(): f[n] = round(f.get(n, 0) + x, 2)
             if got: ks[v['name'].lower()] = sorted(got)  # [BUILD CHANGE 47] markers per skill, for the Memory Trip chips
         tr = (T.get(k, {}).get('trees') or ['', '', ''])[1]
-        slug = NAME_MAP.get(h['name'].lower()) or re.sub(r'^-+|-+$', '', re.sub(r'[^a-z0-9]+', '-', h['name'].lower()))
+        slug = _ids().get(str(IC.get(k, {}).get('iconId'))) or NAME_MAP.get(h['name'].lower()) or re.sub(r'^-+|-+$', '', re.sub(r'[^a-z0-9]+', '-', h['name'].lower()))   # [BUILD CHANGE 50] game id first, name only as fallback
         u = use.get(slug, 0)
         out[slug] = {'n': h['name'], 'r': h['rarity'], 'q': h.get('squadType'), 'tr': tr, 'f': f,
                      't': 'z' if tr == 'Zombie Hunter' else 'c' if tr in _SC_TREE else '',
@@ -252,7 +252,8 @@ def _scorecard():
 def _weapons():  # [BUILD CHANGE 45] Doomsday Weapons by sheet slug: slug -> [name, effect]
     W = json.load(open(srcf('data/weapons.json'), encoding='utf-8')); H = {h['id']: h for h in json.load(open(srcf('data/heroes.json'), encoding='utf-8'))}; out = {}
     for k, w in W.items():
-        n = H.get(k, {}).get('name', k); sl = NAME_MAP.get(n.lower()) or re.sub(r'^-+|-+$', '', re.sub(r'[^a-z0-9]+', '-', n.lower()))
+        n = H.get(k, {}).get('name', k); IC = json.load(open(srcf('data/heroIcons.json'), encoding='utf-8'))
+        sl = _ids().get(str(IC.get(k, {}).get('iconId'))) or NAME_MAP.get(n.lower()) or re.sub(r'^-+|-+$', '', re.sub(r'[^a-z0-9]+', '-', n.lower()))
         out[sl] = [w['name'], w['effect']]
     return out
 TREE_JS = open(srcf('talent_tree.js'), encoding='utf-8').read()  # [BUILD CHANGE 19] game-style talent tree drawing
