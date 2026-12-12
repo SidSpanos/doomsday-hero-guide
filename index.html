@@ -121,6 +121,7 @@
       <button type="button" onclick="setPaste()">Paste from clipboard</button>
       <input type="file" id="set-file" accept=".json,.csv,application/json,text/csv" hidden onchange="setImportFile(this)">
     </div>
+    <div class="row" style="align-items:center;border:1px solid #302840;border-radius:8px;padding:10px 12px"><span style="flex:1"><b>🎯 Scorecard</b><br><span class="muted">How heroes are scored for PvE and PvP. Change the values, export or import them.</span></span><button type="button" class="pri" onclick="setOpen(false); show('scorecard')">Open Scorecard</button></div>  <!-- [COMBINED CHANGE 14] -->
     <label class="m"><input type="checkbox" id="set-merge" checked> Merge on import (keep data the file doesn't contain). Untick to replace everything.</label>
     <div class="msg" id="set-msg" role="status"></div>
     <table id="set-list"></table>
@@ -131,7 +132,7 @@
   const SET_LABEL = { 'dls-owned': 'Owned heroes', 'dls-sheet-edits': 'Character sheet edits (skills, order, pools, troop)', 'dls-talents': 'My talent builds', 'dls-mytree': 'Old screenshot-tree builds',
     'dls-skins': 'Chosen skins', 'dls-anim': 'Animation choices', 'dls-anim-still': 'Still image instead of animation', 'dls-anim-fit': 'Animation framing cache', 'dls-gear-focus': 'Main troop class',
     'dls-unlocks': 'Unlocked (Bard / Chasey / Calamity skins)', 'dls-march': 'P2W planner march', 'dls-farm-checks': 'Farming checklist', 'dls-farm-boosts': 'Farming boosts',
-    'dls-zombie-lvl': 'Zombie calculator level', 'dls-rank-mode': 'Rankings mode', 'dls-guide-tab': 'Last open tab', 'dls-mylineup': 'My arena lineup (builder)', 'dls-roster-view': 'Roster view (roster / builder)', 'dls-focus': 'Focus tracking (Arena …)', 'dls-profiles': 'Profiles list', 'dls-hero-levels': 'Hero levels, stars, skills (Compare)', 'dls-compare-pair': 'Last compared pair', 'dls-marches': 'Five-march lineup', 'dls-roles-view': 'Best by Role view' };
+    'dls-zombie-lvl': 'Zombie calculator level', 'dls-rank-mode': 'Rankings mode', 'dls-guide-tab': 'Last open tab', 'dls-mylineup': 'My arena lineup (builder)', 'dls-roster-view': 'Roster view (roster / builder)', 'dls-focus': 'Focus tracking (Arena …)', 'dls-profiles': 'Profiles list', 'dls-hero-levels': 'Hero levels, stars, skills (Compare)', 'dls-compare-pair': 'Last compared pair', 'dls-marches': 'Five-march lineup', 'dls-roles-view': 'Best by Role view', 'dls-scorecard': 'Scorecard values (PvE / PvP)' };
   const setKeys = () => { const k = []; for (let i = 0; i < localStorage.length; i++) { const x = localStorage.key(i); if (x && x.startsWith('dls-')) k.push(x); } return k.sort(); };
   const setMsg = (t, err) => { const m = document.getElementById('set-msg'); m.textContent = t; m.className = 'msg' + (err ? ' err' : ''); };
   function setList() { const k = setKeys(); document.getElementById('set-list').innerHTML = k.length ? k.map(x => `<tr><td>${SET_LABEL[x] || (x.startsWith('dls-prof:') ? 'Parked profile: ' + ((profGet().list.find(p => 'dls-prof:' + p.id === x) || {}).name || x) : x)}</td><td>${(localStorage.getItem(x) || '').length.toLocaleString()} chars</td></tr>`).join('') : '<tr><td>Nothing saved yet.</td><td></td></tr>'; }
