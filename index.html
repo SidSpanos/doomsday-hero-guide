@@ -11958,6 +11958,12 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   .m-pve .sbar i { background: var(--pve); } .m-pvp .sbar i { background: var(--pvp); }
   .sc { font: 700 1rem/1 var(--mono); text-align: right; }
   img.wsi { width: 16px; height: 16px; vertical-align: -3px; }
+  .why { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+  .why summary { cursor: pointer; font-weight: 700; }
+  .why-g { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 12px 0; }
+  .why-g &gt; div { background: var(--surface-2); border-radius: 8px; padding: 10px 12px; }
+  .why-g p, .why-x { font-size: .86rem; color: var(--muted); margin-top: 4px; }
+  .why-x b, .why-g b { color: var(--text); }
   .empty { color: var(--muted); font-size: .9rem; padding: 10px; }
 &lt;/style&gt;
 &lt;/head&gt;
@@ -11967,6 +11973,19 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     &lt;h1&gt;Scorecard&lt;/h1&gt;
     &lt;p class=&quot;muted&quot;&gt;Each marker is worth 0–10 points. Tap − / + to change it. The hero ranking below, and every page that uses the score, follow your card.&lt;/p&gt;
   &lt;/header&gt;
+
+  &lt;!-- [SCORECARD] disclaimer: how and why --&gt;
+  &lt;details class=&quot;why&quot; open&gt;
+    &lt;summary&gt;ℹ️ How we score heroes, and why&lt;/summary&gt;
+    &lt;div class=&quot;why-g&quot;&gt;
+      &lt;div&gt;&lt;b&gt;🔍 What gets points&lt;/b&gt;&lt;p&gt;What a hero&#x27;s skills &lt;i&gt;do&lt;/i&gt;: hit, buff ATK, cut damage, heal, debuff… plus its talent tree, Doomsday Weapon, skin, squad capacity and EXP. PvP also adds how often the top Arena players use the hero.&lt;/p&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;b&gt;⚖️ Why we count effects, not numbers&lt;/b&gt;&lt;p&gt;A skill&#x27;s numbers depend on level, stars, rarity and weapon, not on the hero. Counting what a hero &lt;i&gt;can do&lt;/i&gt; keeps every hero on the same scale.&lt;/p&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;b&gt;🎯 Why it matters&lt;/b&gt;&lt;p&gt;XP books and stamina run out. You can&#x27;t level everyone, so the score helps decide who gets them, from the heroes you actually own.&lt;/p&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;b&gt;🧟 PvE vs ⚔ PvP&lt;/b&gt;&lt;p&gt;Zombie skills and the Zombie Hunter tree only help against zombies, so they count in PvE only. Arena use only says something about PvP.&lt;/p&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;p class=&quot;why-x&quot;&gt;&lt;b&gt;Scope:&lt;/b&gt; open-field marches, Arena and Memory Trip. Rally, garrison, siege and gathering effects score 0.&lt;br&gt;
+    &lt;b&gt;Limits:&lt;/b&gt; the score is read from the skill text. It doesn&#x27;t see how big an effect is, how many squads a hit reaches, or that a buff only works for a few seconds or below 50% HP. Close scores are a judgement call: open the hero&#x27;s sheet. Change any value below to fit how you play.&lt;/p&gt;
+  &lt;/details&gt;
 
   &lt;div class=&quot;cards&quot;&gt;
     &lt;div class=&quot;card pve&quot; id=&quot;card-pve&quot;&gt;&lt;header&gt;&lt;h2&gt;🧟 PvE marches&lt;/h2&gt;&lt;button class=&quot;reset&quot; data-reset=&quot;pve&quot;&gt;Reset&lt;/button&gt;&lt;/header&gt;&lt;div class=&quot;rows&quot;&gt;&lt;/div&gt;&lt;/div&gt;
