@@ -18477,6 +18477,9 @@ window.dlsTalentTree = function (cfg) {
   .fo-chip.j { border-color: #ffe04a66; } .fo-chip.m { border-color: #00ffcc66; } .fo-chip.c { border-color: #3ddc8466; color: #9fe8b8; } .fo-chip.w { border-color: #ff9f4366; color: #ffc48a; }
   .fo-row { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid #302840; }
   .fo-row .fo-chips { grid-column: 2 / -1; }
+  /* [ROSTER CHANGE 57] portraits in the rest of the top 10 */
+  .fo-rn { display: flex; align-items: center; gap: 10px; } .fo-rpic { position: relative; width: 40px; height: 40px; border-radius: 9px; overflow: hidden; background: #1e1e30; flex: none; display: grid; place-items: center; font: 800 .9rem/1 ui-monospace, monospace; color: #5a5068; }
+  .fo-rpic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .fo-h { margin: 18px 0 6px; } .fo-note { font-size: .82rem; color: var(--muted, #a098b0); margin: 10px 0 0; }
   .fo-bridge { margin-top: 12px; border: 1px dashed #ff9f43; border-radius: 8px; padding: 10px 12px; font-size: .86rem; }
   #lb { display: grid; gap: 16px; } #lb[hidden] { display: none; }
@@ -18603,7 +18606,7 @@ window.dlsTalentTree = function (cfg) {
     &lt;div id=&quot;fo-bridge&quot;&gt;&lt;/div&gt;
     &lt;h3 class=&quot;fo-h&quot;&gt;The rest of your top 10&lt;/h3&gt;
     &lt;div id=&quot;fo-rest&quot;&gt;&lt;/div&gt;
-    &lt;p class=&quot;fo-note&quot;&gt;Points: a hero earns &lt;b&gt;3 / 2 / 1&lt;/b&gt; for being 1st / 2nd / 3rd among your heroes in each job (PvE Rally, Water War runner and hunter, Bounty Ground, Garrison, PvP Rally, Team fight, Farming), &lt;b&gt;3&lt;/b&gt; for leading and &lt;b&gt;2&lt;/b&gt; for deputy in your 5 strongest marches, up to about &lt;b&gt;4&lt;/b&gt; for Arena use, &lt;b&gt;2&lt;/b&gt; for your main troop type and &lt;b&gt;1–3&lt;/b&gt; for tier. Bridge heroes the guide plans to replace count less once you own the replacement.&lt;/p&gt;
+    &lt;p class=&quot;fo-note&quot;&gt;Points: a hero earns &lt;b&gt;3 / 2 / 1&lt;/b&gt; for being 1st / 2nd / 3rd among your heroes in each job (PvE Rally, Water War runner and hunter, Bounty Ground, Team fight, Farming), &lt;b&gt;3&lt;/b&gt; for leading and &lt;b&gt;2&lt;/b&gt; for deputy in your 5 strongest marches, up to about &lt;b&gt;4&lt;/b&gt; for Arena use, &lt;b&gt;2&lt;/b&gt; for your main troop type and up to &lt;b&gt;10&lt;/b&gt; for its 🎯 Scorecard score (the better of PvE and PvP). Garrison and PvP Rally picks don&#x27;t count. Bridge heroes the guide plans to replace count less once you own the replacement.&lt;/p&gt;
     &lt;p class=&quot;fo-note&quot;&gt;* An estimate, not a rule: it can&#x27;t see gear, spent talents or base stats, and each job&#x27;s ranking is itself an estimate. Levels and stars come from Hero Compare. Pending testing, research &amp;amp; player input.&lt;/p&gt;
   &lt;/section&gt;
   &lt;section id=&quot;lb&quot; hidden aria-label=&quot;Lineup builder&quot;&gt;
@@ -20389,7 +20392,7 @@ window.dlsTalentTree = function (cfg) {
       if (job === `march-lead` || job === `march-dep`) { r.top.forEach((f, i) =&gt; add(f, job === `march-lead` ? 3 : 2, [`m`, `March ${i + 1} ${job === `march-lead` ? `lead` : `deputy`}`])); continue; }
       r.top.forEach((f, i) =&gt; add(f, 3 - i, [`j`, `#${i + 1} ${r.label}`]));
     }
-    owned.forEach(f =&gt; { if (!S[f] &amp;&amp; !info[f]) return; const I = info[f] || [];
+    owned.forEach(f =&gt; { const I = info[f] || [];   // [ROSTER CHANGE 56] every owned hero gets Arena / main troop / Scorecard points, votes or not
       const u = A.N ? (A.use[f] || 0) / A.N : 0; if (u) add(f, Math.min(4, u * 10), [``, `⚔ Arena ${Math.round(u * 100)}%`]);
       const tr = (I[4] || ``).toLowerCase(); if (main &amp;&amp; tr === main) add(f, 2, [``, `Main troop (${I[4]})`]);
       // [ROSTER CHANGE 54] Scorecard replaces the old letter tier: up to 10 points (CHANGE 55) from the hero&#x27;s best Scorecard score (PvE or PvP)
@@ -20416,7 +20419,7 @@ window.dlsTalentTree = function (cfg) {
     const main = list.filter(o =&gt; !o.bridge), card = (o, i) =&gt; `&lt;div class=&quot;fo-card&quot;&gt;&lt;div class=&quot;fo-who&quot; onclick=&quot;openSheet(&#x27;${o.f}&#x27;)&quot;&gt;&lt;span class=&quot;pic&quot;&gt;${foName(o.f).slice(0, 1)}${window.dlsImg ? dlsImg(o.f, ``) : ``}&lt;/span&gt;&lt;span&gt;&lt;b&gt;${foName(o.f)}&lt;/b&gt;${window.dlsUse ? dlsUse(foName(o.f)) : ``}&lt;br&gt;&lt;span class=&quot;fo-pts&quot;&gt;${o.p.toFixed(1)} pts&lt;/span&gt;&lt;/span&gt;&lt;span class=&quot;fo-rank&quot;&gt;${i + 1}&lt;/span&gt;&lt;/div&gt;
         ${foChips(o.chips)}${foChips(foCost(o.f, info[o.f]))}&lt;/div&gt;`;
     box.innerHTML = main.slice(0, 3).map(card).join(``);
-    document.getElementById(`fo-rest`).innerHTML = main.slice(3, 10).map((o, i) =&gt; `&lt;div class=&quot;fo-row&quot;&gt;&lt;span class=&quot;fo-pts&quot;&gt;${i + 4}&lt;/span&gt;&lt;b style=&quot;cursor:pointer&quot; onclick=&quot;openSheet(&#x27;${o.f}&#x27;)&quot;&gt;${foName(o.f)}&lt;/b&gt;&lt;span class=&quot;fo-pts&quot;&gt;${o.p.toFixed(1)} pts&lt;/span&gt;${foChips(o.chips.concat(foCost(o.f, info[o.f])))}&lt;/div&gt;`).join(``) || `&lt;div class=&quot;fo-note&quot;&gt;Own more heroes to fill this list.&lt;/div&gt;`;
+    document.getElementById(`fo-rest`).innerHTML = main.slice(3, 10).map((o, i) =&gt; `&lt;div class=&quot;fo-row&quot;&gt;&lt;span class=&quot;fo-pts&quot;&gt;${i + 4}&lt;/span&gt;&lt;b class=&quot;fo-rn&quot; style=&quot;cursor:pointer&quot; onclick=&quot;openSheet(&#x27;${o.f}&#x27;)&quot;&gt;&lt;span class=&quot;fo-rpic&quot;&gt;${foName(o.f).slice(0, 1)}${window.dlsImg ? dlsImg(o.f, ``) : ``}&lt;/span&gt;${foName(o.f)}&lt;/b&gt;&lt;span class=&quot;fo-pts&quot;&gt;${o.p.toFixed(1)} pts&lt;/span&gt;${foChips(o.chips.concat(foCost(o.f, info[o.f])))}&lt;/div&gt;`).join(``) || `&lt;div class=&quot;fo-note&quot;&gt;Own more heroes to fill this list.&lt;/div&gt;`;
     const br = list.filter(o =&gt; o.bridge);
     document.getElementById(`fo-bridge`).innerHTML = br.length ? `&lt;div class=&quot;fo-bridge&quot;&gt;🌉 &lt;b&gt;Bridge heroes:&lt;/b&gt; ${br.map(o =&gt; `&lt;b&gt;${foName(o.f)}&lt;/b&gt; → ${o.bridge}`).join(`, `)}. You own the replacement, so level these only as far as you need them now.&lt;/div&gt;` : ``;
   }
