@@ -43,6 +43,7 @@
   .pills { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 5px; }
   .pill { font: 700 .66rem/1 var(--mono); letter-spacing: .04em; padding: 4px 6px; border-radius: 4px; border: 1px solid var(--line-2); color: var(--muted); text-transform: uppercase; }
   .pill .troop-ic { width: 11px; height: 11px; object-fit: contain; vertical-align: -1px; margin-right: 3px; }
+  .tier.sc { color: #3ddc84; }
   .tier { font: 800 .72rem/1 var(--mono); padding: 4px 6px; border-radius: 4px; background: var(--surface-3); color: var(--amber); }
   .sic { width: 52px; height: 52px; border-radius: 8px; overflow: hidden; background: var(--surface-3); flex: none; display: grid; place-items: center; font-size: 1.3rem; border: 1px solid var(--line); }
   .sic img { width: 100%; height: 100%; object-fit: cover; }
@@ -68,6 +69,7 @@
   <div class="list" id="list"></div>
 </div>
 
+<script>/*__SCOREF__*/</script>
 <script>
 /*__COMPARE__*/
 /*__ROLES__*/
@@ -92,6 +94,11 @@ const ROLES = [
 ];
 const SQUADS = [['All', 'All'], ['Infantry', 'Infantry'], ['Rider', 'Rider'], ['Ranged', 'Ranged'], ['Leader', 'Leader'], ['Universal', 'Overall']];
 const SORTS = [['tier', 'Tier, then rarity'], ['arena', '⚔ Arena use']];
+/* [ROLES CHANGE 1] Scorecard sort for the roles the card covers (rally, garrison, siege and gathering score 0 on it, so those
+   tabs keep the tier sort). Each role remembers its own sort; Scorecard is the default where it fits. */
+const SC_MODE = { field: 'pvp', zombie: 'pve', support: 'pvp' }, SC_LABEL = { pve: '🧟 PvE', pvp: '⚔ PvP' };
+const scOf = (h, role) => { const r = window.dlsScore && SC_MODE[role.key] ? dlsScore(gslug(h), SC_MODE[role.key]) : null; return r ? r.score : null; };
+const sortOf = role => { const v = (S.sorts || {})[role.key]; return SC_MODE[role.key] ? (v || 'score') : (v && v !== 'score' ? v : 'tier'); };
 // SLOTS ('1'..'4', 'awakened') comes from compare.js
 const slotLabel = s => s === 'awakened' ? 'Awakened' : s === 'weapon' ? 'Doomsday Weapon' : `Skill ${s}`;
 const IGNORE = /rage skill \(\d[\d,]* rage\)/gi;
@@ -119,10 +126,12 @@ function render() {
   const role = ROLES.find(r => r.key === S.role) || ROLES[0];
   $('roles').innerHTML = ROLES.map(r => `<button type="button" class="chip ${r.key === role.key ? 'on' : ''}" onclick="set('role','${r.key}')">${r.label}</button>`).join('');
   $('squads').innerHTML = SQUADS.map(([v, l]) => `<button type="button" class="chip sm ${S.squad === v ? 'on' : ''}" onclick="set('squad','${v}')">${l}</button>`).join('');
-  $('sorts').innerHTML = SORTS.map(([v, l]) => `<button type="button" class="chip sm ${S.sort === v ? 'on' : ''}" onclick="set('sort','${v}')">${l}</button>`).join('');
+  const sort = sortOf(role), sorts = SC_MODE[role.key] ? [['score', `🎯 Scorecard (${SC_LABEL[SC_MODE[role.key]]})`], ...SORTS] : SORTS;
+  $('sorts').innerHTML = sorts.map(([v, l]) => `<button type="button" class="chip sm ${sort === v ? 'on' : ''}" onclick="setSort('${role.key}','${v}')">${l}</button>`).join('');
   const rr = (h, k) => RARITY_RANK[h.rarity] ?? 3;
   const list = roleList(role).filter(e => S.squad === 'All' || e.h.squadType === S.squad).sort((a, b) => {
-    if (S.sort === 'arena') return arena(b.h) - arena(a.h) || tierIndex(a.h.tier) - tierIndex(b.h.tier) || nameOf(a.h).localeCompare(nameOf(b.h));
+    if (sort === 'score') return (scOf(b.h, role) ?? -1) - (scOf(a.h, role) ?? -1) || tierIndex(a.h.tier) - tierIndex(b.h.tier) || nameOf(a.h).localeCompare(nameOf(b.h));
+    if (sort === 'arena') return arena(b.h) - arena(a.h) || tierIndex(a.h.tier) - tierIndex(b.h.tier) || nameOf(a.h).localeCompare(nameOf(b.h));
     const t = tierIndex(a.h.tier) - tierIndex(b.h.tier), r = rr(a.h) - rr(b.h);
     return (role.key === 'gather' ? r || t : t || r) || nameOf(a.h).localeCompare(nameOf(b.h));
   });
@@ -134,11 +143,13 @@ function render() {
     return `<div class="hrow"><div class="box hero ${esc(h.squadType)}"><span class="rank">${i + 1}</span>
       <span class="pic" data-hero="${g}">${esc(n.slice(0, 1))}${window.dlsImg ? dlsImg(g, '') : ''}</span>
       <div style="min-width:0"><div class="hn" data-hero="${g}">${esc(n)}</div>${window.dlsUse ? dlsUse(n) : ''}
-        <div class="pills"><span class="tier">${esc(h.tier || '?')}</span><span class="pill">${window.dlsTroop ? dlsTroop(h.squadType) : ''}${esc(h.squadType === 'Universal' ? 'Overall' : h.squadType)}</span><span class="pill">${esc(h.rarity || '')}</span></div></div></div>
+        <div class="pills">${sort === 'score' ? `<span class="tier sc" title="Scorecard ${SC_LABEL[SC_MODE[role.key]]}: change the values on Heroes → Scorecard">🎯 ${scOf(h, role) ?? '—'}</span>` : ''}<span class="tier">${esc(h.tier || '?')}</span><span class="pill">${window.dlsTroop ? dlsTroop(h.squadType) : ''}${esc(h.squadType === 'Universal' ? 'Overall' : h.squadType)}</span><span class="pill">${esc(h.rarity || '')}</span></div></div></div>
       ${skillBox(m[0], true)}${skillBox(m[1], false)}</div>`; }).join('')
     : `<div class="box empty">No heroes of this troop type in this role.</div>`;
 }
 function set(k, v) { S[k] = v; try { localStorage.setItem('dls-roles-view', JSON.stringify(S)); } catch (e) {} render(); }
+function setSort(role, v) { S.sorts = Object.assign({}, S.sorts, { [role]: v }); set('sort', v); }
+window.addEventListener('storage', e => { if (e.key === 'dls-scorecard') render(); });   // [ROLES CHANGE 1] follow Scorecard changes
 render();
 </script>
 </body>
