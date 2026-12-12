@@ -200,11 +200,11 @@ def head_js():
 # effect per skill, awakened "Enhances" text skipped, rally/garrison/siege/gathering clauses dropped, zombie clauses
 # counted as their own markers). The page multiplies these by the adjustable card values (window.dlsScore).
 _SC_R = [('nuke', r'damage factor'), ('atk', r'\batk\b'), ('def', r'\bdef (by|\+|increases)|and def by'),
-  ('debuff', r'cuts? (its|the) |reduce enemy|slows|silence|skill dmg received'),
-  ('cut', r'shield|dmg reduction|reduce[sd]? (all )?dmg (taken|received)|cuts? .*dmg taken|dmg taken (drops|−)|less dmg|counter dmg received'),
+  ('debuff', r'cuts? (its|the) |reduce enemy|slows?\b|silence|skill dmg received|reduce the hp of'),
+  ('cut', r'shield|dmg reduction|reduce[sd]? (all )?dmg (taken|received)|cuts? .*dmg taken|dmg taken (drops|−|is reduced)|less dmg|counter dmg (received|taken)|damage taken from basic|reduce the dmg received'),
   ('heal', r'heal'), ('hp', r'\bhp (by|\+)'), ('speed', r'travel speed'),
-  ('rage', r'rage (per|after|recover)|recover(s)? x rage|restores x rage|gain 50 rage|extra rage'),
-  ('dmg', r'skill dmg (by|\+|dealt)|basic attack dmg|more dmg|squad dmg')]
+  ('rage', r'rage (per|after|recover)|recover(s)? x rage|restores x rage|gain 50 rage|extra rage|grants? (x|\d+) rage'),
+  ('dmg', r'skill dmg (by|\+|dealt)|basic attack dmg|more dmg|squad dmg|dmg increases by|all dmg|increases dmg for|counter dmg (dealt )?(by|increases|\+)|counter dmg increases|increases counter dmg|burn dmg|additional basic attack|deal the dmg again|increases dmg dealt to (?!(infantry|rider|ranged|engine))')]  # [BUILD CHANGE 48] more ways the game words the same effects
 _SC_OUT = r'gather|siege|garrison|rall(y|ies)|research|construction|exp gained|without entering battle|resource|lookout'
 _SC_KEEP = r'not (in a )?rall|not garrison|isn.t rallying|when not'
 _SC_Z = [(r'dmg (dealt )?to zombies|extra dmg if the target is a zombie|dmg to zombies', 'zatk'), (r'heal', 'zheal'), (r'dmg taken from zombies', 'zcut')]
@@ -221,12 +221,12 @@ def _scorecard():
     for k, sk in S.items():
         h = H.get(k)
         if not h or h.get('rarity') not in ('Legendary', 'Elite'): continue
-        f = {}
+        f = {}; ks = {}
         for v in sk['skills'].values():
-            if v['type'] == 'Awakened' and v['effect'].lower().startswith('enhances'): continue
+            if v['type'] == 'Awakened' and v['effect'].lower().startswith('enhances'): ks[v['name'].lower()] = ['enhances']; continue   # counted through the skill it upgrades
             got = {}
             # [BUILD CHANGE 46] split "A, and B when garrisoning" so only the rally/garrison/siege/gathering half drops
-            for cl in [c for s_ in re.split(r'(?<=\.)\s', v['effect'].lower()) for c in (re.split(r',? and (?=[^.]*\b(?:garrison|rall|siege|gather))', s_) if re.search(_SC_OUT, s_) else [s_])]:
+            for cl in [c for s_ in re.split(r'(?<=\.)\s', v['effect'].lower()) for c in (re.split(r',? and (?=[^.]*\b(?:garrison|rall|siege|gather|exp gained))|(?<=%) and (?=their )', s_) if re.search(_SC_OUT, s_) else [s_])]:
                 if re.search(_SC_OUT, cl) and not re.search(_SC_KEEP, cl): continue
                 m = re.search(r'(\d+)% chance', cl); ch = max(int(m.group(1)) / 100, 0.2) if m else 1
                 if 'zombie' in cl:
@@ -239,13 +239,14 @@ def _scorecard():
                     n2 = 'nukeA' if n == 'nuke' and v['type'] == 'Active' else n
                     got[n2] = max(got.get(n2, 0), ch)
             for n, x in got.items(): f[n] = round(f.get(n, 0) + x, 2)
+            if got: ks[v['name'].lower()] = sorted(got)  # [BUILD CHANGE 47] markers per skill, for the Memory Trip chips
         tr = (T.get(k, {}).get('trees') or ['', '', ''])[1]
         slug = NAME_MAP.get(h['name'].lower()) or re.sub(r'^-+|-+$', '', re.sub(r'[^a-z0-9]+', '-', h['name'].lower()))
         u = use.get(slug, 0)
         out[slug] = {'n': h['name'], 'r': h['rarity'], 'q': h.get('squadType'), 'tr': tr, 'f': f,
                      't': 'z' if tr == 'Zombie Hunter' else 'c' if tr in _SC_TREE else '',
                      'w': 1 if k in W else 0, 's': 1 if IC.get(k, {}).get('iconId') in skins else 0,
-                     'u': round(u / N * 100), 'a': 3 if u / N >= 1 / 3 else 2 if u / N >= .1 else 1 if u else 0}
+                     'k': ks, 'u': round(u / N * 100), 'a': 3 if u / N >= 1 / 3 else 2 if u / N >= .1 else 1 if u else 0}
     return out
 def _weapons():  # [BUILD CHANGE 45] Doomsday Weapons by sheet slug: slug -> [name, effect]
     W = json.load(open(srcf('data/weapons.json'), encoding='utf-8')); H = {h['id']: h for h in json.load(open(srcf('data/heroes.json'), encoding='utf-8'))}; out = {}

@@ -401,7 +401,7 @@ Skip: Planned Retreat (travel speed), Speed Limit (slows enemies' travel)`
     const CATN = { zombie: 'zombie DMG', heal: 'healing', survive: 'survival', damage: 'damage', rage: 'rage', troops: 'more troops', utility: 'speed / EXP / control' };
     const DROPN = { garrison: 'garrison', siege: 'sieges', rally: 'rallies', noncombat: 'gathering / non-combat', 'vs players': 'attacking player troop types' };
     const chip = u => { const V = u.s.mt || { in: !u.off, cat: [], drop: [] }, cat = V.cat || [], who = u.dep ? 'Deputy' : 'Leader', h = BY[u.dep ? r_A : r_L];
-      const k = u.unscored ? (cat.includes('heal') ? 'h' : cat.includes('zombie') || cat.includes('damage') ? 'z' : cat.includes('survive') ? 'd' : 'u')
+      const k = u.unscored || u.sc ? (cat.includes('heal') ? 'h' : cat.includes('zombie') || cat.includes('damage') ? 'z' : cat.includes('survive') ? 'd' : 'u')
         : u.s.hf || u.s.hpct || u.s.heff ? 'h' : u.s.zd || u.s.dmg ? 'z' : 'd';
       const dropT = (V.drop || []).map(x => DROPN[x] || x).join(', ');
       const tag = u.off ? `Not in Memory Trip: only works in ${dropT || 'nothing that applies here'}`
@@ -411,7 +411,8 @@ Skip: Planned Retreat (travel speed), Speed Limit (slows enemies' travel)`
     const skRows = r => [[r.L, false], [r.A, true]].map(([sl, dep]) => { const h = BY[sl]; if (!h) return '';
       const used = new Map(r.used.filter(u => u.dep === dep).map(u => [u.s, u]));
       r_L = r.L; r_A = r.A;
-      return `<div class="skrow"><span class="skwho">${dep ? 'Deputy' : 'Leader'}<b>${hl(sl, h.name)}</b></span>${h.skills.map(sk => chip(used.get(sk) || { s: sk, dep, f: 1, off: !(sk.mt && sk.mt.in), unscored: !!(sk.mt && sk.mt.in) })).join('')}</div>`; }).join('');
+      return `<div class="skrow"><span class="skwho">${dep ? 'Deputy' : 'Leader'}<b>${hl(sl, h.name)}</b></span>${h.skills.map(sk => { const sc = !!(((window.DLS_SCOREF || {})[h.sl] || {}).k || {})[String(sk.name).toLowerCase()];   // [SKILLS · SCORECARD] scored = the Scorecard read a marker from it
+        return chip(used.get(sk) || { s: sk, dep, f: 1, off: !(sk.mt && sk.mt.in), unscored: !!(sk.mt && sk.mt.in) && !sc, sc: sc && !!(sk.mt && sk.mt.in) }); }).join('')}</div>`; }).join('');
     let r_L = '', r_A = '';
     // [SKILLS · MT VS] compact cards like the Roster: suggestion on the left, your own lineup on the right (pickers + green ▲ on the better number)
     let VS = []; try { VS = JSON.parse(localStorage.getItem('dls-mt-vs') || '[]') || []; } catch (e) {}
