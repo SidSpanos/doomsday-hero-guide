@@ -206,7 +206,7 @@
         <label><span><i style="background:var(--rider)"></i>Rider</span><input type="number" min="0" step="1000" data-mtt="Rider"></label>
         <label><span><i style="background:var(--ranged)"></i>Ranged</span><input type="number" min="0" step="1000" data-mtt="Ranged"></label>
         <label><span><i style="background:var(--warn)"></i>Engine</span><input type="number" min="0" step="1000" data-mtt="Engine"></label>
-        <label><span>Max march size</span><input type="number" min="1" step="1000" data-mtt="cap"></label>
+        <label><span>Max march size</span><input type="number" min="0" step="1000" data-mtt="cap" placeholder="no cap"></label>
       </div>
       <p class="muted" id="mtt-note" style="font-size:.84rem"></p>
     </div>
@@ -319,11 +319,11 @@
   // with other marches of that type), Engine spreads evenly over every march, leaders with no troop type share the rest evenly
   // (in proportion when full), leftovers go wherever there's room; a march never goes over max march size.
   const MT_T = ['Infantry', 'Rider', 'Ranged', 'Engine'], MT_MAIN = ['Infantry', 'Rider', 'Ranged'], MT_C = { Infantry: 'var(--infantry)', Rider: 'var(--rider)', Ranged: 'var(--ranged)', Engine: 'var(--warn)' };
-  let MTN = 5, MTT = { Infantry: 0, Rider: 0, Ranged: 0, Engine: 0, cap: 92111 };
-  try { const x = JSON.parse(localStorage.getItem('dls-mt-troops') || 'null'); if (x) { MTT = Object.assign(MTT, x.t || {}); if ([3, 4, 5].includes(x.n)) MTN = x.n; } } catch (e) {}
+  let MTN = 5, MTT = { Infantry: 0, Rider: 0, Ranged: 0, Engine: 0, cap: 0 };   // [SKILLS · MT TROOPS] cap 0 = no max march size
+  try { const x = JSON.parse(localStorage.getItem('dls-mt-troops') || 'null'); if (x) { MTT = Object.assign(MTT, x.t || {}); if (+MTT.cap === 92111) MTT.cap = 0; if ([3, 4, 5].includes(x.n)) MTN = x.n; } } catch (e) {}   // 92,111 was only the old default
   const mtSaveT = () => { try { localStorage.setItem('dls-mt-troops', JSON.stringify({ n: MTN, t: MTT })); } catch (e) {} };
   function mtPlan(leads) {
-    const tot = {}; MT_T.forEach(t => tot[t] = Math.max(0, +MTT[t] || 0)); const cap = Math.max(1, +MTT.cap || 1);
+    const tot = {}; MT_T.forEach(t => tot[t] = Math.max(0, +MTT[t] || 0)); const cap = +MTT.cap > 0 ? +MTT.cap : Infinity;
     if (!MT_T.some(t => tot[t])) return null;
     const ms = leads.slice(0, MTN), bonus = ms.map(L => { const t = L && BY[L] ? BY[L].troop : ''; return MT_MAIN.includes(t) && tot[t] > 0 ? t : null; });
     const load = ms.map(() => ({})), left = { ...tot }, free = ms.map(() => cap);
@@ -340,9 +340,9 @@
     return { bonus, load, left, sent, have };
   }
   const mtNote = P => !P ? 'Enter how many troops you have of each type to see how they split over the marches.'
-    : `Squads score <b>+8</b> when the leader has a troop type you have troops of, so the ${MTN} suggested marches lean towards troop-type leaders. Marches whose <b>leader</b> has a troop type get that type first. Engine is spread evenly over all ${MTN} marches. Leaders with no troop type share what's left evenly (in proportion when full), so no troop-type march loses its own troops. Max march size is never passed. <b>${P.sent.toLocaleString('en-US')}</b> of ${P.have.toLocaleString('en-US')} troops sent${P.have > P.sent ? `: ${(P.have - P.sent).toLocaleString('en-US')} stay home (raise max march size or add a march)` : ''}.`;
+    : `Squads score <b>+8</b> when the leader has a troop type you have troops of, so the ${MTN} suggested marches lean towards troop-type leaders. Marches whose <b>leader</b> has a troop type get that type first. Engine is spread evenly over all ${MTN} marches. Leaders with no troop type share what's left evenly (in proportion when full), so no troop-type march loses its own troops. ${+MTT.cap > 0 ? 'Max march size is never passed.' : 'No max march size set, so every troop goes out.'} <b>${P.sent.toLocaleString('en-US')}</b> of ${P.have.toLocaleString('en-US')} troops sent${P.have > P.sent ? `: ${(P.have - P.sent).toLocaleString('en-US')} stay home (raise max march size or add a march)` : ''}.`;
   function mtTroopsInit() {
-    document.querySelectorAll('[data-mtt]').forEach(el => { el.value = MTT[el.dataset.mtt] || (el.dataset.mtt === 'cap' ? 92111 : 0);
+    document.querySelectorAll('[data-mtt]').forEach(el => { el.value = MTT[el.dataset.mtt] || (el.dataset.mtt === 'cap' ? '' : 0);
       el.addEventListener('input', () => { MTT[el.dataset.mtt] = Math.max(0, +el.value || 0); mtSaveT(); mtRender(); }); });
     const chips = () => document.querySelectorAll('[data-mtn]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.mtn === MTN ? 'true' : 'false'));
     document.querySelectorAll('[data-mtn]').forEach(b => b.onclick = () => { MTN = +b.dataset.mtn; mtSaveT(); chips(); mtRender(); }); chips();

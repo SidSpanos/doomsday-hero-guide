@@ -11064,7 +11064,7 @@ window.dlsTalentTree = function (cfg) {
         &lt;label&gt;&lt;span&gt;&lt;i style=&quot;background:var(--rider)&quot;&gt;&lt;/i&gt;Rider&lt;/span&gt;&lt;input type=&quot;number&quot; min=&quot;0&quot; step=&quot;1000&quot; data-mtt=&quot;Rider&quot;&gt;&lt;/label&gt;
         &lt;label&gt;&lt;span&gt;&lt;i style=&quot;background:var(--ranged)&quot;&gt;&lt;/i&gt;Ranged&lt;/span&gt;&lt;input type=&quot;number&quot; min=&quot;0&quot; step=&quot;1000&quot; data-mtt=&quot;Ranged&quot;&gt;&lt;/label&gt;
         &lt;label&gt;&lt;span&gt;&lt;i style=&quot;background:var(--warn)&quot;&gt;&lt;/i&gt;Engine&lt;/span&gt;&lt;input type=&quot;number&quot; min=&quot;0&quot; step=&quot;1000&quot; data-mtt=&quot;Engine&quot;&gt;&lt;/label&gt;
-        &lt;label&gt;&lt;span&gt;Max march size&lt;/span&gt;&lt;input type=&quot;number&quot; min=&quot;1&quot; step=&quot;1000&quot; data-mtt=&quot;cap&quot;&gt;&lt;/label&gt;
+        &lt;label&gt;&lt;span&gt;Max march size&lt;/span&gt;&lt;input type=&quot;number&quot; min=&quot;0&quot; step=&quot;1000&quot; data-mtt=&quot;cap&quot; placeholder=&quot;no cap&quot;&gt;&lt;/label&gt;
       &lt;/div&gt;
       &lt;p class=&quot;muted&quot; id=&quot;mtt-note&quot; style=&quot;font-size:.84rem&quot;&gt;&lt;/p&gt;
     &lt;/div&gt;
@@ -11177,11 +11177,11 @@ window.dlsTalentTree = function (cfg) {
   // with other marches of that type), Engine spreads evenly over every march, leaders with no troop type share the rest evenly
   // (in proportion when full), leftovers go wherever there&#x27;s room; a march never goes over max march size.
   const MT_T = [&#x27;Infantry&#x27;, &#x27;Rider&#x27;, &#x27;Ranged&#x27;, &#x27;Engine&#x27;], MT_MAIN = [&#x27;Infantry&#x27;, &#x27;Rider&#x27;, &#x27;Ranged&#x27;], MT_C = { Infantry: &#x27;var(--infantry)&#x27;, Rider: &#x27;var(--rider)&#x27;, Ranged: &#x27;var(--ranged)&#x27;, Engine: &#x27;var(--warn)&#x27; };
-  let MTN = 5, MTT = { Infantry: 0, Rider: 0, Ranged: 0, Engine: 0, cap: 92111 };
-  try { const x = JSON.parse(localStorage.getItem(&#x27;dls-mt-troops&#x27;) || &#x27;null&#x27;); if (x) { MTT = Object.assign(MTT, x.t || {}); if ([3, 4, 5].includes(x.n)) MTN = x.n; } } catch (e) {}
+  let MTN = 5, MTT = { Infantry: 0, Rider: 0, Ranged: 0, Engine: 0, cap: 0 };   // [SKILLS · MT TROOPS] cap 0 = no max march size
+  try { const x = JSON.parse(localStorage.getItem(&#x27;dls-mt-troops&#x27;) || &#x27;null&#x27;); if (x) { MTT = Object.assign(MTT, x.t || {}); if (+MTT.cap === 92111) MTT.cap = 0; if ([3, 4, 5].includes(x.n)) MTN = x.n; } } catch (e) {}   // 92,111 was only the old default
   const mtSaveT = () =&gt; { try { localStorage.setItem(&#x27;dls-mt-troops&#x27;, JSON.stringify({ n: MTN, t: MTT })); } catch (e) {} };
   function mtPlan(leads) {
-    const tot = {}; MT_T.forEach(t =&gt; tot[t] = Math.max(0, +MTT[t] || 0)); const cap = Math.max(1, +MTT.cap || 1);
+    const tot = {}; MT_T.forEach(t =&gt; tot[t] = Math.max(0, +MTT[t] || 0)); const cap = +MTT.cap &gt; 0 ? +MTT.cap : Infinity;
     if (!MT_T.some(t =&gt; tot[t])) return null;
     const ms = leads.slice(0, MTN), bonus = ms.map(L =&gt; { const t = L &amp;&amp; BY[L] ? BY[L].troop : &#x27;&#x27;; return MT_MAIN.includes(t) &amp;&amp; tot[t] &gt; 0 ? t : null; });
     const load = ms.map(() =&gt; ({})), left = { ...tot }, free = ms.map(() =&gt; cap);
@@ -11198,9 +11198,9 @@ window.dlsTalentTree = function (cfg) {
     return { bonus, load, left, sent, have };
   }
   const mtNote = P =&gt; !P ? &#x27;Enter how many troops you have of each type to see how they split over the marches.&#x27;
-    : `Squads score &lt;b&gt;+8&lt;/b&gt; when the leader has a troop type you have troops of, so the ${MTN} suggested marches lean towards troop-type leaders. Marches whose &lt;b&gt;leader&lt;/b&gt; has a troop type get that type first. Engine is spread evenly over all ${MTN} marches. Leaders with no troop type share what&#x27;s left evenly (in proportion when full), so no troop-type march loses its own troops. Max march size is never passed. &lt;b&gt;${P.sent.toLocaleString(&#x27;en-US&#x27;)}&lt;/b&gt; of ${P.have.toLocaleString(&#x27;en-US&#x27;)} troops sent${P.have &gt; P.sent ? `: ${(P.have - P.sent).toLocaleString(&#x27;en-US&#x27;)} stay home (raise max march size or add a march)` : &#x27;&#x27;}.`;
+    : `Squads score &lt;b&gt;+8&lt;/b&gt; when the leader has a troop type you have troops of, so the ${MTN} suggested marches lean towards troop-type leaders. Marches whose &lt;b&gt;leader&lt;/b&gt; has a troop type get that type first. Engine is spread evenly over all ${MTN} marches. Leaders with no troop type share what&#x27;s left evenly (in proportion when full), so no troop-type march loses its own troops. ${+MTT.cap &gt; 0 ? &#x27;Max march size is never passed.&#x27; : &#x27;No max march size set, so every troop goes out.&#x27;} &lt;b&gt;${P.sent.toLocaleString(&#x27;en-US&#x27;)}&lt;/b&gt; of ${P.have.toLocaleString(&#x27;en-US&#x27;)} troops sent${P.have &gt; P.sent ? `: ${(P.have - P.sent).toLocaleString(&#x27;en-US&#x27;)} stay home (raise max march size or add a march)` : &#x27;&#x27;}.`;
   function mtTroopsInit() {
-    document.querySelectorAll(&#x27;[data-mtt]&#x27;).forEach(el =&gt; { el.value = MTT[el.dataset.mtt] || (el.dataset.mtt === &#x27;cap&#x27; ? 92111 : 0);
+    document.querySelectorAll(&#x27;[data-mtt]&#x27;).forEach(el =&gt; { el.value = MTT[el.dataset.mtt] || (el.dataset.mtt === &#x27;cap&#x27; ? &#x27;&#x27; : 0);
       el.addEventListener(&#x27;input&#x27;, () =&gt; { MTT[el.dataset.mtt] = Math.max(0, +el.value || 0); mtSaveT(); mtRender(); }); });
     const chips = () =&gt; document.querySelectorAll(&#x27;[data-mtn]&#x27;).forEach(b =&gt; b.setAttribute(&#x27;aria-pressed&#x27;, +b.dataset.mtn === MTN ? &#x27;true&#x27; : &#x27;false&#x27;));
     document.querySelectorAll(&#x27;[data-mtn]&#x27;).forEach(b =&gt; b.onclick = () =&gt; { MTN = +b.dataset.mtn; mtSaveT(); chips(); mtRender(); }); chips();
