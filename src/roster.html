@@ -545,6 +545,12 @@
   .lb-fx .it.out { border-style: dashed; opacity: .7; }
   .lb-fx .it button { background: transparent; border: 0; color: var(--muted); cursor: pointer; }
   .lbt .fk { font-size: .75rem; }
+  /* [ROSTER CHANGE 53] Doomsday Weapon box on the hero sheet */
+  .wpn { display: grid; grid-template-columns: 56px 1fr; gap: 14px; align-items: start; background: linear-gradient(90deg, #2a0c12, var(--surface, #111118)); border: 1px solid #7a2a34; border-radius: 10px; padding: 12px 14px; margin: 4px 0 8px; }
+  .wpn > img { width: 56px; height: 56px; }
+  .sh-art { position: relative; } .sh-art > img.dls-ws.big { width: 22% !important; max-width: 84px !important; right: 8px !important; bottom: 8px !important; }
+  .wpn-k { font: 800 .64rem/1 ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; color: #ff6b7a; margin-bottom: 4px; }
+  .wpn b { font-size: 1.05rem; } .wpn p { margin: 4px 0; } .wpn small { color: var(--muted, #a098b0); font-size: .75rem; }
 </style>
 </head>
 <body>
@@ -1457,7 +1463,7 @@
       <div class="sh-hero">
         <div><div class="sh-art${animSpec(file, S) && !ANIM_STILL ? ` has-anim` : ``}"><span>${initials(S.title)}</span>
           <img src="${S.portrait || S.art}" alt="${esc(S.title)}" data-alt="${S.portrait ? S.art + `|` : ``}icons/${file}.png" onload="this.parentNode.querySelector('.hint').textContent=this.getAttribute('src')" onerror="const a=(this.dataset.alt||'').split('|').filter(Boolean);if(a.length){this.dataset.alt=a.slice(1).join('|');this.src=a[0]}else{this.remove()}">
-          <span class="hint">${S.portrait || S.art}</span></div>
+          <span class="hint">${S.portrait || S.art}</span>${window.DLS_WEAPON && DLS_WEAPON[file] ? `<img class="dls-ws big" src="icons/weapon-s.png" alt="" title="Doomsday Weapon: ${esc(DLS_WEAPON[file][0])}">` : ``}</div>
         ${animCtl(file, S)}
         ${S.skins.length > 1 ? `<div><div class="skins">${S.skins.map((sk, i) => `<button type="button" data-skin="${i}" aria-pressed="${i === S.skinI}" title="${esc(skinName(sk, i))}"><span>${esc(skinName(sk, i))}</span><img src="${ASSET}${sk.file}" alt="" onerror="this.remove()"></button>`).join(``)}</div>
           ${(sk => `<div class="skinfo"><b>${esc(skinName(sk, S.skinI))}</b>${sk.default ? ` · default` : ``}${(sk.benefits || []).map(x => ` · ${esc(x.stat)} ${esc(x.value)}`).join(``)}${sk.power ? ` · +${sk.power.toLocaleString()} power` : ``}${(n => n ? ` · ${n} skill${n > 1 ? `s` : ``} changed` : (sk.skill_upgrades || []).length ? ` · new skill icons only` : ``)(S.skills.filter(x => x.changed).length)}</div>`)(S.skins[S.skinI])}</div>` : ``}</div>
@@ -1490,6 +1496,7 @@
         </div>
       </div>
       ${GBY[file] ? `<p class="lab" style="margin:-8px 0 0;">Skill names, descriptions, title and pools: game data (heroes.json, hero ${GBY[file].id}). Descriptions show skill level 1.</p>` : ``}
+      ${window.DLS_WEAPON && DLS_WEAPON[file] ? `<div class="wpn"><img src="icons/weapon-s.png" alt=""><div><div class="wpn-k">Doomsday Weapon</div><b>${esc(DLS_WEAPON[file][0])}</b><p>${esc(DLS_WEAPON[file][1])}</p><small>Numbers go weapon level 1 / 2 / 3 / 4.</small></div></div>` : ``}  <!-- [ROSTER CHANGE 53] Doomsday Weapon box -->
       ${strategyBlock(file, S)}
       ${talentBlock(file, S)}
       <details class="oldb"${GBY[file] && typeof STRAT !== `undefined` ? `` : ` open`}><summary>Guide builds · old screenshot tree layout</summary>

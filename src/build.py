@@ -160,6 +160,19 @@ def head_js():
                    'window.DLS_HERO = ' + json.dumps({g['slug']: [g['name'], g['q']] for g in GAME}, ensure_ascii=False) + ';\n'  # [BUILD CHANGE 11] slug -> [name, quality]
                    'window.DLS_ARENA = ' + json.dumps(_arena()) + ';\n'
                    'window.DLS_GAMEPAIRS = ' + json.dumps(_gamepairs(), ensure_ascii=False) + ';\n'
+                   'window.DLS_WEAPON = ' + json.dumps(_weapons(), ensure_ascii=False, separators=(',', ':')) + ';\n'  # [BUILD CHANGE 45] S badge on every weapon hero picture
+                   '(function () { const W = window.DLS_WEAPON || {}, re = /heroes\\/(\\d+)\\/(?:round|portrait|card)\\.png|icons\\/([a-z0-9-]+)\\.png$/;\n'
+                   '  const css = () => document.head.insertAdjacentHTML("beforeend", "<style>img.dls-ws{position:absolute!important;right:1px!important;bottom:1px!important;left:auto!important;top:auto!important;width:38%!important;max-width:34px!important;min-width:14px!important;height:auto!important;object-fit:contain!important;border:0!important;border-radius:0!important;pointer-events:none;z-index:3;filter:drop-shadow(0 1px 2px #000)}</style>");\n'
+                   '  const put = img => { const p = img.parentElement; if (!p || p.querySelector(":scope > .dls-ws")) return; const r = img.getBoundingClientRect(), q = p.getBoundingClientRect();\n'
+                   '    if (r.width < 26 || q.width > r.width * 1.6 || q.height > r.height * 1.6) return; if (getComputedStyle(p).position === "static") p.style.position = "relative";\n'
+                   '    const m = (img.getAttribute("src") || "").match(re), sl = m && (m[1] ? (window.DLS_ID || {})[m[1]] : m[2]); if (!sl || !W[sl]) return;\n'
+                   '    const b = document.createElement("img"); b.className = "dls-ws"; b.src = "icons/weapon-s.png"; b.alt = ""; b.title = "Doomsday Weapon: " + W[sl][0]; p.appendChild(b); };\n'
+                   '  const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && e.target.naturalWidth) { io.unobserve(e.target); put(e.target); } })) : null;\n'
+                   '  const chk = img => { if (img.classList.contains("dls-ws")) return; const m = (img.getAttribute("src") || "").match(re); if (!m) return; const sl = m[1] ? (window.DLS_ID || {})[m[1]] : m[2]; if (!sl || !W[sl]) return;\n'
+                   '    const go = () => io ? io.observe(img) : put(img); if (img.complete && img.naturalWidth) go(); else img.addEventListener("load", go); };\n'
+                   '  const scan = n => { if (n.tagName === "IMG") chk(n); else if (n.querySelectorAll) n.querySelectorAll("img").forEach(chk); };\n'
+                   '  const start = () => { css(); scan(document.body); new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(scan))).observe(document.body, { childList: true, subtree: true }); };\n'
+                   '  if (document.body) start(); else document.addEventListener("DOMContentLoaded", start); })();\n'
                    'window.DLS_SCDEF = {pve:{nuke:3,atk:3,def:2,debuff:2,cut:2,hp:1,heal:1,rage:1,speed:1,dmg:1,zatk:3,zcut:2,zheal:1,tc:3,tz:3,weapon:1,skin:1,a3:0,a2:0,a1:0},pvp:{nuke:3,atk:3,def:2,debuff:2,cut:2,hp:1,heal:1,rage:1,speed:1,dmg:1,zatk:0,zcut:0,zheal:0,tc:3,tz:0,weapon:1,skin:1,a3:3,a2:2,a1:1}};\n'
                    'window.dlsCard = mode => { let o = {}; try { o = (JSON.parse(localStorage.getItem("dls-scorecard") || "{}") || {})[mode] || {}; } catch (e) {} return Object.assign({}, DLS_SCDEF[mode], o); };\n'
                    'window.dlsScore = (slug, mode, opt) => { const h = (window.DLS_SCOREF || {})[slug]; if (!h) return null; const c = dlsCard(mode || "pve"), f = h.f, dep = opt && opt.deputy; let s = 0, parts = {};\n'
@@ -232,6 +245,12 @@ def _scorecard():
                      't': 'z' if tr == 'Zombie Hunter' else 'c' if tr in _SC_TREE else '',
                      'w': 1 if k in W else 0, 's': 1 if IC.get(k, {}).get('iconId') in skins else 0,
                      'u': round(u / N * 100), 'a': 3 if u / N >= 1 / 3 else 2 if u / N >= .1 else 1 if u else 0}
+    return out
+def _weapons():  # [BUILD CHANGE 45] Doomsday Weapons by sheet slug: slug -> [name, effect]
+    W = json.load(open(srcf('data/weapons.json'), encoding='utf-8')); H = {h['id']: h for h in json.load(open(srcf('data/heroes.json'), encoding='utf-8'))}; out = {}
+    for k, w in W.items():
+        n = H.get(k, {}).get('name', k); sl = NAME_MAP.get(n.lower()) or re.sub(r'^-+|-+$', '', re.sub(r'[^a-z0-9]+', '-', n.lower()))
+        out[sl] = [w['name'], w['effect']]
     return out
 TREE_JS = open(srcf('talent_tree.js'), encoding='utf-8').read()  # [BUILD CHANGE 19] game-style talent tree drawing
 def _hmeta():  # [BUILD CHANGE 28] slim hero facts for the shared hero editor: slug -> [name, tier, role, rarity, squadType, example]
