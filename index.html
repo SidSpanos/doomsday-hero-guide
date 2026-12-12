@@ -11956,6 +11956,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
   .sbar { height: 5px; background: var(--surface-3); border-radius: 3px; overflow: hidden; margin-top: 4px; } .sbar i { display: block; height: 100%; }
   .m-pve .sbar i { background: var(--pve); } .m-pvp .sbar i { background: var(--pvp); }
   .sc { font: 700 1rem/1 var(--mono); text-align: right; }
+  img.wsi { width: 16px; height: 16px; vertical-align: -3px; }
   .empty { color: var(--muted); font-size: .9rem; padding: 10px; }
 &lt;/style&gt;
 &lt;/head&gt;
@@ -11996,7 +11997,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     [&#x27;hp&#x27;, &#x27;HP up&#x27;], [&#x27;heal&#x27;, &#x27;Heal&#x27;], [&#x27;rage&#x27;, &#x27;Rage gain&#x27;], [&#x27;speed&#x27;, &#x27;Travel speed&#x27;], [&#x27;dmg&#x27;, &#x27;Skill / basic DMG up&#x27;],
     [&#x27;Zombie skills&#x27;], [&#x27;zatk&#x27;, &#x27;Zombie DMG up&#x27;], [&#x27;zcut&#x27;, &#x27;Zombie DMG taken cut&#x27;], [&#x27;zheal&#x27;, &#x27;Heal on zombie kill / hit&#x27;],
     [&#x27;Tree&#x27;], [&#x27;tc&#x27;, &#x27;Combat tree (General, Attack, Skills…)&#x27;], [&#x27;tz&#x27;, &#x27;Zombie Hunter tree&#x27;],
-    [&#x27;Extras&#x27;], [&#x27;weapon&#x27;, &#x27;Weapon&#x27;], [&#x27;skin&#x27;, &#x27;Skin&#x27;],
+    [&#x27;Extras&#x27;], [&#x27;weapon&#x27;, &#x27;&lt;img class=&quot;wsi&quot; src=&quot;icons/weapon-s.png&quot; alt=&quot;&quot;&gt; Doomsday Weapon&#x27;], [&#x27;skin&#x27;, &#x27;Skin&#x27;],
     [&#x27;Arena use&#x27;], [&#x27;a3&#x27;, &#x27;Used by a third+ of top players&#x27;], [&#x27;a2&#x27;, &#x27;Used by 10–33%&#x27;], [&#x27;a1&#x27;, &#x27;Used by under 10%&#x27;]];
   const KEY = &#x27;dls-scorecard&#x27;, F = window.DLS_SCOREF || {};
   const load = () =&gt; { try { return JSON.parse(localStorage.getItem(KEY) || &#x27;{}&#x27;) || {}; } catch (e) { return {}; } };
@@ -12008,9 +12009,9 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
     const c = dlsCard(m), box = document.querySelector(&#x27;#card-&#x27; + m + &#x27; .rows&#x27;);
     box.innerHTML = ROWS.map(r =&gt; r.length === 1 ? `&lt;div class=&quot;sec&quot;&gt;${r[0]}&lt;/div&gt;` :
       `&lt;div class=&quot;rw${c[r[0]] ? &#x27;&#x27; : &#x27; zero&#x27;}&quot;&gt;&lt;span class=&quot;lb&quot;&gt;${r[1]}&lt;/span&gt;&lt;span class=&quot;ctl&quot;&gt;
-        &lt;button data-m=&quot;${m}&quot; data-k=&quot;${r[0]}&quot; data-d=&quot;-1&quot; aria-label=&quot;Lower ${r[1]}&quot;&gt;−&lt;/button&gt;
+        &lt;button data-m=&quot;${m}&quot; data-k=&quot;${r[0]}&quot; data-d=&quot;-1&quot; aria-label=&quot;Lower ${r[1].replace(/&lt;[^&gt;]+&gt;/g, &#x27;&#x27;).trim()}&quot;&gt;−&lt;/button&gt;
         &lt;span class=&quot;seg&quot; aria-hidden=&quot;true&quot;&gt;${Array.from({ length: 10 }, (_, i) =&gt; `&lt;i class=&quot;${i &lt; c[r[0]] ? &#x27;on&#x27; : &#x27;&#x27;}&quot;&gt;&lt;/i&gt;`).join(&#x27;&#x27;)}&lt;/span&gt;
-        &lt;button data-m=&quot;${m}&quot; data-k=&quot;${r[0]}&quot; data-d=&quot;1&quot; aria-label=&quot;Raise ${r[1]}&quot;&gt;+&lt;/button&gt;
+        &lt;button data-m=&quot;${m}&quot; data-k=&quot;${r[0]}&quot; data-d=&quot;1&quot; aria-label=&quot;Raise ${r[1].replace(/&lt;[^&gt;]+&gt;/g, &#x27;&#x27;).trim()}&quot;&gt;+&lt;/button&gt;
         &lt;span class=&quot;val&quot;&gt;${c[r[0]]}&lt;/span&gt;&lt;/span&gt;&lt;/div&gt;`).join(&#x27;&#x27;);
   }
   function drawRank() {
@@ -12021,7 +12022,7 @@ window.dlsImg = (slug, alt) =&gt; { const t = dlsArt(slug); return `&lt;img src=
       return `&lt;div class=&quot;list m-${mode}&quot;&gt;&lt;h3&gt;${g}&lt;/h3&gt;` + (v.length ? v.map((x, i) =&gt; {
         const tip = Object.entries(x.parts).map(([k, n]) =&gt; k + &#x27; &#x27; + Math.round(n * 10) / 10).join(&#x27; · &#x27;);
         return `&lt;div class=&quot;hr ${cls}&quot; title=&quot;${tip}&quot;&gt;&lt;span class=&quot;n&quot;&gt;${i + 1}&lt;/span&gt;&lt;span class=&quot;ic&quot;&gt;${dlsImg(x.s, &#x27;&#x27;)}&lt;/span&gt;
-          &lt;div&gt;&lt;div class=&quot;nm&quot; data-hero=&quot;${x.s}&quot;&gt;${x.h.n}${x.h.t === &#x27;z&#x27; ? &#x27; 🧟&#x27; : &#x27;&#x27;}${x.h.w ? &#x27; ⚔&#x27; : &#x27;&#x27;}${x.h.s ? &#x27; 👕&#x27; : &#x27;&#x27;}&lt;small&gt;${x.h.q || &#x27;&#x27;} · ${x.h.tr || &#x27;—&#x27;} tree${x.h.u ? &#x27; · arena &#x27; + x.h.u + &#x27;%&#x27; : &#x27;&#x27;}&lt;/small&gt;&lt;/div&gt;
+          &lt;div&gt;&lt;div class=&quot;nm&quot; data-hero=&quot;${x.s}&quot;&gt;${x.h.n}${x.h.t === &#x27;z&#x27; ? &#x27; 🧟&#x27; : &#x27;&#x27;}${x.h.w ? &#x27; &lt;img class=&quot;wsi&quot; src=&quot;icons/weapon-s.png&quot; alt=&quot;&quot; title=&quot;Doomsday Weapon&quot;&gt;&#x27; : &#x27;&#x27;}${x.h.s ? &#x27; 👕&#x27; : &#x27;&#x27;}&lt;small&gt;${x.h.q || &#x27;&#x27;} · ${x.h.tr || &#x27;—&#x27;} tree${x.h.u ? &#x27; · arena &#x27; + x.h.u + &#x27;%&#x27; : &#x27;&#x27;}&lt;/small&gt;&lt;/div&gt;
           &lt;div class=&quot;sbar&quot;&gt;&lt;i style=&quot;width:${Math.max(2, x.score / max * 100)}%&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;/div&gt;&lt;span class=&quot;sc&quot;&gt;${x.score}&lt;/span&gt;&lt;/div&gt;`;
       }).join(&#x27;&#x27;) : `&lt;div class=&quot;empty&quot;&gt;${mine ? &#x27;None of your heroes here. Mark owned heroes on the Roster.&#x27; : &#x27;No heroes.&#x27;}&lt;/div&gt;`) + &#x27;&lt;/div&gt;&#x27;;
     }).join(&#x27;&#x27;);

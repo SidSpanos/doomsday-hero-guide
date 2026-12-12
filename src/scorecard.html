@@ -52,6 +52,7 @@
   .sbar { height: 5px; background: var(--surface-3); border-radius: 3px; overflow: hidden; margin-top: 4px; } .sbar i { display: block; height: 100%; }
   .m-pve .sbar i { background: var(--pve); } .m-pvp .sbar i { background: var(--pvp); }
   .sc { font: 700 1rem/1 var(--mono); text-align: right; }
+  img.wsi { width: 16px; height: 16px; vertical-align: -3px; }
   .empty { color: var(--muted); font-size: .9rem; padding: 10px; }
 </style>
 </head>
@@ -92,7 +93,7 @@
     ['hp', 'HP up'], ['heal', 'Heal'], ['rage', 'Rage gain'], ['speed', 'Travel speed'], ['dmg', 'Skill / basic DMG up'],
     ['Zombie skills'], ['zatk', 'Zombie DMG up'], ['zcut', 'Zombie DMG taken cut'], ['zheal', 'Heal on zombie kill / hit'],
     ['Tree'], ['tc', 'Combat tree (General, Attack, Skills…)'], ['tz', 'Zombie Hunter tree'],
-    ['Extras'], ['weapon', 'Weapon'], ['skin', 'Skin'],
+    ['Extras'], ['weapon', '<img class="wsi" src="icons/weapon-s.png" alt=""> Doomsday Weapon'], ['skin', 'Skin'],
     ['Arena use'], ['a3', 'Used by a third+ of top players'], ['a2', 'Used by 10–33%'], ['a1', 'Used by under 10%']];
   const KEY = 'dls-scorecard', F = window.DLS_SCOREF || {};
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } };
@@ -104,9 +105,9 @@
     const c = dlsCard(m), box = document.querySelector('#card-' + m + ' .rows');
     box.innerHTML = ROWS.map(r => r.length === 1 ? `<div class="sec">${r[0]}</div>` :
       `<div class="rw${c[r[0]] ? '' : ' zero'}"><span class="lb">${r[1]}</span><span class="ctl">
-        <button data-m="${m}" data-k="${r[0]}" data-d="-1" aria-label="Lower ${r[1]}">−</button>
+        <button data-m="${m}" data-k="${r[0]}" data-d="-1" aria-label="Lower ${r[1].replace(/<[^>]+>/g, '').trim()}">−</button>
         <span class="seg" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<i class="${i < c[r[0]] ? 'on' : ''}"></i>`).join('')}</span>
-        <button data-m="${m}" data-k="${r[0]}" data-d="1" aria-label="Raise ${r[1]}">+</button>
+        <button data-m="${m}" data-k="${r[0]}" data-d="1" aria-label="Raise ${r[1].replace(/<[^>]+>/g, '').trim()}">+</button>
         <span class="val">${c[r[0]]}</span></span></div>`).join('');
   }
   function drawRank() {
@@ -117,7 +118,7 @@
       return `<div class="list m-${mode}"><h3>${g}</h3>` + (v.length ? v.map((x, i) => {
         const tip = Object.entries(x.parts).map(([k, n]) => k + ' ' + Math.round(n * 10) / 10).join(' · ');
         return `<div class="hr ${cls}" title="${tip}"><span class="n">${i + 1}</span><span class="ic">${dlsImg(x.s, '')}</span>
-          <div><div class="nm" data-hero="${x.s}">${x.h.n}${x.h.t === 'z' ? ' 🧟' : ''}${x.h.w ? ' ⚔' : ''}${x.h.s ? ' 👕' : ''}<small>${x.h.q || ''} · ${x.h.tr || '—'} tree${x.h.u ? ' · arena ' + x.h.u + '%' : ''}</small></div>
+          <div><div class="nm" data-hero="${x.s}">${x.h.n}${x.h.t === 'z' ? ' 🧟' : ''}${x.h.w ? ' <img class="wsi" src="icons/weapon-s.png" alt="" title="Doomsday Weapon">' : ''}${x.h.s ? ' 👕' : ''}<small>${x.h.q || ''} · ${x.h.tr || '—'} tree${x.h.u ? ' · arena ' + x.h.u + '%' : ''}</small></div>
           <div class="sbar"><i style="width:${Math.max(2, x.score / max * 100)}%"></i></div></div><span class="sc">${x.score}</span></div>`;
       }).join('') : `<div class="empty">${mine ? 'None of your heroes here. Mark owned heroes on the Roster.' : 'No heroes.'}</div>`) + '</div>';
     }).join('');
