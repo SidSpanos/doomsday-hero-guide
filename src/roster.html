@@ -528,6 +528,11 @@
   .lb-bd { display: flex; flex-wrap: wrap; gap: 4px; } .lb-bd span { font: 600 .62rem/1 var(--mono); padding: 3px 5px; border-radius: 3px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); }
   .lb-bd span.hit { color: var(--text); border-color: var(--line-2); } .lb-bd span.neg { color: #ff9f1c; border-color: #ff9f1c88; }
   .lb-sq .why { font: .68rem/1.3 var(--mono); color: var(--muted); }
+  /* [ROSTER CHANGE 63] pinned squads */
+  .lb-sq.pinned { outline: 2px solid #ffd23f; outline-offset: -2px; }
+  .lb-sq .pin { justify-self: start; font: 700 .6rem/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; background: transparent; border: 1px solid var(--line); color: var(--muted); border-radius: 4px; padding: 4px 6px; cursor: pointer; }
+  .lb-sq .pin.on { background: #ffd23f; color: #0a0a12; border-color: transparent; }
+  .lb-sq .pin:hover { border-color: var(--text); }
   .lb-sq .swap { justify-self: start; font: 700 .6rem/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; background: transparent; border: 1px solid var(--line); color: var(--muted); border-radius: 4px; padding: 4px 6px; cursor: pointer; }
   .lb-tray { display: flex; flex-wrap: wrap; gap: 8px; min-height: 70px; border-radius: 6px; }
   .lbt { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; cursor: grab; user-select: none; font-size: .85rem; font-weight: 600; }
@@ -2161,9 +2166,10 @@
           <span class="p">${U(f)}</span><span class="i" data-hero="${f}" title="Open sheet">i</span>${mine ? `<button type="button" class="x" data-lbx="${i}-${k}" aria-label="Remove">✕</button>` : ``}</div>`;
       };
       const seg = (lab, v, max) => `<span class="${v > 0 ? `hit` : ``}">${lab} ${v.toFixed(1)}/${max}</span>`;
-      return `<div class="lb-sq t-${t}"><div class="top"><span>Squad ${i + 1}${t ? ` · ${t}` : ``}</span><b>${r.total.toFixed(1)}</b></div>${slot(q[0], 0)}${slot(q[1], 1)}
+      const pn = q[0] && q[1] && lbPinned(q[0], q[1]);
+      return `<div class="lb-sq t-${t}${pn && !mine ? ` pinned` : ``}"><div class="top"><span>${pn && !mine ? `📌 ` : ``}Squad ${i + 1}${t ? ` · ${t}` : ``}</span><b>${r.total.toFixed(1)}</b></div>${slot(q[0], 0)}${slot(q[1], 1)}
         <div class="lb-bd">${seg(`Strength`, r.heroes, 14)}${seg(`Pair`, r.pair, (c => c.p10 + c.p30 + c.plist)(window.dlsCard ? dlsCard(`pvp`) : { p10: 5, p30: 3, plist: 5 }))}${seg(`Troop`, r.troop, 2)}${r.role ? `<span class="neg" title="hero in the slot top players rarely use it in">Role ${r.role}</span>` : ``}</div>
-        ${r.why ? `<div class="why">${r.why}</div>` : ``}${mine && q[0] && q[1] ? `<button type="button" class="swap" data-lbswap="${i}">⇄ Swap leader / assistant</button>` : ``}</div>`;
+        ${r.why ? `<div class="why">${r.why}</div>` : ``}${mine && q[0] && q[1] ? `<button type="button" class="swap" data-lbswap="${i}">⇄ Swap leader / assistant</button>` : ``}${q[0] && q[1] && (mine ? owned.has(q[0]) && owned.has(q[1]) : true) ? `<button type="button" class="pin${pn ? ` on` : ``}" data-lbpin="${q[0]}|${q[1]}" title="${pn ? `Unpin: let the builder choose again` : `Pin: always keep this pair in the predicted lineup`}">📌 ${pn ? `Pinned · unpin` : mine ? `Pin to predicted` : `Pin`}</button>` : ``}</div>`;
     }).join(``);
   }
   function lbRender() {
@@ -2609,7 +2615,7 @@
     const box = document.getElementById(`pv-body`); if (!box) return;
     const list = pvLoad(), opts = HEROES.slice().sort((a, b) => (owned.has(b.file) - owned.has(a.file)) || a.name.localeCompare(b.name)).map(h => `<option value="${h.file}">${owned.has(h.file) ? `` : `· `}${h.name}</option>`).join(``);
     const sc = (L, A) => window.dlsPairScore ? dlsPairScore(L, A, `pvp`).score : 0;
-    const row = (p, i) => `<div class="pv-row"><span class="pv-duo">${pvPic(p.L)}${nm(p.L)} <span class="pv-note">+</span> ${pvPic(p.A)}${nm(p.A)}</span><span class="pv-note">${p.note ? p.note.replace(/[<>&]/g, ``) : ``}${owned.has(p.L) && owned.has(p.A) ? `` : ` <span class="pv-no">not both owned</span>`}</span><span class="pv-sc" title="Pairing score (⚔ PvP card)">🤝 ${sc(p.L, p.A)}</span><button type="button" class="pv-btn" data-pvdel="${i}" aria-label="Remove pair">✕</button></div>`;
+    const row = (p, i) => `<div class="pv-row"><span class="pv-duo">${pvPic(p.L)}${nm(p.L)} <span class="pv-note">+</span> ${pvPic(p.A)}${nm(p.A)}</span><span class="pv-note">${p.note ? p.note.replace(/[<>&]/g, ``) : ``}${owned.has(p.L) && owned.has(p.A) ? `` : ` <span class="pv-no">not both owned</span>`}</span><span class="pv-sc" title="Pairing score (⚔ PvP card)">🤝 ${sc(p.L, p.A)}</span><span>${owned.has(p.L) && owned.has(p.A) ? `<button type="button" class="pv-btn${lbPinned(p.L, p.A) ? ` pri` : ``}" data-lbpin="${p.L}|${p.A}" title="Pin into the predicted lineup">📌</button> ` : ``}<button type="button" class="pv-btn" data-pvdel="${i}" aria-label="Remove pair">✕</button></span></div>`;
     const AR = Object.entries(window.DLS_PAIRF || {}).map(([k, v]) => ({ k, v, w: v[0] * 2 + v[1] })).sort((a, b) => b.w - a.w).slice(0, 15);
     const mine = new Set(list.map(p => pvKey(p.L, p.A)));
     box.innerHTML = `<div class="pv-box"><h3>📋 Your pair list (${list.length})</h3>
@@ -2641,14 +2647,28 @@
       pvRender(); if (typeof metaSuggest === `function`) metaSuggest(); pvMsg(`Imported ${ok} new pair${ok === 1 ? `` : `s`}${bad ? `, ${bad} line${bad === 1 ? `` : `s`} with unknown heroes skipped` : ``}.`);
     }); });
   window.addEventListener(`storage`, e => { if (e.key === PV_KEY && !document.getElementById(`pv`).hidden) pvRender(); });
+  /* ---------- [ROSTER CHANGE 63] 📌 pinned squads: forced into the predicted lineup, the builder fills the rest ---------- */
+  const PIN_KEY = `dls-lb-pins`;
+  const lbPins = () => { try { return (JSON.parse(localStorage.getItem(PIN_KEY) || `[]`) || []).filter(p => Array.isArray(p) && p[0] && p[1]); } catch (e) { return []; } };
+  const lbPinned = (L, A) => lbPins().some(p => (p[0] === L && p[1] === A) || (p[0] === A && p[1] === L));
+  function lbPinToggle(L, A) {
+    let P = lbPins();
+    if (lbPinned(L, A)) P = P.filter(p => !((p[0] === L && p[1] === A) || (p[0] === A && p[1] === L)));
+    else { P = P.filter(p => ![L, A].includes(p[0]) && ![L, A].includes(p[1])); P.push([L, A]); P = P.slice(-5); }  // a hero sits in one pinned squad only, max 5
+    try { localStorage.setItem(PIN_KEY, JSON.stringify(P)); } catch (e) {}
+    if (typeof metaSuggest === `function`) metaSuggest(); if (typeof pvRender === `function` && !document.getElementById(`pv`).hidden) pvRender();
+  }
+  document.addEventListener(`click`, e => { const b = e.target.closest && e.target.closest(`[data-lbpin]`); if (!b) return; const [L, A] = b.dataset.lbpin.split(`|`); lbPinToggle(L, A); });
   window.lbOptimize = function () {
     const pool = HEROES.map(h => h.file).filter(f => owned.has(f)); if (pool.length < 1) return null;
     const sc = lbScorer(), M = metaStats(), GP = window.DLS_GAMEPAIRS || {};
     const C = [];
     pool.forEach(L => { pool.forEach(A => { if (L !== A) C.push({ L, A, v: sc(L, A).total }); }); C.push({ L, A: ``, v: sc(L, ``).total }); });
     C.sort((a, b) => b.v - a.v);
-    let beam = [{ sq: [], used: new Set(), v: 0, last: -1 }];
-    for (let lvl = 0; lvl < 5; lvl++) {
+    const u0 = new Set(), sq0 = [];   // [ROSTER CHANGE 63] pinned squads go in first (owned, no hero twice)
+    lbPins().forEach(([L, A]) => { if (sq0.length < 5 && owned.has(L) && owned.has(A) && !u0.has(L) && !u0.has(A)) { u0.add(L); u0.add(A); sq0.push({ L, A, v: sc(L, A).total, pin: true }); } });
+    let beam = [{ sq: sq0, used: u0, v: sq0.reduce((t, c) => t + c.v, 0), last: -1 }];
+    for (let lvl = sq0.length; lvl < 5; lvl++) {
       const next = [];
       beam.forEach(st => { let k = 0;
         for (let i = st.last + 1; i < C.length && k < 30; i++) { const c = C[i];
@@ -2658,7 +2678,7 @@
       next.sort((a, b) => b.v - a.v); beam = next.slice(0, 150);
     }
     const best = beam[0]; if (!best || !best.sq.length) return null;
-    return best.sq.sort((a, b) => b.v - a.v).map(c => { const r = sc(c.L, c.A), n = (M.pairs[c.L + `|` + c.A] || 0) + (M.pairs[c.A + `|` + c.L] || 0);
+    return best.sq.sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || b.v - a.v).map(c => { const r = sc(c.L, c.A), n = (M.pairs[c.L + `|` + c.A] || 0) + (M.pairs[c.A + `|` + c.L] || 0);
       const g = GP[c.L + `|` + c.A] || GP[c.A + `|` + c.L];
       return { L: c.L, A: c.A, kind: n ? `meta` : g ? `game` : `fill`, why: n ? `${n}× in top lineups · value ${r.total.toFixed(1)}` : g ? `game lineup: ${g[0]} · value ${r.total.toFixed(1)}` : `best remaining by value score · ${r.total.toFixed(1)}` }; });
   };
