@@ -1652,7 +1652,7 @@
   ];
   // [ROSTER CHANGE 40] Deep Dive tier score from window.DLS_THEORY (0-100, same formula as tiers.html; top-10 heroes floored at A = 70)
   var _TSC = null;
-  function tierSc(f) {
+  function tierScOld(f) {
     if (!_TSC) { _TSC = {}; const T = window.DLS_THEORY || {};
       const RAW = Object.entries(T).map(([sl, t]) => ({ sl, t10: t.t10, U: t.U, A: t.A, Praw: 0.5 * t.P + 5 * (t.tw || 0) }));
       if (RAW.length) { const span = k => { const v = RAW.map(h => h[k]); return [Math.min(...v), Math.max(...v)]; }, [pa, pb] = span(`Praw`), [ua, ub] = span(`U`);
@@ -1661,6 +1661,17 @@
         const TOP = Math.max(...RAW.map(h => h.raw)) || 1;
         RAW.forEach(h => { let t = Math.round(h.raw / TOP * 100); if (h.t10 && t < 70) t = 70; _TSC[h.sl] = t; }); } }
     return _TSC[f] != null ? _TSC[f] : null;
+  }
+  // [ROSTER CHANGE 61] hero strength in the Lineup Builder, suggested pairs and filler = the ⚔ PvP Scorecard (0-100, best hero = 100),
+  // with your Scorecard values. The old Deep Dive tier score is only the fallback for heroes with no Scorecard score (Rare / Uncommon).
+  let _RSK = null, _RTOP = 1;
+  function tierSc(f) {
+    if (window.dlsScore && window.DLS_SCOREF) {
+      const k = localStorage.getItem(`dls-scorecard`) || ``;
+      if (k !== _RSK) { _RSK = k; _RTOP = Math.max(1, ...Object.keys(DLS_SCOREF).map(s => dlsScore(s, `pvp`).score)); }
+      const r = dlsScore(f, `pvp`); if (r) return Math.round(100 * r.score / _RTOP);
+    }
+    return tierScOld(f);
   }
   // [ROSTER CHANGE 40] Suggested lineups come from the arena captures (rank-weighted); the old guide PAIRS are only a fallback with no captures
   let ACTIVE = PAIRS, ACTIVE_META = false;
@@ -1683,7 +1694,7 @@
     // [ROSTER CHANGE 52] partners listed on the heroes' own pages (game lineup +12, exploration partner +8)
     const pp = window.dlsPartner ? dlsPartner(L, A) : null, partnerPts = pp ? Math.round(12 * pp.w) : 0;
     return { L, A, troop, tl, ta, tavg, w: o.w, maxw: CX.maxw, n: o.n, n10: o.n10, strength, pairPts, troopPts, rolePts, partnerPts, partnerWhy: pp ? pp.why : ``, score: Math.round(strength + pairPts + troopPts + rolePts + partnerPts),
-      src: `Tier ${tl ?? `–`} + ${ta ?? `–`}${o.n ? ` · fielded as a pair ${o.n10} top-10 / ${o.n} top-30` : ``}` };
+      src: `🎯 ${tl ?? `–`} + ${ta ?? `–`}${o.n ? ` · fielded as a pair ${o.n10} top-10 / ${o.n} top-30` : ``}` };
   }
   const asPair = r => ({ a: [r.L], b: [r.A], troop: r.troop, score: r.score, src: r.src });
   // captured pairs (any owner), rescored: used for "next heroes" and the save-for target
@@ -2051,7 +2062,7 @@
     // filler: leftover owned heroes by Deep Dive tier score, then rank-weighted use, then rarity
     const RO = { Transcend: 0, Legendary: 1, Elite: 2, Uncommon: 3, Common: 4 }, TS = f => tierSc(f) ?? -1;
     const left = HEROES.filter(h => owned.has(h.file) && !used.has(h.file)).sort((x, y) => TS(y.file) - TS(x.file) || WU(y.file) - WU(x.file) || (RO[x.rarity] ?? 9) - (RO[y.rarity] ?? 9)).map(h => h.file);
-    while (squads.length < 5 && left.length >= 2) { const L = left.shift(), A = left.shift(); take(L, A, `fill`, `best leftover by tier score`); }
+    while (squads.length < 5 && left.length >= 2) { const L = left.shift(), A = left.shift(); take(L, A, `fill`, `best leftover by Scorecard`); }
     // [ROSTER CHANGE 28] optimiser replaces the greedy picks once it is loaded
     if (window.lbOptimize) { const opt = window.lbOptimize(); if (opt) { squads.length = 0; opt.forEach(q => squads.push(q)); } }
     window.LB_PRED = squads.map(q => [q.L, q.A]); if (typeof lbRender === `function`) lbRender();
@@ -2104,7 +2115,7 @@
     return (L, A) => {
       const r = { heroes: 0, pair: 0, rar: 0, troop: 0, role: 0, partner: 0, why: `` };
       const hs = [L, A].filter(Boolean); if (!hs.length) return Object.assign(r, { total: 0 });
-      // [ROSTER CHANGE 42] strength = Deep Dive tier (rarity only if no tier), up to 14; pair is a bonus, up to 3
+      // [ROSTER CHANGE 42/61] strength = PvP Scorecard via tierSc (rarity only if no score), up to 14; pair is a bonus, up to 3
       { const hs = f => f ? (tierSc(f) != null ? tierSc(f) / 100 : (LB_RAR[lbHero(f).rarity] || 0) / 2) : 0; r.heroes = 14 * (0.6 * hs(L) + 0.4 * hs(A)); } // leader 60%, assistant 40%
       r.rar = 0;
       if (L && A) {
@@ -2398,7 +2409,7 @@
     const a = dlsScore(f, `pve`), b = dlsScore(f, `pvp`); if (!a || !b) return null;
     return a.score >= b.score ? { v: a.score, m: `PvE`, top: _foTop } : { v: b.score, m: `PvP`, top: _foTop };
   }
-  window.addEventListener(`storage`, e => { if (e.key === `dls-scorecard` && document.getElementById(`fo-top`)) foRender(); });
+  window.addEventListener(`storage`, e => { if (e.key === `dls-scorecard`) { render(); if (document.getElementById(`fo-top`)) foRender(); } });   // [ROSTER CHANGE 61] builder + Focus follow the Scorecard
   // [ROSTER CHANGE 59] Unfocus: heroes you take out of Focus (and out of Farming's automatic picks); saved per profile
   let foHide = new Set(); try { foHide = new Set(JSON.parse(localStorage.getItem(`dls-focus-hide`) || `[]`)); } catch (e) {}
   const foHideSave = () => { try { localStorage.setItem(`dls-focus-hide`, JSON.stringify([...foHide])); } catch (e) {} foRender(); trackAutoUpdate(); };
