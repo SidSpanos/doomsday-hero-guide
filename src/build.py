@@ -173,13 +173,13 @@ def head_js():
                    '  const scan = n => { if (n.tagName === "IMG") chk(n); else if (n.querySelectorAll) n.querySelectorAll("img").forEach(chk); };\n'
                    '  const start = () => { css(); scan(document.body); new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(scan))).observe(document.body, { childList: true, subtree: true }); };\n'
                    '  if (document.body) start(); else document.addEventListener("DOMContentLoaded", start); })();\n'
-                   'window.DLS_SCDEF = {pve:{nuke:3,atk:3,def:2,debuff:2,cut:2,hp:1,heal:1,rage:1,speed:1,dmg:1,zatk:3,zcut:2,zheal:1,tc:3,tz:3,weapon:3,skin:1,cap:1,exp:1,a3:0,a2:0,a1:0},pvp:{nuke:3,atk:3,def:2,debuff:2,cut:2,hp:1,heal:1,rage:1,speed:1,dmg:1,zatk:0,zcut:0,zheal:0,tc:3,tz:0,weapon:3,skin:1,cap:1,exp:1,a3:3,a2:2,a1:1}};\n'
+                   'window.DLS_SCDEF = {pve:{nuke:3,atk:3,def:2,debuff:2,cut:2,hp:1,heal:1,rage:1,speed:1,dmg:1,zatk:3,zcut:2,zheal:1,tc:3,tz:3,weapon:3,skin:1,cap:1,exp:1,a10:0,a30:0},pvp:{nuke:3,atk:3,def:2,debuff:2,cut:2,hp:1,heal:1,rage:1,speed:1,dmg:1,zatk:0,zcut:0,zheal:0,tc:3,tz:0,weapon:3,skin:1,cap:1,exp:1,a10:5,a30:3}};\n'
                    'window.dlsCard = mode => { let o = {}; try { o = (JSON.parse(localStorage.getItem("dls-scorecard") || "{}") || {})[mode] || {}; } catch (e) {} return Object.assign({}, DLS_SCDEF[mode], o); };\n'
                    'window.dlsScore = (slug, mode, opt) => { const h = (window.DLS_SCOREF || {})[slug]; if (!h) return null; const c = dlsCard(mode || "pve"), f = h.f, dep = opt && opt.deputy; let s = 0, parts = {};\n'
                    '  const add = (k, v) => { if (v) { parts[k] = (parts[k] || 0) + v; s += v; } };\n'
                    '  ["atk","def","debuff","cut","hp","heal","rage","speed","dmg","zatk","zcut","zheal","cap","exp"].forEach(k => add(k, (f[k] || 0) * c[k]));\n'
                    '  add("nuke", ((f.nukeA || 0) * (dep ? .5 : 1) + (f.nuke || 0)) * c.nuke);\n'
-                   '  add("tree", h.t === "z" ? c.tz : h.t === "c" ? c.tc : 0); add("weapon", h.w * c.weapon); add("skin", h.s * c.skin); add("arena", h.a ? c["a" + h.a] : 0);\n'
+                   '  add("tree", h.t === "z" ? c.tz : h.t === "c" ? c.tc : 0); add("weapon", h.w * c.weapon); add("skin", h.s * c.skin); add("arena", (h.u10 || 0) * c.a10 + (h.u30 || 0) * c.a30);\n'
                    '  return { score: Math.round(s * 10) / 10, parts }; };\n'
                    'window.DLS_PARTNERS = ' + json.dumps(_partners(), ensure_ascii=False, separators=(',', ':')) + ';\n'
                    'window.dlsPartner = (a, b) => { const x = ((window.DLS_PARTNERS || {})[a] || {})[b]; return x ? { w: x[0] === "game" ? 1 : 0.7, kind: x[0], why: x[0] === "game" ? "game lineup: " + x[1] : "exploration partner on " + x[1] + "’s page" } : null; };\n'
@@ -221,6 +221,14 @@ def _scorecard():
             m = re.match(r'heroskin_(\d{4})', f)
             if m: skins.add(int(m.group(1)))
     A = _arena(); use, N = A['use'], max(A['N'], 1); out = {}
+    # [BUILD CHANGE 56] Arena use by player rank, over every capture day: share of rank 1-10 lineups / rank 11-30 lineups with the hero
+    ids = _ids(); n10 = n30 = 0; c10 = {}; c30 = {}
+    for d in _meta_days().values():
+        for pl in d.get('players', []):
+            r, lu = pl.get('rank') or 99, {ids.get(str(x)) for x in pl.get('lineup') or []} - {None}
+            if not lu or r > 30: continue
+            if r <= 10: n10 += 1; [c10.__setitem__(s, c10.get(s, 0) + 1) for s in lu]
+            else: n30 += 1; [c30.__setitem__(s, c30.get(s, 0) + 1) for s in lu]
     for k, sk in S.items():
         h = H.get(k)
         if not h or h.get('rarity') not in ('Legendary', 'Elite'): continue
@@ -250,7 +258,7 @@ def _scorecard():
         out[slug] = {'n': h['name'], 'r': h['rarity'], 'q': h.get('squadType'), 'tr': tr, 'f': f,
                      't': 'z' if tr == 'Zombie Hunter' else 'c' if tr in _SC_TREE else '',
                      'w': 1 if k in W else 0, 's': 1 if IC.get(k, {}).get('iconId') in skins else 0,
-                     'k': ks, 'u': round(u / N * 100), 'a': 3 if u / N >= 1 / 3 else 2 if u / N >= .1 else 1 if u else 0}
+                     'k': ks, 'u': round(u / N * 100), 'u10': round(c10.get(slug, 0) / max(n10, 1), 3), 'u30': round(c30.get(slug, 0) / max(n30, 1), 3)}
     return out
 def _weapons():  # [BUILD CHANGE 45] Doomsday Weapons by sheet slug: slug -> [name, effect]
     W = json.load(open(srcf('data/weapons.json'), encoding='utf-8')); H = {h['id']: h for h in json.load(open(srcf('data/heroes.json'), encoding='utf-8'))}; out = {}

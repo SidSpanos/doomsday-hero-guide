@@ -76,7 +76,7 @@
   <details class="why" open>
     <summary>ℹ️ How we score heroes, and why</summary>
     <div class="why-g">
-      <div><b>🔍 What gets points</b><p>What a hero's skills <i>do</i>: hit, buff ATK, cut damage, heal, debuff… plus its talent tree, Doomsday Weapon, skin, squad capacity and EXP. PvP also adds how often the top Arena players use the hero.</p></div>
+      <div><b>🔍 What gets points</b><p>What a hero's skills <i>do</i>: hit, buff ATK, cut damage, heal, debuff… plus its talent tree, Doomsday Weapon, skin, squad capacity and EXP. PvP also adds Arena use: how often the top 10 players use the hero (what wins) and how often players ranked 11–30 use it (utility and availability: heroes people can actually get).</p></div>
       <div><b>⚖️ Why we count effects, not numbers</b><p>A skill's numbers depend on level, stars, rarity and weapon, not on the hero. Counting what a hero <i>can do</i> keeps every hero on the same scale.</p></div>
       <div><b>🎯 Why it matters</b><p>XP books and stamina run out. You can't level everyone, so the score helps decide who gets them, from the heroes you actually own.</p></div>
       <div><b>🧟 PvE vs ⚔ PvP</b><p>Zombie skills and the Zombie Hunter tree only help against zombies, so they count in PvE only. Arena use only says something about PvP.</p></div>
@@ -119,7 +119,7 @@
     ['Zombie skills'], ['zatk', 'Zombie DMG up'], ['zcut', 'Zombie DMG taken cut'], ['zheal', 'Heal on zombie kill / hit'],
     ['Tree'], ['tc', 'Combat tree (General, Attack, Skills…)'], ['tz', 'Zombie Hunter tree'],
     ['Extras'], ['weapon', '<img class="wsi" src="icons/weapon-s.png" alt=""> Doomsday Weapon'], ['skin', 'Skin'], ['cap', 'Squad capacity'], ['exp', 'Hero EXP'],
-    ['Arena use'], ['a3', 'Used by a third+ of top players'], ['a2', 'Used by 10–33%'], ['a1', 'Used by under 10%']];
+    ['Arena use (× how many of them use the hero)'], ['a10', '🏆 Used by top 10 players (what wins)'], ['a30', '🧰 Used by players ranked 11–30 (utility &amp; availability)']];
   const KEY = 'dls-scorecard', F = window.DLS_SCOREF || {};
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } };
   const save = o => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} };
@@ -143,7 +143,7 @@
       return `<div class="list m-${mode}"><h3>${g}</h3>` + (v.length ? v.map((x, i) => {
         const tip = Object.entries(x.parts).map(([k, n]) => k + ' ' + Math.round(n * 10) / 10).join(' · ');
         return `<div class="hr ${cls}" title="${tip}"><span class="n">${i + 1}</span><span class="ic">${dlsImg(x.s, '')}</span>
-          <div><div class="nm" data-hero="${x.s}">${x.h.n}${x.h.t === 'z' ? ' 🧟' : ''}${x.h.w ? ' <img class="wsi" src="icons/weapon-s.png" alt="" title="Doomsday Weapon">' : ''}${x.h.s ? ' 👕' : ''}<small>${x.h.q || ''}${x.h.t ? ' · ' + x.h.tr + ' tree' : ''}${x.h.u ? ' · arena ' + x.h.u + '%' : ''}</small></div>
+          <div><div class="nm" data-hero="${x.s}">${x.h.n}${x.h.t === 'z' ? ' 🧟' : ''}${x.h.w ? ' <img class="wsi" src="icons/weapon-s.png" alt="" title="Doomsday Weapon">' : ''}${x.h.s ? ' 👕' : ''}<small>${x.h.q || ''}${x.h.t ? ' · ' + x.h.tr + ' tree' : ''}${x.h.u10 ? ' · top-10 use ' + Math.round(x.h.u10 * 100) + '%' : ''}</small></div>
           <div class="sbar"><i style="width:${Math.max(2, x.score / max * 100)}%"></i></div></div><span class="sc">${x.score}</span></div>`;
       }).join('') : `<div class="empty">${mine ? 'None of your heroes here. Mark owned heroes on the Roster.' : 'No heroes.'}</div>`) + '</div>';
     }).join('');
