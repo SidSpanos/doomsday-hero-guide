@@ -393,6 +393,16 @@
   body.fo-on .wrap > :not(header):not(.subtabs):not(#fo) { display: none !important; }
   body.iv-on .wrap > :not(header):not(.subtabs):not(#iv) { display: none !important; }
   body.bv-on .wrap > :not(header):not(.subtabs):not(#bv) { display: none !important; }
+  body.pv-on .wrap > :not(header):not(.subtabs):not(#pv) { display: none !important; }
+  /* [ROSTER CHANGE 62] Pairs */
+  .pv-box { background: var(--surface, #111118); border: 1px solid var(--line, #302840); border-radius: 10px; padding: 12px 14px; margin-top: 12px; display: grid; gap: 10px; }
+  .pv-box h3 { margin: 0; font-size: 1rem; } .pv-add { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .pv-add select, .pv-add input { background: #161624; color: var(--text, #e8e0f0); border: 1px solid #5a5068; border-radius: 6px; padding: 7px 8px; font: 600 .85rem/1.2 system-ui, sans-serif; } .pv-add input { flex: 1; min-width: 160px; }
+  .pv-btn { background: #1e1e30; border: 1px solid #5a5068; color: var(--text, #e8e0f0); border-radius: 6px; padding: 7px 10px; font: 700 .75rem/1 ui-monospace, monospace; cursor: pointer; } .pv-btn.pri { background: #3ddc84; color: #0a0a12; border-color: transparent; } .pv-btn:hover { border-color: #e8e0f0; }
+  .pv-row { display: grid; grid-template-columns: auto 1fr auto auto; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid #302840; font-size: .88rem; }
+  .pv-duo { display: flex; align-items: center; gap: 6px; font-weight: 700; } .pv-pic { position: relative; width: 34px; height: 34px; border-radius: 8px; overflow: hidden; background: #1e1e30; flex: none; display: grid; place-items: center; font: 800 .75rem/1 ui-monospace, monospace; color: #5a5068; }
+  .pv-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .pv-note { color: var(--muted, #a098b0); font-size: .8rem; } .pv-sc { font: 700 .8rem/1 ui-monospace, monospace; color: #3ddc84; white-space: nowrap; }
+  .pv-no { color: #ff6b4a; font-size: .72rem; } .pv-msg { min-height: 1.1em; font-size: .85rem; color: #3ddc84; }
   /* [ROSTER CHANGE 46] Beasts */
   .bc .trb { position: absolute; z-index: 2; left: 14px; bottom: 54%; font: 800 .62rem/1 system-ui; padding: 3px 6px; border-radius: 4px; background: #ff6b4a; color: #111; }
   .bc.trash .bh { filter: saturate(.6); }
@@ -592,6 +602,7 @@
   <nav class="subtabs" role="tablist" aria-label="Roster views">
     <button type="button" role="tab" data-rview="roster" aria-selected="true">Roster</button>
     <button type="button" role="tab" data-rview="builder" aria-selected="false">⚔ Lineup builder</button>
+    <button type="button" role="tab" data-rview="pairs" aria-selected="false">🤝 Pairs</button>
     <button type="button" role="tab" data-rview="focus" aria-selected="false">⭐ Focus</button>
     <button type="button" role="tab" data-rview="invest" aria-selected="false">💰 Investment</button>
     <button type="button" role="tab" data-rview="beasts" aria-selected="false">🐾 Beasts</button>
@@ -601,6 +612,13 @@
     <div class="lb-where" role="note"><span>🐾 You're in <b>Beasts</b>: every Biochemical Beast in the game. Mark the ones you own; open one for its page.</span>
       <button type="button" data-rview="roster">← Back to the hero Roster</button></div>
     <div id="bv-body"></div>
+  </section>
+  <!-- [ROSTER CHANGE 62] Pairs: your own pair list (browser only, no database), import / export JSON + CSV, arena pairs for reference -->
+  <section id="pv" hidden aria-label="Pairs">
+    <div class="lb-where" role="note"><span>🤝 You're in <b>Pairs</b>: pairs you trust (from Discord, friends, your own tests). Pairs on this list score extra in the <b>Lineup builder</b>, next to the arena pairs. The list stays in this browser: share it with <b>Export</b>, load others' with <b>Import</b>.</span>
+      <button type="button" data-rview="roster">← Back to the Roster view</button></div>
+    <div id="pv-body"></div>
+    <input type="file" id="pv-file" accept=".json,.csv,.txt,application/json,text/csv" hidden>
   </section>
   <!-- [ROSTER CHANGE 39] Investment: heroes tracked for the Roulette Wheel and All-Star Night -->
   <section id="iv" hidden aria-label="Investment">
@@ -1693,7 +1711,8 @@
     const troop = [`Infantry`, `Rider`, `Ranged`].includes(tr(L)) ? tr(L) : tr(A) || `Infantry`;
     // [ROSTER CHANGE 52] partners listed on the heroes' own pages (game lineup +12, exploration partner +8)
     const pp = window.dlsPartner ? dlsPartner(L, A) : null, partnerPts = pp ? Math.round(12 * pp.w) : 0;
-    return { L, A, troop, tl, ta, tavg, w: o.w, maxw: CX.maxw, n: o.n, n10: o.n10, strength, pairPts, troopPts, rolePts, partnerPts, partnerWhy: pp ? pp.why : ``, score: Math.round(strength + pairPts + troopPts + rolePts + partnerPts),
+    const mine = window.dlsPairs && dlsPairs().some(p => (p.L === L && p.A === A) || (p.L === A && p.A === L)), listPts = mine ? Math.round(3 * ((window.dlsCard ? dlsCard(`pvp`).plist : 5) || 0)) : 0;   // [ROSTER CHANGE 62] your pair list
+    return { L, A, troop, tl, ta, tavg, w: o.w, maxw: CX.maxw, n: o.n, n10: o.n10, strength, pairPts, troopPts, rolePts, partnerPts, partnerWhy: pp ? pp.why : ``, listPts, score: Math.round(strength + pairPts + troopPts + rolePts + partnerPts + listPts),
       src: `🎯 ${tl ?? `–`} + ${ta ?? `–`}${o.n ? ` · fielded as a pair ${o.n10} top-10 / ${o.n} top-30` : ``}` };
   }
   const asPair = r => ({ a: [r.L], b: [r.A], troop: r.troop, score: r.score, src: r.src });
@@ -2119,8 +2138,9 @@
       { const hs = f => f ? (tierSc(f) != null ? tierSc(f) / 100 : (LB_RAR[lbHero(f).rarity] || 0) / 2) : 0; r.heroes = 14 * (0.6 * hs(L) + 0.4 * hs(A)); } // leader 60%, assistant 40%
       r.rar = 0;
       if (L && A) {
-        const fw = P[L + `|` + A] || 0, bw = P[A + `|` + L] || 0, n = fw + bw;
-        if (n) { const rn = (M.pairs[L + `|` + A] || 0) + (M.pairs[A + `|` + L] || 0); r.pair = Math.min(3, 1 + 2 * n / maxP) - (bw > fw ? 0.5 : 0); r.why = `arena pair ×${rn}${bw > fw ? ` · usually ${lbHero(A).name} leads` : ``}`; }
+        // [ROSTER CHANGE 62] pairing score: arena pairs by rank (top 10 / 11-30) + your pair list, with the Scorecard's pair values
+        const ps = window.dlsPairScore ? dlsPairScore(L, A, `pvp`) : null;
+        if (ps && ps.score) { r.pair = ps.score; r.why = [ps.s10 || ps.s30 ? `arena pair (top-10 ${Math.round(ps.s10 * 100)}% · 11–30 ${Math.round(ps.s30 * 100)}% of the most-fielded)` : ``, ps.mine ? `📋 on your pair list` : ``].filter(Boolean).join(` · `); }
         else if (PAIRS.some(p => (p.a.includes(L) && p.b.includes(A)) || (p.a.includes(A) && p.b.includes(L)))) { r.pair = 1; r.why = `guide pair`; }
         else r.why = `no known pairing`;
         { const pp = window.dlsPartner ? dlsPartner(L, A) : null; if (pp) { r.partner = 2.5 * pp.w; r.why = (r.why === `no known pairing` ? `` : r.why + ` · `) + pp.why; } }   // [ROSTER CHANGE 52] page partners (replaces the old game-lineup-only +1.5)
@@ -2142,7 +2162,7 @@
       };
       const seg = (lab, v, max) => `<span class="${v > 0 ? `hit` : ``}">${lab} ${v.toFixed(1)}/${max}</span>`;
       return `<div class="lb-sq t-${t}"><div class="top"><span>Squad ${i + 1}${t ? ` · ${t}` : ``}</span><b>${r.total.toFixed(1)}</b></div>${slot(q[0], 0)}${slot(q[1], 1)}
-        <div class="lb-bd">${seg(`Strength`, r.heroes, 14)}${seg(`Pair`, r.pair, 3)}${seg(`Troop`, r.troop, 2)}${r.role ? `<span class="neg" title="hero in the slot top players rarely use it in">Role ${r.role}</span>` : ``}</div>
+        <div class="lb-bd">${seg(`Strength`, r.heroes, 14)}${seg(`Pair`, r.pair, (c => c.p10 + c.p30 + c.plist)(window.dlsCard ? dlsCard(`pvp`) : { p10: 5, p30: 3, plist: 5 }))}${seg(`Troop`, r.troop, 2)}${r.role ? `<span class="neg" title="hero in the slot top players rarely use it in">Role ${r.role}</span>` : ``}</div>
         ${r.why ? `<div class="why">${r.why}</div>` : ``}${mine && q[0] && q[1] ? `<button type="button" class="swap" data-lbswap="${i}">⇄ Swap leader / assistant</button>` : ``}</div>`;
     }).join(``);
   }
@@ -2355,6 +2375,7 @@
     document.getElementById(`lb`).hidden = v !== `builder`; document.body.classList.toggle(`lb-on`, v === `builder`);
     document.getElementById(`fo`).hidden = v !== `focus`; document.body.classList.toggle(`fo-on`, v === `focus`);
     document.getElementById(`iv`).hidden = v !== `invest`; document.body.classList.toggle(`iv-on`, v === `invest`); if (v === `invest`) ivRender();
+    document.getElementById(`pv`).hidden = v !== `pairs`; document.body.classList.toggle(`pv-on`, v === `pairs`); if (v === `pairs`) pvRender();
     document.getElementById(`bv`).hidden = v !== `beasts`; document.body.classList.toggle(`bv-on`, v === `beasts`); if (v === `beasts`) bvRender(); else bvStop();
     try { localStorage.setItem(`dls-roster-view`, v); } catch (e) {} if (v === `builder`) lbRender(); if (v === `focus`) foRender(); if (window.dlsRouteSub && !/^#sheet=/.test((window.top || window).location.hash)) dlsRouteSub(v === `roster` ? `` : v === `beasts` && BV_OPEN ? `beasts/${BV_OPEN}` : v);
   }
@@ -2393,9 +2414,9 @@
   });
   { const _r3 = render; render = function () { _r3(); lbRender(); }; }
   document.addEventListener(`click`, e => { if (e.target.closest(`[data-mdays]`)) lbRender(); });
-  try { const v0 = localStorage.getItem(`dls-roster-view`); if (v0 === `builder` || v0 === `focus` || v0 === `invest` || v0 === `beasts`) rView(v0); } catch (e) {}
+  try { const v0 = localStorage.getItem(`dls-roster-view`); if (v0 === `builder` || v0 === `pairs` || v0 === `focus` || v0 === `invest` || v0 === `beasts`) rView(v0); } catch (e) {}
   window.dlsOnRoute = r => { const bm = /^beasts(?:\/(\d+))?$/.exec(r || ``); if (bm) { BV_OPEN = bm[1] ? +bm[1] : null; rView(`beasts`); return true; }
-    if (![`builder`, `focus`, `roster`, `invest`].includes(r)) return false; rView(r); return true; };   // #roster/focus
+    if (![`builder`, `pairs`, `focus`, `roster`, `invest`].includes(r)) return false; rView(r); return true; };   // #roster/focus
   /* ---------- [ROSTER CHANGE 36] Focus: add up every page's top picks ---------- */
   const FO_BRIDGE = { raigoro: [`bodala`, `Bodala`], 'park-dong-wook': [`maxwell`, `Maxwell`], louis: [`sophie`, `Sophie`] };
   const FO_EXP = [100, 400, 1000, 1900, 3100, 4700, 6800, 9800, 14800, 20000, 25000, 30000, 35000, 40000, 46000, 53000, 61000, 70000, 80000, 90000, 100000, 110000, 120000, 130000, 140000, 150000, 160000, 170000, 180000, 194000, 212000, 234000, 260000, 290000, 324000, 362000, 404000, 450000, 500000, 580000, 700000, 860000, 1060000, 1300000, 1580000, 1900000, 2260000, 2660000, 3100000, 3100000, 3100000, 3100000, 3100000, 3100000, 3100000, 3100000, 3100000, 3100000, 3100000];   // EXP to reach level 2…60 (Costs)
@@ -2572,6 +2593,54 @@
   lbRender();
 
   // [ROSTER CHANGE 28] Optimiser: best 5 squads of owned heroes by total value score (beam search over leader/assistant pairs)
+  /* ---------- [ROSTER CHANGE 62] Pairs: your pair list ---------- */
+  const PV_KEY = `dls-pairs`;
+  const pvLoad = () => { try { return JSON.parse(localStorage.getItem(PV_KEY) || `[]`) || []; } catch (e) { return []; } };
+  const pvSave = L => { try { localStorage.setItem(PV_KEY, JSON.stringify(L)); } catch (e) {} pvRender(); if (typeof metaSuggest === `function`) metaSuggest(); };
+  const pvKey = (a, b) => [a, b].sort().join(`|`);
+  const pvRes = v => { const x = String(v || ``).trim(); if (!x) return ``; if (BY_FILE[x]) return x; const lo = x.toLowerCase();
+    const h = HEROES.find(h => h.name.toLowerCase() === lo) || HEROES.find(h => h.name.toLowerCase().replace(/[^a-z0-9]/g, ``) === lo.replace(/[^a-z0-9]/g, ``));
+    if (h) return h.file; const s2 = window.dlsSlug ? dlsSlug(x) : ``; return BY_FILE[s2] ? s2 : ``; };
+  const pvPic = f => `<span class="pv-pic">${nm(f).slice(0, 1)}${window.dlsImg ? dlsImg(f, ``) : ``}</span>`;
+  const pvMsg = t => { const m = document.getElementById(`pv-msg`); if (m) { m.textContent = t; clearTimeout(pvMsg.t); pvMsg.t = setTimeout(() => m.textContent = ``, 5000); } };
+  function pvAdd(L, A, note) { L = pvRes(L); A = pvRes(A); if (!L || !A || L === A) return 0; const cur = pvLoad();
+    if (cur.some(p => pvKey(p.L, p.A) === pvKey(L, A))) return 0; cur.push({ L, A, note: String(note || ``).slice(0, 120) }); try { localStorage.setItem(PV_KEY, JSON.stringify(cur)); } catch (e) {} return 1; }
+  function pvRender() {
+    const box = document.getElementById(`pv-body`); if (!box) return;
+    const list = pvLoad(), opts = HEROES.slice().sort((a, b) => (owned.has(b.file) - owned.has(a.file)) || a.name.localeCompare(b.name)).map(h => `<option value="${h.file}">${owned.has(h.file) ? `` : `· `}${h.name}</option>`).join(``);
+    const sc = (L, A) => window.dlsPairScore ? dlsPairScore(L, A, `pvp`).score : 0;
+    const row = (p, i) => `<div class="pv-row"><span class="pv-duo">${pvPic(p.L)}${nm(p.L)} <span class="pv-note">+</span> ${pvPic(p.A)}${nm(p.A)}</span><span class="pv-note">${p.note ? p.note.replace(/[<>&]/g, ``) : ``}${owned.has(p.L) && owned.has(p.A) ? `` : ` <span class="pv-no">not both owned</span>`}</span><span class="pv-sc" title="Pairing score (⚔ PvP card)">🤝 ${sc(p.L, p.A)}</span><button type="button" class="pv-btn" data-pvdel="${i}" aria-label="Remove pair">✕</button></div>`;
+    const AR = Object.entries(window.DLS_PAIRF || {}).map(([k, v]) => ({ k, v, w: v[0] * 2 + v[1] })).sort((a, b) => b.w - a.w).slice(0, 15);
+    const mine = new Set(list.map(p => pvKey(p.L, p.A)));
+    box.innerHTML = `<div class="pv-box"><h3>📋 Your pair list (${list.length})</h3>
+      <div class="pv-add"><select id="pv-l" aria-label="Leader">${opts}</select><span>+</span><select id="pv-a" aria-label="Assistant">${opts}</select><input id="pv-n" placeholder="Note, e.g. Discord: SYND advice" maxlength="120"><button type="button" class="pv-btn pri" id="pv-addbtn">+ Add pair</button></div>
+      <div>${list.length ? list.map(row).join(``) : `<p class="pv-note">No pairs yet. Add one above or import a list.</p>`}</div>
+      <div class="pv-add"><button type="button" class="pv-btn" data-pvexp="json">⬇ Export JSON</button><button type="button" class="pv-btn" data-pvexp="csv">⬇ Export CSV</button><button type="button" class="pv-btn" id="pv-imp">⬆ Import JSON / CSV</button>${list.length ? `<button type="button" class="pv-btn" id="pv-clear">Clear list</button>` : ``}<span class="pv-msg" id="pv-msg" role="status"></span></div>
+      <p class="pv-note">CSV format: <code>Leader,Assistant,Note</code>, one pair per line, hero names as the game writes them. Importing adds to your list; pairs already on it are skipped.</p></div>
+      <div class="pv-box"><h3>🏆 Arena pairs (for reference)</h3><p class="pv-note">The pairs top players field together most, from the arena captures. Top 10 = ranks 1–10, 11–30 = ranks 11–30, both relative to the most-fielded pair.</p>
+      ${AR.map(a => { const [x, y] = a.k.split(`|`); return BY_FILE[x] && BY_FILE[y] ? `<div class="pv-row"><span class="pv-duo">${pvPic(x)}${nm(x)} <span class="pv-note">+</span> ${pvPic(y)}${nm(y)}</span><span class="pv-note">top 10: ${Math.round(a.v[0] * 100)}% · 11–30: ${Math.round(a.v[1] * 100)}%${owned.has(x) && owned.has(y) ? `` : ` <span class="pv-no">not both owned</span>`}</span><span class="pv-sc">🤝 ${sc(x, y)}</span>${mine.has(a.k) ? `<span class="pv-note">on your list</span>` : `<button type="button" class="pv-btn" data-pvcopy="${x}|${y}">+ Add</button>`}</div>` : ``; }).join(``)}</div>`;
+    const l = document.getElementById(`pv-l`), a = document.getElementById(`pv-a`); if (l && a && a.options.length > 1) a.selectedIndex = 1;
+  }
+  document.addEventListener(`click`, e => {
+    const t = e.target; if (!t.closest || !t.closest(`#pv`)) return;
+    if (t.id === `pv-addbtn`) { const ok = pvAdd(document.getElementById(`pv-l`).value, document.getElementById(`pv-a`).value, document.getElementById(`pv-n`).value); pvRender(); if (typeof metaSuggest === `function`) metaSuggest(); pvMsg(ok ? `Pair added.` : `Pick two different heroes (that pair may already be on the list).`); return; }
+    const d = t.closest(`[data-pvdel]`); if (d) { const L = pvLoad(); L.splice(+d.dataset.pvdel, 1); pvSave(L); return; }
+    const c = t.closest(`[data-pvcopy]`); if (c) { const [x, y] = c.dataset.pvcopy.split(`|`); pvAdd(x, y, `arena pair`); pvRender(); if (typeof metaSuggest === `function`) metaSuggest(); return; }
+    if (t.id === `pv-clear`) { if (confirm(`Remove every pair from your list? Export it first if you want a copy.`)) pvSave([]); return; }
+    if (t.id === `pv-imp`) { document.getElementById(`pv-file`).click(); return; }
+    const x = t.closest(`[data-pvexp]`); if (x) { const L = pvLoad(), csv = x.dataset.pvexp === `csv`;
+      const body = csv ? `﻿Leader,Assistant,Note\r\n` + L.map(p => [nm(p.L), nm(p.A), p.note || ``].map(csvQ).join(`,`)).join(`\r\n`)
+        : JSON.stringify({ type: `dls-pairs`, version: 1, exported: new Date().toISOString(), pairs: L.map(p => ({ leader: nm(p.L), assistant: nm(p.A), note: p.note || `` })) }, null, 2);
+      const a = document.createElement(`a`); a.href = URL.createObjectURL(new Blob([body], { type: csv ? `text/csv` : `application/json` })); a.download = `doomsday-pairs-${new Date().toISOString().slice(0, 10)}.${csv ? `csv` : `json`}`; document.body.appendChild(a); a.click(); a.remove(); pvMsg(`Exported ${L.length} pairs.`); }
+  });
+  document.addEventListener(`change`, e => { if (e.target.id !== `pv-file`) return; const f = e.target.files[0]; e.target.value = ``; if (!f) return;
+    f.text().then(txt => { let rows = [];
+      try { const j = JSON.parse(txt); rows = (Array.isArray(j) ? j : j.pairs || []).map(p => [p.leader || p.L || p.lead, p.assistant || p.A || p.deputy, p.note || ``]); }
+      catch (er) { rows = txt.replace(/^﻿/, ``).split(/\r?\n/).map(l => l.split(`,`).map(x => x.trim().replace(/^"|"$/g, ``))).filter(r => r.length >= 2 && r[0] && !/^leader$/i.test(r[0])); }
+      let ok = 0, bad = 0; rows.forEach(r => { const L = pvRes(r[0]), A = pvRes(r[1]); if (!L || !A) { bad++; return; } ok += pvAdd(L, A, r.slice(2).join(`, `)); });
+      pvRender(); if (typeof metaSuggest === `function`) metaSuggest(); pvMsg(`Imported ${ok} new pair${ok === 1 ? `` : `s`}${bad ? `, ${bad} line${bad === 1 ? `` : `s`} with unknown heroes skipped` : ``}.`);
+    }); });
+  window.addEventListener(`storage`, e => { if (e.key === PV_KEY && !document.getElementById(`pv`).hidden) pvRender(); });
   window.lbOptimize = function () {
     const pool = HEROES.map(h => h.file).filter(f => owned.has(f)); if (pool.length < 1) return null;
     const sc = lbScorer(), M = metaStats(), GP = window.DLS_GAMEPAIRS || {};
