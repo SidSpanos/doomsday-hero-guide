@@ -200,15 +200,16 @@ def head_js():
 # effect per skill, awakened "Enhances" text skipped, rally/garrison/siege/gathering clauses dropped, zombie clauses
 # counted as their own markers). The page multiplies these by the adjustable card values (window.dlsScore).
 _SC_R = [('nuke', r'damage factor|true dmg'),   # [BUILD CHANGE 54] 'true dmg' hits count; a shield's own factor doesn't (see below)
-  ('atk', r'\batk\b'), ('def', r'\bdef (by|\+|increases)|and def by'),
-  ('debuff', r'cuts? (its|the) |reduce enemy|slows?\b|silence|skill dmg received|reduce the hp of|removes? (x|\d+) rage from'),
+  ('atk', r'\batk\b|dmg increases by|squad dmg (by|\+)|increases (all )?dmg (by|for)|increases dmg dealt (?!to (infantry|rider|ranged|engine))|all dmg'),   # [BUILD CHANGE 55] general DMG up = ATK / DMG up row
+  ('def', r'\bdef (by|\+|increases)|and def by'),
+  ('debuff', r'cuts? (its|the) |reduce (the )?enem(y|ies)|slows?\b|silence|skill dmg received|reduce the hp of|removes? (x|\d+) rage from'),
   ('cut', r'shield(?! is active)|dmg reduction|reduce[sd]? (all )?dmg (taken|received)|cuts? .*dmg taken|dmg taken (drops|−|is reduced)|less dmg|counter dmg (received|taken)|damage taken from basic|reduce the dmg received'),
   ('heal', r'heal'), ('hp', r'\bhp (by|\+)'), ('speed', r'travel speed'),
   ('rage', r'rage (per|after|recover)|recover(s)? x rage|restores x rage|gain 50 rage|extra rage|grants? (x|\d+) rage'),
-  ('dmg', r'skill dmg (by|\+|dealt)|basic attack dmg|more dmg|squad dmg|dmg increases by|all dmg|increases dmg for|counter dmg (dealt )?(by|increases|\+)|counter dmg increases|increases counter dmg|burn dmg|additional basic attack|deal the dmg again|increases dmg dealt to (?!(infantry|rider|ranged|engine))'),
+  ('dmg', r'skill dmg (by|\+|dealt)|basic attack dmg|more dmg|counter dmg (dealt )?(by|increases|\+)|counter dmg increases|increases counter dmg|burn dmg|additional basic attack|deal the dmg again|increases dmg dealt to (?!(infantry|rider|ranged|engine))'),
   ('cap', r'squad capacity'), ('exp', r'exp gained')]   # [BUILD CHANGE 49] Squad capacity + Hero EXP rows  # [BUILD CHANGE 48] more ways the game words the same effects
 _SC_OUT = r'gather|siege|garrison|rall(y|ies)|research|construction|without entering battle|resource|lookout'
-_SC_KEEP = r'not (in a )?rall|not garrison|isn.t rallying|when not'
+_SC_KEEP = r'not (in a )?rall|not garrison|isn.t rallying|when not|aren.t garrison|that aren.t'
 _SC_Z = [(r'dmg (dealt )?to zombies|extra dmg if the target is a zombie|dmg to zombies', 'zatk'), (r'heal', 'zheal'), (r'dmg taken from zombies', 'zcut')]
 _SC_TREE = {'General', 'Attack', 'Skills', 'Field Battle', 'Defense', 'Leader', 'Cooperation', 'Support'}
 def _scorecard():
@@ -229,7 +230,7 @@ def _scorecard():
             got = {}
             # [BUILD CHANGE 46] split "A, and B when garrisoning" so only the rally/garrison/siege/gathering half drops
             for cl in [c for s_ in re.split(r'(?<=\.)\s', v['effect'].lower()) for c in (re.split(r',? and (?=[^.]*\b(?:garrison|rall|siege|gather))', s_) if re.search(_SC_OUT, s_) else re.split(r' and (?=have an? \d+% chance)', s_))]:
-                if re.search(_SC_OUT, cl) and not re.search(_SC_KEEP, cl): continue
+                if re.search(_SC_OUT, re.sub(r'\([^)]*\)', '', cl)) and not re.search(_SC_KEEP, cl): continue   # a bracket note like '(higher when garrisoned)' doesn't make the whole effect a garrison one
                 m = re.search(r'(\d+)% chance', cl); ch = max(int(m.group(1)) / 100, 0.2) if m else 1
                 if 'zombie' in cl:
                     for r, n in _SC_Z:
@@ -237,7 +238,7 @@ def _scorecard():
                     cl = ' '.join(x for x in re.split(r',| plus | and |\. ', cl) if 'zombie' not in x)
                 hit = [n for n, r in _SC_R if re.search(r, cl)]
                 if 'nuke' in hit and re.search(r'shield (that )?absorbs', cl) and not re.search(r'true dmg|deals? (direct )?dmg|hits? ', cl): hit.remove('nuke')   # a shield's size is not a hit
-                if 'debuff' in hit: hit = [n for n in hit if n not in ('atk', 'def', 'hp', 'cut')]
+                if 'debuff' in hit: hit = [n for n in hit if n not in ('atk', 'def', 'hp', 'cut', 'dmg')]
                 for n in hit:
                     n2 = 'nukeA' if n == 'nuke' and v['type'] == 'Active' else n
                     got[n2] = max(got.get(n2, 0), ch)
