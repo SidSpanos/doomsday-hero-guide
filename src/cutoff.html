@@ -55,6 +55,7 @@
 .rec .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.rec .chip{background:#1e1e30;border:1px solid #3a3050;border-radius:6px;padding:2px 8px;font-size:.9em;color:#a098b0}.rec .chip b{color:#ff2d78}
 #tip .vs-h{margin:8px 0 3px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#a098b0}#tip table.vs{border-collapse:collapse;width:100%;font-size:12px}#tip .vs td,#tip .vs th{padding:2px 6px;text-align:right;white-space:nowrap}#tip .vs td:first-child{text-align:left;color:#a098b0}#tip .vs th{font-size:11px}#tip .vs .up{color:#00b4ff;font-weight:800}#tip .vs .dn{color:#ff2d78;font-weight:800}
 #tip .gap{margin-top:8px;padding:5px 8px;border-radius:6px;background:#1e1e30;color:#ffb020;font-size:12px}
+#r-new{cursor:ew-resize;touch-action:none;user-select:none}#r-new.dragging{cursor:grabbing}#r-new:focus-visible{outline:2px solid #00b4ff;outline-offset:2px;border-radius:8px}
 </style>
 </head>
 <body>
@@ -194,12 +195,23 @@
     $(`r-new`).setAttribute(`aria-label`, `${n[0]} at level ${L}`); $(`r-old`).setAttribute(`aria-label`, rec.textContent);
     save();
   }
+  // [CUTOFF 10] drag (or click) on the replacement's track to set its level, live; arrow keys when focused
+  (() => { const sv = $(`r-new`); let drag = false;
+    const setX = e => { const r = sv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 640, l = Math.round(1 + (x - 20) / 600 * 59);
+      const v = Math.max(1, Math.min(60, l)); if (v !== S.lv) { S.lv = v; draw(); } };
+    sv.setAttribute(`tabindex`, `0`); sv.setAttribute(`aria-roledescription`, `level slider`);
+    sv.addEventListener(`pointerdown`, e => { drag = true; sv.setPointerCapture(e.pointerId); sv.classList.add(`dragging`); $(`tip`) && ($(`tip`).hidden = true); setX(e); e.preventDefault(); });
+    sv.addEventListener(`pointermove`, e => { if (drag) setX(e); });
+    const end = e => { if (!drag) return; drag = false; sv.classList.remove(`dragging`); try { sv.releasePointerCapture(e.pointerId); } catch (x) {} };
+    sv.addEventListener(`pointerup`, end); sv.addEventListener(`pointercancel`, end);
+    sv.addEventListener(`keydown`, e => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 5, PageDown: -5 }[e.key]; if (!d) return; e.preventDefault(); S.lv = Math.max(1, Math.min(60, (S.lv || 40) + d)); draw(); });
+  })();
   [`lv`, `lvn`].forEach(id => $(id).addEventListener(`input`, e => { S.lv = Math.max(1, Math.min(60, parseInt(e.target.value, 10) || 1)); draw(); }));
   $(`mine`).addEventListener(`change`, e => { S.mine = e.target.checked; fill(); draw(); });
   const tip = document.createElement(`div`); tip.id = `tip`; tip.hidden = true; document.body.appendChild(tip);
   const showTip = (g, x, y) => { const t = decodeURIComponent(g.dataset.tip || ``); if (!t) return; tip.innerHTML = t; tip.hidden = false;
     const r = tip.getBoundingClientRect(); tip.style.left = Math.max(8, Math.min(innerWidth - r.width - 8, x + 14)) + `px`; tip.style.top = (y + r.height + 20 > innerHeight ? y - r.height - 14 : y + 18) + `px`; };
-  document.addEventListener(`mousemove`, e => { const g = e.target.closest && e.target.closest(`.tipg`); if (g) showTip(g, e.clientX, e.clientY); else tip.hidden = true; });
+  document.addEventListener(`mousemove`, e => { if (document.querySelector(`#r-new.dragging`)) { tip.hidden = true; return; } const g = e.target.closest && e.target.closest(`.tipg`); if (g) showTip(g, e.clientX, e.clientY); else tip.hidden = true; });
   document.addEventListener(`focusin`, e => { const g = e.target.closest && e.target.closest(`.tipg`); if (g) { const r = g.getBoundingClientRect(); showTip(g, r.left + r.width / 2, r.bottom); } });
   document.addEventListener(`focusout`, () => tip.hidden = true);
   S.lv = 0;   // always start from your reported level (or 40)
