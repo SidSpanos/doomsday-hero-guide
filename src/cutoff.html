@@ -57,6 +57,7 @@
 #tip .gap{margin-top:8px;padding:5px 8px;border-radius:6px;background:#1e1e30;color:#ffb020;font-size:12px}
 #r-new{cursor:ew-resize;touch-action:none;user-select:none}#r-new.dragging{cursor:grabbing}#r-new:focus-visible{outline:2px solid #00b4ff;outline-offset:2px;border-radius:8px}
 .rec .go{margin-top:6px;padding:6px 10px;border-radius:6px;background:rgba(0,180,255,.1);border:1px solid #00b4ff;color:#e8e0f0}.rec .go b{color:#00b4ff}
+@keyframes gpulse{0%,100%{opacity:.75}50%{opacity:1}}.ruler .gold{animation:gpulse 1.6s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.ruler .gold{animation:none}}
 </style>
 </head>
 <body>
@@ -83,7 +84,7 @@
       <div class="track" style="--c:var(--old)"><div class="who"><span class="pic" id="t-old"></span><b id="n-old"></b><small>current</small></div><svg class="ruler" id="r-old" viewBox="0 0 640 106" role="img"></svg></div>
     </div>
     <div class="rec" id="rec" aria-live="polite" aria-atomic="true"></div>
-    <div class="legend"><span><i class="dot" style="background:var(--new)"></i>Replacement at its current level</span><span><i class="dot" style="background:var(--old)"></i>Current hero's stop point</span><span><i style="width:22px;border-top:2px dashed #5a5068"></i>No longer worth investing</span></div>
+    <div class="legend"><span><i class="dot" style="background:var(--new)"></i>Replacement at its current level</span><span><i class="dot" style="background:var(--old)"></i>Current hero's stop point</span><span>⭐ Hand-over: ⬆ start the new hero, ⬇ stop the old one</span><span><i style="width:22px;border-top:2px dashed #5a5068"></i>No longer worth investing</span></div>
   </section>
 
   <p class="note">Levels: the replacement starts at <b>your reported level</b> (set in Hero Compare / Lineup Builder); if you haven't reported one, at <b>40</b>, since any hero gets there fast. Numbers: each hero's own <b>DMG, DEF and HP at every level</b> from the game table <code>gameconfig_multiplier_gate_unit</code> (game 1.64.0), hero part only: your HQ and buffs add the same to every hero, so they don't change the cut-off. The cut-off is the level where the current hero has caught up on all three. Stars and skills don't change these stats. Pending testing, research &amp; player input.</p>
@@ -175,6 +176,11 @@
     const vs = lv => `<div class="vs-h">At the same level (L${lv})</div><table class="vs"><tr><th></th><th style="color:#ff2d78">${fo}</th><th style="color:#00b4ff">${fn}</th><th></th></tr>${K.map(k => { const a = val(S.old, k, lv), b = val(S.nw, k, lv), d = a ? Math.round((b - a) / a * 100) : 0;
       return `<tr><td>${SN[k]}</td><td>${fmt(a)}</td><td>${fmt(b)}</td><td class="${b >= a ? `up` : `dn`}">${b >= a ? `${fn} ✅ +${d}%` : `${fo} ✅ +${Math.round((a - b) / b * 100)}%`}</td></tr>`; }).join(``)}</table>`;
     const mathT = (lo, ln) => `<div class="vs-h">Cut-off math</div><table class="vs"><tr><th></th><th style="color:#ff2d78">${fo} L${lo}</th><th style="color:#00b4ff">${fn} L${ln}</th></tr>${K.map(k => `<tr><td>${SN[k]}</td><td>${fmt(val(S.old, k, Math.min(60, lo)))}</td><td>${fmt(val(S.nw, k, ln))}</td></tr>`).join(``)}</table>`;
+    // [CUTOFF 13] goldilocks marker: gold star on both heroes at the hand-over, arrow up on the new hero, arrow down on the old one
+    const star = (x, y, r) => { let p = ``; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; p += `${(x + rr * Math.cos(a)).toFixed(1)},${(y + rr * Math.sin(a)).toFixed(1)} `; } return `<polygon points="${p}" fill="#ffd54a" stroke="#8a6a00" stroke-width="1"/>`; };
+    const gold = (at, up) => { const x = X(at), ax = x + (up ? (at > 55 ? -38 : 38) : (at < 6 ? 38 : -38)), col = up ? `#00b4ff` : `#ff2d78`;
+      return `<g class="gold" pointer-events="none"><circle cx="${x}" cy="40" r="27" fill="none" stroke="#ffd54a" stroke-width="2" stroke-dasharray="4 3" opacity=".9"/>${star(x + 19, 60, 9)}`
+        + `<g transform="translate(${ax} 40)"><circle r="11" fill="#0a0a12" stroke="${col}" stroke-width="2"/><path d="${up ? `M0 -6 L6 1 L2 1 L2 6 L-2 6 L-2 1 L-6 1Z` : `M0 6 L6 -1 L2 -1 L2 -6 L-2 -6 L-2 -1 L-6 -1Z`}" fill="${col}"/></g></g>`; };
     const chips = l => `<div class="chips">${K.map(k => `<span class="chip">${SN[k]} <b>${l[k] > 60 ? `never` : `L` + l[k]}</b></span>`).join(``)}</div>`;
     const over = c => curO && curO > c ? `<div class="over">⚠️ ${fo} is already at level ${curO}: <b>${curO - c} levels past the cut-off</b>. Put no more EXP into ${fo}.</div>` : curO ? `<div class="over ok">${fo} is at level ${curO}: ${c - curO > 0 ? `${c - curO} levels left before the cut-off` : `at the cut-off`}.</div>` : ``;
     const you = c => curO && curO > c ? `<g><path d="M${X(curO)} 24 l7 9 -7 9 -7 -9z" fill="#0a0a12" stroke="#ffb020" stroke-width="2"/><text x="${X(curO)}" y="100" fill="#ffb020" font-size="11" font-weight="700" text-anchor="middle" font-family="system-ui">you: L${curO}</text></g>` : ``;
@@ -199,7 +205,7 @@
       rec.className = `rec`; rec.innerHTML = `<span class="big">✂️</span><div><b class="h">Cut-off: ${o[0]}, minimum only</b>${n[0]} is far stronger: even maxed at 60, ${fo} only equals ${fn} at about <span class="lvl">level ${eq}</span>, and ${fn} gets to level ${L} fast. Train ${fo} only as much as you need until ${fn} arrives; every extra level is EXP lost to the weaker hero.${curO ? `<div class="over ok">${fo} is at level ${curO}.</div>` : ``}</div>`; }
     else if (cut <= 1) { $(`r-old`).innerHTML = ruler(`✂️ ${fo} cut-off now`, `#ff2d78`, 1, true, `<b class="h" style="color:#ff2d78">Why cut ${o[0]} now?</b>${vs(L)}<div class="why">${n[0]} at level ${L} is already ahead of ${o[0]} at every level.</div>`) + you(1); rec.className = `rec`;
       rec.innerHTML = head(1, `${n[0]} at level ${L} is stronger than ${fo} at any level, so any EXP on ${fo} is spent on the weaker hero.`); }
-    else { $(`r-old`).innerHTML = ruler(`✂️ ${fo} cut-off L${cut}`, `#ff2d78`, cut, true, `<b class="h" style="color:#ff2d78">Why cut ${o[0]} at level ${cut}?</b>${vs(cut)}<div class="gap">${fn} matches ${fo} <b>${cut - L} levels earlier</b></div><div class="why">${fn} at level ${L} already matches ${fo} at level ${cut}. Past level ${cut}, EXP on ${fo} only raises the weaker hero.</div>`) + you(cut); rec.className = `rec`;
+    else { $(`r-old`).innerHTML = ruler(`✂️ ${fo} cut-off L${cut}`, `#ff2d78`, cut, true, `<b class="h" style="color:#ff2d78">Why cut ${o[0]} at level ${cut}?</b>${vs(cut)}<div class="gap">${fn} matches ${fo} <b>${cut - L} levels earlier</b></div><div class="why">${fn} at level ${L} already matches ${fo} at level ${cut}. Past level ${cut}, EXP on ${fo} only raises the weaker hero.</div>`) + you(cut) + gold(cut, false); $(`r-new`).innerHTML += gold(L, true); rec.className = `rec`;
       const minP = Math.min(...K.map(k => Math.round((val(S.nw, k, L) - val(S.old, k, L)) / val(S.old, k, L) * 100))), allSame = K.every(k => Math.round((val(S.nw, k, L) - val(S.old, k, L)) / val(S.old, k, L) * 100) === minP);
       // [CUTOFF 12] told from the replacement's side: how much better, and how many levels earlier it matches
       rec.innerHTML = head(cut, `${minP > 0 ? `${fn} outperforms ${fo} by ${allSame ? `` : `at least `}<b>${minP}%</b> at the same level. ` : ``}${fn} at level ${L} already matches ${fo} at level ${cut}: <b>${cut - L} levels earlier</b>.<div class="go">▶ Start training <b>${fn}</b> before ${fo} reaches <b>level ${cut}</b>. After that, every level ${fn} gains puts ${fn} further ahead.</div>`, real ? cutK : null); }
