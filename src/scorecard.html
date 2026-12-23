@@ -120,7 +120,8 @@
     ['Tree'], ['tc', 'Combat tree (General, Attack, Skills…)'], ['tz', 'Zombie Hunter tree'],
     ['Extras'], ['weapon', '<img class="wsi" src="icons/weapon-s.png" alt=""> Doomsday Weapon'], ['skin', 'Skin'], ['cap', 'Squad capacity'], ['exp', 'Hero EXP'],
     ['Arena use (× how many of them use the hero)'], ['a10', '🏆 Used by top 10 players (what wins)'], ['a30', '🧰 Used by players ranked 11–30 (utility &amp; availability)'],
-    ['🤝 Pairs (scored per pair in the lineup builders, not in the hero ranking below)'], ['p10', '🏆 Pair fielded by top 10 players (most-fielded pair = full value)'], ['p30', '🧰 Pair fielded by players ranked 11–30'], ['plist', '📋 Pair is on your pair list (Roster → 🤝 Pairs)']];
+    ['🤝 Pairs (scored per pair in the lineup builders, not in the hero ranking below)'], ['p10', '🏆 Pair fielded by top 10 players (most-fielded pair = full value)'], ['p30', '🧰 Pair fielded by players ranked 11–30'], ['plist', '📋 Pair is on your pair list (Roster → 🤝 Pairs)'],
+    ['👑 Open-field slots (Open Field, Marches, Best by Role, Compare: the Arena builder skips these)'], ['s1', '👑 True Slot 1 leader: Eileen, Rozalia, Miyamoto, Bodala, Claude, Sophie, Charon, Ethan, Eren (only when leading)'], ['s2', '🤝 Slot 2 deputy: Cassius, Boyd, Sakura, Stella, Rubina, Nova, Julien (only as deputy)']];
   const KEY = 'dls-scorecard', F = window.DLS_SCOREF || {};
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } };
   const save = o => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} };
@@ -137,7 +138,7 @@
         <span class="val">${c[r[0]]}</span></span></div>`).join('');
   }
   function drawRank() {
-    const rk = document.getElementById('rank'), all = Object.entries(F).map(([s, h]) => ({ s, h, ...dlsScore(s, mode) }));
+    const rk = document.getElementById('rank'), all = Object.entries(F).map(([s, h]) => ({ s, h, ...dlsScore(s, mode, { field: true }) }));   // [SC] ranking shows open-field slot markers too
     const max = Math.max(1, ...all.map(x => x.score));
     rk.innerHTML = [['Legendary', 'leg'], ['Elite', 'eli']].map(([g, cls]) => {
       const v = all.filter(x => x.h.r === g && (!mine || owned.has(x.s))).sort((a, b) => b.score - a.score);

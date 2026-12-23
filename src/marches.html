@@ -221,7 +221,8 @@ const power = h => strength(h) + (scPart(h.gslug) != null || tierSc(h.gslug) != 
 function pairStrength(lead, deputy, p) {
   const proof = Math.min(arenaPair(lead, deputy) + 0.5 * arenaPair(deputy, lead), 5) * 0.4  /* [MARCHES CHANGE 5] reversed order counts half */ + (window.dlsPartner && dlsPartner(lead.gslug, deputy.gslug) ? 1.5 * dlsPartner(lead.gslug, deputy.gslug).w : 0)  /* [MARCHES CHANGE 7] partners on the heroes' pages: game lineup 1.5, exploration 1.05 */
     + (p ? (pairTrust(p) >= TRUST.verified ? 1.5 : pairTrust(p) >= TRUST.guide ? 1 : 0.3) : 0);
-  return 1.25 * power(lead) + power(deputy) + proof;
+  const seat = (h, st) => { const r = window.dlsScore && window.DLS_SCOREF ? dlsScore(h.gslug, 'pvp', { field: true, seat: st }) : null; if (!r) return 0; scPart(h.gslug); return 5 * ((r.parts.slot1 || 0) + (r.parts.slot2 || 0)) / _SCM; };   /* [MARCHES CHANGE 12] 👑 / 🤝 Scorecard slot markers, by seat */
+  return 1.25 * power(lead) + power(deputy) + proof + seat(lead, 'lead') + seat(deputy, 'dep');
 }
 const slotBad = (l, d) => window.dlsSlotRule && dlsSlotRule(l.gslug, d.gslug).v === 'bad';   /* [MARCHES CHANGE 11] open-field slot rulings: auto-fill never picks a pair that breaks them */
 function fillCandidates(pool) {

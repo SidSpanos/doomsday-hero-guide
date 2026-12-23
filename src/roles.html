@@ -97,7 +97,7 @@ const SORTS = [['tier', 'Tier, then rarity'], ['arena', '⚔ Arena use']];
 /* [ROLES CHANGE 1] Scorecard sort for the roles the card covers (rally, garrison, siege and gathering score 0 on it, so those
    tabs keep the tier sort). Each role remembers its own sort; Scorecard is the default where it fits. */
 const SC_MODE = { field: 'pvp', zombie: 'pve', support: 'pvp' }, SC_LABEL = { pve: '🧟 PvE', pvp: '⚔ PvP' };
-const scOf = (h, role) => { const r = window.dlsScore && SC_MODE[role.key] ? dlsScore(gslug(h), SC_MODE[role.key]) : null; return r ? r.score : null; };
+const scOf = (h, role) => { const r = window.dlsScore && SC_MODE[role.key] ? dlsScore(gslug(h), SC_MODE[role.key], { field: role.key === 'field' }) : null; /* [ROLES] Field battles counts the 👑 / 🤝 slot markers */ return r ? r.score : null; };
 const sortOf = role => { const v = (S.sorts || {})[role.key]; return SC_MODE[role.key] ? (v || 'score') : (v && v !== 'score' ? v : 'tier'); };
 // SLOTS ('1'..'4', 'awakened') comes from compare.js
 const slotLabel = s => s === 'awakened' ? 'Awakened' : s === 'weapon' ? 'Doomsday Weapon' : `Skill ${s}`;

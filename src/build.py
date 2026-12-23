@@ -173,7 +173,7 @@ def head_js():
                    '  const scan = n => { if (n.tagName === "IMG") chk(n); else if (n.querySelectorAll) n.querySelectorAll("img").forEach(chk); };\n'
                    '  const start = () => { css(); scan(document.body); new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(scan))).observe(document.body, { childList: true, subtree: true }); };\n'
                    '  if (document.body) start(); else document.addEventListener("DOMContentLoaded", start); })();\n'
-                   'window.DLS_SCDEF = {pve:{nuke:3,atk:3,def:2,debuff:2,cut:2,hp:1,heal:1,rage:1,speed:1,dmg:1,zatk:3,zcut:2,zheal:1,tc:3,tz:3,weapon:3,skin:1,cap:1,exp:1,a10:0,a30:0,p10:0,p30:0,plist:5},pvp:{nuke:3,atk:3,def:2,debuff:2,cut:2,hp:1,heal:1,rage:1,speed:1,dmg:1,zatk:0,zcut:0,zheal:0,tc:3,tz:0,weapon:3,skin:1,cap:1,exp:1,a10:5,a30:3,p10:5,p30:3,plist:5}};\n'
+                   'window.DLS_SCDEF = {pve:{nuke:3,atk:3,def:2,debuff:2,cut:2,hp:1,heal:1,rage:1,speed:1,dmg:1,zatk:3,zcut:2,zheal:1,tc:3,tz:3,weapon:3,skin:1,cap:1,exp:1,a10:0,a30:0,p10:0,p30:0,plist:5,s1:0,s2:0},pvp:{nuke:3,atk:3,def:2,debuff:2,cut:2,hp:1,heal:1,rage:1,speed:1,dmg:1,zatk:0,zcut:0,zheal:0,tc:3,tz:0,weapon:3,skin:1,cap:1,exp:1,a10:5,a30:3,p10:5,p30:3,plist:5,s1:5,s2:3}};\n'
                    'window.dlsPairs = () => { try { return JSON.parse(localStorage.getItem("dls-pairs") || "[]") || []; } catch (e) { return []; } };\n'  # [BUILD CHANGE 57] your pair list (browser only, no database)
                    'window.dlsSlotRule = (L, A) => { /* [BUILD CHANGE 58] open-field slot rulings (Open Field page). v: ok | warn | bad | "" (not covered) */ '
                    'const S1 = ["eileen-volt","rozalia","miyamoto-doichi","bodala","claude-le-blanc","sophie","charon","ethan","eren-yeager"], L5 = S1.slice(0, 5), NOS = ["janet-light","elena","daryl","felix"]; '
@@ -199,6 +199,9 @@ def head_js():
                    '  ["atk","def","debuff","cut","hp","heal","rage","speed","dmg","zatk","zcut","zheal","cap","exp"].forEach(k => add(k, (f[k] || 0) * c[k]));\n'
                    '  add("nuke", ((f.nukeA || 0) * (dep ? .5 : 1) + (f.nuke || 0)) * c.nuke);\n'
                    '  add("tree", h.t === "z" ? c.tz : h.t === "c" ? c.tc : 0); add("weapon", h.w * c.weapon); add("skin", h.s * c.skin); add("arena", (h.u10 || 0) * c.a10 + (h.u30 || 0) * c.a30);\n'
+                   '  if (opt && opt.field) { const st = opt.seat; /* [BUILD CHANGE 59] open-field slot markers: only tools that pass {field:true} count them (never the Arena builder) */ '
+                   'if (["eileen-volt","rozalia","miyamoto-doichi","bodala","claude-le-blanc","sophie","charon","ethan","eren-yeager"].includes(slug) && st !== "dep") add("slot1", c.s1 || 0); '
+                   'if (["cassius","boyd-warden","sakura","stella","rubina","nova","julien"].includes(slug) && st !== "lead") add("slot2", c.s2 || 0); }\n'
                    '  return { score: Math.round(s * 10) / 10, parts }; };\n'
                    'window.DLS_PARTNERS = ' + json.dumps(_partners(), ensure_ascii=False, separators=(',', ':')) + ';\n'
                    'window.dlsPartner = (a, b) => { const x = ((window.DLS_PARTNERS || {})[a] || {})[b]; return x ? { w: x[0] === "game" ? 1 : 0.7, kind: x[0], why: x[0] === "game" ? "game lineup: " + x[1] : "exploration partner on " + x[1] + "’s page" } : null; };\n'
