@@ -53,6 +53,7 @@
   .note { font-size: .8rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
 .rec .over{margin-top:6px;color:#ffb020;font-size:.95em}.rec .over.ok{color:#a098b0}
 .rec .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.rec .chip{background:#1e1e30;border:1px solid #3a3050;border-radius:6px;padding:2px 8px;font-size:.9em;color:#a098b0}.rec .chip b{color:#ff2d78}
+#tip .vs-h{margin:8px 0 3px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#a098b0}#tip table.vs{border-collapse:collapse;width:100%;font-size:12px}#tip .vs td,#tip .vs th{padding:2px 6px;text-align:right;white-space:nowrap}#tip .vs td:first-child{text-align:left;color:#a098b0}#tip .vs th{font-size:11px}#tip .vs .up{color:#00b4ff;font-weight:800}#tip .vs .dn{color:#ff2d78;font-weight:800}
 </style>
 </head>
 <body>
@@ -166,6 +167,10 @@
     const oldBetter = K.every(k => val(S.old, k, 60) >= val(S.nw, k, 60));
     const cut = Math.max(...K.map(k => cutK[k])), eq = Math.min(...K.map(k => eqK[k]));
     const statRows = (lo, ln, colO) => K.map(k => row(`${SN[k]}: ${fo} L${lo} · ${fn} L${ln}`, `${fmt(val(S.old, k, Math.min(60, lo)))} · ${fmt(val(S.nw, k, ln))}`, colO)).join(``);
+    // [CUTOFF 9] tooltip: who is stronger at the SAME level first, then the cut-off math
+    const vs = lv => `<div class="vs-h">At the same level (L${lv})</div><table class="vs"><tr><th></th><th style="color:#ff2d78">${fo}</th><th style="color:#00b4ff">${fn}</th><th></th></tr>${K.map(k => { const a = val(S.old, k, lv), b = val(S.nw, k, lv), d = a ? Math.round((b - a) / a * 100) : 0;
+      return `<tr><td>${SN[k]}</td><td>${fmt(a)}</td><td>${fmt(b)}</td><td class="${b >= a ? `up` : `dn`}">${b >= a ? `${fn} ✅ +${d}%` : `${fo} ✅ +${Math.round((a - b) / b * 100)}%`}</td></tr>`; }).join(``)}</table>`;
+    const mathT = (lo, ln) => `<div class="vs-h">Cut-off math</div><table class="vs"><tr><th></th><th style="color:#ff2d78">${fo} L${lo}</th><th style="color:#00b4ff">${fn} L${ln}</th></tr>${K.map(k => `<tr><td>${SN[k]}</td><td>${fmt(val(S.old, k, Math.min(60, lo)))}</td><td>${fmt(val(S.nw, k, ln))}</td></tr>`).join(``)}</table>`;
     const chips = l => `<div class="chips">${K.map(k => `<span class="chip">${SN[k]} <b>${l[k] > 60 ? `never` : `L` + l[k]}</b></span>`).join(``)}</div>`;
     const over = c => curO && curO > c ? `<div class="over">⚠️ ${fo} is already at level ${curO}: <b>${curO - c} levels past the cut-off</b>. Put no more EXP into ${fo}.</div>` : curO ? `<div class="over ok">${fo} is at level ${curO}: ${c - curO > 0 ? `${c - curO} levels left before the cut-off` : `at the cut-off`}.</div>` : ``;
     const you = c => curO && curO > c ? `<g><path d="M${X(curO)} 24 l7 9 -7 9 -7 -9z" fill="#0a0a12" stroke="#ffb020" stroke-width="2"/><text x="${X(curO)}" y="100" fill="#ffb020" font-size="11" font-weight="700" text-anchor="middle" font-family="system-ui">you: L${curO}</text></g>` : ``;
@@ -174,16 +179,16 @@
     $(`r-new`).innerHTML = ruler(`${fn} · level ${L}`, `#00b4ff`, L, false, tipNew);
     const word = real ? `DMG, DEF and HP` : `ATK`;
     if (S.old === S.nw) { $(`r-old`).innerHTML = ruler(`pick another hero`, `#ff2d78`, 1, true, ``); rec.className = `rec keep`; rec.innerHTML = `<span class="big">🔁</span><div><b class="h">Pick two different heroes</b></div>`; }
-    else if (oldBetter) { $(`r-old`).innerHTML = ruler(`${fo} · keep going`, `#ff2d78`, 60, false, `<b class="h" style="color:#ff2d78">Why keep ${o[0]}?</b>${statRows(60, 60, `#ff2d78`)}<div class="why">At level 60, ${o[0]} beats ${n[0]} on ${word}.</div>`); rec.className = `rec keep`;
+    else if (oldBetter) { $(`r-old`).innerHTML = ruler(`${fo} · keep going`, `#ff2d78`, 60, false, `<b class="h" style="color:#ff2d78">Why keep ${o[0]}?</b>${vs(60)}<div class="why">At level 60, ${o[0]} beats ${n[0]} on ${word}.</div>`); rec.className = `rec keep`;
       rec.innerHTML = `<span class="big">⚠️</span><div><b class="h">No cut-off: ${o[0]} is the stronger hero</b>At level 60, ${fo} beats ${fn} on ${word}. ${n[0]} is not an upgrade, so keep investing in ${fo}.</div>`; }
     else if (cut > 60) {
       $(`r-new`).innerHTML = ruler(`${fn} L${eq} = ${fo} maxed`, `#00b4ff`, eq, false, `<b class="h" style="color:#00b4ff">${n[0]} · level ${eq}</b>${statRows(60, eq, `#00b4ff`)}<div class="why">${n[0]} only needs about level ${eq} to match ${o[0]} at level 60.</div>`)
         + `<g><path d="M${X(L)} 24 l7 9 -7 9 -7 -9z" fill="#0a0a12" stroke="#00b4ff" stroke-width="2"/><text x="${X(L)}" y="100" fill="#00b4ff" font-size="11" font-weight="700" text-anchor="middle" font-family="system-ui">now L${L}</text></g>`;
-      $(`r-old`).innerHTML = ruler(`${fo} maxed = ${fn} L${eq}`, `#ff2d78`, 60, true, `<b class="h" style="color:#ff2d78">Why not push ${o[0]}?</b>${statRows(60, L, `#ff2d78`)}<div class="why">Even at level 60, ${o[0]} stays below ${n[0]} at level ${L} on ${K.filter(k => cutK[k] > 60).map(k => SN[k]).join(`, `)}.</div>`, true);
+      $(`r-old`).innerHTML = ruler(`${fo} maxed = ${fn} L${eq}`, `#ff2d78`, 60, true, `<b class="h" style="color:#ff2d78">Why not push ${o[0]}?</b>${vs(60)}${mathT(60, L)}<div class="why">Even at level 60, ${o[0]} stays below ${n[0]} at level ${L} on ${K.filter(k => cutK[k] > 60).map(k => SN[k]).join(`, `)}.</div>`, true);
       rec.className = `rec`; rec.innerHTML = `<span class="big">✂️</span><div><b class="h">Cut-off: ${o[0]}, minimum only</b>${n[0]} is far stronger: even maxed at 60, ${fo} only equals ${fn} at about <span class="lvl">level ${eq}</span>, and ${fn} gets to level ${L} fast. Train ${fo} only as much as you need until ${fn} arrives; every extra level is EXP lost to the weaker hero.${curO ? `<div class="over ok">${fo} is at level ${curO}.</div>` : ``}</div>`; }
-    else if (cut <= 1) { $(`r-old`).innerHTML = ruler(`✂️ ${fo} cut-off now`, `#ff2d78`, 1, true, `<b class="h" style="color:#ff2d78">Why cut ${o[0]} now?</b>${statRows(1, L, `#ff2d78`)}<div class="why">${n[0]} at level ${L} is already ahead of ${o[0]} at level 1... and every level after.</div>`) + you(1); rec.className = `rec`;
+    else if (cut <= 1) { $(`r-old`).innerHTML = ruler(`✂️ ${fo} cut-off now`, `#ff2d78`, 1, true, `<b class="h" style="color:#ff2d78">Why cut ${o[0]} now?</b>${vs(L)}<div class="why">${n[0]} at level ${L} is already ahead of ${o[0]} at every level.</div>`) + you(1); rec.className = `rec`;
       rec.innerHTML = head(1, `${n[0]} at level ${L} is stronger than ${fo} at any level, so any EXP on ${fo} is spent on the weaker hero.`); }
-    else { $(`r-old`).innerHTML = ruler(`✂️ ${fo} cut-off L${cut}`, `#ff2d78`, cut, true, `<b class="h" style="color:#ff2d78">Why cut ${o[0]} at level ${cut}?</b>${statRows(cut, L, `#ff2d78`)}<div class="why">At level ${cut}, ${o[0]} has caught up with ${n[0]} at level ${L} on ${word}. Levels past that only raise the hero you're replacing.</div>`) + you(cut); rec.className = `rec`;
+    else { $(`r-old`).innerHTML = ruler(`✂️ ${fo} cut-off L${cut}`, `#ff2d78`, cut, true, `<b class="h" style="color:#ff2d78">Why cut ${o[0]} at level ${cut}?</b>${vs(cut)}${mathT(cut, L)}<div class="why">${fn} is stronger level for level. ${fo} needs level ${cut} just to equal ${fn} at level ${L}, so levels past ${cut} only raise the weaker hero.</div>`) + you(cut); rec.className = `rec`;
       rec.innerHTML = head(cut, `${n[0]} is the hero you're moving to. At level ${L}, ${fn}'s ${word} already ${real ? `equal` : `equals`} ${fo} at level ${cut}${real ? ` (levels ${fo} needs per stat below)` : ``}. Use ${fo} until ${fn} arrives, but every ${fo} level past ${cut} is EXP spent on the hero you're replacing.`, real ? cutK : null); }
     $(`r-new`).setAttribute(`aria-label`, `${n[0]} at level ${L}`); $(`r-old`).setAttribute(`aria-label`, rec.textContent);
     save();
