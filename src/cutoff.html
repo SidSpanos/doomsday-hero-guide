@@ -132,7 +132,7 @@
     else if (e.key === `Enter` && L[act]) { e.preventDefault(); choose(open, L[act]); }
     else if (e.key === `Escape`) { const b = open; toggle(null, false); b.querySelector(`.hp-btn`).focus(); } });
   const X = l => 20 + (l - 1) / 59 * 600;
-  function ruler(lit, color, at, stop, tip, ghost) {
+  function ruler(lit, color, at, stop, tip, ghost, isOld) {
     let s = `<line x1="20" y1="40" x2="620" y2="40" stroke="#302840" stroke-width="10" stroke-linecap="round"/>`;
     if (ghost) s += `<line x1="20" y1="40" x2="${X(at) - 24}" y2="40" stroke="${color}" stroke-width="3" stroke-dasharray="8 7" opacity=".7"/>`;
     else if (stop) s += `<line x1="20" y1="40" x2="${X(at)}" y2="40" stroke="${color}" stroke-width="10" stroke-linecap="round"/>` + (at < 60 ? `<line x1="${X(at) + 24}" y1="40" x2="620" y2="40" stroke="#5a5068" stroke-width="3" stroke-dasharray="8 7"/>` : ``);
@@ -141,7 +141,7 @@
     if (![1, 10, 20, 30, 40, 50, 60].includes(at)) s += `<text x="${X(at)}" y="84" fill="${color}" font-size="16" font-weight="800" text-anchor="middle" font-family="system-ui">${at}</text>`;
     const bw = Math.max(144, lit.length * 7.6 + 24), lx = Math.min(Math.max(X(at), bw / 2 + 4), 636 - bw / 2);
     s += `<rect x="${lx - bw / 2}" y="-2" width="${bw}" height="22" rx="6" fill="#0a0a12" stroke="${color}"/><text x="${lx}" y="13" fill="${color}" font-size="12" font-weight="800" text-anchor="middle" font-family="system-ui">${lit}</text>`;
-    const sl = stop ? S.old : S.nw, u = window.dlsArt ? (dlsArt(sl) || [])[0] : ``, cid = `c` + (stop ? `o` : `n`);
+    const od = isOld ?? stop, sl = od ? S.old : S.nw, u = window.dlsArt ? (dlsArt(sl) || [])[0] : ``, cid = `c` + (od ? `o` : `n`);
     s += `<g class="tipg" tabindex="0" data-tip="${encodeURIComponent(tip || ``)}"><defs><clipPath id="${cid}"><circle cx="${X(at)}" cy="40" r="18"/></clipPath></defs><circle cx="${X(at)}" cy="40" r="21" fill="#1e1e30" stroke="${color}" stroke-width="3"/>`
       + (u ? `<image href="${u}" x="${X(at) - 18}" y="22" width="36" height="36" preserveAspectRatio="xMidYMid slice" clip-path="url(#${cid})"/>` : `<text x="${X(at)}" y="45" fill="#a098b0" font-size="13" font-weight="800" text-anchor="middle">${(HEROQ[sl] || [`?`])[0].slice(0, 1)}</text>`) + `</g>`;
     return s;
@@ -159,6 +159,9 @@
     $(`r-new`).innerHTML = ruler(`${n[0].split(` `)[0]} · level ${L}`, `#00b4ff`, L, false, tipNew);
     const rec = $(`rec`);
     if (S.old === S.nw) { $(`r-old`).innerHTML = ruler(`pick another hero`, `#ff2d78`, 1, true, ``); rec.className = `rec keep`; rec.innerHTML = `<span class="big">🔁</span><div><b class="h">Pick two different heroes</b></div>`; }
+    // [CUTOFF 6] same rarity = same curve for now: no honest cut-off, say so instead of a fake stop level
+    else if (cn.base === c.base && cn.grow === c.grow) { $(`r-old`).innerHTML = ruler(`${o[0].split(` `)[0]} · same curve`, `#ff2d78`, Math.max(1, myLv(S.old) || L), false, `<b class="h" style="color:#ff2d78">Why no cut-off?</b>${row(`${o[0].split(` `)[0]}`, `${fmt(c.base)} +${c.grow}`, `#ff2d78`)}${row(`${n[0].split(` `)[0]}`, `${fmt(cn.base)} +${cn.grow}`, `#00b4ff`)}<div class="why">Both are ${ro}: same ATK at every level in the game's level table. The real gap is per-hero / season stats, not extracted yet.</div>`, false, true); rec.className = `rec keep`;
+      rec.innerHTML = `<span class="big">🟰</span><div><b class="h">No cut-off yet</b>${o[0]} and ${n[0]} are both ${ro}, so their level ATK is identical. The difference comes from per-hero and season stats, which aren't in yet. Decide by role and slot for now.</div>`; }
     else if (CURVE(S.nw).grow < c.grow) { $(`r-old`).innerHTML = ruler(`${o[0].split(` `)[0]} · keep going`, `#ff2d78`, 60, false, `<b class="h" style="color:#ff2d78">Why keep ${o[0]}?</b>${row(`${o[0].split(` `)[0]} grows`, `+${c.grow} / level`, `#ff2d78`)}${row(`${n[0].split(` `)[0]} grows`, `+${cn.grow} / level`, `#00b4ff`)}<div class="why">${o[0]} (${ro}) gains more ATK per level than ${n[0]} (${rn}). Levels on ${o[0]} are worth more.</div>`); rec.className = `rec keep`;
       rec.innerHTML = `<span class="big">⚠️</span><div><b class="h">Keep investing in ${o[0]}</b>${n[0]} grows slower per level, so it's not a replacement.</div>`; }
     else if (raw > 60) { const eq = Math.max(1, Math.floor(1 + (atk(S.old, 60) - cn.base) / cn.grow)), cur = myLv(S.old);
