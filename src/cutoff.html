@@ -47,6 +47,9 @@
   .rec .big { font-size: 2rem; line-height: 1; } .rec b.h { display: block; color: var(--good); font-size: 1.05rem; } .rec.keep { border-color: var(--warn); background: #211b0e; } .rec.keep b.h { color: var(--warn); }
   .rec .lvl { color: var(--old); font-weight: 800; }
   .legend { display: flex; flex-wrap: wrap; gap: 18px; font-size: .82rem; color: var(--muted); } .legend span { display: flex; align-items: center; gap: 6px; } .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .tipg { cursor: help; outline: none; } .tipg:hover circle, .tipg:focus circle { stroke-width: 5; }
+  #tip { position: fixed; z-index: 50; max-width: 340px; background: #111118; border: 1px solid #5a5068; border-radius: 10px; padding: 10px 12px; font-size: .85rem; line-height: 1.45; box-shadow: 0 12px 32px #000c; pointer-events: none; }
+  #tip b.h { display: block; font-size: .95rem; margin-bottom: 4px; } #tip .row { display: flex; justify-content: space-between; gap: 14px; font-family: var(--mono); font-size: .8rem; } #tip .why { color: var(--muted); margin-top: 6px; }
   .note { font-size: .8rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
 </style>
 </head>
@@ -127,7 +130,7 @@
     else if (e.key === `Enter` && L[act]) { e.preventDefault(); choose(open, L[act]); }
     else if (e.key === `Escape`) { const b = open; toggle(null, false); b.querySelector(`.hp-btn`).focus(); } });
   const X = l => 20 + (l - 1) / 59 * 600;
-  function ruler(lit, color, at, stop) {
+  function ruler(lit, color, at, stop, tip) {
     let s = `<line x1="20" y1="40" x2="620" y2="40" stroke="#302840" stroke-width="10" stroke-linecap="round"/>`;
     if (stop) s += `<line x1="20" y1="40" x2="${X(at)}" y2="40" stroke="${color}" stroke-width="10" stroke-linecap="round"/>` + (at < 60 ? `<line x1="${X(at) + 24}" y1="40" x2="620" y2="40" stroke="#5a5068" stroke-width="3" stroke-dasharray="8 7"/>` : ``);
     else s += `<line x1="20" y1="40" x2="${X(at)}" y2="40" stroke="${color}" stroke-width="10" stroke-linecap="round"/>`;
@@ -136,8 +139,8 @@
     const lx = Math.min(Math.max(X(at), 90), 550);
     s += `<rect x="${lx - 72}" y="-2" width="144" height="22" rx="6" fill="#0a0a12" stroke="${color}"/><text x="${lx}" y="13" fill="${color}" font-size="12" font-weight="800" text-anchor="middle" font-family="system-ui">${lit}</text>`;
     const sl = stop ? S.old : S.nw, u = window.dlsArt ? (dlsArt(sl) || [])[0] : ``, cid = `c` + (stop ? `o` : `n`);
-    s += `<defs><clipPath id="${cid}"><circle cx="${X(at)}" cy="40" r="18"/></clipPath></defs><circle cx="${X(at)}" cy="40" r="21" fill="#1e1e30" stroke="${color}" stroke-width="3"/>`
-      + (u ? `<image href="${u}" x="${X(at) - 18}" y="22" width="36" height="36" preserveAspectRatio="xMidYMid slice" clip-path="url(#${cid})"/>` : `<text x="${X(at)}" y="45" fill="#a098b0" font-size="13" font-weight="800" text-anchor="middle">${(HEROQ[sl] || [`?`])[0].slice(0, 1)}</text>`);
+    s += `<g class="tipg" tabindex="0" data-tip="${encodeURIComponent(tip || ``)}"><defs><clipPath id="${cid}"><circle cx="${X(at)}" cy="40" r="18"/></clipPath></defs><circle cx="${X(at)}" cy="40" r="21" fill="#1e1e30" stroke="${color}" stroke-width="3"/>`
+      + (u ? `<image href="${u}" x="${X(at) - 18}" y="22" width="36" height="36" preserveAspectRatio="xMidYMid slice" clip-path="url(#${cid})"/>` : `<text x="${X(at)}" y="45" fill="#a098b0" font-size="13" font-weight="800" text-anchor="middle">${(HEROQ[sl] || [`?`])[0].slice(0, 1)}</text>`) + `</g>`;
     return s;
   }
   function draw() {
@@ -146,20 +149,29 @@
     $(`p-old`).innerHTML = $(`t-old`).innerHTML = pic(S.old); $(`p-new`).innerHTML = $(`t-new`).innerHTML = pic(S.nw);
     $(`n-old`).textContent = $(`b-old`).textContent = o[0]; $(`n-new`).textContent = $(`b-new`).textContent = n[0];
     const need = atk(S.nw, L), c = CURVE(S.old), raw = Math.ceil((need - c.base) / c.grow) + 1, stop = Math.max(1, raw);
-    $(`r-new`).innerHTML = ruler(`${n[0].split(` `)[0]} · level ${L}`, `#00b4ff`, L, false);
+    const fmt = v => Math.round(v).toLocaleString(`en-US`), cn = CURVE(S.nw), rn = RQ[HEROQ[S.nw][1]][0], ro = RQ[HEROQ[S.old][1]][0];
+    const row = (k, v, col) => `<div class="row"><span>${k}</span><b style="color:${col}">${v}</b></div>`;
+    const tipNew = `<b class="h" style="color:#00b4ff">${n[0]} · level ${L}</b>${row(`ATK now`, fmt(need), `#00b4ff`)}${row(`Grows per level`, `+${cn.grow}`, `#00b4ff`)}<div class="why">${rn}: ${fmt(cn.base)} at level 1, +${cn.grow} ATK every level.</div>`;
+    $(`r-new`).innerHTML = ruler(`${n[0].split(` `)[0]} · level ${L}`, `#00b4ff`, L, false, tipNew);
     const rec = $(`rec`);
-    if (S.old === S.nw) { $(`r-old`).innerHTML = ruler(`pick another hero`, `#ff2d78`, 1, true); rec.className = `rec keep`; rec.innerHTML = `<span class="big">🔁</span><div><b class="h">Pick two different heroes</b></div>`; }
-    else if (CURVE(S.nw).grow < c.grow) { $(`r-old`).innerHTML = ruler(`${o[0].split(` `)[0]} · keep going`, `#ff2d78`, 60, false); rec.className = `rec keep`;
+    if (S.old === S.nw) { $(`r-old`).innerHTML = ruler(`pick another hero`, `#ff2d78`, 1, true, ``); rec.className = `rec keep`; rec.innerHTML = `<span class="big">🔁</span><div><b class="h">Pick two different heroes</b></div>`; }
+    else if (CURVE(S.nw).grow < c.grow) { $(`r-old`).innerHTML = ruler(`${o[0].split(` `)[0]} · keep going`, `#ff2d78`, 60, false, `<b class="h" style="color:#ff2d78">Why keep ${o[0]}?</b>${row(`${o[0].split(` `)[0]} grows`, `+${c.grow} / level`, `#ff2d78`)}${row(`${n[0].split(` `)[0]} grows`, `+${cn.grow} / level`, `#00b4ff`)}<div class="why">${o[0]} (${ro}) gains more ATK per level than ${n[0]} (${rn}). Levels on ${o[0]} are worth more.</div>`); rec.className = `rec keep`;
       rec.innerHTML = `<span class="big">⚠️</span><div><b class="h">Keep investing in ${o[0]}</b>${n[0]} grows slower per level, so it's not a replacement.</div>`; }
-    else if (raw > 60 || raw <= 1) { $(`r-old`).innerHTML = ruler(`${o[0].split(` `)[0]} · stop now`, `#ff2d78`, 1, true); rec.className = `rec`;
+    else if (raw > 60 || raw <= 1) { $(`r-old`).innerHTML = ruler(`${o[0].split(` `)[0]} · stop now`, `#ff2d78`, 1, true, `<b class="h" style="color:#ff2d78">Why stop ${o[0]} now?</b>${row(`${n[0].split(` `)[0]} L${L}`, fmt(need), `#00b4ff`)}${row(`${o[0].split(` `)[0]} at L60 (max)`, fmt(atk(S.old, 60)), `#ff2d78`)}<div class="why">${raw > 60 ? `Even maxed, ${o[0]} can't reach ${n[0]} at level ${L}. Every level on ${o[0]} is wasted.` : `${n[0]} already matches ${o[0]}: put the EXP into ${n[0]}.`}</div>`); rec.className = `rec`;
       rec.innerHTML = `<span class="big">✅</span><div><b class="h">Stop investing in ${o[0]} now</b>${raw > 60 ? `${n[0]} at level ${L} beats ${o[0]} even at level 60.` : `${n[0]} matches ${o[0]} from the start.`}</div>`; }
-    else { $(`r-old`).innerHTML = ruler(`${o[0].split(` `)[0]} · stop at ${stop}`, `#ff2d78`, stop, true); rec.className = `rec`;
+    else { $(`r-old`).innerHTML = ruler(`${o[0].split(` `)[0]} · stop at ${stop}`, `#ff2d78`, stop, true, `<b class="h" style="color:#ff2d78">Why stop ${o[0]} at level ${stop}?</b>${row(`${o[0].split(` `)[0]} L${stop}`, fmt(atk(S.old, stop)), `#ff2d78`)}${row(`${n[0].split(` `)[0]} L${L}`, fmt(need), `#00b4ff`)}${row(`ATK per level`, `+${c.grow} vs +${cn.grow}`, `#e8e0f0`)}<div class="why">At level ${stop}, ${o[0]} already matches ${n[0]} at level ${L}. Past that, each level gives ${o[0]} +${c.grow} ATK, while the same EXP gives ${n[0]} +${cn.grow}. Put it into ${n[0]}.</div>`); rec.className = `rec`;
       rec.innerHTML = `<span class="big">✅</span><div><b class="h">Recommendation</b>Stop investing in ${o[0]} at <span class="lvl">level ${stop}</span> and focus on ${n[0]} instead.</div>`; }
     $(`r-new`).setAttribute(`aria-label`, `${n[0]} at level ${L}`); $(`r-old`).setAttribute(`aria-label`, rec.textContent);
     save();
   }
   [`lv`, `lvn`].forEach(id => $(id).addEventListener(`input`, e => { S.lv = Math.max(1, Math.min(60, parseInt(e.target.value, 10) || 1)); draw(); }));
   $(`mine`).addEventListener(`change`, e => { S.mine = e.target.checked; fill(); draw(); });
+  const tip = document.createElement(`div`); tip.id = `tip`; tip.hidden = true; document.body.appendChild(tip);
+  const showTip = (g, x, y) => { const t = decodeURIComponent(g.dataset.tip || ``); if (!t) return; tip.innerHTML = t; tip.hidden = false;
+    const r = tip.getBoundingClientRect(); tip.style.left = Math.max(8, Math.min(innerWidth - r.width - 8, x + 14)) + `px`; tip.style.top = (y + r.height + 20 > innerHeight ? y - r.height - 14 : y + 18) + `px`; };
+  document.addEventListener(`mousemove`, e => { const g = e.target.closest && e.target.closest(`.tipg`); if (g) showTip(g, e.clientX, e.clientY); else tip.hidden = true; });
+  document.addEventListener(`focusin`, e => { const g = e.target.closest && e.target.closest(`.tipg`); if (g) { const r = g.getBoundingClientRect(); showTip(g, r.left + r.width / 2, r.bottom); } });
+  document.addEventListener(`focusout`, () => tip.hidden = true);
   if (!S.lv) S.lv = 20;
   fill(); draw();
 })();
