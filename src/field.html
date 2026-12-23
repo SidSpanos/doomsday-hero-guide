@@ -34,6 +34,18 @@
   .tp .h b { color: var(--text); font-family: system-ui; } .tp svg { display: block; width: 100%; height: 170px; }
   #tbig { position: fixed; inset: 0; z-index: 60; background: #000c; display: grid; place-items: center; } #tbig > div { width: min(1000px, 96vw); max-height: 94vh; overflow: auto; background: #111118; border: 1px solid #5a5068; border-radius: 10px; padding: 14px; display: grid; gap: 8px; }
   #tbig svg { width: 100%; height: auto; } #tbig ol { margin: 0; padding-left: 22px; columns: 2; font-size: .82rem; } #tbig ol small { color: var(--muted); } #tbig button { justify-self: end; background: #1e1e30; color: inherit; border: 1px solid #5a5068; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+  /* [FIELD 3] slot rulings */
+  .sl-card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 10px; } .sl-card h3 { margin: 0; font-size: 1rem; }
+  .sl-card.gar { border-left: 4px solid #ffb020; }
+  .law { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; } .law span { display: grid; gap: 2px; padding: 8px 10px; border-radius: 8px; font-weight: 800; background: var(--surface-2); }
+  .law small, .sh small { font-weight: 600; color: var(--muted); font-size: .72rem; } .law .no { border: 1px solid #ff6b4a; } .law .ok { border: 1px solid #3ddc84; }
+  .exc { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: .82rem; color: var(--muted); } .exc > span { display: flex; align-items: center; gap: 6px; }
+  .exc .sh { flex-direction: row; gap: 4px; } .exc .sh img { width: 26px; height: 26px; }
+  .row, .ln { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; } .ln { padding: 6px 0; border-top: 1px solid var(--line); }
+  .tr { font: 800 .7rem/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); width: 92px; }
+  .grp { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .arw { font-size: 1.5rem; color: #ffd23f; font-weight: 800; }
+  .sh { display: grid; justify-items: center; text-align: center; gap: 2px; max-width: 96px; font-size: .74rem; } .sh img { width: 52px; height: 52px; border-radius: 50%; background: #111; } .sh b { line-height: 1.15; }
+  .any { padding: 8px 10px; border: 1px dashed var(--line-2); border-radius: 8px; font-weight: 700; font-size: .82rem; } .wn { font-size: .8rem; color: #ffb020; }
 </style>
 </head>
 <body>
@@ -42,6 +54,28 @@
     <h1>Open Field</h1>
     <p class="muted">Pairs for the open map: hitting marches, rallies, chasing and holding ground. These are field picks, not Arena picks.</p>
   </header>
+  <!-- [FIELD 3 · 2026-12-23] Open-field slot rulings (Sid). These override every other open-field pair on the site. -->
+  <section id="slots">
+    <header><h2>👑 Who leads, who follows</h2><p class="muted">Open field only. <b>Slot 1</b> = leader, <b>Slot 2</b> = deputy. These rules beat every other pair list on the site.</p></header>
+    <div class="sl-card"><h3>🎨 What makes a true Slot 1 leader</h3>
+      <div class="law"><span class="no">🚫 🟡 No Yellow trees<small>Garrison · Siege · Gather · Zombie</small></span><span class="ok">✅ 🔴 Red tree<small>Leader, or the squad tree of its own troop</small></span><span class="ok">✅ 🔵 Blue tree<small>Skill, Field Battles, or Support on purpose</small></span></div>
+      <div class="exc"><span>⚠️ <span class="sh"><img src="heroes/1106/round.png" alt="" onerror="this.remove()"><b>Claude Le Blanc</b></span> his wolf rage nodes include Yellow</span><span>⚠️ <span class="sh"><img src="heroes/1102/round.png" alt="" onerror="this.remove()"><b>Ethan</b></span> takes only the 9% march speed node at the Yellow entrance</span></div></div>
+    <div class="sl-card"><h3>1️⃣ Slot 1 · leaders ✅</h3>
+      <div class="row"><span class="tr">🛡️ Infantry</span><span class="sh"><img src="heroes/1107/round.png" alt="" onerror="this.remove()"><b>Eileen Volt</b></span><span class="sh"><img src="heroes/1122/round.png" alt="" onerror="this.remove()"><b>Rozalia</b></span><span class="sh"><img src="heroes/1095/round.png" alt="" onerror="this.remove()"><b>Miyamoto Doichi</b></span><span class="sh"><img src="heroes/1101/round.png" alt="" onerror="this.remove()"><b>Bodala</b></span><span class="sh"><img src="heroes/1106/round.png" alt="" onerror="this.remove()"><b>Claude Le Blanc</b><small>🔋 rage/buff battery for a Slot 2 nuker</small></span></div>
+      <div class="row"><span class="tr">🏹 Ranged</span><span class="sh"><img src="heroes/1103/round.png" alt="" onerror="this.remove()"><b>Sophie</b><small>F2P</small></span><span class="sh"><img src="heroes/1117/round.png" alt="" onerror="this.remove()"><b>Charon</b><small>F2P</small></span><span class="sh"><img src="heroes/1102/round.png" alt="" onerror="this.remove()"><b>Ethan</b><small>endgame</small></span></div>
+      <div class="row"><span class="tr">🏍️ Rider</span><span class="sh"><img src="heroes/1204/round.png" alt="" onerror="this.remove()"><b>Eren Yeager</b></span></div></div>
+    <div class="sl-card"><h3>2️⃣ Slot 2 · deputies (Slot 1 ➜ Slot 2)</h3>
+      <div class="ln"><span class="grp"><span class="sh"><img src="heroes/1107/round.png" alt="" onerror="this.remove()"><b>Eileen Volt</b></span><span class="sh"><img src="heroes/1122/round.png" alt="" onerror="this.remove()"><b>Rozalia</b></span><span class="sh"><img src="heroes/1095/round.png" alt="" onerror="this.remove()"><b>Miyamoto Doichi</b></span><span class="sh"><img src="heroes/1101/round.png" alt="" onerror="this.remove()"><b>Bodala</b></span><span class="sh"><img src="heroes/1106/round.png" alt="" onerror="this.remove()"><b>Claude Le Blanc</b></span></span><span class="arw">➜</span><span class="grp"><span class="sh"><img src="heroes/1121/round.png" alt="" onerror="this.remove()"><b>Cassius</b></span><span class="sh"><img src="heroes/1109/round.png" alt="" onerror="this.remove()"><b>Boyd Warden</b></span></span></div>
+      <div class="ln"><span class="grp"><span class="any">✅ any Slot 1 leader</span></span><span class="arw">➜</span><span class="grp"><span class="sh"><img src="heroes/1116/round.png" alt="" onerror="this.remove()"><b>Sakura</b></span><span class="sh"><img src="heroes/1100/round.png" alt="" onerror="this.remove()"><b>Stella</b></span></span></div>
+      <div class="ln"><span class="grp"><span class="sh"><img src="heroes/1204/round.png" alt="" onerror="this.remove()"><b>Eren Yeager</b><small>or another clean Rider leader</small></span></span><span class="arw">➜</span><span class="grp"><span class="sh"><img src="heroes/1104/round.png" alt="" onerror="this.remove()"><b>Rubina</b></span></span></div>
+      <div class="ln"><span class="grp"><span class="sh"><img src="heroes/1102/round.png" alt="" onerror="this.remove()"><b>Ethan</b></span></span><span class="arw">➜</span><span class="grp"><span class="sh"><img src="heroes/1118/round.png" alt="" onerror="this.remove()"><b>Nova</b></span></span><span class="wn">⚠️ Nova leads only to ramp her 15% debuff to 30% fast</span></div>
+      <div class="ln"><span class="grp"><span class="any">a skill leader</span></span><span class="arw">➜</span><span class="grp"><span class="sh"><img src="heroes/1115/round.png" alt="" onerror="this.remove()"><b>Julien</b></span></span><span class="wn">⚠️ Julien leads only as a planned rage/buff battery</span></div></div>
+    <div class="sl-card"><h3>🏍️ Strongest open-field Rider lineup · no set slots</h3>
+      <div class="row"><span class="sh"><img src="heroes/1204/round.png" alt="" onerror="this.remove()"><b>Eren Yeager</b></span><span class="arw">+</span><span class="sh"><img src="heroes/1113/round.png" alt="" onerror="this.remove()"><b>Janet Light</b></span><span class="sh"><img src="heroes/1085/round.png" alt="" onerror="this.remove()"><b>Elena</b></span><span class="sh"><img src="heroes/1105/round.png" alt="" onerror="this.remove()"><b>Daryl</b></span><span class="sh"><img src="heroes/1098/round.png" alt="" onerror="this.remove()"><b>Felix</b></span></div>
+      <p class="muted" style="font-size:.85rem">Janet, Elena, Daryl and Felix have no slot of their own. Don't fix one.</p></div>
+    <div class="sl-card gar"><h3>🏰 Garrison exception</h3>
+      <div class="ln"><span class="grp"><span class="sh"><img src="heroes/1121/round.png" alt="" onerror="this.remove()"><b>Cassius</b></span></span><span class="arw">➜</span><span class="grp"><span class="sh"><img src="heroes/1109/round.png" alt="" onerror="this.remove()"><b>Boyd Warden</b></span></span><span class="wn">Cassius's 3rd bleed tick lands in his 8% skill damage window</span></div></div>
+  </section>
   <section>
     <header><h2>Field or Arena?</h2></header>
     <div class="vs">
@@ -58,10 +92,7 @@
 <script>
   /*__FIELDARENA__*/
   const PAIRS = [
-    [1099, `Chasey`, 1098, `Felix`, `Single-target damage`, `The classic. Hits one target hard and keeps healing, so it keeps going. Melts Ranged marches.`],
-    [1112, `Rick`, 1114, `Isabella`, `Nonstop attacks`, `Isabella fills Rick's rage fast, so his special attacks almost never stop. Her skill-damage boost hits most of his skills.`],
-    [1113, `Janet`, 1204, `Eren`, `Area damage`, `Eren hits groups, and every hit leaves Janet's Graffiti. The more enemies around, the faster it burns.`],
-    [1105, `Daryl`, 1106, `Claude`, `Tank + debuff`, `Tough support march. Daryl stays alive so Claude's weaken stays on the enemy, and it still threatens area damage.`]];
+    [1112, `Rick`, 1114, `Isabella`, `Nonstop attacks`, `Isabella fills Rick's rage fast, so his special attacks almost never stop. Her skill-damage boost hits most of his skills.`]];  // [FIELD 3] Chasey+Felix, Janet+Eren, Daryl+Claude removed: they break the slot rulings above
   // ARENA_PAIRS (build.py): {"a-b": [times seen, in top 10, days seen]} for every pair, either order; ARENA_DAYS = captured days
   const days = { length: typeof ARENA_DAYS === `number` ? ARENA_DAYS : 0 };
   const seen = (a, b) => { const r = (typeof ARENA_PAIRS === `object` && ARENA_PAIRS[Math.min(a, b) + `-` + Math.max(a, b)]) || [0, 0, 0]; return { n: r[0], t: r[1], d: r[2] }; };

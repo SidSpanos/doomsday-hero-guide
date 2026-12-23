@@ -152,9 +152,9 @@
         <div class="after"><b>Transcended</b>AoE on 4 targets + rage cut + 30% ATK · +30% Ranged Squad DEF in the field · +12% Ranged travel speed · bonus damage vs Silenced (Julia).</div></div></div>
       <div class="card" data-troop="Rider"><h3><span data-duo="Chasey"></span></h3>
         <div class="ba"><div class="before"><b>Before</b>Keep Awakened for Garrison, with strong Armaments.</div>
-        <div class="after"><b>Transcended</b>Field-viable open-field partner for Felix (or Bianca).</div></div></div>
+        <div class="after"><b>Transcended</b>Field-viable in the open field.</div></div></div>
       <div class="card" data-troop="Rider"><h3><span data-duo="Catherine Calamity|Cynthia Calamity"></span></h3>
-        <div class="ba"><div class="before"><b>Before</b>Not a priority. Build Felix + Elena or Mai + Bella first.</div>
+        <div class="ba"><div class="before"><b>Before</b>Not a priority. Build Mai + Bella first.</div>
         <div class="after"><b>With Skins</b>Fresh skill mechanics, big HP boost and heavy combined skill damage.</div></div></div>
       <div class="card"><h3><span data-duo="Norah"></span></h3>
         <div class="ba"><div class="before"><b>Before</b>Elite hero.</div>
@@ -168,8 +168,8 @@
     <div class="grid2">
       <div class="card"><h3 style="color:var(--gold);">Feed first: core field leaders</h3>
         <ol class="prio">
-          <li data-troop="Rider" data-name="Felix"><span><b data-hero-n>Felix</b> · core of three top Rider pairs</span></li>
-          <li data-troop="Rider" data-name="Elena"><span><b data-hero-n>Elena</b> · Felix's best partner</span></li>
+          <li data-troop="Rider" data-name="Felix"><span><b data-hero-n>Felix</b> · in Eren Yeager's open-field Rider lineup (no set slot)</span></li>
+          <li data-troop="Rider" data-name="Elena"><span><b data-hero-n>Elena</b> · in Eren Yeager's open-field Rider lineup (no set slot)</span></li>
           <li data-troop="Infantry" data-name="Marco & Eri"><span><b data-hero-n>Marco &amp; Eri</b> · Infantry anchor</span></li>
           <li data-troop="Infantry" data-name="Miyamoto Doichi"><span><b data-hero-n>Miyamoto Doichi</b> · only Infantry AoE</span></li>
           <li data-troop="Ranged" data-name="Lynne"><span><b data-hero-n>Lynne</b> · fast Ranged leader</span></li>
@@ -188,7 +188,7 @@
     <div class="grid2">
       <div class="card" data-troop="Rider"><h3><span class="tag t-warn">Must lead</span> <span data-lead="Mai Shiranui"></span></h3><p>Lead with Mai, Bella assists. Mai anchors the Rider talents and disengage speed.</p></div>
       <div class="card" data-troop="Ranged"><h3><span class="tag t-warn">Must lead</span> <span data-lead="Chun"></span></h3><p>Lead with Chun, Julia assists. Chun's skill damage drops considerably as Assistant.</p></div>
-      <div class="card" data-troop="Rider"><h3><span class="tag t-warn">Threshold</span> <span data-lead="Chasey"></span></h3><p>Field her with Felix only once Transcended; otherwise Garrison.</p></div>
+      <div class="card" data-troop="Rider"><h3><span class="tag t-warn">Threshold</span> <span data-lead="Chasey"></span></h3><p>Field her only once Transcended; otherwise Garrison.</p></div>
       <div class="card" data-troop="Infantry"><h3><span class="tag t-warn">Ramp-up</span> <span data-lead="Ammara"></span></h3><p>Needs ~20s in combat for full skills. 3rd Infantry march only, with Thunder Peterson or Tom.</p></div>
     </div>
   </section>
@@ -198,7 +198,7 @@
     <header><h2><span class="num">06</span>Example Whale Setup · three marches, no hero shared</h2><p class="sub">The top pair of each troop type fits together without reusing a hero. Keep each march single-type (Squad Rules).</p></header>
     <div class="setup">
       <div class="pair Infantry" data-troop="Infantry"><span class="role">March · Infantry</span><div class="duo" data-duo="Marco & Eri|Bianca Drake"></div><ul><li>Debuff anchor that holds the front</li></ul></div>
-      <div class="pair Rider" data-troop="Rider"><span class="role">March · Rider</span><div class="duo" data-duo="Felix|Elena"></div><ul><li>Basic-attack burst, hard to swarm</li></ul></div>
+      <div class="pair Rider" data-troop="Rider"><span class="role">March · Rider</span><div class="duo" data-duo="Eren Yeager|Rubina"></div><ul><li>Rubina behind a clean Rider leader (Open Field rules)</li></ul></div>
       <div class="pair Ranged" data-troop="Ranged"><span class="role">March · Ranged</span><div class="duo" data-duo="Bard (Transcended)|Julia"></div><ul><li>Silence combo, 4-target AoE</li></ul></div>
     </div>
     <p class="note">Field performance also scales with Armaments, Equipment parts and Vehicle upgrades. Use these pairs as the blueprint for where that spend goes.</p>
@@ -209,7 +209,7 @@
   const FILE = {
     'Marco & Eri': 'marco-eri', 'Bianca Drake': 'bianca-drake', 'Eddie': 'eddie', 'Miyamoto Doichi': 'miyamoto-doichi',
     'Raigoro': 'raigoro', 'Riven': 'riven', 'Ammara': 'ammara', 'Thunder Peterson': 'thunder-peterson', 'Tom': 'tom',
-    'Felix': 'felix', 'Elena': 'elena', 'Mai Shiranui': 'mai-shiranui', 'Bella': 'bella', 'Sven Schaefer': 'sven-schaefer',
+    'Felix': 'felix', 'Elena': 'elena', 'Eren Yeager': 'eren-yeager', 'Rubina': 'rubina', 'Mai Shiranui': 'mai-shiranui', 'Bella': 'bella', 'Sven Schaefer': 'sven-schaefer',
     'Chasey': 'chasey', 'Catherine Calamity': 'catherine-calamity', 'Cynthia Calamity': 'cynthia-calamity',
     'Bard (Transcended)': 'bard', 'Julia': 'julia', 'Lynne': 'lynne', 'Chun': 'chun', 'Norah': 'norah',
     'Peter Karelin': 'peter-karelin', 'Hank Jannowitz': 'hank-jannowitz', 'Martin': 'martin', 'Nakano Maaya': 'nakano-maaya',
@@ -232,11 +232,8 @@
       [`3rd march only`, [`Ammara`], [`Thunder Peterson`, `Tom`], [`Healing keeps the march alive through Ammara's ~20s ramp-up`]]
     ],
     Rider: [
-      [`Primary · field meta`, [`Felix`], [`Elena`], [`Felix: <b>64% counter-dmg cut</b>, +48% Rider Squad ATK`, `Elena: <b>+30% basic ATK</b>, +53% more above 50% rage; flank defence`]],
       [`Speed raid · "Ferrari"`, [`Mai Shiranui`], [`Bella`], [`<b>+90% Rider Squad ATK</b> combined`, `Bella: +30% out-of-battle travel speed`], true],
-      [`Counter-tank`, [`Felix`], [`Sven Schaefer`], [`Sven: +20% Rider ATK (~68% total), −20% counter damage, DEF`, `Frees Elena for another march`]],
       [`Skins required`, [`Catherine Calamity`], [`Cynthia Calamity`], [`Big HP boost and heavy combined skill damage, <b>only with their Skins</b>`]],
-      [`Transcended variant`, [`Felix`], [`Chasey`], [`<b>Only with Transcended Chasey</b>; otherwise she garrisons`]],
       [`Slow synergy`, [`Mai Shiranui`], [`Cynthia Calamity`], [`Both slow targets, boosting Mai's 2nd skill`], true]
     ],
     Ranged: [

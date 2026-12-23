@@ -1079,7 +1079,6 @@
             <ul class="synergy-list" style="margin-top: var(--space-sm);">
               <li><strong>Shiranui Mai must lead Bella:</strong> Put Shiranui Mai in the primary slot to anchor Rider talents and disengage speed.</li>
               <li><strong>Chun must lead Julia:</strong> Chun’s skill damage drops considerably when placed in the Assistant slot.</li>
-              <li><strong>Chasey threshold:</strong> Only run Chasey in the field with Felix if she is <em>Transcended</em>; otherwise keep her Awakened for Garrison with strong Armaments.</li>
             </ul>
           </div>
         </div>
@@ -1117,10 +1116,7 @@
             shuffle your Rider pairs without breaking core synergies:
           </p>
           <ul class="synergy-list">
-            <li><strong>Felix + Sven Schaefer:</strong> Sven adds +20% Rider Squad Attack (reaching ~68% total with Felix’s 48%), Squad Defense, general damage reduction, and -20% counter damage taken on top of Felix’s 64% counter reduction (44% base + 20% awakened).</li>
-            <li><strong>Elena + Chasey / Bianca Drake:</strong> Pairing Felix with Sven frees Elena to lead or pair with Transcended Chasey or Bianca Drake.</li>
             <li><strong>Shiranui Mai + Cynthia Calamity:</strong> Both heroes apply movement slows to enemy squads, directly amplifying Shiranui Mai’s 2nd skill damage.</li>
-            <li><strong>Bella + Elena / Chasey + Bianca:</strong> Reliable transitional pairings while finishing your primary awakenings.</li>
           </ul>
         </div>
       </div>
@@ -1384,20 +1380,6 @@
 
     const RIDER_PAIRS = [
       {
-        tier: `Meta #1 · Field`,
-        badgeClass: `badge-pink`,
-        cardCyan: false,
-        title: `Felix + Elena`,
-        heroA: { id: `felix`, name: `Felix`, code: `FX`, role: `Attack + Counter Cut` },
-        heroB: { id: `elena`, name: `Elena`, code: `EL`, role: `Rage Basic Burst` },
-        points: [
-          `Felix boosts attack damage and cuts counter damage taken (44% + 20% awakened = 64% total) while adding +48% Rider Squad Attack across skills.`,
-          `Elena adds up to +30% basic attack damage and an extra +53% when Rage exceeds 50%, stacking directly onto Felix’s basic attack buffs.`,
-          `When flanked, Elena gains strong defensive buffs that make the pair extremely hard to swarm.`
-        ],
-        fallback: `Alternative: Pair Felix with Transcended Chasey in the field (or keep Chasey Awakened for Garrison only), or swap Elena with Sven Schaefer.`
-      },
-      {
         tier: `Speed Raid · "Ferrari"`,
         badgeClass: `badge-cyan`,
         cardCyan: true,
@@ -1422,7 +1404,7 @@
           `Requires their dedicated Skins to unlock fresh skill mechanics and super buffs that restore them to top field viability.`,
           `Together they boost squad HP substantially while delivering heavy combined skill damage.`
         ],
-        fallback: `Without their Skins, prioritize Felix + Elena or Shiranui Mai + Bella first.`
+        fallback: `Without their Skins, prioritize Shiranui Mai + Bella first.`
       }
     ];
 
@@ -1513,25 +1495,6 @@
 
     const PLANNER_PAIR_RULES = [
       {
-        id: `felix_elena`,
-        troop: `Rider`,
-        heroes: [`felix`, `elena`],
-        leader: `Felix`,
-        assistant: `Elena`,
-        label: `Best Rider Field Pair`,
-        note: `Stacks basic attack damage (+30% / +53% over 50% rage) with 64% counter damage reduction and anti-swarm flank buffs.`
-      },
-      {
-        id: `felix_chasey`,
-        troop: `Rider`,
-        heroes: [`felix`, `chasey`],
-        requires: `transChasey`,
-        leader: `Felix`,
-        assistant: `Chasey (Transcended)`,
-        label: `Transcended Rider Variant`,
-        note: `Chasey’s Transcended stats make her field-viable beside Felix; without Transcendence, keep her Awakened in Garrison.`
-      },
-      {
         id: `mai_bella`,
         troop: `Rider`,
         heroes: [`mai`, `bella`],
@@ -1549,15 +1512,6 @@
         assistant: `Cynthia Calamity`,
         label: `Skin-Unlocked Rider Pair`,
         note: `With both Skins active, unlocks high HP, fresh skills, and heavy burst.`
-      },
-      {
-        id: `felix_sven`,
-        troop: `Rider`,
-        heroes: [`felix`, `sven`],
-        leader: `Felix`,
-        assistant: `Sven Schaefer`,
-        label: `Counter-Tank Rider Pair`,
-        note: `~68% Rider Attack plus Sven’s -20% counter damage reduction stacked onto Felix’s 64% counter cut.`
       },
       {
         id: `mai_cynthia`,
@@ -1840,28 +1794,26 @@
         type: `bar`,
         data: {
           labels: [
-            `Shiranui Mai + Bella`,
-            `Felix + Elena (>50% Rage)`,
-            `Felix + Sven Schaefer`
+            `Shiranui Mai + Bella`
           ],
           datasets: [
             {
               label: `Rider Squad Attack (%)`,
-              data: [90, 48, 68],
+              data: [90],
               backgroundColor: `color-mix(in srgb, ${data1} 28%, transparent)`,
               borderColor: data1,
               borderWidth: 1.5
             },
             {
               label: `Basic Attack Bonus (%)`,
-              data: [0, 83, 0],
+              data: [0],
               backgroundColor: `color-mix(in srgb, ${data2} 28%, transparent)`,
               borderColor: data2,
               borderWidth: 1.5
             },
             {
               label: `Counter DMG Reduction (%)`,
-              data: [0, 64, 84],
+              data: [0],
               backgroundColor: `color-mix(in srgb, ${data3} 28%, transparent)`,
               borderColor: data3,
               borderWidth: 1.5
@@ -2100,7 +2052,7 @@
             <strong style="color: var(--on-surface);">Incomplete Pairings</strong>
             <p style="font-size: 0.875rem; margin-top: var(--space-xs);">
               You selected valid core heroes, but none form a complete recommended duo yet.
-              Pair <strong>Felix</strong> with Elena or Sven, <strong>Marco &amp; Eri</strong> with Bianca or Eddie,
+              Pair <strong>Marco &amp; Eri</strong> with Bianca or Eddie,
               or <strong>Julia</strong> with Lynne or Chun.
             </p>
           </div>
