@@ -977,7 +977,7 @@
               Shards on low-impact starters delays your first Awakened meta pair by months.
             </p>
             <ul class="synergy-list">
-              <li><strong>Early &amp; Mid Game:</strong> Hoard Universal Legendary Shards for core field leaders like Felix, Elena, Marco &amp; Eri, Miyamoto Doichi, Lynne, or Julia.</li>
+              <li><strong>Early &amp; Mid Game:</strong> Hoard Universal Legendary Shards for core field leaders like Marco &amp; Eri, Miyamoto Doichi, Lynne, or Julia.</li>
               <li><strong>Police Station Rule:</strong> Any shard you earn from Advanced Search for the 8 heroes on the right is fine to apply — just never convert Universal Shards into them.</li>
               <li><strong>Unlock Gate Awareness:</strong> Hold off investing in niche endgame kits until you meet their gate (Transcendence for Chasey and Bard; Skins for the Calamity Sisters).</li>
             </ul>
@@ -1274,7 +1274,7 @@
           <ol>
             <li><b>Your heroes:</b> click a hero on the left to mark it owned. This is the same Owned list as the Roster tab and follows the active 👤 profile.</li>
             <li><b>Ready-to-deploy pairs:</b> the right panel lists every recommended leader + assistant pair from this page where you own <i>both</i> heroes.</li>
-            <li><b>Held by unlocks:</b> pairs you own that only work after an unlock (Calamity Skins, Transcended Chasey or Bard). Tick the unlock boxes once you have them.</li>
+            <li><b>Held by unlocks:</b> pairs you own that only work after an unlock (Calamity Skins or Transcended Bard). Tick the unlock boxes once you have them.</li>
             <li><b>Shard warnings:</b> owned "Police Station only" heroes are flagged so you don't spend Universal Shards on them.</li>
             <li><b>Next shard targets:</b> top-priority meta heroes you don't own yet: where your Universal Legendary Shards should go.</li>
           </ol>
@@ -1305,10 +1305,6 @@
             <label class="check-pill">
               <input type="checkbox" id="toggle-skins" onchange="toggleUnlockFlag('skins', this.checked)">
               Calamity Skins Unlocked
-            </label>
-            <label class="check-pill">
-              <input type="checkbox" id="toggle-trans-chasey" onchange="toggleUnlockFlag('transChasey', this.checked)">
-              Chasey Transcended
             </label>
             <label class="check-pill">
               <input type="checkbox" id="toggle-trans-bard" onchange="toggleUnlockFlag('transBard', this.checked)">
@@ -1355,14 +1351,14 @@
     ];
 
     const HERO_ROSTER = [
-      { id: `felix`, name: `Felix`, code: `FX`, troop: `rider`, role: `Core Rider`, priority: 1 },
-      { id: `elena`, name: `Elena`, code: `EL`, troop: `rider`, role: `Basic ATK / Anti-Swarm`, priority: 1 },
+      { id: `eren`, name: `Eren Yeager`, code: `EY`, troop: `rider`, role: `Slot 1 Rider leader`, priority: 1 },   // [P2W 2026-12-23] open-field slot rulings
+      { id: `rubina`, name: `Rubina`, code: `RB`, troop: `rider`, role: `Slot 2 · behind Eren`, priority: 2 },
+      { id: `felix`, name: `Felix`, code: `FX`, troop: `rider`, role: `Eren's Rider lineup (no slot)`, priority: 2 },
+      { id: `elena`, name: `Elena`, code: `EL`, troop: `rider`, role: `Eren's Rider lineup (no slot)`, priority: 2 },
       { id: `mai`, name: `Shiranui Mai`, code: `SM`, troop: `rider`, role: `Leader Lock`, priority: 2 },
       { id: `bella`, name: `Bella`, code: `BL`, troop: `rider`, role: `Speed Support`, priority: 2 },
       { id: `catherine`, name: `Catherine Calamity`, code: `CC`, troop: `rider`, role: `Skin Synergy`, priority: 3 },
       { id: `cynthia`, name: `Cynthia Calamity`, code: `CY`, troop: `rider`, role: `Skin / Slow`, priority: 3 },
-      { id: `sven`, name: `Sven Schaefer`, code: `SV`, troop: `rider`, role: `Counter Tank Flex`, priority: 3 },
-      { id: `chasey`, name: `Chasey`, code: `CS`, troop: `rider`, role: `Transcend / Garrison`, priority: 3 },
       { id: `marco`, name: `Marco & Eri`, code: `ME`, troop: `infantry`, role: `Meta Anchor`, priority: 1 },
       { id: `bianca`, name: `Bianca Drake`, code: `BD`, troop: `infantry`, role: `Buff / Debuff Flex`, priority: 1 },
       { id: `miyamoto`, name: `Miyamoto Doichi`, code: `MD`, troop: `infantry`, role: `AoE Infantry`, priority: 2 },
@@ -1494,6 +1490,15 @@
     ];
 
     const PLANNER_PAIR_RULES = [
+      {
+        id: `eren_rubina`,   // [P2W 2026-12-23] allowed by the open-field slot rulings
+        troop: `Rider`,
+        heroes: [`eren`, `rubina`],
+        leader: `Eren Yeager`,
+        assistant: `Rubina`,
+        label: `Slot Rules Rider Pair`,
+        note: `Eren is the Slot 1 Rider leader; Rubina sits behind a clean Rider leader (Open Field rules).`
+      },
       {
         id: `mai_bella`,
         troop: `Rider`,
@@ -2099,8 +2104,8 @@
     }
 
     function loadStarterPreset() {
-      if (!confirm(`The Beginner Preset marks Felix, Elena, Marco & Eri, Eddie, Lynne, Julia and Peter Karelin as owned, and un-marks the other heroes on this list, in your Owned heroes (shared with Roster). Continue?`)) return;
-      appState.selectedHeroes = [`felix`, `elena`, `marco`, `eddie`, `lynne`, `julia`, `peter`];
+      if (!confirm(`The Beginner Preset marks Marco & Eri, Eddie, Lynne, Julia and Peter Karelin as owned, and un-marks the other heroes on this list, in your Owned heroes (shared with Roster). Continue?`)) return;
+      appState.selectedHeroes = [`marco`, `eddie`, `lynne`, `julia`, `peter`];
       appState.unlocks = { skins: false, transChasey: false, transBard: false };
       syncUnlockCheckboxes();
       renderPlannerRoster();
