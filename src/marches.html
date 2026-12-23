@@ -203,6 +203,7 @@ function warnings() {
       if (economyHero(h)) out.push(`${h.name} is a gathering/economy hero but sits in battle March ${m.march}.`);
     }
     if (p && d && p.id !== d.id && COMBAT.has(p.squadType) && COMBAT.has(d.squadType) && p.squadType !== d.squadType) out.push(`March ${m.march} troop mismatch: a ${p.squadType} lead with a ${d.squadType} deputy.`);
+    if (p && d && window.dlsSlotRule) { const r = dlsSlotRule(p.gslug, d.gslug); if (r.v === 'bad') out.push(`March ${m.march}: ❌ ${p.name} + ${d.name} breaks the open-field slot rules (${r.why}).`); }   /* [MARCHES CHANGE 11] */
     if (high && m.troopTier === 'T3' && ((p && COMBAT.has(p.squadType)) || (d && COMBAT.has(d.squadType)))) out.push(`March ${m.march}: T3 troops may take heavy losses in field fights and lairs.`);
   }
   for (const [id, list] of seats) if (list.length > 1) out.push(`${BY.get(id)?.name || 'A hero'} is used twice: ${list.join(' and ')}.`);
@@ -222,9 +223,10 @@ function pairStrength(lead, deputy, p) {
     + (p ? (pairTrust(p) >= TRUST.verified ? 1.5 : pairTrust(p) >= TRUST.guide ? 1 : 0.3) : 0);
   return 1.25 * power(lead) + power(deputy) + proof;
 }
+const slotBad = (l, d) => window.dlsSlotRule && dlsSlotRule(l.gslug, d.gslug).v === 'bad';   /* [MARCHES CHANGE 11] open-field slot rulings: auto-fill never picks a pair that breaks them */
 function fillCandidates(pool) {
   const by = new Map(pool.map(h => [h.id, h])), best = new Map();
-  const add = c => { const k = [c.lead.id, c.deputy.id].sort().join(':'); const cur = best.get(k); if (!cur || c.score > cur.score) best.set(k, c); };
+  const add = c => { if (slotBad(c.lead, c.deputy)) return; const k = [c.lead.id, c.deputy.id].sort().join(':'); const cur = best.get(k); if (!cur || c.score > cur.score) best.set(k, c); };
   for (const p of DATA.pairs) { const lead = by.get(p.primaryHero), deputy = by.get(p.deputyHero); if (!lead || !deputy || lead.id === deputy.id || !troopsMatch(lead, deputy)) continue; add({ lead, deputy, pairing: p, score: pairStrength(lead, deputy, p) }); }
   for (const a of pool) for (const b of pool) { if (a.id === b.id || !troopsMatch(a, b)) continue; add({ lead: a, deputy: b, score: pairStrength(a, b) }); }
   return [...best.values()].sort((x, y) => y.score - x.score);
@@ -285,7 +287,8 @@ function render() {
       ? `<div class="seat"><span class="lab" style="color:${col}">${lab}</span><span class="who"><button type="button" class="pickpic" title="Change hero" onclick="openPick(${m.march}, '${key}')">${pic(h)}<i>⇄</i></button><span><b class="hlink" data-hero="${esc(h.gslug)}" title="Open ${esc(h.name)}'s page">${esc(h.name)}</b>${window.dlsUse ? dlsUse(h.name) : ''}<br><span class="muted small">${esc(h.squadType)} · Lv ${h.level} · ${h.stars}★</span></span></span></div>`
       : `<button type="button" class="seat" onclick="openPick(${m.march}, '${key}')"><span class="lab" style="color:${col}">${lab}</span><b>Select hero</b><span class="muted small">From your roster</span></button>`;
     const pairLine = p && d ? (() => { const kp = DATA.pairs.find(x => (x.primaryHero === p.id && x.deputyHero === d.id) || (x.primaryHero === d.id && x.deputyHero === p.id));
-      return `<div class="small">${kp ? `Known pair: <b>${esc(BY.get(kp.primaryHero).name)}</b> leads (${esc(kp.mode || '')}${kp.confidence === 'estimated' ? ', estimate' : kp.rating ? ', ' + esc(kp.rating) : ''}). ` : ''}${window.dlsPairBadges ? dlsPairBadges(p.name, d.name) : ''}</div>`; })() : '';
+      const sr = window.dlsSlotRule ? dlsSlotRule(p.gslug, d.gslug) : { v: '' }, srChip = sr.v ? `<div class="small" style="color:${sr.v === 'ok' ? 'var(--good)' : sr.v === 'warn' ? 'var(--warn)' : '#ff6b4a'}">${sr.v === 'ok' ? '✅' : sr.v === 'warn' ? '⚠️' : '❌'} Slot rules: ${esc(sr.why)}</div>` : '';   /* [MARCHES CHANGE 11] */
+      return srChip + `<div class="small">${kp ? `Known pair: <b>${esc(BY.get(kp.primaryHero).name)}</b> leads (${esc(kp.mode || '')}${kp.confidence === 'estimated' ? ', estimate' : kp.rating ? ', ' + esc(kp.rating) : ''}). ` : ''}${window.dlsPairBadges ? dlsPairBadges(p.name, d.name) : ''}</div>`; })() : '';
     return `<div class="card"><div class="row"><span class="num">0${m.march}</span><span><span class="caps">March ${m.march}</span><br><span class="muted small">${p ? esc(p.name) + (d ? ' + ' + esc(d.name) : '') : 'Choose a primary and deputy'}</span></span></div>
       <div class="grid2">${seatBtn('primaryHeroId', 'PRIMARY', 'var(--amber)', p)}${seatBtn('deputyHeroId', 'DEPUTY', 'var(--cyan)', d)}</div>${pairLine}
       <span class="caps">Troop tier</span><div class="row">${TROOP_TIERS.map(t => `<button type="button" class="chip ${m.troopTier === t ? 'on' : ''}" onclick="setTier(${m.march}, '${t}')">${t}</button>`).join('')}</div>

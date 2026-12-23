@@ -1747,11 +1747,12 @@
       invest([], new Set());
       return;
     }
-    const AP = activePairs(); ACTIVE = AP || PAIRS; ACTIVE_META = !!AP;
+    const slotBad = (L, A) => window.dlsSlotRule && dlsSlotRule(L, A).v === `bad`;   // [ROSTER CHANGE 64] open-field slot rulings: never suggest a pair that breaks them
+    const AP = activePairs(); ACTIVE = (AP || PAIRS).filter(p => !slotBad(p.a[0], p.b[0])); ACTIVE_META = !!AP;
     const bonus = p => (mainClass !== `any` && p.troop.toLowerCase() === mainClass) ? (ACTIVE_META ? 10 : 20) : 0;
     // with captures: every owned leader + assistant combination, scored by pairScore
     let CAND = ACTIVE;
-    if (ACTIVE_META) { const CX = scoreCtx(), own = [...owned]; CAND = []; own.forEach(L => own.forEach(A => { if (L !== A) CAND.push(asPair(pairScore(CX, L, A))); })); }
+    if (ACTIVE_META) { const CX = scoreCtx(), own = [...owned]; CAND = []; own.forEach(L => own.forEach(A => { if (L !== A && !slotBad(L, A)) CAND.push(asPair(pairScore(CX, L, A))); })); }
     const ranked = [...CAND].sort((x, y) => (y.score + bonus(y)) - (x.score + bonus(x)));
 
     // Greedy: best pairs first, never reuse a hero across marches
@@ -1759,7 +1760,7 @@
     for (const p of ranked) {
       const tmp = new Set(used);
       const L = pickOwned(p.a, tmp); if (!L) continue; tmp.add(L);
-      const A = pickOwned(p.b, tmp); if (!A) continue;
+      const A = pickOwned(p.b, tmp); if (!A || slotBad(L, A)) continue;
       if (p.req && !unlocks[p.req]) { held.push({ p, L, A }); continue; }
       if (marches.length < (ACTIVE_META ? 5 : 4)) { marches.push({ p, L, A }); used.add(L); used.add(A); }
     }
