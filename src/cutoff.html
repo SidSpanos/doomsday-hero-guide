@@ -163,6 +163,7 @@
     const fmt = v => Math.round(v).toLocaleString(`en-US`), rn = RQ[HEROQ[S.nw][1]][0], ro = RQ[HEROQ[S.old][1]][0];
     const fo = o[0].split(` `)[0], fn = n[0].split(` `)[0], curO = myLv(S.old), rec = $(`rec`);
     const row = (k, v, col) => `<div class="row"><span>${k}</span><b style="color:${col}">${v}</b></div>`;
+    const MIXED = false;   // trade-off result parked until A (strict) / B (majority) is chosen
     const real = HS(S.old) && HS(S.nw), K = real ? [`dmg`, `def`, `hp`] : [`dmg`];
     const lvFor = (sl, k, v) => { for (let l = 1; l <= 60; l++) if (val(sl, k, l) >= v) return l; return 61; };
     const cutK = {}, eqK = {}; K.forEach(k => { cutK[k] = lvFor(S.old, k, val(S.nw, k, L)); eqK[k] = Math.min(60, lvFor(S.nw, k, val(S.old, k, 60))); });
@@ -183,6 +184,13 @@
     if (S.old === S.nw) { $(`r-old`).innerHTML = ruler(`pick another hero`, `#ff2d78`, 1, true, ``); rec.className = `rec keep`; rec.innerHTML = `<span class="big">🔁</span><div><b class="h">Pick two different heroes</b></div>`; }
     else if (oldBetter) { $(`r-old`).innerHTML = ruler(`${fo} · keep going`, `#ff2d78`, 60, false, `<b class="h" style="color:#ff2d78">Why keep ${o[0]}?</b>${vs(60)}<div class="why">At level 60, ${o[0]} beats ${n[0]} on ${word}.</div>`); rec.className = `rec keep`;
       rec.innerHTML = `<span class="big">⚠️</span><div><b class="h">No cut-off: ${o[0]} is the stronger hero</b>At level 60, ${fo} beats ${fn} on ${word}. ${n[0]} is not an upgrade, so keep investing in ${fo}.</div>`; }
+    // [CUTOFF 11] mixed: the old hero still wins a stat at the same level -> not a straight upgrade, no single cut-off
+    else if (MIXED && K.some(k => val(S.old, k, L) > val(S.nw, k, L))) { const at = curO || L;
+      const win = K.filter(k => val(S.nw, k, L) > val(S.old, k, L)), lose = K.filter(k => val(S.old, k, L) > val(S.nw, k, L)), even = K.filter(k => val(S.old, k, L) === val(S.nw, k, L));
+      const pc = (a, b) => Math.round((a - b) / b * 100), lst = (ks, a, b) => ks.map(k => `${SN[k]} +${pc(val(a, k, L), val(b, k, L))}%`).join(`, `);
+      $(`r-old`).innerHTML = ruler(`⚖️ ${fo} · trade-off`, `#ff2d78`, at, false, `<b class="h" style="color:#ff2d78">Why no cut-off?</b>${vs(L)}<div class="why">Each hero wins a different stat, so ${n[0]} doesn't replace ${o[0]} on stats alone.</div>`, false, true);
+      rec.className = `rec keep`;
+      rec.innerHTML = `<span class="big">⚖️</span><div><b class="h">Not a straight upgrade</b>${fn} wins <b>${lst(win, S.nw, S.old)}</b>; ${fo} wins <b>${lst(lose, S.old, S.nw)}</b>${even.length ? `; ${even.map(k => SN[k]).join(`, `)} even` : ``}. ${K.every(k => { const sg = Math.sign(val(S.nw, k, L) - val(S.old, k, L)); for (let l = 1; l <= 60; l++) if (Math.sign(val(S.nw, k, l) - val(S.old, k, l)) !== sg) return false; return true; }) ? `Same at every level, so` : `So`} there's no single cut-off: it depends on what you use ${fo} for.</div>`; }
     else if (cut > 60) {
       $(`r-new`).innerHTML = ruler(`${fn} L${eq} = ${fo} maxed`, `#00b4ff`, eq, false, `<b class="h" style="color:#00b4ff">${n[0]} · level ${eq}</b>${statRows(60, eq, `#00b4ff`)}<div class="why">${n[0]} only needs about level ${eq} to match ${o[0]} at level 60.</div>`)
         + `<g><path d="M${X(L)} 24 l7 9 -7 9 -7 -9z" fill="#0a0a12" stroke="#00b4ff" stroke-width="2"/><text x="${X(L)}" y="100" fill="#00b4ff" font-size="11" font-weight="700" text-anchor="middle" font-family="system-ui">now L${L}</text></g>`;
@@ -190,8 +198,10 @@
       rec.className = `rec`; rec.innerHTML = `<span class="big">✂️</span><div><b class="h">Cut-off: ${o[0]}, minimum only</b>${n[0]} is far stronger: even maxed at 60, ${fo} only equals ${fn} at about <span class="lvl">level ${eq}</span>, and ${fn} gets to level ${L} fast. Train ${fo} only as much as you need until ${fn} arrives; every extra level is EXP lost to the weaker hero.${curO ? `<div class="over ok">${fo} is at level ${curO}.</div>` : ``}</div>`; }
     else if (cut <= 1) { $(`r-old`).innerHTML = ruler(`✂️ ${fo} cut-off now`, `#ff2d78`, 1, true, `<b class="h" style="color:#ff2d78">Why cut ${o[0]} now?</b>${vs(L)}<div class="why">${n[0]} at level ${L} is already ahead of ${o[0]} at every level.</div>`) + you(1); rec.className = `rec`;
       rec.innerHTML = head(1, `${n[0]} at level ${L} is stronger than ${fo} at any level, so any EXP on ${fo} is spent on the weaker hero.`); }
-    else { $(`r-old`).innerHTML = ruler(`✂️ ${fo} cut-off L${cut}`, `#ff2d78`, cut, true, `<b class="h" style="color:#ff2d78">Why cut ${o[0]} at level ${cut}?</b>${vs(cut)}<div class="gap">${fo} needs <b>+${cut - L} levels</b> just to keep up with ${fn}</div><div class="why">${fn} is stronger at every level. Past level ${cut}, EXP on ${fo} only raises the weaker hero.</div>`) + you(cut); rec.className = `rec`;
-      rec.innerHTML = head(cut, `${n[0]} is the hero you're moving to. ${fn} is stronger at every level: ${fo} needs <b>${cut - L} more levels</b> than ${fn} just to keep up (level ${cut} vs ${L})${real ? `; per stat below` : ``}. Use ${fo} until ${fn} arrives, but every ${fo} level past ${cut} is EXP spent on the hero you're replacing.`, real ? cutK : null); }
+    else { $(`r-old`).innerHTML = ruler(`✂️ ${fo} cut-off L${cut}`, `#ff2d78`, cut, true, `<b class="h" style="color:#ff2d78">Why cut ${o[0]} at level ${cut}?</b>${vs(cut)}<div class="gap">${fn} matches ${fo} <b>${cut - L} levels earlier</b></div><div class="why">${fn} at level ${L} already matches ${fo} at level ${cut}. Past level ${cut}, EXP on ${fo} only raises the weaker hero.</div>`) + you(cut); rec.className = `rec`;
+      const minP = Math.min(...K.map(k => Math.round((val(S.nw, k, L) - val(S.old, k, L)) / val(S.old, k, L) * 100))), allSame = K.every(k => Math.round((val(S.nw, k, L) - val(S.old, k, L)) / val(S.old, k, L) * 100) === minP);
+      // [CUTOFF 12] told from the replacement's side: how much better, and how many levels earlier it matches
+      rec.innerHTML = head(cut, `${minP > 0 ? `${fn} outperforms ${fo} by ${allSame ? `` : `at least `}<b>${minP}%</b> at the same level. ` : ``}${fn} at level ${L} already matches ${fo} at level ${cut}: <b>${cut - L} levels earlier</b>. Train ${fo} until ${fn} arrives, then stop at level ${cut}.`, real ? cutK : null); }
     $(`r-new`).setAttribute(`aria-label`, `${n[0]} at level ${L}`); $(`r-old`).setAttribute(`aria-label`, rec.textContent);
     save();
   }
