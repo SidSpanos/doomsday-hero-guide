@@ -56,6 +56,7 @@
 #tip .vs-h{margin:8px 0 3px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#a098b0}#tip table.vs{border-collapse:collapse;width:100%;font-size:12px}#tip .vs td,#tip .vs th{padding:2px 6px;text-align:right;white-space:nowrap}#tip .vs td:first-child{text-align:left;color:#a098b0}#tip .vs th{font-size:11px}#tip .vs .up{color:#00b4ff;font-weight:800}#tip .vs .dn{color:#ff2d78;font-weight:800}
 #tip .gap{margin-top:8px;padding:5px 8px;border-radius:6px;background:#1e1e30;color:#ffb020;font-size:12px}
 #r-new{cursor:ew-resize;touch-action:none;user-select:none}#r-new.dragging{cursor:grabbing}#r-new:focus-visible{outline:2px solid #00b4ff;outline-offset:2px;border-radius:8px}
+.rec .go{margin-top:6px;padding:6px 10px;border-radius:6px;background:rgba(0,180,255,.1);border:1px solid #00b4ff;color:#e8e0f0}.rec .go b{color:#00b4ff}
 </style>
 </head>
 <body>
@@ -201,7 +202,7 @@
     else { $(`r-old`).innerHTML = ruler(`✂️ ${fo} cut-off L${cut}`, `#ff2d78`, cut, true, `<b class="h" style="color:#ff2d78">Why cut ${o[0]} at level ${cut}?</b>${vs(cut)}<div class="gap">${fn} matches ${fo} <b>${cut - L} levels earlier</b></div><div class="why">${fn} at level ${L} already matches ${fo} at level ${cut}. Past level ${cut}, EXP on ${fo} only raises the weaker hero.</div>`) + you(cut); rec.className = `rec`;
       const minP = Math.min(...K.map(k => Math.round((val(S.nw, k, L) - val(S.old, k, L)) / val(S.old, k, L) * 100))), allSame = K.every(k => Math.round((val(S.nw, k, L) - val(S.old, k, L)) / val(S.old, k, L) * 100) === minP);
       // [CUTOFF 12] told from the replacement's side: how much better, and how many levels earlier it matches
-      rec.innerHTML = head(cut, `${minP > 0 ? `${fn} outperforms ${fo} by ${allSame ? `` : `at least `}<b>${minP}%</b> at the same level. ` : ``}${fn} at level ${L} already matches ${fo} at level ${cut}: <b>${cut - L} levels earlier</b>. Train ${fo} until ${fn} arrives, then stop at level ${cut}.`, real ? cutK : null); }
+      rec.innerHTML = head(cut, `${minP > 0 ? `${fn} outperforms ${fo} by ${allSame ? `` : `at least `}<b>${minP}%</b> at the same level. ` : ``}${fn} at level ${L} already matches ${fo} at level ${cut}: <b>${cut - L} levels earlier</b>.<div class="go">▶ Start training <b>${fn}</b> before ${fo} reaches <b>level ${cut}</b>. After that, every level ${fn} gains puts ${fn} further ahead.</div>`, real ? cutK : null); }
     $(`r-new`).setAttribute(`aria-label`, `${n[0]} at level ${L}`); $(`r-old`).setAttribute(`aria-label`, rec.textContent);
     save();
   }
