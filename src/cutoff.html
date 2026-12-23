@@ -80,7 +80,7 @@
     <div class="legend"><span><i class="dot" style="background:var(--new)"></i>Replacement at its current level</span><span><i class="dot" style="background:var(--old)"></i>Current hero's stop point</span><span><i style="width:22px;border-top:2px dashed #5a5068"></i>No longer worth investing</span></div>
   </section>
 
-  <p class="note">Numbers: the game's hero level table (hero ATK by rarity: Common 750 +50/level · Uncommon 1,200 +80 · Elite 1,800 +120 · Legendary 3,000 +200). Heroes of the same rarity share one curve for now; per-hero and per-season numbers will replace it when they're extracted. Pending testing, research &amp; player input.</p>
+  <p class="note">Levels: the replacement starts at <b>your reported level</b> (set in Hero Compare / Lineup Builder); if you haven't reported one, at <b>40</b>, since any hero gets there fast. Numbers: the game's hero level table (hero ATK by rarity: Common 750 +50/level · Uncommon 1,200 +80 · Elite 1,800 +120 · Legendary 3,000 +200). Heroes of the same rarity share one curve for now; per-hero and per-season numbers will replace it when they're extracted. Pending testing, research &amp; player input.</p>
 </div>
 <script>/*__HEROQ__*/</script>
 <script>
@@ -94,6 +94,8 @@
   let owned = new Set(); try { owned = new Set(JSON.parse(localStorage.getItem(`dls-owned`) || `[]`)); } catch (e) {}
   let LV = {}; try { LV = JSON.parse(localStorage.getItem(`dls-hero-levels`) || `{}`) || {}; } catch (e) {}
   let S = {}; try { S = JSON.parse(localStorage.getItem(`dls-cutoff`) || `{}`) || {}; } catch (e) {}
+  const myLv = sl => { const m = LV[sl]; return m && +m.level ? Math.max(1, Math.min(60, +m.level)) : 0; };   // [CUTOFF 4] your reported level (Compare / Lineup Builder)
+  const startLv = sl => myLv(sl) || 40;   // not reported: 40, any hero gets there fast
   const save = () => { try { localStorage.setItem(`dls-cutoff`, JSON.stringify(S)); } catch (e) {} };
   const ALL = Object.keys(HEROQ).sort((a, b) => HEROQ[b][1] - HEROQ[a][1] || HEROQ[a][0].localeCompare(HEROQ[b][0]));
   if (S.mine === undefined) S.mine = owned.size > 1;
@@ -119,7 +121,7 @@
     box.classList.add(`open`); box.querySelector(`.hp-pop`).hidden = false; box.querySelector(`.hp-btn`).setAttribute(`aria-expanded`, `true`);
     const inp = box.querySelector(`input`); inp.value = ``; act = 0; paint(box); inp.focus();
   }
-  function choose(box, sl) { if (box.dataset.hp === `old`) S.old = sl; else { S.nw = sl; const m = LV[sl]; if (m && m.level) S.lv = m.level; } toggle(box, false); draw(); box.querySelector(`.hp-btn`).focus(); }
+  function choose(box, sl) { if (box.dataset.hp === `old`) S.old = sl; else { S.nw = sl; S.lv = startLv(sl); } toggle(box, false); draw(); box.querySelector(`.hp-btn`).focus(); }
   document.addEventListener(`click`, e => { const b = e.target.closest(`.hp-btn`); if (b) { const box = b.closest(`.hp`); toggle(box, open !== box); return; }
     const it = e.target.closest(`[data-pick]`); if (it) { choose(it.closest(`.hp`), it.dataset.pick); return; }
     if (open && !e.target.closest(`.hp`)) toggle(null, false); });
@@ -130,9 +132,10 @@
     else if (e.key === `Enter` && L[act]) { e.preventDefault(); choose(open, L[act]); }
     else if (e.key === `Escape`) { const b = open; toggle(null, false); b.querySelector(`.hp-btn`).focus(); } });
   const X = l => 20 + (l - 1) / 59 * 600;
-  function ruler(lit, color, at, stop, tip) {
+  function ruler(lit, color, at, stop, tip, ghost) {
     let s = `<line x1="20" y1="40" x2="620" y2="40" stroke="#302840" stroke-width="10" stroke-linecap="round"/>`;
-    if (stop) s += `<line x1="20" y1="40" x2="${X(at)}" y2="40" stroke="${color}" stroke-width="10" stroke-linecap="round"/>` + (at < 60 ? `<line x1="${X(at) + 24}" y1="40" x2="620" y2="40" stroke="#5a5068" stroke-width="3" stroke-dasharray="8 7"/>` : ``);
+    if (ghost) s += `<line x1="20" y1="40" x2="${X(at) - 24}" y2="40" stroke="${color}" stroke-width="3" stroke-dasharray="8 7" opacity=".7"/>`;
+    else if (stop) s += `<line x1="20" y1="40" x2="${X(at)}" y2="40" stroke="${color}" stroke-width="10" stroke-linecap="round"/>` + (at < 60 ? `<line x1="${X(at) + 24}" y1="40" x2="620" y2="40" stroke="#5a5068" stroke-width="3" stroke-dasharray="8 7"/>` : ``);
     else s += `<line x1="20" y1="40" x2="${X(at)}" y2="40" stroke="${color}" stroke-width="10" stroke-linecap="round"/>`;
     [1, 10, 20, 30, 40, 50, 60].forEach(t => s += `<line x1="${X(t)}" y1="56" x2="${X(t)}" y2="64" stroke="#5a5068" stroke-width="1.5"/><text x="${X(t)}" y="82" fill="${t === at ? color : `#a098b0`}" font-size="13" font-weight="${t === at ? 800 : 600}" text-anchor="middle" font-family="system-ui">${t}</text>`);
     if (![1, 10, 20, 30, 40, 50, 60].includes(at)) s += `<text x="${X(at)}" y="84" fill="${color}" font-size="16" font-weight="800" text-anchor="middle" font-family="system-ui">${at}</text>`;
@@ -144,8 +147,9 @@
     return s;
   }
   function draw() {
-    const L = Math.max(1, Math.min(60, S.lv || 20)), o = HEROQ[S.old], n = HEROQ[S.nw];
-    $(`lv`).value = $(`lvn`).value = L; $(`lv-l`).textContent = `${n[0]}'s current level`;
+    if (!S.lv) S.lv = startLv(S.nw);
+    const L = Math.max(1, Math.min(60, S.lv)), o = HEROQ[S.old], n = HEROQ[S.nw];
+    $(`lv`).value = $(`lvn`).value = L; $(`lv-l`).textContent = `${n[0]}'s level · ${myLv(S.nw) === L ? `your level` : myLv(S.nw) ? `your level is ${myLv(S.nw)}` : `not reported, 40 by default`}`;
     $(`p-old`).innerHTML = $(`t-old`).innerHTML = pic(S.old); $(`p-new`).innerHTML = $(`t-new`).innerHTML = pic(S.nw);
     $(`n-old`).textContent = $(`b-old`).textContent = o[0]; $(`n-new`).textContent = $(`b-new`).textContent = n[0];
     const need = atk(S.nw, L), c = CURVE(S.old), raw = Math.ceil((need - c.base) / c.grow) + 1, stop = Math.max(1, raw);
@@ -157,8 +161,11 @@
     if (S.old === S.nw) { $(`r-old`).innerHTML = ruler(`pick another hero`, `#ff2d78`, 1, true, ``); rec.className = `rec keep`; rec.innerHTML = `<span class="big">🔁</span><div><b class="h">Pick two different heroes</b></div>`; }
     else if (CURVE(S.nw).grow < c.grow) { $(`r-old`).innerHTML = ruler(`${o[0].split(` `)[0]} · keep going`, `#ff2d78`, 60, false, `<b class="h" style="color:#ff2d78">Why keep ${o[0]}?</b>${row(`${o[0].split(` `)[0]} grows`, `+${c.grow} / level`, `#ff2d78`)}${row(`${n[0].split(` `)[0]} grows`, `+${cn.grow} / level`, `#00b4ff`)}<div class="why">${o[0]} (${ro}) gains more ATK per level than ${n[0]} (${rn}). Levels on ${o[0]} are worth more.</div>`); rec.className = `rec keep`;
       rec.innerHTML = `<span class="big">⚠️</span><div><b class="h">Keep investing in ${o[0]}</b>${n[0]} grows slower per level, so it's not a replacement.</div>`; }
-    else if (raw > 60 || raw <= 1) { $(`r-old`).innerHTML = ruler(`${o[0].split(` `)[0]} · stop now`, `#ff2d78`, 1, true, `<b class="h" style="color:#ff2d78">Why stop ${o[0]} now?</b>${row(`${n[0].split(` `)[0]} L${L}`, fmt(need), `#00b4ff`)}${row(`${o[0].split(` `)[0]} at L60 (max)`, fmt(atk(S.old, 60)), `#ff2d78`)}<div class="why">${raw > 60 ? `Even maxed, ${o[0]} can't reach ${n[0]} at level ${L}. Every level on ${o[0]} is wasted.` : `${n[0]} already matches ${o[0]}: put the EXP into ${n[0]}.`}</div>`); rec.className = `rec`;
-      rec.innerHTML = `<span class="big">✅</span><div><b class="h">Stop investing in ${o[0]} now</b>${raw > 60 ? `${n[0]} at level ${L} beats ${o[0]} even at level 60.` : `${n[0]} matches ${o[0]} from the start.`}</div>`; }
+    else if (raw > 60) { const eq = Math.max(1, Math.floor(1 + (atk(S.old, 60) - cn.base) / cn.grow)), cur = myLv(S.old);
+      $(`r-old`).innerHTML = ruler(`${o[0].split(` `)[0]} maxed = ${n[0].split(` `)[0]} L${eq}`, `#ff2d78`, 60, true, `<b class="h" style="color:#ff2d78">Why not push ${o[0]}?</b>${row(`${o[0].split(` `)[0]} at L60 (max)`, fmt(atk(S.old, 60)), `#ff2d78`)}${row(`${n[0].split(` `)[0]} L${eq}`, fmt(atk(S.nw, eq)), `#00b4ff`)}${row(`${n[0].split(` `)[0]} L${L}`, fmt(need), `#00b4ff`)}<div class="why">Even maxed, ${o[0]} only matches ${n[0]} at level ${eq}, and ${n[0]} reaches level ${L} quickly once you have him. Level ${o[0]} only as far as you need until ${n[0]} arrives.</div>`, true);
+      rec.className = `rec`; rec.innerHTML = `<span class="big">✅</span><div><b class="h">Level ${o[0]} only as far as you need</b>Maxed at 60, ${o[0]} only matches ${n[0]} at <span class="lvl">level ${eq}</span>${cur ? ` (you have ${o[0]} at level ${cur})` : ``}. Once ${n[0]} arrives, save the EXP for him: he gets to level ${L} fast.</div>`; }
+    else if (raw <= 1) { $(`r-old`).innerHTML = ruler(`${o[0].split(` `)[0]} · stop now`, `#ff2d78`, 1, true, `<b class="h" style="color:#ff2d78">Why stop ${o[0]} now?</b><div class="why">${n[0]} already matches ${o[0]} from the start: put the EXP into ${n[0]}.</div>`); rec.className = `rec`;
+      rec.innerHTML = `<span class="big">✅</span><div><b class="h">Stop investing in ${o[0]} now</b>${n[0]} matches ${o[0]} from the start.</div>`; }
     else { $(`r-old`).innerHTML = ruler(`${o[0].split(` `)[0]} · stop at ${stop}`, `#ff2d78`, stop, true, `<b class="h" style="color:#ff2d78">Why stop ${o[0]} at level ${stop}?</b>${row(`${o[0].split(` `)[0]} L${stop}`, fmt(atk(S.old, stop)), `#ff2d78`)}${row(`${n[0].split(` `)[0]} L${L}`, fmt(need), `#00b4ff`)}${row(`ATK per level`, `+${c.grow} vs +${cn.grow}`, `#e8e0f0`)}<div class="why">At level ${stop}, ${o[0]} already matches ${n[0]} at level ${L}. Past that, each level gives ${o[0]} +${c.grow} ATK, while the same EXP gives ${n[0]} +${cn.grow}. Put it into ${n[0]}.</div>`); rec.className = `rec`;
       rec.innerHTML = `<span class="big">✅</span><div><b class="h">Recommendation</b>Stop investing in ${o[0]} at <span class="lvl">level ${stop}</span> and focus on ${n[0]} instead.</div>`; }
     $(`r-new`).setAttribute(`aria-label`, `${n[0]} at level ${L}`); $(`r-old`).setAttribute(`aria-label`, rec.textContent);
@@ -172,7 +179,7 @@
   document.addEventListener(`mousemove`, e => { const g = e.target.closest && e.target.closest(`.tipg`); if (g) showTip(g, e.clientX, e.clientY); else tip.hidden = true; });
   document.addEventListener(`focusin`, e => { const g = e.target.closest && e.target.closest(`.tipg`); if (g) { const r = g.getBoundingClientRect(); showTip(g, r.left + r.width / 2, r.bottom); } });
   document.addEventListener(`focusout`, () => tip.hidden = true);
-  if (!S.lv) S.lv = 20;
+  S.lv = 0;   // always start from your reported level (or 40)
   fill(); draw();
 })();
 </script>
