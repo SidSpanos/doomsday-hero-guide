@@ -307,16 +307,16 @@ const PICKS = [
   ['victor', 'thunder', '🛡 Guide · Garrison', 'Victor leads mixed troops (e.g. 99% Infantry + 1 Rider) for his +20% ATK; Thunder Peterson adds Infantry HP/DEF and garrison DMG cuts. Ethan, Nova, Rick Light or Chasey also fit as deputy. Talents: Garrison tree defense nodes, then Leader tree Raging Will and All Out Counter.', 'Legacy hero: 680 fragments to awaken. Don\'t spend new fragments on him.', 'garrison'],
   ['master-jin', 'bard', '⚔ Guide · Rally', 'Master Jin\'s ATK/DEF burst, rage per basic attack and rally capacity with ranged support. Talents: Leader tree to Inspirit, then Surging Rage, skill-DMG cuts and healing in Support.', 'Fell off the meta (VIP 15). Ranged rally setups like Bard + Julia now do the job.', 'rally'],
   ['master-jin', 'julia', '⚔ Guide · Rally', 'Same Jin rally lead with Julia as the ranged deputy.', 'Fell off the meta (VIP 15).', 'rally'],
-  ['isabella-vincens', 'claude-le-blanc', '🤝 Guide · Team fight', 'Isabella leads (her awakened skill only works as Leader), Claude adds ally buffs and heavy enemy debuffs. Talents: Cooperation tree to Call to Arms first, then rage.', '', 'team'],
 ];
 $('guidepicks').innerHTML = `<h3 style="color:var(--muted)">📺 The guide's combos</h3>` + PICKS.map(p => pairBox([p], p[5])).join('');
 
 /* ---------- bM Tactics Infantry field-battle pairs ---------- */
 const INF = [   // [LEADERS 2026-12-23] pairs that break the open-field slot rulings (Open Field page) removed
+  ['rozalia', 'stella', '#5 Porcupine', 'Stella as deputy behind a true Slot 1 leader (Open Field rules).'],
   ['bodala', 'riven', '#8 Shield Fortress', 'Pure shield tank; Riven turns unspent shields into DEF-ignoring damage.'],
 ];
 $('infantry').innerHTML = pairBox(INF);
-$('missing').innerHTML = `Not shown: <b>#4 Attrition Front</b> (Cassius + Julian) and <b>#5 Porcupine</b> (Rosalia + Stella). <b>Julian</b> and <b>Rosalia</b> aren't in the game's hero data, so those pairs can't be checked. * Pending testing, research &amp; player input.`;
+$('missing').innerHTML = `Not shown: <b>#1 Iron Vanguard</b>, <b>#2 Glass Cannon</b>, <b>#3 Battering Ram</b>, <b>#4 Attrition Front</b> (Cassius + Julien), <b>#6 Disruptors</b> and <b>#7 Old School Blitz</b>. They break the open-field slot rules (⚔ Lineups → Open Field). * Pending testing, research &amp; player input.`;
 
 renderJobs(); renderTable(); renderBuild();
 /* [LEADERS 2026-12-23] hero icons next to every hero name in the page text (rules, notes, headers) */
