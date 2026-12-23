@@ -57,9 +57,17 @@ def _id_guard():
         for k in sorted(set(o) - ids): bad.append(f"{f}: unknown hero id '{k}'")
     if bad: raise SystemExit('HERO ID GUARD FAILED:\n  ' + '\n  '.join(bad))
 _id_guard()
+# [BUILD CHANGE 60] open-field slot rulings (Open Field page), same rules as window.dlsSlotRule. True = the pair breaks them.
+_S1 = ['eileen-volt', 'rozalia', 'miyamoto-doichi', 'bodala', 'claude-le-blanc', 'sophie', 'charon', 'ethan', 'eren-yeager']; _NOS = ['janet-light', 'elena', 'daryl', 'felix']
+def _slot_bad(L, A):
+    if L in _NOS or A in _NOS: return (A if L in _NOS else L) != 'eren-yeager'
+    return (L in ('cassius', 'boyd-warden', 'sakura', 'stella', 'rubina') or A in _S1 or (A in ('cassius', 'boyd-warden') and L not in _S1[:5])
+            or (A in ('sakura', 'stella') and L not in _S1) or (A == 'rubina' and L != 'eren-yeager') or (A == 'nova' and L != 'ethan'))
 def _strategy():
     st = json.load(open('strategy.json', encoding='utf-8'))
     st['lineups'] = [l for l in st.get('lineups', []) if l.get('leader') not in HIDDEN_HEROES and l.get('assistant') not in HIDDEN_HEROES]
+    ids = _ids()   # [BUILD CHANGE 60] the game's open-field (Field ...) lineups that break the slot rulings are left out everywhere
+    st['lineups'] = [l for l in st['lineups'] if not (str(l.get('name', '')).startswith('Field') and _slot_bad(ids.get(str(l.get('leader'))), ids.get(str(l.get('assistant')))))]
     return st
 def _obtain():
     ob = json.load(open('obtain_names.json', encoding='utf-8'))

@@ -1651,23 +1651,19 @@
 
   // [ROSTER CHANGE 5] Suggested lineups — every pair from the guide's tabs.
   // a = leader options, b = assistant options (any owned option fills the slot). score = strength (higher = better).
-  const PAIRS = [
+  const PAIRS = [   // [ROSTER CHANGE 66] guide pairs that break the open-field slot rulings removed
     { a: [`marco-eri`], b: [`bianca-drake`], troop: `Infantry`, score: 100, src: `P2W #1 · overall best` },
-    { a: [`felix`], b: [`elena`], troop: `Rider`, score: 98, src: `P2W #2 · top Rider` },
     { a: [`bard`], b: [`julia`], troop: `Ranged`, score: 96, req: `transBard`, src: `P2W #3 · needs Transcended Bard` },
     { a: [`mai-shiranui`], b: [`bella`], troop: `Rider`, score: 94, lock: true, src: `P2W #4 · Mai must lead` },
-    { a: [`felix`], b: [`sven-schaefer`], troop: `Rider`, score: 92, src: `P2W #5 · tanky Rider` },
     { a: [`marco-eri`], b: [`eddie`], troop: `Infantry`, score: 90, src: `P2W Meta · fallback without Bianca` },
     { a: [`catherine-calamity`], b: [`cynthia-calamity`], troop: `Rider`, score: 88, req: `skins`, src: `P2W honorable mention · needs skins` },
     { a: [`lynne`], b: [`julia`], troop: `Ranged`, score: 86, src: `P2W Meta · fast Ranged` },
     { a: [`miyamoto-doichi`], b: [`eddie`], troop: `Infantry`, score: 85, src: `F2P #2 · Infantry AoE` },
     { a: [`chun`], b: [`julia`], troop: `Ranged`, score: 84, lock: true, src: `P2W Meta · Chun must lead` },
-    { a: [`felix`], b: [`chasey`], troop: `Rider`, score: 84, req: `transChasey`, src: `P2W Meta · needs Transcended Chasey` },
     { a: [`raigoro`], b: [`riven`], troop: `Infantry`, score: 82, src: `F2P #1 · shield tank` },
     { a: [`mai-shiranui`], b: [`cynthia-calamity`], troop: `Rider`, score: 80, lock: true, src: `P2W Meta · slow synergy` },
     { a: [`raigoro`], b: [`eddie`], troop: `Infantry`, score: 72, src: `P2W Meta · Raigoro fallback` },
     { a: [`thunder-peterson`, `tom`], b: [`eddie`], troop: `Infantry`, score: 70, src: `F2P #3 · healing` },
-    { a: [`bella`], b: [`elena`], troop: `Rider`, score: 66, src: `P2W Meta · transitional` },
     { a: [`raigoro`], b: [`liam-mcfadden`, `charlie`], troop: `Infantry`, score: 62, src: `F2P starter · Infantry` },
     { a: [`xia`, `gwon-hana`], b: [`peggy`], troop: `Ranged`, score: 56, src: `F2P starter · Ranged` },
     { a: [`freya-herman`], b: [`akemi`, `park-dong-wook`], troop: `Rider`, score: 55, src: `F2P starter · Rider` },

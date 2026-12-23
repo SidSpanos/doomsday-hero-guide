@@ -15290,15 +15290,6 @@
    "confidence": "estimated"
   },
   {
-   "primaryHero": "daryl",
-   "deputyHero": "catherine-calamity",
-   "mode": "Open Field PvP",
-   "rating": "A",
-   "reason": "No guide names a partner for Daryl yet. This Rider troop-type match is only a starting point; check the skills in game.",
-   "source": "fallback",
-   "confidence": "estimated"
-  },
-  {
    "primaryHero": "lynne",
    "deputyHero": "chun",
    "mode": "Open Field PvP",
@@ -15313,15 +15304,6 @@
    "mode": "Rally",
    "rating": "A",
    "reason": "No guide names a partner for Master Jin yet. This Leader troop-type match is only a starting point; check the skills in game.",
-   "source": "fallback",
-   "confidence": "estimated"
-  },
-  {
-   "primaryHero": "janet-light",
-   "deputyHero": "catherine-calamity",
-   "mode": "Open Field PvP",
-   "rating": "A",
-   "reason": "No guide names a partner for Janet Light yet. This Rider troop-type match is only a starting point; check the skills in game.",
    "source": "fallback",
    "confidence": "estimated"
   },
@@ -15421,15 +15403,6 @@
    "mode": "Open Field PvP",
    "rating": "A",
    "reason": "No guide names a partner for Charon yet. This Ranged troop-type match is only a starting point; check the skills in game.",
-   "source": "fallback",
-   "confidence": "estimated"
-  },
-  {
-   "primaryHero": "isabella-vincens",
-   "deputyHero": "claude-le-blanc",
-   "mode": "Open Field PvP",
-   "rating": "A",
-   "reason": "No guide names a partner for Claude Le Blanc yet. This Leader troop-type match is only a starting point; check the skills in game.",
    "source": "fallback",
    "confidence": "estimated"
   },
@@ -15551,26 +15524,8 @@
    "confidence": "estimated"
   },
   {
-   "primaryHero": "elena",
-   "deputyHero": "felix",
-   "mode": "Open Field PvP",
-   "rating": "A",
-   "reason": "Unconfirmed: no published guide lists this pair. Test it in game before investing.",
-   "source": "hero-list",
-   "confidence": "estimated"
-  },
-  {
    "primaryHero": "freya",
    "deputyHero": "cynthia",
-   "mode": "Open Field PvP",
-   "rating": "A",
-   "reason": "Unconfirmed: no published guide lists this pair. Test it in game before investing.",
-   "source": "hero-list",
-   "confidence": "estimated"
-  },
-  {
-   "primaryHero": "felix",
-   "deputyHero": "freya",
    "mode": "Open Field PvP",
    "rating": "A",
    "reason": "Unconfirmed: no published guide lists this pair. Test it in game before investing.",
@@ -15668,24 +15623,6 @@
    "confidence": "estimated"
   },
   {
-   "primaryHero": "cynthia",
-   "deputyHero": "felix",
-   "mode": "Open Field PvP",
-   "rating": "A",
-   "reason": "Unconfirmed: no published guide lists this pair. Test it in game before investing.",
-   "source": "hero-list",
-   "confidence": "estimated"
-  },
-  {
-   "primaryHero": "freya",
-   "deputyHero": "felix",
-   "mode": "Open Field PvP",
-   "rating": "A",
-   "reason": "Unconfirmed: no published guide lists this pair. Test it in game before investing.",
-   "source": "hero-list",
-   "confidence": "estimated"
-  },
-  {
    "primaryHero": "alexander",
    "deputyHero": "sven",
    "mode": "Open Field PvP",
@@ -15697,15 +15634,6 @@
   {
    "primaryHero": "maxine",
    "deputyHero": "nakano",
-   "mode": "Open Field PvP",
-   "rating": "A",
-   "reason": "Unconfirmed: no published guide lists this pair. Test it in game before investing.",
-   "source": "hero-list",
-   "confidence": "estimated"
-  },
-  {
-   "primaryHero": "elena",
-   "deputyHero": "maxine",
    "mode": "Open Field PvP",
    "rating": "A",
    "reason": "Unconfirmed: no published guide lists this pair. Test it in game before investing.",
@@ -15884,15 +15812,6 @@
    "confidence": "estimated"
   },
   {
-   "primaryHero": "akemi",
-   "deputyHero": "sophie",
-   "mode": "Open Field PvP",
-   "rating": "A",
-   "reason": "Unconfirmed: no published guide lists this pair. Test it in game before investing.",
-   "source": "hero-list",
-   "confidence": "estimated"
-  },
-  {
    "primaryHero": "tom",
    "deputyHero": "marco-eri",
    "mode": "Open Field PvP",
@@ -15900,16 +15819,6 @@
    "reason": "Unconfirmed: no published guide lists this pair. Test it in game before investing.",
    "source": "hero-list",
    "confidence": "estimated"
-  },
-  {
-   "primaryHero": "felix",
-   "deputyHero": "chasey",
-   "mode": "Open Field PvP",
-   "rating": "S+",
-   "reason": "Felix's third skill keeps stacking damage, so he shines in long field fights, rider duels and rally attacks.",
-   "source": "published",
-   "confidence": "guide",
-   "sourceLabel": "Published pairings guide, Apr 2026 (older picks; the rally meta may have moved on)"
   },
   {
    "primaryHero": "julia",
@@ -15937,16 +15846,6 @@
    "mode": "Rally",
    "rating": "S+",
    "reason": "Strong when the enemy keeps reinforcing its garrison mid-fight. Also good in field battles.",
-   "source": "published",
-   "confidence": "guide",
-   "sourceLabel": "Published pairings guide, Apr 2026 (older picks; the rally meta may have moved on)"
-  },
-  {
-   "primaryHero": "bella",
-   "deputyHero": "elena",
-   "mode": "Open Field PvP",
-   "rating": "S",
-   "reason": "Bella's damage lands at once rather than stacking, which suits counter-rallies and short fights.",
    "source": "published",
    "confidence": "guide",
    "sourceLabel": "Published pairings guide, Apr 2026 (older picks; the rally meta may have moved on)"
