@@ -64,6 +64,11 @@
 .pl .pic{width:40px;height:40px;flex:none}.pl-me,.pl-go{display:flex;gap:8px;align-items:flex-start}.pl-go{all:unset;cursor:pointer;display:flex;gap:8px;align-items:flex-start;width:100%;flex-wrap:wrap}.pl-go:hover b,.pl-go:focus-visible b{color:#00b4ff}.pl-go:focus-visible{outline:2px solid #00b4ff;outline-offset:3px;border-radius:6px}
 .pl-t{display:flex;flex-direction:column;gap:1px;min-width:0}.pl-t i{font-style:normal;font-size:11px;color:#a098b0}.pl-own{color:#22c55e!important}.pl-new{color:#ffb020!important}.pl-p{color:#00b4ff;font-weight:800;font-size:12px}
 .pl-h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:12px;flex-basis:100%;margin-top:4px;padding:4px 8px;border-radius:6px;background:rgba(255,213,74,.07);border:1px dashed rgba(255,213,74,.45)}.pl-h .up{color:#00b4ff}.pl-h .up b{color:#00b4ff}.pl-h .dn{color:#ff2d78}.pl-h b{color:#ff2d78}.pl-warn{color:#ffb020;font-weight:700}.pl-top{color:#ffd54a;font-size:12px;font-weight:700}.pl-none{color:#5a5068;text-align:center}
+.jr-h{display:none}.jr{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#14141f;border:1px solid #2a2438;border-radius:10px;padding:6px 8px;margin:6px 0}
+.jc{display:flex;gap:7px;align-items:center;min-width:150px;flex:1 1 150px;max-width:220px;position:relative;padding:3px 6px;border-radius:8px}.jc.new{background:rgba(255,176,32,.06);border:1px dashed rgba(255,176,32,.35)}
+.jc .pic{width:36px;height:36px;flex:none}.jc-s{position:absolute;top:-7px;left:6px;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:#a098b0;background:#14141f;padding:0 3px}
+.jh{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:0;font-size:11px;line-height:1.25;padding:3px 7px;border-radius:8px;border:1px dashed rgba(255,213,74,.5);background:rgba(255,213,74,.06);min-width:70px;text-align:center}
+.jh:hover,.jh:focus-visible{border-style:solid;background:rgba(255,213,74,.14)}.jh:focus-visible{outline:2px solid #ffd54a;outline-offset:2px}.jh .st{font-size:13px}.jh .dn{color:#ff2d78}.jh .dn b{color:#ff2d78}.jh .up{color:#00b4ff}.jh .up b{color:#00b4ff}.jh .ar{color:#5a5068;font-size:12px}
 </style>
 </head>
 <body>
@@ -95,7 +100,7 @@
 
   <section>
     <header><h2><span class="num">03</span>Your roster plan</h2></header>
-    <p class="muted small">Every hero you own, next to the stronger hero of the <b>same troop type</b> to move to, and the ⭐ hand-over: ⬆ when to start the new hero, ⬇ when to stop yours. Only clear upgrades count (stronger on DMG, DEF and HP). Click a row to open it above.</p>
+    <p class="muted small">Your journey per hero, within the <b>same troop type</b>: <b>Start</b> (your hero) ➜ <b>Mid</b> (the best upgrade you own) ➜ <b>End</b> (the strongest upgrade after that; dashed = not owned yet). Each ⭐ is a hand-over: ⬇ stop the old hero at that level, ⬆ the new one at its level. Only clear upgrades count (stronger on DMG, DEF and HP). Click a ⭐ to open that pair above.</p>
     <div id="plan"></div>
   </section>
 
@@ -248,25 +253,30 @@
   const clearUp = (a, b) => [1, 20, 40, 60].every(l => KK.every(k => val(b, k, l) > val(a, k, l)));
   const pctUp = (a, b, l) => Math.round(Math.min(...KK.map(k => (val(b, k, l) - val(a, k, l)) / val(a, k, l) * 100)));
   const cutOf = (a, b, lb) => Math.max(...KK.map(k => { for (let l = 1; l <= 60; l++) if (val(a, k, l) >= val(b, k, lb)) return l; return 61; }));
-  function cell(a, c) {
-    if (!c) return `<td class="pl-none">—</td>`;
-    const b = c[0], lb = startLv(b), cu = cutOf(a, b, lb), la = myLv(a), fa = HEROQ[a][0].split(` `)[0], fb = HEROQ[b][0].split(` `)[0];
-    const stop = cu > 60 ? `⬇ ${fa}: minimum only` : cu <= 1 ? `⬇ stop ${fa} now` : `⬇ stop ${fa} at <b>L${cu}</b>`;
-    const warn = la && cu <= 60 && la > cu ? `<span class="pl-warn">⚠️ ${la - cu} levels over</span>` : ``;
-    return `<td><button type="button" class="pl-go" data-a="${a}" data-b="${b}"><span class="pic">${pic(b)}</span><span class="pl-t"><b>${HEROQ[b][0]}</b>${owned.has(b) ? `<i class="pl-own">✔ owned</i>` : `<i class="pl-new">not owned yet</i>`}<span class="pl-p">+${c[1]}% stronger</span></span><span class="pl-h"><span class="st">⭐</span><span class="up">⬆ start ${fb} at <b>L${lb}</b></span><span class="dn">${stop}</span>${warn}</span></button></td>`;
-  }
+  // [CUTOFF 15] journey: Start (your hero) -> Mid (best owned upgrade) -> End (strongest upgrade after that), star hand-over between steps
+  const ups = a => Object.keys(HEROSTATS).filter(b => b !== a && HEROQ[b] && SQ(b) === SQ(a) && clearUp(a, b)).sort((x, y) => pctUp(a, y, 40) - pctUp(a, x, 40));
+  const card = (sl, step, prev) => `<div class="jc${owned.has(sl) ? `` : ` new`}"><span class="jc-s">${step}</span><span class="pic">${pic(sl)}</span><span class="pl-t"><b>${HEROQ[sl][0]}</b><i class="${owned.has(sl) ? `pl-own` : `pl-new`}">${owned.has(sl) ? (step === `Start` ? (myLv(sl) ? `✔ level ${myLv(sl)}` : `✔ owned`) : `✔ owned`) : `not owned yet`}</i>${prev ? `<span class="pl-p">${pctUp(prev, sl, 40) < 1 ? `+&lt;1%` : `+${pctUp(prev, sl, 40)}%`}</span>` : ``}</span></div>`;
+  const hand = (a, b) => { const lb = startLv(b), cu = cutOf(a, b, lb), la = myLv(a), fa = HEROQ[a][0].split(` `)[0], fb = HEROQ[b][0].split(` `)[0];
+    const stop = cu > 60 ? `⬇ ${fa} min.` : cu <= 1 ? `⬇ ${fa} now` : `⬇ ${fa} <b>L${cu}</b>`;
+    return `<button type="button" class="pl-go jh" data-a="${a}" data-b="${b}" title="Open ${HEROQ[a][0]} ➜ ${HEROQ[b][0]} above"><span class="st">⭐</span><span class="dn">${stop}</span><span class="up">⬆ ${fb} <b>L${lb}</b></span>${la && cu <= 60 && la > cu ? `<span class="pl-warn">⚠️ +${la - cu}</span>` : ``}<span class="ar">➜</span></button>`; };
   function plan() {
     const box = $(`plan`); if (!box) return;
     if (!window.HEROSTATS || !owned.size) { box.innerHTML = `<p class="muted">Mark the heroes you own in Roster to see your plan.</p>`; return; }
     const groups = {};
     [...owned].filter(a => HS(a) && HEROQ[a]).forEach(a => {
-      const cands = Object.keys(HEROSTATS).filter(b => b !== a && HEROQ[b] && SQ(b) === SQ(a) && clearUp(a, b)).map(b => [b, pctUp(a, b, 40)]).sort((x, y) => y[1] - x[1]);
-      (groups[SQ(a)] = groups[SQ(a)] || []).push({ a, own: cands.find(c => owned.has(c[0])), nxt: cands.find(c => !owned.has(c[0])) });
+      // End = strongest clear upgrade (an owned one wins ties); Mid = a stepping-stone End also clearly beats (owned first, then strongest)
+      const u = ups(a), ob = u.find(x => owned.has(x)), end = u.length ? (ob && pctUp(a, ob, 40) >= pctUp(a, u[0], 40) ? ob : u[0]) : null;
+      const ms = end ? u.filter(m => m !== end && clearUp(m, end)) : [], mid = ms.find(m => owned.has(m)) || ms[0] || null;
+      (groups[SQ(a)] = groups[SQ(a)] || []).push({ a, mid, end });
     });
     box.innerHTML = SQORD.concat(Object.keys(groups).filter(t => !SQORD.includes(t))).filter(t => groups[t]).map(t => {
-      const rows = groups[t].sort((x, y) => (!!y.own - !!x.own) || HEROQ[y.a][1] - HEROQ[x.a][1] || HEROQ[x.a][0].localeCompare(HEROQ[y.a][0]));
-      return `<h3 class="pl-g">${t} <small>${rows.length}</small></h3><div class="pl-wrap"><table class="pl"><thead><tr><th>Your hero</th><th>Move to (you own)</th><th>Move to (not owned yet)</th></tr></thead><tbody>${rows.map(r =>
-        `<tr><td><div class="pl-me"><span class="pic">${pic(r.a)}</span><span class="pl-t"><b>${HEROQ[r.a][0]}</b><i>${myLv(r.a) ? `level ${myLv(r.a)}` : `level not reported`}</i>${!r.own && !r.nxt ? `<span class="pl-top">👑 strongest of its type</span>` : !r.own ? `<span class="pl-top">👑 best you own</span>` : ``}</span></div></td>${cell(r.a, r.own)}${cell(r.a, r.nxt)}</tr>`).join(``)}</tbody></table></div>`;
+      const rows = groups[t].sort((x, y) => (!!(y.mid || y.end) - !!(x.mid || x.end)) || HEROQ[x.a][1] - HEROQ[y.a][1] || HEROQ[x.a][0].localeCompare(HEROQ[y.a][0]));
+      return `<h3 class="pl-g">${t} <small>${rows.length}</small></h3><div class="jr-h"><span>Start</span><span>Mid</span><span>End</span></div>${rows.map(r => {
+        const steps = [card(r.a, `Start`)];
+        if (r.mid) steps.push(hand(r.a, r.mid), card(r.mid, `Mid`, r.a));
+        if (r.end) { const from = r.mid || r.a; steps.push(hand(from, r.end), card(r.end, `End`, from)); }
+        if (!r.mid && !r.end) steps.push(`<span class="pl-top">👑 strongest of its type</span>`);
+        return `<div class="jr">${steps.join(``)}</div>`; }).join(``)}`;
     }).join(``);
   }
   document.addEventListener(`click`, e => { const g = e.target.closest && e.target.closest(`.pl-go`); if (!g) return;
