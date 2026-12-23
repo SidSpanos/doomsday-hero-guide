@@ -54,6 +54,7 @@
 .rec .over{margin-top:6px;color:#ffb020;font-size:.95em}.rec .over.ok{color:#a098b0}
 .rec .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.rec .chip{background:#1e1e30;border:1px solid #3a3050;border-radius:6px;padding:2px 8px;font-size:.9em;color:#a098b0}.rec .chip b{color:#ff2d78}
 #tip .vs-h{margin:8px 0 3px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#a098b0}#tip table.vs{border-collapse:collapse;width:100%;font-size:12px}#tip .vs td,#tip .vs th{padding:2px 6px;text-align:right;white-space:nowrap}#tip .vs td:first-child{text-align:left;color:#a098b0}#tip .vs th{font-size:11px}#tip .vs .up{color:#00b4ff;font-weight:800}#tip .vs .dn{color:#ff2d78;font-weight:800}
+#tip .gap{margin-top:8px;padding:5px 8px;border-radius:6px;background:#1e1e30;color:#ffb020;font-size:12px}
 </style>
 </head>
 <body>
@@ -188,8 +189,8 @@
       rec.className = `rec`; rec.innerHTML = `<span class="big">✂️</span><div><b class="h">Cut-off: ${o[0]}, minimum only</b>${n[0]} is far stronger: even maxed at 60, ${fo} only equals ${fn} at about <span class="lvl">level ${eq}</span>, and ${fn} gets to level ${L} fast. Train ${fo} only as much as you need until ${fn} arrives; every extra level is EXP lost to the weaker hero.${curO ? `<div class="over ok">${fo} is at level ${curO}.</div>` : ``}</div>`; }
     else if (cut <= 1) { $(`r-old`).innerHTML = ruler(`✂️ ${fo} cut-off now`, `#ff2d78`, 1, true, `<b class="h" style="color:#ff2d78">Why cut ${o[0]} now?</b>${vs(L)}<div class="why">${n[0]} at level ${L} is already ahead of ${o[0]} at every level.</div>`) + you(1); rec.className = `rec`;
       rec.innerHTML = head(1, `${n[0]} at level ${L} is stronger than ${fo} at any level, so any EXP on ${fo} is spent on the weaker hero.`); }
-    else { $(`r-old`).innerHTML = ruler(`✂️ ${fo} cut-off L${cut}`, `#ff2d78`, cut, true, `<b class="h" style="color:#ff2d78">Why cut ${o[0]} at level ${cut}?</b>${vs(cut)}${mathT(cut, L)}<div class="why">${fn} is stronger level for level. ${fo} needs level ${cut} just to equal ${fn} at level ${L}, so levels past ${cut} only raise the weaker hero.</div>`) + you(cut); rec.className = `rec`;
-      rec.innerHTML = head(cut, `${n[0]} is the hero you're moving to. At level ${L}, ${fn}'s ${word} already ${real ? `equal` : `equals`} ${fo} at level ${cut}${real ? ` (levels ${fo} needs per stat below)` : ``}. Use ${fo} until ${fn} arrives, but every ${fo} level past ${cut} is EXP spent on the hero you're replacing.`, real ? cutK : null); }
+    else { $(`r-old`).innerHTML = ruler(`✂️ ${fo} cut-off L${cut}`, `#ff2d78`, cut, true, `<b class="h" style="color:#ff2d78">Why cut ${o[0]} at level ${cut}?</b>${vs(cut)}<div class="gap">${fo} needs <b>+${cut - L} levels</b> just to keep up with ${fn}</div><div class="why">${fn} is stronger at every level. Past level ${cut}, EXP on ${fo} only raises the weaker hero.</div>`) + you(cut); rec.className = `rec`;
+      rec.innerHTML = head(cut, `${n[0]} is the hero you're moving to. ${fn} is stronger at every level: ${fo} needs <b>${cut - L} more levels</b> than ${fn} just to keep up (level ${cut} vs ${L})${real ? `; per stat below` : ``}. Use ${fo} until ${fn} arrives, but every ${fo} level past ${cut} is EXP spent on the hero you're replacing.`, real ? cutK : null); }
     $(`r-new`).setAttribute(`aria-label`, `${n[0]} at level ${L}`); $(`r-old`).setAttribute(`aria-label`, rec.textContent);
     save();
   }
