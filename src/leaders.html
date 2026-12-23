@@ -319,6 +319,25 @@ $('infantry').innerHTML = pairBox(INF);
 $('missing').innerHTML = `Not shown: <b>#4 Attrition Front</b> (Cassius + Julian) and <b>#5 Porcupine</b> (Rosalia + Stella). <b>Julian</b> and <b>Rosalia</b> aren't in the game's hero data, so those pairs can't be checked. * Pending testing, research &amp; player input.`;
 
 renderJobs(); renderTable(); renderBuild();
+/* [LEADERS 2026-12-23] hero icons next to every hero name in the page text (rules, notes, headers) */
+(function () {
+  const MAP = Object.assign({}, window.DLS_SLUG || {}), ART = window.DLS_ART || {};
+  const first = {}; Object.entries(MAP).forEach(([k, sl]) => { const w = k.split(' ')[0]; if (k.includes(' ') && w.length >= 4) (first[w] = first[w] || new Set()).add(sl); });
+  Object.entries(first).forEach(([w, set]) => { if (set.size === 1 && !MAP[w]) MAP[w] = [...set][0]; });   // short names (Claude, Isabella) when only one hero has that first name
+  const keys = Object.keys(MAP).filter(k => k.length >= 4 && ART[MAP[k]]).sort((a, b) => b.length - a.length);
+  if (!keys.length || !window.dlsImg) return;
+  const esc = k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const RE = new RegExp('\\b(' + keys.map(esc).join('|') + ')\\b', 'gi');
+  const st = document.createElement('style'); st.textContent = '.hi{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;vertical-align:middle;line-height:1.2;font-weight:700;color:var(--text,#e8e0f0)}.hi .hic{position:relative;display:inline-block;width:22px;height:22px;border-radius:50%;overflow:hidden;background:#1e1e30;flex:none;border:1px solid #5a5068}.hi .hic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}';
+  document.head.appendChild(st);
+  document.querySelectorAll('.rule p, .rule h3, section > header p, p.note, p.small, .box p, .warn-box').forEach(el => {
+    if (el.closest('.who, .pic, .hi, button, #tb')) return;
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+    nodes.forEach(t => { const v = t.nodeValue; RE.lastIndex = 0; if (!RE.test(v)) return; RE.lastIndex = 0;
+      const span = document.createElement('span'); span.innerHTML = v.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])).replace(RE, m => { const sl = MAP[m.toLowerCase()]; return sl ? `<span class="hi" data-hero="${sl}"><span class="hic">${dlsImg(sl, '')}</span>${m}</span>` : m; });
+      t.replaceWith(...span.childNodes); });
+  });
+})();
 /* [MVP REPORT] top picks for Roster > Focus (only from heroes you own) */
 if (window.dlsReport) Object.keys(JOBS).forEach(j => dlsReport('lead-' + j, { garrison: 'Garrison leader', rally: 'Rally leader (PvP)', team: 'Team-fight leader' }[j], mine.length ? RANK[j].map(r => gslug(r.h)) : []));
 window.addEventListener('storage', e => { if (e.key === 'dls-owned') location.reload(); });
