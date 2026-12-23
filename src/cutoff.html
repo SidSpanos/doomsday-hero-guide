@@ -22,7 +22,16 @@
   .f { display: grid; gap: 6px; } .f > span { font: 700 .68rem/1.2 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
   .sel { display: flex; align-items: center; gap: 8px; background: var(--surface-2); border: 1px solid var(--line-2); border-radius: 10px; padding: 6px; }
   .sel select { flex: 1; background: transparent; color: var(--text); border: 0; font: 700 1rem/1.2 system-ui; min-height: 40px; }
-  .sel select option { background: var(--surface-2); }
+  .hp { position: relative; } .hp-btn { width: 100%; color: var(--text); font: 700 1rem/1.2 system-ui; cursor: pointer; text-align: left; min-height: 58px; }
+  .hp-btn b { flex: 1; } .hp-btn i { color: var(--muted); font-style: normal; } .hp-btn:hover, .hp.open .hp-btn { border-color: var(--text); }
+  .hp-pop { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 6px); background: var(--surface-2); border: 1px solid var(--line-2); border-radius: 10px; padding: 8px; box-shadow: 0 14px 40px #000b; display: grid; gap: 8px; }
+  .hp-pop input { background: var(--bg); color: var(--text); border: 1px solid var(--line-2); border-radius: 8px; padding: 10px; font: 600 .95rem system-ui; width: 100%; }
+  .hp-list { max-height: 320px; overflow: auto; display: grid; gap: 2px; }
+  .hp-it { display: flex; align-items: center; gap: 10px; background: transparent; border: 0; border-radius: 8px; padding: 6px 8px; color: var(--text); font: 600 .92rem system-ui; cursor: pointer; text-align: left; width: 100%; }
+  .hp-it .pic { width: 36px; height: 36px; } .hp-it .nm { flex: 1; } .hp-it small { font: 700 .62rem/1 var(--mono); text-transform: uppercase; color: var(--muted); }
+  .hp-it .own { color: var(--good); font-size: .8rem; } .hp-it:hover, .hp-it.act { background: var(--surface-3); } .hp-it[aria-selected="true"] { outline: 1px solid var(--new); }
+  .hp-none { color: var(--muted); font-size: .85rem; padding: 8px; }
+  .q4 { color: #ffd23f !important; } .q3 { color: #b388ff !important; } .q2 { color: #3ddc84 !important; }
   .pic { position: relative; width: 44px; height: 44px; border-radius: 8px; overflow: hidden; background: var(--surface-3); flex: none; display: grid; place-items: center; font: 800 .8rem var(--mono); color: var(--muted); }
   .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .lvrow { display: grid; grid-template-columns: 1fr 80px; gap: 8px; align-items: center; }
@@ -51,8 +60,8 @@
   <section>
     <header><h2><span class="num">01</span>Pick the two heroes</h2></header>
     <div class="pick">
-      <label class="f"><span>Current hero (to replace)</span><div class="sel"><span class="pic" id="p-old"></span><select id="old"></select></div></label>
-      <label class="f"><span>Replacement hero</span><div class="sel"><span class="pic" id="p-new"></span><select id="new"></select></div></label>
+      <div class="f"><span>Current hero (to replace)</span><div class="hp" data-hp="old"><button type="button" class="sel hp-btn" aria-haspopup="listbox" aria-expanded="false"><span class="pic" id="p-old"></span><b id="b-old"></b><i>▾</i></button><div class="hp-pop" hidden><input type="search" placeholder="Type a hero name…" aria-label="Search heroes"><div class="hp-list" role="listbox"></div></div></div></div>
+      <div class="f"><span>Replacement hero</span><div class="hp" data-hp="new"><button type="button" class="sel hp-btn" aria-haspopup="listbox" aria-expanded="false"><span class="pic" id="p-new"></span><b id="b-new"></b><i>▾</i></button><div class="hp-pop" hidden><input type="search" placeholder="Type a hero name…" aria-label="Search heroes"><div class="hp-list" role="listbox"></div></div></div></div>
       <label class="f"><span id="lv-l">Replacement level</span><div class="lvrow"><input type="range" id="lv" min="1" max="60" step="1"><input type="number" id="lvn" min="1" max="60"></div></label>
     </div>
     <label class="own"><input type="checkbox" id="mine"> Only my heroes (Roster → owned)</label>
@@ -85,14 +94,38 @@
   const save = () => { try { localStorage.setItem(`dls-cutoff`, JSON.stringify(S)); } catch (e) {} };
   const ALL = Object.keys(HEROQ).sort((a, b) => HEROQ[b][1] - HEROQ[a][1] || HEROQ[a][0].localeCompare(HEROQ[b][0]));
   if (S.mine === undefined) S.mine = owned.size > 1;
+  const list = () => S.mine && owned.size ? ALL.filter(s => owned.has(s)) : ALL;
   function fill() {
-    const list = S.mine && owned.size ? ALL.filter(s => owned.has(s)) : ALL;
-    const opt = s => `<option value="${s}">${HEROQ[s][0]} · ${RQ[HEROQ[s][1]][0]}</option>`;
-    $(`old`).innerHTML = list.map(opt).join(``); $(`new`).innerHTML = list.map(opt).join(``);
-    if (!list.includes(S.old)) S.old = list.slice().reverse().find(s => HEROQ[s][1] === 3) || list[list.length - 1];
-    if (!list.includes(S.nw)) S.nw = list.find(s => HEROQ[s][1] === 4 && s !== S.old) || list[0];
-    $(`old`).value = S.old; $(`new`).value = S.nw; $(`mine`).checked = !!S.mine;
+    const L = list();
+    if (!L.includes(S.old)) S.old = L.slice().reverse().find(s => HEROQ[s][1] === 3) || L[L.length - 1];
+    if (!L.includes(S.nw)) S.nw = L.find(s => HEROQ[s][1] === 4 && s !== S.old) || L[0];
+    $(`mine`).checked = !!S.mine;
   }
+  // [CUTOFF 2] searchable hero picker with portraits (type to filter, arrows + Enter, Esc closes)
+  let open = null, act = 0;
+  const items = (q) => { q = q.trim().toLowerCase(); return list().filter(s => !q || HEROQ[s][0].toLowerCase().includes(q) || RQ[HEROQ[s][1]][0].toLowerCase().startsWith(q) || String(HEROQ[s][2]).toLowerCase().startsWith(q)); };
+  function paint(box) {
+    const k = box.dataset.hp, inp = box.querySelector(`input`), L = items(inp.value), cur = k === `old` ? S.old : S.nw;
+    if (act >= L.length) act = 0;
+    box.querySelector(`.hp-list`).innerHTML = L.length ? L.map((s, i) => `<button type="button" class="hp-it${i === act ? ` act` : ``}" role="option" aria-selected="${s === cur}" data-pick="${s}"><span class="pic">${pic(s)}</span><span class="nm">${HEROQ[s][0]}</span>${owned.has(s) ? `<span class="own" title="Owned">✔</span>` : ``}<small class="q${HEROQ[s][1]}">${RQ[HEROQ[s][1]][0]}</small></button>`).join(``) : `<div class="hp-none">No hero matches.</div>`;
+    const a = box.querySelector(`.hp-it.act`); if (a) a.scrollIntoView({ block: `nearest` });
+  }
+  function toggle(box, on) {
+    document.querySelectorAll(`.hp`).forEach(b => { if (b !== box || !on) { b.classList.remove(`open`); b.querySelector(`.hp-pop`).hidden = true; b.querySelector(`.hp-btn`).setAttribute(`aria-expanded`, `false`); } });
+    open = on ? box : null; if (!on) return;
+    box.classList.add(`open`); box.querySelector(`.hp-pop`).hidden = false; box.querySelector(`.hp-btn`).setAttribute(`aria-expanded`, `true`);
+    const inp = box.querySelector(`input`); inp.value = ``; act = 0; paint(box); inp.focus();
+  }
+  function choose(box, sl) { if (box.dataset.hp === `old`) S.old = sl; else { S.nw = sl; const m = LV[sl]; if (m && m.level) S.lv = m.level; } toggle(box, false); draw(); box.querySelector(`.hp-btn`).focus(); }
+  document.addEventListener(`click`, e => { const b = e.target.closest(`.hp-btn`); if (b) { const box = b.closest(`.hp`); toggle(box, open !== box); return; }
+    const it = e.target.closest(`[data-pick]`); if (it) { choose(it.closest(`.hp`), it.dataset.pick); return; }
+    if (open && !e.target.closest(`.hp`)) toggle(null, false); });
+  document.addEventListener(`input`, e => { if (e.target.closest && e.target.closest(`.hp-pop`)) { act = 0; paint(e.target.closest(`.hp`)); } });
+  document.addEventListener(`keydown`, e => { if (!open) return; const L = items(open.querySelector(`input`).value);
+    if (e.key === `ArrowDown`) { e.preventDefault(); act = Math.min(L.length - 1, act + 1); paint(open); }
+    else if (e.key === `ArrowUp`) { e.preventDefault(); act = Math.max(0, act - 1); paint(open); }
+    else if (e.key === `Enter` && L[act]) { e.preventDefault(); choose(open, L[act]); }
+    else if (e.key === `Escape`) { const b = open; toggle(null, false); b.querySelector(`.hp-btn`).focus(); } });
   const X = l => 20 + (l - 1) / 59 * 600;
   function ruler(lit, color, at, stop) {
     let s = `<line x1="20" y1="40" x2="620" y2="40" stroke="#302840" stroke-width="10" stroke-linecap="round"/>`;
@@ -111,7 +144,7 @@
     const L = Math.max(1, Math.min(60, S.lv || 20)), o = HEROQ[S.old], n = HEROQ[S.nw];
     $(`lv`).value = $(`lvn`).value = L; $(`lv-l`).textContent = `${n[0]}'s current level`;
     $(`p-old`).innerHTML = $(`t-old`).innerHTML = pic(S.old); $(`p-new`).innerHTML = $(`t-new`).innerHTML = pic(S.nw);
-    $(`n-old`).textContent = o[0]; $(`n-new`).textContent = n[0];
+    $(`n-old`).textContent = $(`b-old`).textContent = o[0]; $(`n-new`).textContent = $(`b-new`).textContent = n[0];
     const need = atk(S.nw, L), c = CURVE(S.old), raw = Math.ceil((need - c.base) / c.grow) + 1, stop = Math.max(1, raw);
     $(`r-new`).innerHTML = ruler(`${n[0].split(` `)[0]} · level ${L}`, `#00b4ff`, L, false);
     const rec = $(`rec`);
@@ -125,8 +158,6 @@
     $(`r-new`).setAttribute(`aria-label`, `${n[0]} at level ${L}`); $(`r-old`).setAttribute(`aria-label`, rec.textContent);
     save();
   }
-  $(`old`).addEventListener(`change`, e => { S.old = e.target.value; draw(); });
-  $(`new`).addEventListener(`change`, e => { S.nw = e.target.value; const m = LV[S.nw]; if (m && m.level) S.lv = m.level; draw(); });
   [`lv`, `lvn`].forEach(id => $(id).addEventListener(`input`, e => { S.lv = Math.max(1, Math.min(60, parseInt(e.target.value, 10) || 1)); draw(); }));
   $(`mine`).addEventListener(`change`, e => { S.mine = e.target.checked; fill(); draw(); });
   if (!S.lv) S.lv = 20;
