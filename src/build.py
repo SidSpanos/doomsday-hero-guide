@@ -867,6 +867,12 @@ def page_src(fn):
     if '/*__HEROQ__*/' in src:  # [BUILD CHANGE 62] Cut-off: every playable hero -> [name, rarity 1-4, troop tag], plus the game's level table
         HQ = {g['slug']: [g['name'], g['q'], (g['tags'][0][0] if g.get('tags') else '')] for g in GAME}
         src = src.replace('/*__HEROQ__*/', 'const HEROQ = ' + json.dumps(HQ, ensure_ascii=False, separators=(',', ':')) + ';')
+        # [BUILD CHANGE 63] Cut-off: per-hero DMG/DEF/HP for levels 1-60 (Craft Anything extract), keyed by site slug
+        _bs = json.load(open(srcf('data/hero-base-stats.json'), encoding='utf-8'))['heroes']; HS = {}
+        for g in GAME:
+            for i in [g['id']] + [f['id'] for f in g.get('forms', [])]:
+                if str(i) in _bs: b = _bs[str(i)]; HS[g['slug']] = [b['dmg'], b['def'], b['hp']]; break
+        src = src.replace('const HEROQ = ', 'const HEROSTATS = ' + json.dumps(HS, separators=(',', ':')) + ';\n  const HEROQ = ', 1)
     if '/*__FIELDARENA__*/' in src:  # [BUILD CHANGE 38] Open Field: Arena counts per pair from every captured day (small, not the whole history)
         days = _meta_days(); cnt = {}
         for m in days.values():

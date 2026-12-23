@@ -52,6 +52,7 @@
   #tip b.h { display: block; font-size: .95rem; margin-bottom: 4px; } #tip .row { display: flex; justify-content: space-between; gap: 14px; font-family: var(--mono); font-size: .8rem; } #tip .why { color: var(--muted); margin-top: 6px; }
   .note { font-size: .8rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
 .rec .over{margin-top:6px;color:#ffb020;font-size:.95em}.rec .over.ok{color:#a098b0}
+.rec .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.rec .chip{background:#1e1e30;border:1px solid #3a3050;border-radius:6px;padding:2px 8px;font-size:.9em;color:#a098b0}.rec .chip b{color:#ff2d78}
 </style>
 </head>
 <body>
@@ -81,15 +82,17 @@
     <div class="legend"><span><i class="dot" style="background:var(--new)"></i>Replacement at its current level</span><span><i class="dot" style="background:var(--old)"></i>Current hero's stop point</span><span><i style="width:22px;border-top:2px dashed #5a5068"></i>No longer worth investing</span></div>
   </section>
 
-  <p class="note">Levels: the replacement starts at <b>your reported level</b> (set in Hero Compare / Lineup Builder); if you haven't reported one, at <b>40</b>, since any hero gets there fast. Numbers: the game's hero level table (hero ATK by rarity: Common 750 +50/level · Uncommon 1,200 +80 · Elite 1,800 +120 · Legendary 3,000 +200). Heroes of the same rarity share one curve for now; per-hero and per-season numbers will replace it when they're extracted. Pending testing, research &amp; player input.</p>
+  <p class="note">Levels: the replacement starts at <b>your reported level</b> (set in Hero Compare / Lineup Builder); if you haven't reported one, at <b>40</b>, since any hero gets there fast. Numbers: each hero's own <b>DMG, DEF and HP at every level</b> from the game table <code>gameconfig_multiplier_gate_unit</code> (game 1.64.0), hero part only: your HQ and buffs add the same to every hero, so they don't change the cut-off. The cut-off is the level where the current hero has caught up on all three. Stars and skills don't change these stats. Pending testing, research &amp; player input.</p>
 </div>
-<script>/*__HEROQ__*/</script>
+<script>/*__HEROQ__*/ window.HEROSTATS = typeof HEROSTATS !== 'undefined' ? HEROSTATS : null;</script>
 <script>
 (function () {
   const $ = id => document.getElementById(id);
   const RQ = { 1: [`Common`, 750, 50], 2: [`Uncommon`, 1200, 80], 3: [`Elite`, 1800, 120], 4: [`Legendary`, 3000, 200] };
   const CURVE = sl => { const q = (HEROQ[sl] || [])[1] || 3; return { base: RQ[q][1], grow: RQ[q][2] }; };   // swap in per-hero numbers here later
   const atk = (sl, l) => { const c = CURVE(sl); return c.base + c.grow * (l - 1); };
+  const HS = sl => window.HEROSTATS && HEROSTATS[sl], SI = { dmg: 0, def: 1, hp: 2 }, SN = { dmg: `DMG`, def: `DEF`, hp: `HP` };
+  const val = (sl, k, l) => HS(sl) ? HS(sl)[SI[k]][l - 1] : (k === `dmg` ? atk(sl, l) : 0);
   const img = sl => (window.dlsImg ? dlsImg(sl, ``) : ``);
   const pic = (sl) => `${(HEROQ[sl] || [`?`])[0].slice(0, 1)}${img(sl)}`;
   let owned = new Set(); try { owned = new Set(JSON.parse(localStorage.getItem(`dls-owned`) || `[]`)); } catch (e) {}
@@ -153,35 +156,35 @@
     $(`lv`).value = $(`lvn`).value = L; $(`lv-l`).textContent = `${n[0]}'s level · ${myLv(S.nw) === L ? `your level` : myLv(S.nw) ? `your level is ${myLv(S.nw)}` : `not reported, 40 by default`}`;
     $(`p-old`).innerHTML = $(`t-old`).innerHTML = pic(S.old); $(`p-new`).innerHTML = $(`t-new`).innerHTML = pic(S.nw);
     $(`n-old`).textContent = $(`b-old`).textContent = o[0]; $(`n-new`).textContent = $(`b-new`).textContent = n[0];
-    const need = atk(S.nw, L), c = CURVE(S.old), raw = Math.ceil((need - c.base) / c.grow) + 1, stop = Math.max(1, raw);
-    const fmt = v => Math.round(v).toLocaleString(`en-US`), cn = CURVE(S.nw), rn = RQ[HEROQ[S.nw][1]][0], ro = RQ[HEROQ[S.old][1]][0];
+    // [CUTOFF 8] per-hero DMG / DEF / HP for every level (game table gameconfig_multiplier_gate_unit); rarity ATK only as fallback
+    const fmt = v => Math.round(v).toLocaleString(`en-US`), rn = RQ[HEROQ[S.nw][1]][0], ro = RQ[HEROQ[S.old][1]][0];
+    const fo = o[0].split(` `)[0], fn = n[0].split(` `)[0], curO = myLv(S.old), rec = $(`rec`);
     const row = (k, v, col) => `<div class="row"><span>${k}</span><b style="color:${col}">${v}</b></div>`;
-    const tipNew = `<b class="h" style="color:#00b4ff">${n[0]} · level ${L}</b>${row(`ATK now`, fmt(need), `#00b4ff`)}${row(`Grows per level`, `+${cn.grow}`, `#00b4ff`)}<div class="why">${rn}: ${fmt(cn.base)} at level 1, +${cn.grow} ATK every level.</div>`;
-    $(`r-new`).innerHTML = ruler(`${n[0].split(` `)[0]} · level ${L}`, `#00b4ff`, L, false, tipNew);
-    const rec = $(`rec`);
-    // [CUTOFF 7] cut-off wording: headline + why the replacement is stronger + over-investment warning
-    const fo = o[0].split(` `)[0], fn = n[0].split(` `)[0], curO = myLv(S.old);
-    const over = cut => curO && curO > cut ? `<div class="over">⚠️ ${fo} is already at level ${curO}: <b>${curO - cut} levels past the cut-off</b>. Put no more EXP into ${fo}.</div>` : curO ? `<div class="over ok">${fo} is at level ${curO}: ${cut - curO > 0 ? `${cut - curO} levels left before the cut-off` : `at the cut-off`}.</div>` : ``;
-    const you = cut => curO && curO > cut ? `<g><path d="M${X(curO)} 24 l7 9 -7 9 -7 -9z" fill="#0a0a12" stroke="#ffb020" stroke-width="2"/><text x="${X(curO)}" y="100" fill="#ffb020" font-size="11" font-weight="700" text-anchor="middle" font-family="system-ui">you: L${curO}</text></g>` : ``;
-    const head = (cut, body) => `<span class="big">✂️</span><div><b class="h">Cut-off: ${o[0]} at level ${cut}</b>${body}${over(cut)}</div>`;
+    const real = HS(S.old) && HS(S.nw), K = real ? [`dmg`, `def`, `hp`] : [`dmg`];
+    const lvFor = (sl, k, v) => { for (let l = 1; l <= 60; l++) if (val(sl, k, l) >= v) return l; return 61; };
+    const cutK = {}, eqK = {}; K.forEach(k => { cutK[k] = lvFor(S.old, k, val(S.nw, k, L)); eqK[k] = Math.min(60, lvFor(S.nw, k, val(S.old, k, 60))); });
+    const oldBetter = K.every(k => val(S.old, k, 60) >= val(S.nw, k, 60));
+    const cut = Math.max(...K.map(k => cutK[k])), eq = Math.min(...K.map(k => eqK[k]));
+    const statRows = (lo, ln, colO) => K.map(k => row(`${SN[k]}: ${fo} L${lo} · ${fn} L${ln}`, `${fmt(val(S.old, k, Math.min(60, lo)))} · ${fmt(val(S.nw, k, ln))}`, colO)).join(``);
+    const chips = l => `<div class="chips">${K.map(k => `<span class="chip">${SN[k]} <b>${l[k] > 60 ? `never` : `L` + l[k]}</b></span>`).join(``)}</div>`;
+    const over = c => curO && curO > c ? `<div class="over">⚠️ ${fo} is already at level ${curO}: <b>${curO - c} levels past the cut-off</b>. Put no more EXP into ${fo}.</div>` : curO ? `<div class="over ok">${fo} is at level ${curO}: ${c - curO > 0 ? `${c - curO} levels left before the cut-off` : `at the cut-off`}.</div>` : ``;
+    const you = c => curO && curO > c ? `<g><path d="M${X(curO)} 24 l7 9 -7 9 -7 -9z" fill="#0a0a12" stroke="#ffb020" stroke-width="2"/><text x="${X(curO)}" y="100" fill="#ffb020" font-size="11" font-weight="700" text-anchor="middle" font-family="system-ui">you: L${curO}</text></g>` : ``;
+    const head = (c, body, l) => `<span class="big">✂️</span><div><b class="h">Cut-off: ${o[0]} at level ${c}</b>${body}${l ? chips(l) : ``}${over(c)}</div>`;
+    const tipNew = `<b class="h" style="color:#00b4ff">${n[0]} · level ${L}</b>${K.map(k => row(SN[k], fmt(val(S.nw, k, L)), `#00b4ff`)).join(``)}<div class="why">${real ? `${n[0]}'s own stats at level ${L} (hero part only).` : `${rn} level ATK (no per-hero stats for this hero).`}</div>`;
+    $(`r-new`).innerHTML = ruler(`${fn} · level ${L}`, `#00b4ff`, L, false, tipNew);
+    const word = real ? `DMG, DEF and HP` : `ATK`;
     if (S.old === S.nw) { $(`r-old`).innerHTML = ruler(`pick another hero`, `#ff2d78`, 1, true, ``); rec.className = `rec keep`; rec.innerHTML = `<span class="big">🔁</span><div><b class="h">Pick two different heroes</b></div>`; }
-    // [CUTOFF 6] same curve: the old hero is never stronger than the replacement at the same level, so the cut-off is the replacement's level
-    else if (cn.base === c.base && cn.grow === c.grow) { const cut = L;
-      $(`r-old`).innerHTML = ruler(`✂️ ${fo} cut-off L${cut}`, `#ff2d78`, cut, true, `<b class="h" style="color:#ff2d78">Why cut ${o[0]} at ${cut}?</b>${row(`${fo} L${cut}`, fmt(atk(S.old, cut)), `#ff2d78`)}${row(`${fn} L${L}`, fmt(need), `#00b4ff`)}${row(`ATK per level`, `+${c.grow} both`, `#e8e0f0`)}<div class="why">Both are ${ro} with the same ATK per level, so ${fo} is never ahead of ${fn} at the same level. Levels past ${cut} only raise a hero you're replacing.</div>`) + you(cut);
-      rec.className = `rec`;
-      rec.innerHTML = head(cut, `${n[0]} is the hero you're moving to. Both are ${ro} and gain the same ATK per level, so ${fo} is never stronger than ${fn} at the same level. ${fn} will be at level ${L}; any ${fo} level past that is EXP spent on the hero you're replacing.`); }
-    else if (CURVE(S.nw).grow < c.grow) { $(`r-old`).innerHTML = ruler(`${o[0].split(` `)[0]} · keep going`, `#ff2d78`, 60, false, `<b class="h" style="color:#ff2d78">Why keep ${o[0]}?</b>${row(`${o[0].split(` `)[0]} grows`, `+${c.grow} / level`, `#ff2d78`)}${row(`${n[0].split(` `)[0]} grows`, `+${cn.grow} / level`, `#00b4ff`)}<div class="why">${o[0]} (${ro}) gains more ATK per level than ${n[0]} (${rn}). Levels on ${o[0]} are worth more.</div>`); rec.className = `rec keep`;
-      rec.innerHTML = `<span class="big">⚠️</span><div><b class="h">No cut-off: ${o[0]} is the stronger hero</b>${o[0]} (${ro}) gains +${c.grow} ATK per level, ${n[0]} (${rn}) only +${cn.grow}. ${n[0]} is not an upgrade, so keep investing in ${fo}.</div>`; }
-    else if (raw > 60) { const eq = Math.max(1, Math.floor(1 + (atk(S.old, 60) - cn.base) / cn.grow)), cur = myLv(S.old);
-      // [CUTOFF 5] the replacement's icon sits where it matches the maxed old hero; a small marker keeps its actual level
-      $(`r-new`).innerHTML = ruler(`${n[0].split(` `)[0]} L${eq} = ${o[0].split(` `)[0]} maxed`, `#00b4ff`, eq, false, `<b class="h" style="color:#00b4ff">${n[0]} · level ${eq}</b>${row(`ATK at L${eq}`, fmt(atk(S.nw, eq)), `#00b4ff`)}${row(`${o[0].split(` `)[0]} at L60`, fmt(atk(S.old, 60)), `#ff2d78`)}<div class="why">${n[0]} only needs level ${eq} to match ${o[0]} at her max. Everything past level ${eq} is extra.</div>`)
-        + `<g><path d="M${X(L)} 24 l7 9 -7 9 -7 -9z" fill="#0a0a12" stroke="#00b4ff" stroke-width="2"/><text x="${X(L)}" y="${L > 54 ? 100 : 100}" fill="#00b4ff" font-size="11" font-weight="700" text-anchor="middle" font-family="system-ui">now L${L}</text></g>`;
-      $(`r-old`).innerHTML = ruler(`${o[0].split(` `)[0]} maxed = ${n[0].split(` `)[0]} L${eq}`, `#ff2d78`, 60, true, `<b class="h" style="color:#ff2d78">Why not push ${o[0]}?</b>${row(`${o[0].split(` `)[0]} at L60 (max)`, fmt(atk(S.old, 60)), `#ff2d78`)}${row(`${n[0].split(` `)[0]} L${eq}`, fmt(atk(S.nw, eq)), `#00b4ff`)}${row(`${n[0].split(` `)[0]} L${L}`, fmt(need), `#00b4ff`)}<div class="why">Even maxed, ${o[0]} only matches ${n[0]} at level ${eq}, and ${n[0]} reaches level ${L} quickly once you have him. Level ${o[0]} only as far as you need until ${n[0]} arrives.</div>`, true);
-      rec.className = `rec`; rec.innerHTML = `<span class="big">✂️</span><div><b class="h">Cut-off: ${o[0]}, minimum only</b>${n[0]} is far stronger: even maxed at 60, ${fo} only equals ${fn} at <span class="lvl">level ${eq}</span>, and ${fn} gets to level ${L} fast. Train ${fo} only as much as you need to get through the game until ${fn} arrives; every extra level is EXP lost to the weaker hero.${cur ? `<div class="over ok">${fo} is at level ${cur}.</div>` : ``}</div>`; }
-    else if (raw <= 1) { $(`r-old`).innerHTML = ruler(`✂️ ${fo} cut-off now`, `#ff2d78`, 1, true, `<b class="h" style="color:#ff2d78">Why stop ${o[0]} now?</b><div class="why">${n[0]} already matches ${o[0]} from the start: put the EXP into ${n[0]}.</div>`); rec.className = `rec`;
-      rec.innerHTML = head(1, `${n[0]} is stronger from level 1, so any EXP on ${fo} is spent on the weaker hero.`); }
-    else { $(`r-old`).innerHTML = ruler(`✂️ ${fo} cut-off L${stop}`, `#ff2d78`, stop, true, `<b class="h" style="color:#ff2d78">Why stop ${o[0]} at level ${stop}?</b>${row(`${o[0].split(` `)[0]} L${stop}`, fmt(atk(S.old, stop)), `#ff2d78`)}${row(`${n[0].split(` `)[0]} L${L}`, fmt(need), `#00b4ff`)}${row(`ATK per level`, `+${c.grow} vs +${cn.grow}`, `#e8e0f0`)}<div class="why">At level ${stop}, ${o[0]} already matches ${n[0]} at level ${L}. Past that, each level gives ${o[0]} +${c.grow} ATK, while the same EXP gives ${n[0]} +${cn.grow}. Put it into ${n[0]}.</div>`) + you(stop); rec.className = `rec`;
-      rec.innerHTML = head(stop, `${n[0]} is the stronger hero (${rn} vs ${ro}): at level ${L} he already equals ${fo} at level ${stop}, and he gains +${cn.grow} ATK per level to ${fo}'s +${c.grow}. Use ${fo} until ${fn} arrives, but every ${fo} level past ${stop} is EXP spent on the weaker hero.`); }
+    else if (oldBetter) { $(`r-old`).innerHTML = ruler(`${fo} · keep going`, `#ff2d78`, 60, false, `<b class="h" style="color:#ff2d78">Why keep ${o[0]}?</b>${statRows(60, 60, `#ff2d78`)}<div class="why">At level 60, ${o[0]} beats ${n[0]} on ${word}.</div>`); rec.className = `rec keep`;
+      rec.innerHTML = `<span class="big">⚠️</span><div><b class="h">No cut-off: ${o[0]} is the stronger hero</b>At level 60, ${fo} beats ${fn} on ${word}. ${n[0]} is not an upgrade, so keep investing in ${fo}.</div>`; }
+    else if (cut > 60) {
+      $(`r-new`).innerHTML = ruler(`${fn} L${eq} = ${fo} maxed`, `#00b4ff`, eq, false, `<b class="h" style="color:#00b4ff">${n[0]} · level ${eq}</b>${statRows(60, eq, `#00b4ff`)}<div class="why">${n[0]} only needs about level ${eq} to match ${o[0]} at level 60.</div>`)
+        + `<g><path d="M${X(L)} 24 l7 9 -7 9 -7 -9z" fill="#0a0a12" stroke="#00b4ff" stroke-width="2"/><text x="${X(L)}" y="100" fill="#00b4ff" font-size="11" font-weight="700" text-anchor="middle" font-family="system-ui">now L${L}</text></g>`;
+      $(`r-old`).innerHTML = ruler(`${fo} maxed = ${fn} L${eq}`, `#ff2d78`, 60, true, `<b class="h" style="color:#ff2d78">Why not push ${o[0]}?</b>${statRows(60, L, `#ff2d78`)}<div class="why">Even at level 60, ${o[0]} stays below ${n[0]} at level ${L} on ${K.filter(k => cutK[k] > 60).map(k => SN[k]).join(`, `)}.</div>`, true);
+      rec.className = `rec`; rec.innerHTML = `<span class="big">✂️</span><div><b class="h">Cut-off: ${o[0]}, minimum only</b>${n[0]} is far stronger: even maxed at 60, ${fo} only equals ${fn} at about <span class="lvl">level ${eq}</span>, and ${fn} gets to level ${L} fast. Train ${fo} only as much as you need until ${fn} arrives; every extra level is EXP lost to the weaker hero.${curO ? `<div class="over ok">${fo} is at level ${curO}.</div>` : ``}</div>`; }
+    else if (cut <= 1) { $(`r-old`).innerHTML = ruler(`✂️ ${fo} cut-off now`, `#ff2d78`, 1, true, `<b class="h" style="color:#ff2d78">Why cut ${o[0]} now?</b>${statRows(1, L, `#ff2d78`)}<div class="why">${n[0]} at level ${L} is already ahead of ${o[0]} at level 1... and every level after.</div>`) + you(1); rec.className = `rec`;
+      rec.innerHTML = head(1, `${n[0]} at level ${L} is stronger than ${fo} at any level, so any EXP on ${fo} is spent on the weaker hero.`); }
+    else { $(`r-old`).innerHTML = ruler(`✂️ ${fo} cut-off L${cut}`, `#ff2d78`, cut, true, `<b class="h" style="color:#ff2d78">Why cut ${o[0]} at level ${cut}?</b>${statRows(cut, L, `#ff2d78`)}<div class="why">At level ${cut}, ${o[0]} has caught up with ${n[0]} at level ${L} on ${word}. Levels past that only raise the hero you're replacing.</div>`) + you(cut); rec.className = `rec`;
+      rec.innerHTML = head(cut, `${n[0]} is the hero you're moving to. At level ${L}, ${fn}'s ${word} already ${real ? `equal` : `equals`} ${fo} at level ${cut}${real ? ` (levels ${fo} needs per stat below)` : ``}. Use ${fo} until ${fn} arrives, but every ${fo} level past ${cut} is EXP spent on the hero you're replacing.`, real ? cutK : null); }
     $(`r-new`).setAttribute(`aria-label`, `${n[0]} at level ${L}`); $(`r-old`).setAttribute(`aria-label`, rec.textContent);
     save();
   }
