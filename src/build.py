@@ -871,7 +871,7 @@ def page_src(fn):
         _bs = json.load(open(srcf('data/hero-base-stats.json'), encoding='utf-8'))['heroes']; HS = {}
         for g in GAME:
             for i in [g['id']] + [f['id'] for f in g.get('forms', [])]:
-                if str(i) in _bs: b = _bs[str(i)]; HS[g['slug']] = [b['dmg'], b['def'], b['hp']]; break
+                if str(i) in _bs: b = _bs[str(i)]; HS[g['slug']] = [b['dmg'], b['def'], b['hp'], b.get('sq', '')]; break
         src = src.replace('const HEROQ = ', 'const HEROSTATS = ' + json.dumps(HS, separators=(',', ':')) + ';\n  const HEROQ = ', 1)
     if '/*__FIELDARENA__*/' in src:  # [BUILD CHANGE 38] Open Field: Arena counts per pair from every captured day (small, not the whole history)
         days = _meta_days(); cnt = {}

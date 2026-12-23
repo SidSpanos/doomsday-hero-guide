@@ -58,6 +58,12 @@
 #r-new{cursor:ew-resize;touch-action:none;user-select:none}#r-new.dragging{cursor:grabbing}#r-new:focus-visible{outline:2px solid #00b4ff;outline-offset:2px;border-radius:8px}
 .rec .go{margin-top:6px;padding:6px 10px;border-radius:6px;background:rgba(0,180,255,.1);border:1px solid #00b4ff;color:#e8e0f0}.rec .go b{color:#00b4ff}
 @keyframes gpulse{0%,100%{opacity:.75}50%{opacity:1}}.ruler .gold{animation:gpulse 1.6s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.ruler .gold{animation:none}}
+.pl-g{margin:18px 0 6px;font-size:15px;color:#e8e0f0}.pl-g small{color:#a098b0;font-weight:600;margin-left:4px}
+.pl-wrap{overflow-x:auto}.pl{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:13px}.pl th{text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#a098b0;padding:0 8px}
+.pl td{background:#14141f;border-top:1px solid #2a2438;border-bottom:1px solid #2a2438;padding:6px 8px;vertical-align:top}.pl td:first-child{border-left:1px solid #2a2438;border-radius:8px 0 0 8px}.pl td:last-child{border-right:1px solid #2a2438;border-radius:0 8px 8px 0}
+.pl .pic{width:40px;height:40px;flex:none}.pl-me,.pl-go{display:flex;gap:8px;align-items:flex-start}.pl-go{all:unset;cursor:pointer;display:flex;gap:8px;align-items:flex-start;width:100%;flex-wrap:wrap}.pl-go:hover b,.pl-go:focus-visible b{color:#00b4ff}.pl-go:focus-visible{outline:2px solid #00b4ff;outline-offset:3px;border-radius:6px}
+.pl-t{display:flex;flex-direction:column;gap:1px;min-width:0}.pl-t i{font-style:normal;font-size:11px;color:#a098b0}.pl-own{color:#22c55e!important}.pl-new{color:#ffb020!important}.pl-p{color:#00b4ff;font-weight:800;font-size:12px}
+.pl-h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:12px;flex-basis:100%;margin-top:4px;padding:4px 8px;border-radius:6px;background:rgba(255,213,74,.07);border:1px dashed rgba(255,213,74,.45)}.pl-h .up{color:#00b4ff}.pl-h .up b{color:#00b4ff}.pl-h .dn{color:#ff2d78}.pl-h b{color:#ff2d78}.pl-warn{color:#ffb020;font-weight:700}.pl-top{color:#ffd54a;font-size:12px;font-weight:700}.pl-none{color:#5a5068;text-align:center}
 </style>
 </head>
 <body>
@@ -85,6 +91,12 @@
     </div>
     <div class="rec" id="rec" aria-live="polite" aria-atomic="true"></div>
     <div class="legend"><span><i class="dot" style="background:var(--new)"></i>Replacement at its current level</span><span><i class="dot" style="background:var(--old)"></i>Current hero's stop point</span><span>⭐ Hand-over: ⬆ start the new hero, ⬇ stop the old one</span><span><i style="width:22px;border-top:2px dashed #5a5068"></i>No longer worth investing</span></div>
+  </section>
+
+  <section>
+    <header><h2><span class="num">03</span>Your roster plan</h2></header>
+    <p class="muted small">Every hero you own, next to the stronger hero of the <b>same troop type</b> to move to, and the ⭐ hand-over: ⬆ when to start the new hero, ⬇ when to stop yours. Only clear upgrades count (stronger on DMG, DEF and HP). Click a row to open it above.</p>
+    <div id="plan"></div>
   </section>
 
   <p class="note">Levels: the replacement starts at <b>your reported level</b> (set in Hero Compare / Lineup Builder); if you haven't reported one, at <b>40</b>, since any hero gets there fast. Numbers: each hero's own <b>DMG, DEF and HP at every level</b> from the game table <code>gameconfig_multiplier_gate_unit</code> (game 1.64.0), hero part only: your HQ and buffs add the same to every hero, so they don't change the cut-off. The cut-off is the level where the current hero has caught up on all three. Stars and skills don't change these stats. Pending testing, research &amp; player input.</p>
@@ -231,6 +243,36 @@
   document.addEventListener(`mousemove`, e => { if (document.querySelector(`#r-new.dragging`)) { tip.hidden = true; return; } const g = e.target.closest && e.target.closest(`.tipg`); if (g) showTip(g, e.clientX, e.clientY); else tip.hidden = true; });
   document.addEventListener(`focusin`, e => { const g = e.target.closest && e.target.closest(`.tipg`); if (g) { const r = g.getBoundingClientRect(); showTip(g, r.left + r.width / 2, r.bottom); } });
   document.addEventListener(`focusout`, () => tip.hidden = true);
+  // [CUTOFF 14] roster plan: per owned hero, the strongest clear upgrade of the same troop type (owned / not owned yet) and the hand-over levels
+  const SQ = sl => (HS(sl) || [])[3] || ``, KK = [`dmg`, `def`, `hp`], SQORD = [`Infantry Squad`, `Rider Squad`, `Ranged Squad`, `Overall`, `Leader`];
+  const clearUp = (a, b) => [1, 20, 40, 60].every(l => KK.every(k => val(b, k, l) > val(a, k, l)));
+  const pctUp = (a, b, l) => Math.round(Math.min(...KK.map(k => (val(b, k, l) - val(a, k, l)) / val(a, k, l) * 100)));
+  const cutOf = (a, b, lb) => Math.max(...KK.map(k => { for (let l = 1; l <= 60; l++) if (val(a, k, l) >= val(b, k, lb)) return l; return 61; }));
+  function cell(a, c) {
+    if (!c) return `<td class="pl-none">—</td>`;
+    const b = c[0], lb = startLv(b), cu = cutOf(a, b, lb), la = myLv(a), fa = HEROQ[a][0].split(` `)[0], fb = HEROQ[b][0].split(` `)[0];
+    const stop = cu > 60 ? `⬇ ${fa}: minimum only` : cu <= 1 ? `⬇ stop ${fa} now` : `⬇ stop ${fa} at <b>L${cu}</b>`;
+    const warn = la && cu <= 60 && la > cu ? `<span class="pl-warn">⚠️ ${la - cu} levels over</span>` : ``;
+    return `<td><button type="button" class="pl-go" data-a="${a}" data-b="${b}"><span class="pic">${pic(b)}</span><span class="pl-t"><b>${HEROQ[b][0]}</b>${owned.has(b) ? `<i class="pl-own">✔ owned</i>` : `<i class="pl-new">not owned yet</i>`}<span class="pl-p">+${c[1]}% stronger</span></span><span class="pl-h"><span class="st">⭐</span><span class="up">⬆ start ${fb} at <b>L${lb}</b></span><span class="dn">${stop}</span>${warn}</span></button></td>`;
+  }
+  function plan() {
+    const box = $(`plan`); if (!box) return;
+    if (!window.HEROSTATS || !owned.size) { box.innerHTML = `<p class="muted">Mark the heroes you own in Roster to see your plan.</p>`; return; }
+    const groups = {};
+    [...owned].filter(a => HS(a) && HEROQ[a]).forEach(a => {
+      const cands = Object.keys(HEROSTATS).filter(b => b !== a && HEROQ[b] && SQ(b) === SQ(a) && clearUp(a, b)).map(b => [b, pctUp(a, b, 40)]).sort((x, y) => y[1] - x[1]);
+      (groups[SQ(a)] = groups[SQ(a)] || []).push({ a, own: cands.find(c => owned.has(c[0])), nxt: cands.find(c => !owned.has(c[0])) });
+    });
+    box.innerHTML = SQORD.concat(Object.keys(groups).filter(t => !SQORD.includes(t))).filter(t => groups[t]).map(t => {
+      const rows = groups[t].sort((x, y) => (!!y.own - !!x.own) || HEROQ[y.a][1] - HEROQ[x.a][1] || HEROQ[x.a][0].localeCompare(HEROQ[y.a][0]));
+      return `<h3 class="pl-g">${t} <small>${rows.length}</small></h3><div class="pl-wrap"><table class="pl"><thead><tr><th>Your hero</th><th>Move to (you own)</th><th>Move to (not owned yet)</th></tr></thead><tbody>${rows.map(r =>
+        `<tr><td><div class="pl-me"><span class="pic">${pic(r.a)}</span><span class="pl-t"><b>${HEROQ[r.a][0]}</b><i>${myLv(r.a) ? `level ${myLv(r.a)}` : `level not reported`}</i>${!r.own && !r.nxt ? `<span class="pl-top">👑 strongest of its type</span>` : !r.own ? `<span class="pl-top">👑 best you own</span>` : ``}</span></div></td>${cell(r.a, r.own)}${cell(r.a, r.nxt)}</tr>`).join(``)}</tbody></table></div>`;
+    }).join(``);
+  }
+  document.addEventListener(`click`, e => { const g = e.target.closest && e.target.closest(`.pl-go`); if (!g) return;
+    S.old = g.dataset.a; S.nw = g.dataset.b; if (!owned.has(S.nw)) S.mine = false; S.lv = startLv(S.nw); fill(); draw();
+    const t = document.querySelector(`.board`); if (t) t.scrollIntoView({ behavior: `smooth`, block: `center` }); });
+  plan();
   S.lv = 0;   // always start from your reported level (or 40)
   fill(); draw();
 })();
