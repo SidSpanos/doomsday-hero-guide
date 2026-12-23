@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beast Chips — plan one chip path</title>
+<!-- [CHIPS 2026-12-23] Bio-Beast chip manual (Sid's notes from HarleyQuinn's beast chip guide), in the guide's look. -->
+<style>
+  :root { color-scheme: dark; --bg: #0a0a12; --surface: #111118; --surface-2: #161624; --surface-3: #1e1e30; --text: #e8e0f0; --muted: #a098b0;
+    --line: #302840; --line-2: #5a5068; --pink: #ff2d78; --cyan: #00ffcc; --gold: #ffd23f; --violet: #b388ff; --good: #3ddc84; --warn: #ffb020; --bad: #ff6b4a;
+    --mono: ui-monospace, "Space Mono", Consolas, monospace; }
+  * { box-sizing: border-box; } [hidden] { display: none !important; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 system-ui, "Inter", sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 24px; display: grid; gap: 30px; }
+  h1 { margin: 0; font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem); letter-spacing: -0.02em; line-height: 1.1; }
+  h2 { margin: 0; font-size: 1.25rem; display: flex; align-items: center; gap: 10px; } h3 { margin: 0; font-size: 1rem; }
+  .num { font: 800 .7rem/1 var(--mono); color: var(--pink); border: 1px solid var(--pink); border-radius: 4px; padding: 4px 6px; }
+  p { margin: 0; max-width: 80ch; } .muted { color: var(--muted); } small { color: var(--muted); }
+  section { display: grid; gap: 12px; } section > header { border-bottom: 1px solid var(--line); padding-bottom: 8px; display: grid; gap: 4px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 8px; align-content: start; }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+  .two { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: start; }
+  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+  .kpis { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .kpi { background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--pink); border-radius: 10px; padding: 10px 12px; display: grid; gap: 2px; }
+  .kpi:nth-child(2) { border-top-color: var(--cyan); } .kpi:nth-child(3) { border-top-color: var(--gold); }
+  .kpi .k { font: 700 .66rem/1.2 var(--mono); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); } .kpi .v { font-size: 1.4rem; font-weight: 800; }
+  .pill { font: 800 .62rem/1 var(--mono); letter-spacing: .05em; text-transform: uppercase; border-radius: 4px; padding: 4px 6px; display: inline-block; border: 1px solid currentColor; }
+  .crit { color: var(--pink); } .combo { color: var(--cyan); } .counter { color: var(--gold); }
+  .btn { background: var(--surface-3); border: 1px solid var(--line-2); color: var(--text); border-radius: 6px; padding: 8px 10px; font: 700 .78rem/1 system-ui; cursor: pointer; min-height: 38px; }
+  .btn:hover { border-color: var(--text); } .btn[aria-pressed="true"] { background: var(--pink); color: #0a0a12; border-color: transparent; }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .role { border-left: 4px solid var(--cyan); } .role.g { border-left-color: var(--gold); } .warn { border-left: 4px solid var(--warn); } .lead { border-left: 4px solid var(--pink); }
+  .big { font-size: 2rem; line-height: 1; }
+  /* body diagram */
+  svg.body { width: 100%; height: auto; display: block; background: var(--surface-2); border-radius: 10px; border: 1px solid var(--line); }
+  .node { cursor: pointer; } .node rect { fill: var(--surface-3); stroke: var(--line-2); stroke-width: 1.5; } .node:hover rect { stroke: var(--cyan); }
+  .node.on rect { stroke: var(--pink); stroke-width: 2.5; fill: #2a1020; } .node text { fill: var(--text); font: 700 11px var(--mono); } .node .s { fill: var(--muted); font-size: 9px; }
+  .sym { display: flex; gap: 12px; align-items: center; background: var(--surface-2); border-radius: 8px; padding: 10px; }
+  /* table */
+  .tw { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; } th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; font-size: .9rem; }
+  th { font: 700 .66rem/1.2 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  tr.on td { background: #ffffff0a; } tr.on td:first-child { box-shadow: inset 3px 0 0 var(--pink); }
+  label.f { display: grid; gap: 4px; font: 700 .68rem/1.2 var(--mono); text-transform: uppercase; color: var(--muted); }
+  select, input[type=number] { background: var(--surface-2); color: var(--text); border: 1px solid var(--line-2); border-radius: 6px; padding: 8px; font: 600 .88rem/1.2 system-ui; min-height: 38px; width: 100%; }
+  input[type=range] { width: 100%; accent-color: var(--pink); }
+  /* leveling */
+  .lv { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .lvc { background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px; display: grid; gap: 6px; }
+  .lvc.top { border-color: var(--cyan); } .lvc.neck { border-color: var(--warn); }
+  .stars { display: flex; gap: 3px; } .stars button { flex: 1; min-height: 32px; background: var(--surface-3); border: 1px solid var(--line); color: var(--muted); border-radius: 4px; cursor: pointer; font: 700 .7rem var(--mono); padding: 0; }
+  .stars button.on { background: #2a1020; border-color: var(--pink); color: var(--pink); }
+  .res { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .res .card b { font-size: 1.3rem; }
+  svg.chart { width: 100%; height: auto; display: block; background: var(--surface-2); border-radius: 10px; }
+  .loop { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; } .loop .card { flex: 1 1 190px; } .loop .arw { align-self: center; color: var(--gold); font-size: 1.5rem; font-weight: 800; }
+  .src { font-size: .78rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header style="display:grid;gap:10px">
+    <h1>🧬 Beast Chips</h1>
+    <p class="muted">Plan <b>one</b> chip path before you spend a fragment. Gold chips are expensive, support beasts lose part of their chip stats, and Gold Bull has no Combo until Rank 7.</p>
+    <div class="kpis">
+      <div class="kpi"><span class="k">One 5★ gold chip</span><span class="v">10 copies</span><small>Same cost feel as an armament upgrade.</small></div>
+      <div class="kpi"><span class="k">Gold Bull gets Combo at</span><span class="v">Rank 7</span><small>Before that, Purple Bull combos harder.</small></div>
+      <div class="kpi"><span class="k">Lava Core at 15 stacks</span><span class="v">+90% / +60%</span><small>Leader skill DMG / crit DMG (4-piece Fire OC).</small></div>
+    </div>
+  </header>
+
+  <section>
+    <header><h2><span class="num">01</span>👑 Your job picks your leader beast</h2><p class="muted">The leader beast gets the best chips. Decide your job first.</p></header>
+    <div class="grid">
+      <div class="card role"><span class="big">🐂</span><h3>Rally leader ➜ Gold Bull</h3><p class="muted">Crit + Combo mix (Combo only from Rank 7). End goal: the Rock OC 6-piece set.</p></div>
+      <div class="card role g"><span class="big">🦔</span><h3>Garrison leader ➜ Gold Pango</h3><p class="muted">Triggers off Counter DMG. Counter purple / gold sets first, then Rock OC.</p></div>
+      <div class="card lead"><span class="big">⭐</span><h3>Best chips on the leader beast</h3><p class="muted">The support beast loses part of its chip stats (Support Research), so your best set on it is wasted.</p></div>
+      <div class="card warn"><span class="big">🔁</span><h3>Doing both jobs?</h3><p class="muted">Finish one leader set first (anything beats an empty slot), then move your old 2★ gold or purple set to the other team.</p></div>
+    </div>
+    <p class="muted" style="font-size:.88rem">🐱 Gold Cat and 🐂 Gold Bull fragments come quickly early on. 🦔 Pango takes much longer.</p>
+  </section>
+
+  <section>
+    <header><h2><span class="num">02</span>⚔️ Read the sword on the chip</h2><p class="muted">The mark on a chip tells you its set and its body slot. A <b>small star</b> = Brain or Spine. Tap a slot, then a set.</p></header>
+    <div class="two">
+      <div class="card">
+        <div class="seg" role="group" aria-label="Set"><button type="button" class="btn" data-tr="crit">✨ Crit · spark sword</button><button type="button" class="btn" data-tr="combo">⚔️ Combo · double swords</button><button type="button" class="btn" data-tr="counter">🌀 Counter · swishy sword</button></div>
+        <svg class="body" viewBox="0 0 420 330" role="img" aria-label="Six chip slots on a beast">
+          <g stroke="#5a5068" stroke-width="2"><line x1="210" y1="70" x2="210" y2="126" stroke-dasharray="4 3"/><line x1="210" y1="156" x2="122" y2="156"/><line x1="210" y1="156" x2="298" y2="156"/><line x1="210" y1="188" x2="210" y2="230"/><line x1="210" y1="230" x2="128" y2="258"/><line x1="210" y1="230" x2="292" y2="258"/></g>
+          <g class="node" data-sl="brain" tabindex="0" role="button" aria-label="Brain"><rect x="145" y="18" width="130" height="52" rx="6"/><text x="210" y="40" text-anchor="middle">🧠 Brain ⭐</text><text class="s" x="210" y="57" text-anchor="middle">Attack + set DMG</text></g>
+          <g class="node" data-sl="spine" tabindex="0" role="button" aria-label="Spine"><rect x="145" y="126" width="130" height="62" rx="6"/><text x="210" y="152" text-anchor="middle">🦴 Spine ⭐</text><text class="s" x="210" y="170" text-anchor="middle">Defense + set buff</text></g>
+          <g class="node" data-sl="larm" tabindex="0" role="button" aria-label="Left arm"><rect x="18" y="130" width="104" height="52" rx="6"/><text x="70" y="152" text-anchor="middle">💪 L. Arm</text><text class="s" x="70" y="169" text-anchor="middle">limb perk</text></g>
+          <g class="node" data-sl="rarm" tabindex="0" role="button" aria-label="Right arm"><rect x="298" y="130" width="104" height="52" rx="6"/><text x="350" y="152" text-anchor="middle">💪 R. Arm</text><text class="s" x="350" y="169" text-anchor="middle">limb perk</text></g>
+          <g class="node" data-sl="lleg" tabindex="0" role="button" aria-label="Left leg"><rect x="48" y="254" width="124" height="56" rx="6"/><text x="110" y="277" text-anchor="middle">🦵 L. Leg</text><text class="s" x="110" y="295" text-anchor="middle">check L vs R!</text></g>
+          <g class="node" data-sl="rleg" tabindex="0" role="button" aria-label="Right leg"><rect x="248" y="254" width="124" height="56" rx="6"/><text x="310" y="277" text-anchor="middle">🦵 R. Leg</text><text class="s" x="310" y="295" text-anchor="middle">check L vs R!</text></g>
+        </svg>
+      </div>
+      <div class="card" id="slotout"></div>
+    </div>
+  </section>
+
+  <section>
+    <header><h2><span class="num">03</span>🐾 Each element likes one set</h2><p class="muted">Blue, purple and gold sets fit every beast. The beast decides which set you build. 🔥 Fire ➜ Crit · 💧 Water ➜ Combo · 🌿 Grass ➜ Counter · 🪨 Rock splits Bull / Pango. Three specialists break the rule.</p></header>
+    <div class="two">
+      <div class="card">
+        <label class="f">Your job<select id="c-role"><option value="rally">🚩 Rally leader</option><option value="garrison">🏰 Garrison leader</option><option value="field">🗺 Open field / general</option></select></label>
+        <label class="f">Your leader beast<select id="c-beast"></select></label>
+      </div>
+      <div class="card" id="loadout"></div>
+    </div>
+    <div class="tw"><table><thead><tr><th>Beast</th><th>Main set</th><th>Purple &amp; gold plan</th><th>Endgame OC</th><th>Watch out</th></tr></thead><tbody id="bt"></tbody></table></div>
+  </section>
+
+  <section>
+    <header><h2><span class="num">04</span>⭐ Level chips evenly</h2><p class="muted">Your 2-piece and 4-piece bonuses only reach the level of the <b>weakest</b> chip that counts. One 3★ chip next to 0★ partners is wasted. Try it:</p></header>
+    <div class="card">
+      <div class="seg" style="justify-content:space-between">
+        <div class="seg" role="group" aria-label="Grade"><button type="button" class="btn" data-gr="purple">🟣 Purple 0–3★</button><button type="button" class="btn" data-gr="gold">🟡 Gold 0–5★</button><button type="button" class="btn" data-gr="oc">🔶 OC 0–5★</button></div>
+        <div class="seg"><button type="button" class="btn" data-pre="arms">💪 3★ arm pair</button><button type="button" class="btn" data-pre="four">🟡 2★ gold 4-piece</button><button type="button" class="btn" data-pre="trap">⚠️ uneven trap</button></div>
+      </div>
+      <div class="lv" id="lv"></div>
+      <div class="res" id="lvres"></div>
+    </div>
+    <div class="tw"><table><thead><tr><th>Grade</th><th>Stars</th><th>Base stat</th><th>Set bonuses</th><th>Use it for</th></tr></thead><tbody>
+      <tr><td>🔵 <b>Blue</b></td><td>3★</td><td>3★ Brain = 475 Attack</td><td>basic perks only</td><td>Filler so no slot is empty.</td></tr>
+      <tr><td>🟣 <b>Purple</b></td><td>0–3★</td><td>100 max</td><td>2-piece (3★ Crit: +90 Crit, +3% Crit DMG) · 4-piece from ~12–13%</td><td>Mid-game workhorse; salvage for Green Dust later.</td></tr>
+      <tr><td>🟡 <b>Gold</b></td><td>0–5★</td><td>125 max · 10 copies for 5★</td><td>2 &amp; 4-piece (Crit from ~22%, big jumps at 3★ and 5★)</td><td>Long-term core; level 2 and 4 pieces together.</td></tr>
+      <tr><td>🔶 <b>OC</b></td><td>0–5★</td><td>0★ ≈ 2★ gold Attack / HP</td><td>element-locked 2, 4 (stacks) &amp; 6-piece</td><td>Endgame. Unlock all 6 first, then raise stars.</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section>
+    <header><h2><span class="num">05</span>🔥 OC sets: long fights snowball</h2><p class="muted">OC chips belong to one element. With all 6 pieces, stacks build during the fight and keep growing your damage.</p></header>
+    <div class="card">
+      <div class="two" style="grid-template-columns:1fr 1fr 1fr">
+        <label class="f">OC set<select id="oc-set"><option value="fire">🔥 Fire · Lava Core (15 stacks)</option><option value="water">💧 Water · Frost Edge (12 stacks)</option><option value="rock">🪨 Rock · rally &amp; garrison (0–5★)</option></select></label>
+        <label class="f" id="oc-l">Stacks<input type="range" id="oc-r" min="0" max="15" value="10"></label>
+        <label class="f">Value<input type="number" id="oc-n" min="0" max="15" value="10"></label>
+      </div>
+      <div class="two">
+        <svg class="chart" id="oc-c" viewBox="0 0 560 270" role="img" aria-label="OC scaling chart"></svg>
+        <div style="display:grid;gap:8px" id="oc-out"></div>
+      </div>
+      <p class="muted" id="oc-how" style="font-size:.88rem"></p>
+    </div>
+    <div class="grid">
+      <div class="card"><span class="pill counter" style="justify-self:start">🌿 Grass OC · Counter</span><p class="muted">2-piece pairs Counter with Crit. 4-piece gives a stack on every counterattack; 6-piece boosts active skill DMG.</p></div>
+      <div class="card"><span class="pill combo" style="justify-self:start">🪨 Rock OC · both jobs</span><p class="muted">Works in rallies <b>and</b> garrisons. At 3★: +60 Crit and +60 Combo. 6-piece: up to +69% active skill DMG and 8% DMG reduction.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <header><h2><span class="num">06</span>♻️ Never leave a slot empty</h2><p class="muted">Any chip beats an empty slot. Upgrade, then recycle what you replaced.</p></header>
+    <div class="loop">
+      <div class="card"><span class="big">1️⃣</span><h3>🧩 Equip anything</h3><p class="muted">Put a placeholder set on the leader beast now.</p></div><span class="arw">➜</span>
+      <div class="card"><span class="big">2️⃣</span><h3>🎰 Bio Event</h3><p class="muted">10-spin milestone (5,000 gems) for gold chips; push Top 5 for missing pieces like the Spine.</p></div><span class="arw">➜</span>
+      <div class="card"><span class="big">3️⃣</span><h3>🔨 Break old chips</h3><p class="muted">When the right piece drops, break the old one for Green Dust.</p></div><span class="arw">➜</span>
+      <div class="card"><span class="big">4️⃣</span><h3>🛒 Bio-Beast Store</h3><p class="muted">Spend Green Dust on beast fragments, chip boxes and chip sets.</p></div>
+    </div>
+  </section>
+
+  <p class="src">Source: Sid's notes from "The Ultimate Beast Chip Guide – Crush the Endgame" by HarleyQuinn (Tears of Angels, Region 293). Pending testing, research &amp; player input.</p>
+</div>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const SLOT = { brain: [`🧠 Brain`, 1, `Attack first (3★ blue Brain = 475 Attack). Purple tops out at 100 base, gold at 125.`, `The small ⭐ next to the sword marks Brain and Spine.`],
+    spine: [`🦴 Spine`, 1, `Defense on basic chips. On Bull builds it's where you choose Crit DMG or Combo DMG.`, `Often the last piece of a 6-piece OC set (Bio Event Top 5).`],
+    larm: [`💪 Left arm`, 0, `Limb perk. Both arms at purple 3★ = a fast early 2-piece bonus.`, `The new menu groups arms inside their set row.`],
+    rarm: [`💪 Right arm`, 0, `Limb perk. Pairs with the left arm (purple 3★ 2-piece: +90 Crit, +3% Crit DMG).`, `Raise both arms to the same star before pushing one ahead.`],
+    lleg: [`🦵 Left leg`, 0, `Limb perk of the chosen set.`, `⚠️ Left and right leg icons look alike. Check before you feed copies.`],
+    rleg: [`🦵 Right leg`, 0, `Limb perk of the chosen set.`, `⚠️ Don't upgrade the same leg twice by mistake.`] };
+  const TR = { crit: [`✨ Crit`, `spark sword`, `crit`, `Flat Crit plus 2 / 4-piece Crit DMG (purple 4-piece ~12–13%, gold ~22%).`, `Brain / Spine add Attack or Defense plus Crit DMG.`],
+    combo: [`⚔️ Combo`, `double swords`, `combo`, `Combo % and Combo-triggered set bonuses.`, `Brain / Spine add a direct Combo DMG buff.`],
+    counter: [`🌀 Counter`, `swishy sword`, `counter`, `Counter attack and Counter DMG for shield trades.`, `Brain / Spine add boosted Counter DMG.`] };
+  const SW = { crit: `<line x1="16" y1="56" x2="54" y2="18" stroke="#ff2d78" stroke-width="4" stroke-linecap="round"/><line x1="20" y1="42" x2="30" y2="52" stroke="#ff2d78" stroke-width="3" stroke-linecap="round"/><path d="M40 16l4 8 8-4M50 32l8 2-5 7" fill="none" stroke="#ffd23f" stroke-width="2"/>`,
+    combo: `<line x1="16" y1="54" x2="52" y2="18" stroke="#00ffcc" stroke-width="3.5" stroke-linecap="round"/><line x1="16" y1="18" x2="52" y2="54" stroke="#00ffcc" stroke-width="3.5" stroke-linecap="round"/>`,
+    counter: `<path d="M16 54Q26 24 54 18" fill="none" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/><path d="M22 48Q36 48 52 38" fill="none" stroke="#a098b0" stroke-width="2" stroke-dasharray="3 3"/><line x1="18" y1="40" x2="28" y2="50" stroke="#ffd23f" stroke-width="3" stroke-linecap="round"/>` };
+  const STAR = `<polygon points="56,8 58.5,13 64,13.8 60,17.6 61,23 56,20.4 51,23 52,17.6 48,13.8 53.5,13" fill="#ffd23f"/>`;
+  let sl = `brain`, tr = `crit`;
+  function slot() {
+    const s = SLOT[sl], t = TR[tr];
+    document.querySelectorAll(`.node`).forEach(n => n.classList.toggle(`on`, n.dataset.sl === sl));
+    document.querySelectorAll(`[data-tr]`).forEach(b => b.setAttribute(`aria-pressed`, b.dataset.tr === tr));
+    $(`slotout`).innerHTML = `<div class="seg"><span class="pill ${t[2]}">${s[0]}</span><span class="pill" style="color:${s[1] ? `#ffd23f` : `#a098b0`}">${s[1] ? `⭐ star slot` : `no star (limb)`}</span></div>
+      <h3 style="font-size:1.15rem">${s[0]} · ${t[0]}</h3>
+      <div class="sym"><svg width="72" height="72" viewBox="0 0 72 72" style="background:#1e1e30;border-radius:8px;flex:none">${SW[tr]}${s[1] ? STAR : ``}</svg><div><b class="${t[2]}">${t[1]}${s[1] ? ` + small star` : ``}</b><p class="muted" style="font-size:.88rem">${s[1] ? t[4] : t[3]}</p></div></div>
+      <p><b>Base stat:</b> <span class="muted">${s[2]}</span></p><p class="card warn" style="padding:8px 10px">${s[3]}</p>`;
+  }
+  const B = [[`gold-bull`, `🪨🐂 Rock · Gold Bull`, `crit+combo`, `Crit + Combo mix (or full Crit 4-piece)`, `Rock OC`, `No Combo until Rank 7. Spine: Crit DMG or Combo DMG.`, `Rally leader. Keep this set on Gold Bull, never on the support beast.`],
+    [`purple-bull`, `🪨🐂 Rock · Purple Bull`, `combo+crit`, `Combo + Crit mix`, `➜ Gold Bull / Rock OC`, `Combos harder than a low-rank Gold Bull.`, `Once Gold Bull passes Rank 7 and its set is ready, break the purple pieces for Green Dust.`],
+    [`gold-pango`, `🪨🦔 Rock · Gold Pango`, `counter`, `Counter set (a bit of Crit if mixing)`, `Rock OC`, `Garrison must-have; triggers off Counter DMG.`, `Pango fragments are slow. Park a 2★ gold Counter / Crit set on it while Rock OC goes to Bull.`],
+    [`fire`, `🔥🐱 Fire · Cats`, `crit`, `Full Crit on every slot`, `Lava Core`, `Every Fire beast scales best with Crit.`, `Don't mix Combo chips in. Level 2 and 4 pieces evenly.`],
+    [`kieran`, `🔥 Fire · Kieran`, `crit`, `Crit set (not pure Combo)`, `Lava Core`, `His "combo" text triggers off combos; Crit still wins.`, `Keep Kieran off a Water-style Combo set.`],
+    [`water`, `💧 Water · standard`, `combo`, `Mostly Combo`, `Frost Edge`, `Combo is Water's backbone.`, `Keep the Combo set on the Water leader beast.`],
+    [`otachi`, `💧 Water · Otachi`, `combo+crit`, `Combo core + a Crit set on his team`, `Frost Edge`, `Spender beast; a Crit side set boosts his crit DMG.`, `Be sure he's your long-term Water anchor before you spend 10 gold copies per 5★ slot.`],
+    [`bats`, `🌿🦇 Grass · Bats`, `counter`, `Counter DMG + shield`, `Grass OC (Counter + Crit)`, `Most Grass players run Bats.`, `Watch the left vs right leg when upgrading.`],
+    [`knifehead`, `🌿 Grass · Knifehead`, `crit`, `Crit DMG set`, `Grass OC (Counter + Crit)`, `The Grass exception: Crit when Knifehead leads.`, `If you go back to Bats, salvage the mismatched purple pieces.`]];
+  const setPill = s => s.split(`+`).map(k => `<span class="pill ${k}">${TR[k][0]}</span>`).join(` `);
+  function loadout() {
+    const role = $(`c-role`).value, k = $(`c-beast`).value, b = B.find(x => x[0] === k);
+    let warn = `⭐ Put your strongest set on this leader beast; support beasts lose part of their chip stats.`;
+    if (role === `rally` && k === `gold-pango`) warn = `⚠️ Mismatch: Gold Pango is the garrison leader. Rally leaders want Gold Bull.`;
+    if (role === `garrison` && /bull/.test(k)) warn = `⚠️ Mismatch: Bulls lead rallies. Garrison leaders want Gold Pango with Counter / Rock OC.`;
+    $(`loadout`).innerHTML = `<h3 style="font-size:1.15rem">${b[1]}</h3><div class="seg">${setPill(b[2])}<span class="pill" style="color:#b388ff">OC: ${b[4]}</span></div><p>${b[3]}. <span class="muted">${b[6]}</span></p><p class="card warn" style="padding:8px 10px">${warn}</p>`;
+    $(`bt`).innerHTML = B.map(x => `<tr class="${x[0] === k ? `on` : ``}"><td><b>${x[1]}</b></td><td>${setPill(x[2])}</td><td>${x[3]}</td><td>${x[4]}</td><td class="muted">${x[5]}</td></tr>`).join(``);
+  }
+  $(`c-beast`).innerHTML = B.map(x => `<option value="${x[0]}">${x[1]}</option>`).join(``);
+  const LV = [[`brain`, `🧠 Brain`], [`spine`, `🦴 Spine`], [`larm`, `💪 L. Arm`], [`rarm`, `💪 R. Arm`], [`lleg`, `🦵 L. Leg`], [`rleg`, `🦵 R. Leg`]];
+  let gr = `gold`, st = { brain: 2, spine: 2, larm: 2, rarm: 2, lleg: 0, rleg: 0 };
+  function lv() {
+    const max = gr === `purple` ? 3 : 5; LV.forEach(([k]) => st[k] = Math.min(st[k], max));
+    document.querySelectorAll(`[data-gr]`).forEach(b => b.setAttribute(`aria-pressed`, b.dataset.gr === gr));
+    const so = LV.map(([k]) => ({ k, v: st[k] })).sort((a, b) => b.v - a.v), t2 = so[1].v, t4 = so[3].v, top = so[0].v, min = so[5].v, neck = top - t4 >= 2, top4 = so.slice(0, 4).map(x => x.k);
+    $(`lv`).innerHTML = LV.map(([k, n]) => `<div class="lvc${neck && st[k] === t4 ? ` neck` : top4.includes(k) ? ` top` : ``}"><div class="seg" style="justify-content:space-between"><b style="font-size:.85rem">${n}</b><span class="pill" style="color:#00ffcc">${st[k]}★</span></div><div class="stars">${Array.from({ length: max + 1 }, (_, s) => `<button type="button" class="${s <= st[k] && s ? `on` : ``}" data-st="${k}:${s}" aria-label="${n} ${s} stars">${s}★</button>`).join(``)}</div></div>`).join(``);
+    const four = gr === `purple` ? `Purple 4-piece at ${t4}★ (Crit from ~12–13%, max at 3★)` : gr === `gold` ? `Gold 4-piece at ${t4}★ (from ~22%, big jumps at 3★ and 5★)` : `OC 4-piece stacking at ${t4}★`;
+    const third = gr === `oc` ? [`6-piece OC`, `${min}★`, `All 6 OC slots: the 6-piece bonus runs at ${min}★.`] : neck ? [`⚠️ Bottleneck`, `${top}★ vs ${t4}★`, `Your best chip is ahead of your 4th. Level the 4th chip next.`] : [`✅ Balanced`, `even`, `Your top 4 chips are level. Every upgrade counts.`];
+    $(`lvres`).innerHTML = `<div class="card"><small>2-piece bonus</small><b style="color:#00ffcc">${t2}★</b><small>${gr === `purple` && t2 === 3 ? `Purple 3★ 2-piece (Crit): +90 Crit, +3% Crit DMG.` : `Set by your 2nd-best chip.`}</small></div><div class="card"><small>4-piece bonus</small><b style="color:#ff2d78">${t4}★</b><small>${four}. Set by your 4th-best chip.</small></div><div class="card"><small>${third[0]}</small><b style="color:#ffd23f">${third[1]}</b><small>${third[2]}</small></div>`;
+  }
+  const PRE = { arms: [`purple`, { brain: 0, spine: 0, larm: 3, rarm: 3, lleg: 0, rleg: 0 }], four: [`gold`, { brain: 2, spine: 2, larm: 2, rarm: 2, lleg: 0, rleg: 0 }], trap: [`gold`, { brain: 4, spine: 3, larm: 2, rarm: 0, lleg: 0, rleg: 0 }] };
+  const OC = {
+    fire: { max: 15, def: 10, lab: `Lava Core stacks (0–15)`, how: `🔥 Each crit has a 20% chance (about 60 crits to max) to add a stack for 6 s, up to 15. Detonate adds a 30% chance (up to 70% at higher stars).`,
+      out: s => [[`4-piece leader skill DMG`, `+${s * 6}%`, `+6% per stack · max +90%`, `#ff2d78`], [`4-piece crit DMG`, `+${s * 4}%`, `+4% per stack · max +60%`, `#00ffcc`], [`6-piece next active skill`, `+${25 + s * 4}%`, `50% chance on leader skill: +25% + 4% per stack`, `#ffd23f`]],
+      ser: () => Array.from({ length: 16 }, (_, i) => [i, i * 6, i * 4, i + ``]), n: [`Leader skill DMG`, `Crit DMG`] },
+    water: { max: 12, def: 8, lab: `Frost Edge stacks (0–12)`, how: `💧 The 2-piece pairs Combo with Counter. Each combo adds a Frost Edge stack (leader skill DMG and Combo DMG), up to 12.`,
+      out: s => [[`Stacks`, `${s} / 12`, `${Math.round(s / 12 * 100)}% of the stack cap`, `#ff2d78`], [`Each stack raises`, `Leader + Combo DMG`, `both grow per stack`, `#00ffcc`], [`6-piece`, `Combo boost`, `skill boost scaling off Frost Edge stacks`, `#ffd23f`]],
+      ser: () => Array.from({ length: 13 }, (_, i) => [i, Math.round(i / 12 * 100), Math.round(i / 12 * 65), i + ``]), n: [`% of max stacks`, `Combo curve`] },
+    rock: { max: 5, def: 5, lab: `Chip stars (0–5★)`, how: `🪨 Same in rallies and garrisons (3★: +60 Crit, +60 Combo). Every 3 s your 2nd active skill has a 30% chance to boost the next leader skill: +27% at 0★ up to +89% at 5★.`,
+      P: [27, 39, 51, 64, 76, 89], Bs: [0, 3, 6, 9, 12, 16],
+      out: function (s) { return [[`4-piece leader skill boost`, `+${this.P[s]}%`, `30% chance every 3 s`, `#ff2d78`], [`Always-on leader skill DMG`, `+${this.Bs[s]}%`, `up to +16% at 5★`, `#00ffcc`], [`6-piece`, `+69% / 8%`, `active skill DMG / DMG reduction`, `#ffd23f`]]; },
+      ser: function () { return this.P.map((p, i) => [i, p, this.Bs[i], i + `★`]); }, n: [`Proc leader DMG`, `Always-on leader DMG`] } };
+  let oc = `fire`, ov = 10;
+  function ocDraw() {
+    const c = OC[oc], o = c.out.call(c, ov), pts = c.ser.call(c), n = pts.length - 1, W = 560, H = 270, L = 44, R = 120, Tp = 20, Bt = 36, pw = W - L - R, ph = H - Tp - Bt;
+    const X = i => L + i / n * pw, Y = v => Tp + ph - v / 100 * ph;
+    $(`oc-l`).firstChild.textContent = c.lab; $(`oc-r`).max = $(`oc-n`).max = c.max; $(`oc-r`).value = $(`oc-n`).value = ov; $(`oc-how`).textContent = c.how;
+    $(`oc-out`).innerHTML = o.map(([k, v, s, col]) => `<div class="card" style="border-left:4px solid ${col}"><small>${k}</small><b style="font-size:1.35rem;color:${col}">${v}</b><small>${s}</small></div>`).join(``);
+    const path = j => pts.map((p, i) => (i ? `L` : `M`) + X(i).toFixed(1) + ` ` + Y(p[j]).toFixed(1)).join(` `), cx = X(ov);
+    $(`oc-c`).innerHTML = [0, 25, 50, 75, 100].map(t => `<line x1="${L}" y1="${Y(t)}" x2="${L + pw}" y2="${Y(t)}" stroke="#302840"/><text x="${L - 6}" y="${Y(t) + 4}" fill="#a098b0" font-size="10" font-family="monospace" text-anchor="end">${t}%</text>`).join(``)
+      + pts.map((p, i) => n <= 6 || i % 3 === 0 || i === n ? `<text x="${X(i)}" y="${Tp + ph + 18}" fill="#a098b0" font-size="10" font-family="monospace" text-anchor="middle">${p[3]}</text>` : ``).join(``)
+      + `<line x1="${cx}" y1="${Tp}" x2="${cx}" y2="${Tp + ph}" stroke="#5a5068" stroke-dasharray="3 3"/>`
+      + `<path d="${path(2)}" fill="none" stroke="#00ffcc" stroke-width="2"/><path d="${path(1)}" fill="none" stroke="#ff2d78" stroke-width="2.5"/>`
+      + `<circle cx="${cx}" cy="${Y(pts[ov][2])}" r="4.5" fill="#0a0a12" stroke="#00ffcc" stroke-width="2.5"/><circle cx="${cx}" cy="${Y(pts[ov][1])}" r="5" fill="#ff2d78"/>`
+      + `<text x="${cx}" y="${Math.max(14, Y(pts[ov][1]) - 10)}" fill="#e8e0f0" font-size="11" font-family="monospace" text-anchor="middle">${pts[ov][1]}%</text>`
+      + `<text x="${X(n) + 8}" y="${Y(pts[n][1]) + 4}" fill="#ff2d78" font-size="10" font-family="monospace">${c.n[0]}</text><text x="${X(n) + 8}" y="${Math.max(Y(pts[n][2]), Y(pts[n][1]) + 16) + 4}" fill="#00ffcc" font-size="10" font-family="monospace">${c.n[1]}</text>`;
+  }
+  document.addEventListener(`click`, e => { const t = e.target.closest(`[data-sl], [data-tr], [data-gr], [data-pre], [data-st]`); if (!t) return;
+    if (t.dataset.sl) { sl = t.dataset.sl; slot(); } else if (t.dataset.tr) { tr = t.dataset.tr; slot(); }
+    else if (t.dataset.gr) { gr = t.dataset.gr; lv(); } else if (t.dataset.pre) { [gr, st] = [PRE[t.dataset.pre][0], Object.assign({}, PRE[t.dataset.pre][1])]; lv(); }
+    else if (t.dataset.st) { const [k, s] = t.dataset.st.split(`:`); st[k] = +s; lv(); } });
+  document.addEventListener(`keydown`, e => { const n = e.target.closest && e.target.closest(`.node`); if (n && (e.key === `Enter` || e.key === ` `)) { e.preventDefault(); sl = n.dataset.sl; slot(); } });
+  document.addEventListener(`change`, e => { if ([`c-role`, `c-beast`].includes(e.target.id)) loadout(); if (e.target.id === `oc-set`) { oc = e.target.value; ov = OC[oc].def; ocDraw(); } });
+  document.addEventListener(`input`, e => { if ([`oc-r`, `oc-n`].includes(e.target.id)) { ov = Math.max(0, Math.min(OC[oc].max, parseInt(e.target.value, 10) || 0)); ocDraw(); } });
+  slot(); loadout(); lv(); ocDraw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Field Gear — open-field gear blueprint</title>
+<!-- [FIELDGEAR 2026-12-23] Open-field gear blueprint (Sid's War Room notes + gear infographics), in the guide's look.
+     Troop follows the Main troop (dls-gear-focus). Progress saves in dls-fieldgear. -->
+<style>
+  :root { color-scheme: dark; --bg: #0a0a12; --surface: #111118; --surface-2: #161624; --surface-3: #1e1e30; --text: #e8e0f0; --muted: #a098b0;
+    --line: #302840; --line-2: #5a5068; --infantry: #00ffcc; --rider: #ff2d78; --ranged: #b388ff; --good: #3ddc84; --warn: #ffb020; --bad: #ff6b4a; --gold: #ffd23f;
+    --mono: ui-monospace, "Space Mono", Consolas, monospace; --tc: var(--infantry); }
+  * { box-sizing: border-box; } [hidden] { display: none !important; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 system-ui, "Inter", sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 24px; display: grid; gap: 30px; }
+  h1 { margin: 0; font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem); letter-spacing: -0.02em; line-height: 1.1; }
+  h2 { margin: 0; font-size: 1.25rem; display: flex; align-items: center; gap: 10px; } h3 { margin: 0; font-size: 1rem; }
+  .num { font: 800 .7rem/1 var(--mono); color: var(--tc); border: 1px solid var(--tc); border-radius: 4px; padding: 4px 6px; }
+  p { margin: 0; max-width: 80ch; } .muted { color: var(--muted); } small { color: var(--muted); }
+  section { display: grid; gap: 12px; } section > header { border-bottom: 1px solid var(--line); padding-bottom: 8px; display: grid; gap: 4px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 8px; align-content: start; }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .two { display: grid; gap: 14px; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: start; }
+  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tab { background: var(--surface-2); border: 1px solid var(--line-2); color: var(--muted); border-radius: 8px; padding: 9px 14px; font: 700 .85rem/1 system-ui; cursor: pointer; min-height: 40px; }
+  .tab[aria-pressed="true"] { color: #0a0a12; border-color: transparent; }
+  .tab[data-t="infantry"][aria-pressed="true"] { background: var(--infantry); } .tab[data-t="rider"][aria-pressed="true"] { background: var(--rider); } .tab[data-t="ranged"][aria-pressed="true"] { background: var(--ranged); }
+  .kpis { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .kpi { background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--tc); border-radius: 10px; padding: 10px 12px; display: grid; gap: 2px; }
+  .kpi .k { font: 700 .66rem/1.2 var(--mono); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+  .kpi .v { font-size: 1.25rem; font-weight: 800; } .kpi small { font-size: .78rem; }
+  .pill { font: 800 .62rem/1 var(--mono); letter-spacing: .05em; text-transform: uppercase; border-radius: 4px; padding: 4px 6px; display: inline-block; }
+  .p-ok { background: #13261b; color: var(--good); } .p-warn { background: #2b2210; color: var(--warn); } .p-bad { background: #2b1512; color: var(--bad); } .p-n { background: var(--surface-3); color: var(--muted); }
+  /* stat priority */
+  table { width: 100%; border-collapse: collapse; } th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+  th { font: 700 .66rem/1.2 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  td.on, th.on { background: #ffffff08; } th.on { color: var(--tc); }
+  .rk { font: 800 .8rem/1 var(--mono); } .bar { height: 7px; border-radius: 4px; background: var(--surface-3); margin-top: 5px; overflow: hidden; } .bar i { display: block; height: 100%; border-radius: 4px; background: var(--tc); }
+  .tw { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+  .job { border-left: 4px solid var(--tc); }
+  .trap { border-left: 4px solid var(--warn); }
+  /* profile funnel */
+  .slots { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+  .slot { background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 10px; text-align: left; color: var(--text); cursor: pointer; display: grid; gap: 4px; min-height: 84px; font: inherit; }
+  .slot b { font-size: .9rem; } .slot .ic { font-size: 1.4rem; }
+  .slot.uni { border-left: 4px solid var(--gold); } .slot.fun { border-left: 4px solid var(--tc); } .slot.off { opacity: .55; border-style: dashed; }
+  .slot[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--tc); opacity: 1; }
+  .step { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-weight: 700; } .arw { color: var(--gold); font-size: 1.3rem; font-weight: 800; }
+  /* devices */
+  .dev { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: start; }
+  .dev .di { width: 64px; height: 64px; border-radius: 10px; background: var(--surface-3); display: grid; place-items: center; font-size: 1.8rem; overflow: hidden; }
+  .dev .di img { width: 100%; height: 100%; object-fit: contain; }
+  .dst { display: grid; gap: 6px; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+  .dst div { background: var(--surface-2); border-radius: 6px; padding: 6px 8px; } .dst span { display: block; font: 700 .6rem/1.2 var(--mono); text-transform: uppercase; color: var(--muted); } .dst b { color: var(--tc); }
+  /* armaments */
+  .arm { display: grid; gap: 8px; } .arm.done { border-color: var(--good); background: #0f1d16; }
+  .arm .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .arm .sl { font: 700 .66rem/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .btn { background: var(--surface-3); border: 1px solid var(--line-2); color: var(--text); border-radius: 6px; padding: 8px 10px; font: 700 .78rem/1 system-ui; cursor: pointer; min-height: 36px; }
+  .btn:hover { border-color: var(--text); } .btn.on { background: var(--good); color: #0a0a12; border-color: transparent; }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .seg .btn[aria-pressed="true"] { background: var(--tc); color: #0a0a12; border-color: transparent; }
+  /* auction + workshop */
+  label.f { display: grid; gap: 4px; font: 700 .68rem/1.2 var(--mono); text-transform: uppercase; color: var(--muted); }
+  select, input[type=number] { background: var(--surface-2); color: var(--text); border: 1px solid var(--line-2); border-radius: 6px; padding: 8px; font: 600 .88rem/1.2 system-ui; min-height: 38px; width: 100%; }
+  input[type=range] { width: 100%; accent-color: var(--tc); }
+  .verdict { border-radius: 10px; padding: 12px 14px; display: grid; gap: 6px; border: 1px solid var(--line); }
+  .v-ok { border-color: var(--good); background: #0f1d16; } .v-warn { border-color: var(--warn); background: #211b0e; } .v-bad { border-color: var(--bad); background: #24120f; }
+  .verdict .big { font-size: 1.6rem; line-height: 1; }
+  .rowin { display: grid; grid-template-columns: 1fr 80px; gap: 8px; align-items: center; }
+  svg.gauge { width: 100%; height: auto; display: block; background: var(--surface-2); border-radius: 8px; }
+  /* leaks + audit */
+  .leak { border-left: 4px solid var(--bad); } .rule { border-left: 4px solid var(--gold); }
+  .card .ic2 { font-size: 1.6rem; line-height: 1; }
+  .audit { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .au { display: flex; gap: 10px; align-items: flex-start; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; cursor: pointer; }
+  .au input { width: 20px; height: 20px; accent-color: var(--good); margin-top: 2px; flex: none; } .au.done { border-color: var(--good); background: #0f1d16; }
+  .src { font-size: .78rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header style="display:grid;gap:10px">
+    <h1>🛡 Field Gear</h1>
+    <p class="muted">Gear for the open map, made for free and low spenders. Every choice follows one idea: <b>grow what your troop is already good at</b>. Pick your troop; it starts on your <b>Main</b> troop.</p>
+    <div class="tabs" role="group" aria-label="Troop">
+      <button type="button" class="tab" data-t="infantry">🛡️ Infantry · Anchor</button>
+      <button type="button" class="tab" data-t="rider">🏍️ Rider · Dive</button>
+      <button type="button" class="tab" data-t="ranged">🎯 Ranged · Glass cannon</button>
+    </div>
+    <div class="kpis" id="kpis"></div>
+  </header>
+
+  <section>
+    <header><h2><span class="num">01</span>📊 Which stats come first</h2><p class="muted">1st = buy it first. The lit column is your troop.</p></header>
+    <div class="two">
+      <div class="tw"><table><thead><tr><th>Stat</th><th data-c="infantry">🛡️ Infantry</th><th data-c="rider">🏍️ Rider</th><th data-c="ranged">🎯 Ranged</th></tr></thead><tbody id="prio"></tbody></table></div>
+      <div style="display:grid;gap:10px"><div class="card job" id="job"></div><div class="card trap" id="trap"></div></div>
+    </div>
+  </section>
+
+  <section>
+    <header><h2><span class="num">02</span>🎒 Profile gear: 7 slots, feed only 3</h2><p class="muted">The big free-player leak is raising all 7 slots evenly. Do this instead:</p></header>
+    <div class="step" id="funnel"></div>
+    <div class="slots" id="slots"></div>
+    <div class="card" id="slotinfo"></div>
+  </section>
+
+  <section>
+    <header><h2><span class="num">03</span>📡 Devices for the open field</h2><p class="muted">Which device to put on which march. Whether to rare-hone a device is a separate question: see <b>Gear Focus → Devices</b>.</p></header>
+    <div class="seg" role="group" aria-label="March"><button type="button" class="btn" data-m="1">1️⃣ 1st march</button><button type="button" class="btn" data-m="2">2️⃣ 2nd march</button></div>
+    <div class="card" id="dev"></div>
+  </section>
+
+  <section>
+    <header><h2><span class="num">04</span>🥇 Gold armaments, slot by slot</h2><p class="muted">Gold armaments carry <b>no HP</b>. Finish all 6 on your main march before you start a 2nd set.</p></header>
+    <div class="card rule" id="armban"></div>
+    <div class="seg" id="pantsrule" role="group" aria-label="Infantry pants"><span class="muted" style="font-size:.85rem">Pants:</span><button type="button" class="btn" data-pf="standard">Standard frontline</button><button type="button" class="btn" data-pf="magnet">Swarm magnet (the march enemies hit first)</button></div>
+    <div class="grid" id="arms"></div>
+  </section>
+
+  <section>
+    <header><h2><span class="num">05</span>🔨 Auction checker</h2><p class="muted">Check a piece before you bid. Prices drop over time, so waiting is fine.</p></header>
+    <div class="two">
+      <div class="card">
+        <label class="f">Slot<select id="a-slot"><option value="hp">Weapon or Grenade / Drone (can roll Squad HP)</option><option value="std">Other slot (Armor / Boots / Accessory)</option></select></label>
+        <label class="f">Top line · Basic attribute<select id="a-basic"><option value="mult">Squad DMG / Skill DMG / Squad DMG reduction (up to 3%)</option><option value="hp">Squad HP</option><option value="flat">Flat stat, not a multiplier</option></select></label>
+        <label class="f">Bottom line · Special attribute<select id="a-spec"><option value="elite">1 elite multiplier (Squad DMG or Squad DMG reduction)</option><option value="two">2 matching standard stats (Attack + Defense, or Basic ATK)</option><option value="counter">Counter DMG + Ignore Counter DMG</option><option value="trash">Mixed troop rolls or Zombie EXP</option></select></label>
+      </div>
+      <div style="display:grid;gap:10px"><div class="verdict" id="a-out"></div>
+        <div class="card"><h3>📜 The 3 auction rules</h3><p class="muted" style="font-size:.88rem">1️⃣ The top line comes first: multipliers up to 3%, or Squad HP on Weapon and Grenade / Drone.<br>2️⃣ One elite multiplier, or two cheap matching stats. Don't pay whale prices for two elites.<br>3️⃣ Infantry: Counter DMG pieces go cheap, so grab them. Rider and Ranged skip Counter in the open field.</p></div></div>
+    </div>
+  </section>
+
+  <section>
+    <header><h2><span class="num">06</span>⚖️ Workshop ATK vs DEF: the 4-level rule</h2><p class="muted">If Workshop Attack and Defense drift <b>5 or more</b> levels apart, the fight formula gives enemies a hidden damage bonus against you.</p></header>
+    <div class="two">
+      <div class="card">
+        <label class="f">Workshop Attack level<div class="rowin"><input type="range" id="w-a" min="1" max="60"><input type="number" id="w-an" min="1" max="60"></div></label>
+        <label class="f">Workshop Defense level<div class="rowin"><input type="range" id="w-d" min="1" max="60"><input type="number" id="w-dn" min="1" max="60"></div></label>
+        <div class="seg"><button type="button" class="btn" data-wp="target">🎯 Set my troop's target</button><button type="button" class="btn" data-wp="bad">💥 Show the penalty</button></div>
+      </div>
+      <div style="display:grid;gap:10px"><div class="verdict" id="w-out"></div><svg class="gauge" id="w-g" viewBox="0 0 600 120" role="img" aria-label="Workshop gap gauge"></svg></div>
+    </div>
+  </section>
+
+  <section>
+    <header><h2><span class="num">07</span>🚨 Hidden leaks &amp; the pre-fight audit</h2><p class="muted">What quietly loses open-field fights, and a checklist to run before you march.</p></header>
+    <div class="grid">
+      <div class="card"><span class="ic2">👑</span><h3>Only the leader's armaments &amp; talents count</h3><p class="muted">The deputy's armaments and talent tree do nothing in the fight. The deputy brings its unlocked skills (4★) and its level.</p></div>
+      <div class="card"><span class="ic2">🚩</span><h3>Rally capacity from the deputy works</h3><p class="muted">A deputy's rally-capacity skill still counts in full.</p></div>
+      <div class="card"><span class="ic2">🔧</span><h3>Gear works by troop type</h3><p class="muted">Workshop and Refinery gear only boost the troop type they are made for.</p></div>
+      <div class="card"><span class="ic2">❤️</span><h3>Starved-stat HP rule</h3><p class="muted">On a profile short of HP, <b>4% purple HP beats 6% gold Defense</b>. Feed the stat you lack.</p></div>
+    </div>
+    <div class="grid">
+      <div class="card"><span class="ic2">📋</span><h3>Audit order</h3><p><b>1.</b> How many marches <span class="arw">➜</span> <b>2.</b> Multipliers <span class="arw">➜</span> <b>3.</b> Flat stats</p><p class="muted" style="font-size:.88rem">Multipliers (DMG reduction, Squad DMG) beat flat stats.</p></div>
+      <div class="card"><span class="ic2">🏴</span><h3>350k march floor</h3><p class="muted">For big alliance wars, use your free 25% capacity buffs to reach about 350k per march.</p></div>
+      <div class="card leak"><span class="ic2">🧩</span><h3>1–2 strong marches beat 5 weak ones</h3><p class="muted">Concentrated power wins trades.</p></div>
+      <div class="card leak"><span class="ic2">⚙️</span><h3>Everything on one troop</h3><p class="muted">Gear, beasts, Workshop levels and hero skills all pointing at one troop type.</p></div>
+    </div>
+    <div class="audit" id="audit"></div>
+    <p class="muted" id="audit-n" style="font-size:.85rem"></p>
+  </section>
+
+  <p class="src">Source: Sid's notes from "[War Room] The Ultimate Field Fight Guide: Stop Wasting Gear &amp; Materials" (The Strategy Guy), plus his gear infographics. Pending testing, research &amp; player input.</p>
+</div>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const T = {
+    infantry: { name: `Infantry`, ic: `🛡️`, role: `Anchor`, col: `--infantry`, sum: `1st DMG reduction · 2nd HP`,
+      job: `<h3>🛡️ Front-line anchor</h3><p>Your job: soak enemy skills, hold choke points and draw focus fire. DMG reduction first, then HP.</p>`,
+      trap: `<h3>⚠️ Trap: flat Defense</h3><p class="muted">Big skill hits punch straight through flat Defense, and a dead tank deals no damage. Live on DMG reduction and HP.</p>`,
+      prio: { dr: 1, hp: 2, sq: 3, def: 4, sk: 5, atk: 0 },
+      bag: `Max Squad DMG reduction and Squad DMG first; Skill DMG last.`,
+      slots: [[`👕`, `Tunic`, `fun`, `Max the 15% Infantry HP part first, before Attack or Defense.`], [`🔪`, `Sidearm / Knife`, `fun`, `Feed it with the Tunic; max the 15% Infantry HP part first.`],
+        [`👖`, `Pants`, `off`, `Rider slot: leave it at base.`], [`👟`, `Shoes`, `off`, `Rider slot: leave it at base.`], [`🪖`, `Headgear`, `off`, `Ranged slot: leave it at base.`], [`🔫`, `Rifle`, `off`, `Ranged slot: leave it at base.`]],
+      dev: { 1: [`Optic Camo Net`, `optic-camo-net`, `🕸️`, `Anchor march · Star 1 ascended`, `Steady survival and healing in big area fights.`, [[`Skill DMG`, `+7.2%`], [`Squad HP`, `+9%`], [`DMG reduction`, `+1.2%`], [`Every 10 s`, `1,750 dmg + 750 heal`]]],
+             2: [`Battle Comms Radar`, `comms-radar`, `📡`, `2nd Infantry march (swarm magnet) · +1 ascended`, `Punishes enemies who swarm your 2nd front line first.`, [[`Counter DMG`, `+9.9%`], [`Squad HP`, `+9%`], [`Rage`, `+20`], [`When hit`, `+15% Attack`]]] },
+      ban: `<b>🛡️ Infantry gold rule:</b> no HP on gold, so max mitigation slot by slot. Pants depend on the march's job.`,
+      arms: [[`weapon`, `🗡️ Weapon`, `Basic ATK DMG piece`, `Keeps up damage in long brawls.`], [`helmet`, `🪖 Helmet`, `Defense piece`, `Core front-line mitigation.`], [`backpack`, `🎒 Backpack`, `Defense piece`, `Stacks with Helmet and Boots.`],
+        [`chest`, `🦺 Chest`, `Basic ATK DMG reduction`, `Cuts Rider and basic-attack focus fire.`], [`pants`, `👖 Pants`, ``, ``], [`boots`, `🥾 Boots`, `Defense piece`, `Completes the Helmet / Backpack / Boots Defense trio.`]],
+      pants: { standard: [`Attack pants`, `Standard front line: keeps the kill pressure up.`], magnet: [`Counterattack DMG pants`, `The march enemies hit first: they hurt themselves.`] },
+      ws: [-4, -2], wsTxt: `Defense 2–4 levels above Attack.`, wsT: [28, 30] },
+    rider: { name: `Rider`, ic: `🏍️`, role: `Dive`, col: `--rider`, sum: `1st DMG reduction · 2nd Squad DMG`,
+      job: `<h3>🏍️ Survival dive</h3><p>Speed lets you pick fights. You win on basic-attack scaling and the first burst. DMG reduction, then Squad DMG, then HP.</p>`,
+      trap: `<h3>⚠️ Trap: glass-cannon riders</h3><p class="muted">Without DMG reduction and HP, stray area damage wipes the squad before the dive lands.</p>`,
+      prio: { dr: 1, sq: 2, hp: 3, sk: 4, def: 5, atk: 0 },
+      bag: `Raise all three Bag parts together (Squad DMG, Squad DMG reduction, Skill DMG).`,
+      slots: [[`👖`, `Pants`, `fun`, `Feed only here and Shoes; HP and Attack parts first.`], [`👟`, `Shoes`, `fun`, `Feed with the Pants; HP and Attack parts first.`],
+        [`👕`, `Tunic`, `off`, `Infantry slot: leave it at base.`], [`🔪`, `Sidearm / Knife`, `off`, `Infantry slot: leave it at base.`], [`🪖`, `Headgear`, `off`, `Ranged slot: leave it at base.`], [`🔫`, `Rifle`, `off`, `Ranged slot: leave it at base.`]],
+      dev: { 1: [`Aim Turret`, ``, `🎯`, `1st march · main striker`, `Boosts basic attacks and adds rage, so your skill fires first.`, [[`Squad Attack`, `+9.8%`], [`Basic ATK DMG`, `+9.9%`], [`Squad DMG`, `+1.2%`], [`On basic attack`, `+10% rage`]]],
+             2: [`War Drone`, `war-drone`, `🛸`, `2nd march · flank breaker`, `Cuts basic-attack damage taken while diving, and shreds armour after your skills.`, [[`Basic ATK DMG taken`, `−10.8%`], [`After a skill`, `−30% enemy DEF`], [`Lasts`, `3 s`], [`Job`, `Flank breaker`]]] },
+      ban: `<b>🏍️ Rider shortcut:</b> Attack first, Defense second. Skip the Basic DMG and Counterattack traps. In Rider gold selection chests, take the <b>left-side piece on every slot</b>.`,
+      arms: [[`weapon`, `🗡️ Weapon`, `Left piece (Attack)`, `Attack first; skip Basic DMG.`], [`helmet`, `🪖 Helmet`, `Left piece (Attack)`, `Left-side shortcut.`], [`backpack`, `🎒 Backpack`, `Left piece (Attack)`, `Left-side shortcut.`],
+        [`chest`, `🦺 Chest`, `Left piece (Defense / basic mitigation)`, `Defense while diving.`], [`pants`, `👖 Pants`, `Left piece (Attack)`, `No Counterattack: riders live on basic attacks.`], [`boots`, `🥾 Boots`, `Left piece (Attack)`, `Finishes the all-left build.`]],
+      ws: [1, 2], wsTxt: `About equal, Attack 1–2 levels ahead.`, wsT: [31, 30] },
+    ranged: { name: `Ranged`, ic: `🎯`, role: `Glass cannon`, col: `--ranged`, sum: `1st Squad DMG · 2nd Skill DMG · 3rd Attack`,
+      job: `<h3>🎯 Pure glass cannon</h3><p>On a budget, Ranged must kill fast: Squad DMG, Skill DMG, Attack. Turn 20 v 20 into 15 v 20 as quickly as you can.</p>`,
+      trap: `<h3>⚠️ Trap: buying HP</h3><p class="muted">HP is one of the rarest stats. A budget account can never stack enough to survive a focus. Only the chest goes to anti-rider defense.</p>`,
+      prio: { sq: 1, sk: 2, atk: 3, dr: 0, hp: 0, def: 0 },
+      bag: `Raise all three Bag parts together (Squad DMG, Squad DMG reduction, Skill DMG).`,
+      slots: [[`🪖`, `Headgear`, `fun`, `Feed only here and the Rifle; Attack parts first.`], [`🔫`, `Rifle`, `fun`, `Feed with the Headgear; Attack parts first.`],
+        [`👕`, `Tunic`, `off`, `Infantry slot: leave it at base.`], [`🔪`, `Sidearm / Knife`, `off`, `Infantry slot: leave it at base.`], [`👖`, `Pants`, `off`, `Rider slot: leave it at base.`], [`👟`, `Shoes`, `off`, `Rider slot: leave it at base.`]],
+      dev: { 1: [`Aim Turret`, ``, `🎯`, `Main glass-cannon engine`, `+10% rage on basic attacks, so skills fire sooner and targets drop faster.`, [[`On basic attack`, `+10% rage`], [`Squad Attack`, `+9.8%`], [`Basic ATK DMG`, `+9.9%`], [`Squad DMG`, `+1.2%`]]],
+             2: [`Optic Camo Net`, `optic-camo-net`, `🕸️`, `Budget anti-area flex`, `A 9% HP cushion and a 10-second heal without giving up an attack slot.`, [[`Squad HP`, `+9%`], [`Skill DMG`, `+7.2%`], [`DMG reduction`, `+1.2%`], [`Every 10 s`, `1,750 dmg + 750 heal`]]] },
+      ban: `<b>🎯 Ranged: full offense + anti-rider chest.</b> Attack on the first five slots, then take the <b>Stealth Ghillie Suit</b> over Falcon on the chest to survive diving riders.`,
+      arms: [[`weapon`, `🗡️ Weapon`, `Marksman Crossbow`, `Offense 1 of 5.`], [`helmet`, `🪖 Helmet`, `Marksman Hood`, `Offense 2 of 5.`], [`backpack`, `🎒 Backpack`, `Travel Pack`, `Offense 3 of 5.`],
+        [`chest`, `🦺 Chest`, `Stealth Ghillie Suit (over Falcon)`, `Cuts basic-attack damage from diving riders.`], [`pants`, `👖 Pants`, `Marksman Legging`, `Offense 4 of 5.`], [`boots`, `🥾 Boots`, `Canvas Boot`, `Offense 5 of 5.`]],
+      ws: [3, 4], wsTxt: `Attack 3–4 levels above Defense. Never +5.`, wsT: [34, 30] } };
+  const STATS = [[`dr`, `🛡 DMG reduction`, `cuts big skill hits and stray area damage`], [`hp`, `❤️ Squad HP`, `raw health; the rarest stat for free players`], [`sq`, `💥 Squad DMG`, `damage multiplier for everything`],
+    [`def`, `🧱 Flat Defense`, `big skill hits punch through it`], [`sk`, `✨ Skill DMG`, `faster kill cycles`], [`atk`, `⚔️ Attack`, `glass-cannon scaling`]];
+  const AUDIT = [[`bag`, `🎒 Bag maxed first`, `Bag parts before any class slot.`], [`off`, `🔒 4 off-class slots at base`, `No materials on the other troops' slots.`], [`dev`, `📡 Device matches the march`, `Right device on the 1st and 2nd march.`],
+    [`auc`, `🔨 Auction rules followed`, `Top line first, 1 elite or 2 standard, no cross-troop or Zombie EXP.`], [`gold`, `🥇 6/6 gold on the main march`, `One full gold set before a 2nd march.`], [`ws`, `⚖️ Workshop inside 4 levels`, `Attack and Defense never 5+ apart.`]];
+  const KEY = `dls-fieldgear`;
+  let S = { crafted: { infantry: [], rider: [], ranged: [] }, pants: `standard`, wa: 28, wd: 30, audit: [], slot: 0, m: 1 };
+  try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || `{}`) || {}); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  let troop = `infantry`; try { const m = localStorage.getItem(`dls-gear-focus`); if (T[m]) troop = m; } catch (e) {}
+  const D = () => T[troop];
+  const ord = n => [``, `1st`, `2nd`, `3rd`, `4th`, `5th`][n] || `skip`;
+  const BARW = [0, 100, 80, 60, 42, 26];
+  function kpis() {
+    const t = D(), c = (S.crafted[troop] || []).length, g = S.wa - S.wd, a = Math.abs(g), ok = a < 5 && g >= t.ws[0] && g <= t.ws[1];
+    $(`kpis`).innerHTML = [[`Your troop`, `${t.ic} ${t.name}`, t.sum], [`Profile gear`, slotsLine(), `Bag ➜ 2 class slots`],
+      [`Gold armaments`, `${c} / 6`, c === 6 ? `✅ Main march done: start march 2` : `Finish 1 march before the 2nd`],
+      [`Workshop gap`, g === 0 ? `Equal` : g > 0 ? `ATK +${g}` : `DEF +${a}`, a >= 5 ? `❌ Penalty zone` : ok ? `✅ On target` : `⚠️ Safe, off target`]]
+      .map(([k, v, s]) => `<div class="kpi"><span class="k">${k}</span><span class="v">${v}</span><small>${s}</small></div>`).join(``);
+  }
+  const slotsLine = () => `🎒 + ` + D().slots.filter(s => s[2] === `fun`).map(s => s[0]).join(` + `);
+  function prio() {
+    document.querySelectorAll(`th[data-c]`).forEach(th => th.classList.toggle(`on`, th.dataset.c === troop));
+    $(`prio`).innerHTML = STATS.map(([k, n, w]) => `<tr><td><b>${n}</b><br><small>${w}</small></td>${Object.keys(T).map(t => { const r = T[t].prio[k];
+      return `<td class="${t === troop ? `on` : ``}" style="--tc:var(${T[t].col})"><span class="rk" style="color:${r === 1 ? `var(${T[t].col})` : r ? `var(--text)` : `var(--muted)`}">${r ? ord(r) : `— skip`}</span><div class="bar"><i style="width:${BARW[r] || 0}%"></i></div></td>`; }).join(``)}</tr>`).join(``);
+    $(`job`).innerHTML = D().job; $(`trap`).innerHTML = D().trap;
+  }
+  function slots() {
+    const all = [[`🎒`, `Bag (all troops)`, `uni`, `Step 1 for every troop: Squad DMG, Squad DMG reduction and Skill DMG. ${D().bag}`], ...D().slots];
+    const fun = all.filter(s => s[2] === `fun`);
+    $(`funnel`).innerHTML = `<span>1️⃣ 🎒 Max the Bag</span><span class="arw">➜</span><span>2️⃣ ${fun.map(s => s[0] + ` ` + s[1]).join(` + `)}</span><span class="arw">➜</span><span class="muted">🔒 leave the other 4 at base</span>`;
+    if (S.slot >= all.length) S.slot = 0;
+    $(`slots`).innerHTML = all.map((s, i) => `<button type="button" class="slot ${s[2]}" data-sl="${i}" aria-pressed="${i === S.slot}"><span class="ic">${s[0]}</span><b>${s[1]}</b>${s[2] === `uni` ? `<span class="pill p-warn">Step 1 · max first</span>` : s[2] === `fun` ? `<span class="pill p-ok">Step 2 · feed</span>` : `<span class="pill p-n">🔒 base tier</span>`}</button>`).join(``);
+    const a = all[S.slot]; $(`slotinfo`).innerHTML = `<h3>${a[0]} ${a[1]}</h3><p>${a[3]}</p>`;
+  }
+  function dev() {
+    document.querySelectorAll(`[data-m]`).forEach(b => b.setAttribute(`aria-pressed`, +b.dataset.m === S.m));
+    document.querySelectorAll(`[data-m]`).forEach(b => b.classList.toggle(`on`, +b.dataset.m === S.m));
+    const [n, img, ic, role, why, st] = D().dev[S.m];
+    $(`dev`).innerHTML = `<div class="dev"><div class="di">${img ? `<img src="icons/devices/${img}.png" alt="" onerror="this.replaceWith('${ic}')">` : ic}</div><div style="display:grid;gap:6px"><small class="pill p-n" style="justify-self:start">${role}</small><h3 style="font-size:1.2rem">${n}</h3><p class="muted">${why}</p></div></div><div class="dst">${st.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join(``)}</div>`;
+  }
+  function arms() {
+    const t = D(), cr = S.crafted[troop] = S.crafted[troop] || [];
+    $(`armban`).innerHTML = `<p>${t.ban}</p>`;
+    $(`pantsrule`).hidden = troop !== `infantry`;
+    document.querySelectorAll(`[data-pf]`).forEach(b => b.setAttribute(`aria-pressed`, b.dataset.pf === S.pants));
+    $(`arms`).innerHTML = t.arms.map(([id, sl, pc, nt]) => { if (id === `pants` && t.pants) [pc, nt] = t.pants[S.pants]; const done = cr.includes(id);
+      return `<div class="card arm${done ? ` done` : ``}"><div class="top"><span class="sl">${sl}</span><span class="pill ${done ? `p-ok` : `p-n`}">${done ? `✅ crafted` : `pending`}</span></div><b style="font-size:1.05rem">${pc}</b><small>${nt}</small><button type="button" class="btn${done ? ` on` : ``}" data-arm="${id}">${done ? `✅ Crafted on main march` : `Mark crafted`}</button></div>`; }).join(``);
+  }
+  function auction() {
+    const sl = $(`a-slot`).value, b = $(`a-basic`).value, sp = $(`a-spec`).value;
+    let v = `ok`, ic = `✅`, t = ``, x = ``;
+    if (sp === `trash`) { v = `bad`; ic = `❌`; t = `Pass: mixed troop / Zombie EXP rolls`; x = `Never pay for cross-troop rolls or Zombie EXP. Wait: prices drop.`; }
+    else if (b === `flat`) { v = `bad`; ic = `❌`; t = `Pass: weak top line`; x = `Rule 1: the top line comes first. Look for Squad DMG, Skill DMG or Squad DMG reduction (up to 3%), or Squad HP on Weapon / Grenade.`; }
+    else if (b === `hp` && sl !== `hp`) { v = `warn`; ic = `⚠️`; t = `Check the slot`; x = `Squad HP only rolls on Weapon and Grenade / Drone. On other slots, aim for a 3% multiplier.`; }
+    else if (sp === `counter`) { if (troop === `infantry`) { t = `Buy: the Infantry budget hack`; x = `Strong top line + Counter DMG wins bids cheap and lets you craft copies faster.`; }
+      else { v = `bad`; ic = `❌`; t = `Skip for ${D().name}`; x = `Rider and Ranged skip Counter DMG in the open field.`; } }
+    else if (sp === `elite`) { t = `Buy: rule 2 passed`; x = `Strong top line + 1 elite multiplier beats paying a fortune for two elites.`; }
+    else { t = `Good value buy`; x = `Strong top line + 2 cheap matching stats is solid value on a budget.`; }
+    $(`a-out`).className = `verdict v-${v}`; $(`a-out`).innerHTML = `<span class="big">${ic}</span><h3>${t}</h3><p class="muted">${x}</p>`;
+  }
+  function workshop() {
+    const t = D(), g = S.wa - S.wd, a = Math.abs(g), ok = g >= t.ws[0] && g <= t.ws[1];
+    [`w-a`, `w-an`].forEach(i => $(i).value = S.wa); [`w-d`, `w-dn`].forEach(i => $(i).value = S.wd);
+    let v = `ok`, ic = `✅`, h = `On target for ${t.name}`, x = t.wsTxt;
+    if (a >= 5) { v = `bad`; ic = `❌`; h = `${a}-level gap: hidden penalty`; x = `Raise ${g > 0 ? `Defense` : `Attack`} by at least ${a - 4} level${a - 4 === 1 ? `` : `s`} now.`; }
+    else if (!ok) { v = `warn`; ic = `⚠️`; h = `Safe, but off the ${t.name} target`; x = `Gap now: ${g > 0 ? `ATK +` + g : g < 0 ? `DEF +` + a : `equal`}. Target: ${t.wsTxt}`; }
+    $(`w-out`).className = `verdict v-${v}`; $(`w-out`).innerHTML = `<span class="big">${ic}</span><h3>${h}</h3><p class="muted">${x}</p>`;
+    const X = n => 40 + (n + 7) / 14 * 520, c = Math.max(-7, Math.min(7, g)), col = a >= 5 ? `#ff6b4a` : `#e8e0f0`, tc = getComputedStyle(document.documentElement).getPropertyValue(t.col).trim();
+    $(`w-g`).innerHTML = `<rect x="40" y="40" width="${X(-4.5) - 40}" height="22" fill="#3a1712" rx="3"/><rect x="${X(4.5)}" y="40" width="${560 - X(4.5)}" height="22" fill="#3a1712" rx="3"/>
+      <rect x="${X(-4.5)}" y="40" width="${X(4.5) - X(-4.5)}" height="22" fill="#1e1e30" rx="3"/><rect x="${X(t.ws[0] - .5)}" y="40" width="${X(t.ws[1] + .5) - X(t.ws[0] - .5)}" height="22" fill="${tc}" opacity=".35" stroke="${tc}" rx="3"/>
+      <text x="44" y="28" fill="#ff6b4a" font-size="11" font-family="monospace">❌ DEF +5</text><text x="${X(0)}" y="28" fill="#a098b0" font-size="11" font-family="monospace" text-anchor="middle">✅ safe: within 4</text><text x="556" y="28" fill="#ff6b4a" font-size="11" font-family="monospace" text-anchor="end">ATK +5 ❌</text>
+      <text x="${(X(t.ws[0]) + X(t.ws[1])) / 2}" y="80" fill="${tc}" font-size="11" font-family="monospace" text-anchor="middle">🎯 ${t.name}</text>
+      ${[-4, 0, 4].map(n => `<text x="${X(n)}" y="96" fill="#a098b0" font-size="11" font-family="monospace" text-anchor="middle">${n > 0 ? `+` + n : n}</text>`).join(``)}
+      <circle cx="${X(c)}" cy="51" r="9" fill="${col}" stroke="#0a0a12" stroke-width="3"/><text x="${X(c)}" y="114" fill="${col}" font-size="12" font-weight="700" font-family="monospace" text-anchor="middle">you: ${g > 0 ? `+` + g : g}</text>`;
+  }
+  function audit() {
+    $(`audit`).innerHTML = AUDIT.map(([id, t, d]) => { const on = S.audit.includes(id); return `<label class="au${on ? ` done` : ``}"><input type="checkbox" data-au="${id}" ${on ? `checked` : ``}><span><b>${t}</b><br><small>${d}</small></span></label>`; }).join(``);
+    $(`audit-n`).textContent = `${S.audit.length} / ${AUDIT.length} checked`;
+  }
+  function all() {
+    document.documentElement.style.setProperty(`--tc`, `var(${D().col})`);
+    document.querySelectorAll(`.tab`).forEach(b => b.setAttribute(`aria-pressed`, b.dataset.t === troop));
+    kpis(); prio(); slots(); dev(); arms(); auction(); workshop(); audit();
+  }
+  document.addEventListener(`click`, e => { const t = e.target.closest(`button, [data-au]`); if (!t) return;
+    if (t.dataset.t) { troop = t.dataset.t; S.slot = 0; try { localStorage.setItem(`dls-gear-focus`, troop); } catch (x) {} all(); return; }
+    if (t.dataset.sl) { S.slot = +t.dataset.sl; save(); slots(); return; }
+    if (t.dataset.m) { S.m = +t.dataset.m; save(); dev(); return; }
+    if (t.dataset.pf) { S.pants = t.dataset.pf; save(); arms(); return; }
+    if (t.dataset.arm) { const c = S.crafted[troop], i = c.indexOf(t.dataset.arm); i >= 0 ? c.splice(i, 1) : c.push(t.dataset.arm); save(); arms(); kpis(); return; }
+    if (t.dataset.wp) { if (t.dataset.wp === `target`) [S.wa, S.wd] = D().wsT; else [S.wa, S.wd] = [35, 30]; save(); workshop(); kpis(); return; } });
+  document.addEventListener(`change`, e => { const t = e.target;
+    if (t.dataset.au) { const i = S.audit.indexOf(t.dataset.au); i >= 0 ? S.audit.splice(i, 1) : S.audit.push(t.dataset.au); save(); audit(); return; }
+    if ([`a-slot`, `a-basic`, `a-spec`].includes(t.id)) auction(); });
+  const lv = v => Math.max(1, Math.min(60, parseInt(v, 10) || 1));
+  document.addEventListener(`input`, e => { const id = e.target.id; if (![`w-a`, `w-an`, `w-d`, `w-dn`].includes(id)) return;
+    if (id[2] === `a`) S.wa = lv(e.target.value); else S.wd = lv(e.target.value); save(); workshop(); kpis(); });
+  window.addEventListener(`storage`, e => { if (e.key === `dls-gear-focus` && T[e.newValue] && e.newValue !== troop) { troop = e.newValue; all(); } });
+  all();
+})();
+</script>
+</body>
+</html>
